@@ -28,8 +28,16 @@ func collapseHydrogenVariants(models []protocol.Model) []protocol.Model {
 		suffix []string
 		name   string
 	}{
-		{base: "gemini-4-hydrogen", suffix: []string{"low", "medium", "high", "xhigh"}, name: "Gemini 4 Hydrogen"},
-		{base: "gemini-4-hydrogen-tiered", suffix: []string{"high", "xhigh"}, name: "Gemini 4 Hydrogen Tiered"},
+		{
+			base:   "gemini-4-hydrogen",
+			suffix: []string{"low", "medium", "high", "xhigh"},
+			name:   "Gemini 4 Hydrogen",
+		},
+		{
+			base:   "gemini-4-hydrogen-tiered",
+			suffix: []string{"high", "xhigh"},
+			name:   "Gemini 4 Hydrogen Tiered",
+		},
 	} {
 		variants := protocol.Object{}
 		for _, effort := range group.suffix {
@@ -38,15 +46,16 @@ func collapseHydrogenVariants(models []protocol.Model) []protocol.Model {
 			if !ok {
 				continue
 			}
-			variants[effort] = protocol.Object{
-				"id": model.ID, "model_enum": model.ModelEnum,
-				"supports_thinking": model.SupportsThinking,
-				"thinking_level": model.ThinkingLevel,
-				"thinking_budget": model.ThinkingBudget,
+				variants[effort] = protocol.Object{
+				"id":                     model.ID,
+				"model_enum":             model.ModelEnum,
+				"supports_thinking":      model.SupportsThinking,
+				"thinking_level":         model.ThinkingLevel,
+				"thinking_budget":        model.ThinkingBudget,
 				"minimum_thinking_budget": model.MinimumThinkingBudget,
-				"max_output_tokens": model.MaxOutputTokens,
-				"max_input_tokens": model.MaxInputTokens,
-				"raw": protocol.Clone(model.Raw),
+				"max_output_tokens":      model.MaxOutputTokens,
+				"max_input_tokens":       model.MaxInputTokens,
+				"raw":                    protocol.Clone(model.Raw),
 			}
 			consumed[id] = true
 		}
@@ -72,15 +81,17 @@ func collapseHydrogenVariants(models []protocol.Model) []protocol.Model {
 		raw[thinkingEffortKey] = defaultEffort
 		raw[nativeModelIDKey] = str(selected["id"])
 		out = append(out, protocol.Model{
-			ID: group.base, Name: group.name,
-			ModelEnum: str(selected["model_enum"]),
-			SupportsThinking: truth(selected["supports_thinking"]),
-			ThinkingLevel: int(number(selected["thinking_level"])),
-			ThinkingBudget: int(number(selected["thinking_budget"])),
+			ID:                    group.base,
+			Name:                  group.name,
+			ModelEnum:             str(selected["model_enum"]),
+			SupportsThinking:      truth(selected["supports_thinking"]),
+			ThinkingLevel:         int(number(selected["thinking_level"])),
+			ThinkingBudget:        int(number(selected["thinking_budget"])),
 			MinimumThinkingBudget: int(number(selected["minimum_thinking_budget"])),
-			MaxOutputTokens: int(number(selected["max_output_tokens"])),
-			MaxInputTokens: int(number(selected["max_input_tokens"])),
-			IsGemini: true, Raw: raw,
+			MaxOutputTokens:       int(number(selected["max_output_tokens"])),
+			MaxInputTokens:        int(number(selected["max_input_tokens"])),
+			IsGemini:              true,
+			Raw:                   raw,
 		})
 	}
 
