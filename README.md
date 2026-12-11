@@ -181,6 +181,7 @@ Useful settings:
 | `proxy_url` / `AGP_PROXY_URL` | transport environment | Outbound proxy for login and inference |
 | `prompt_bridge.enabled` / `AGP_PROMPT_BRIDGE` | `true` | Native base system prompt with caller instructions in a leading message; set `false` for legacy passthrough |
 | `quota_project` | empty | Override the quota header; otherwise use the imported native token's project snapshot |
+| `entitlement_user_tier` / `BAICODE_USER_TIER` | empty | Explicit native model-catalog entitlement; separate from `loadCodeAssist.paidTier/currentTier` |
 | `gzip_min_bytes` / `AGY_GZIP_REQUEST_MIN_BYTES` | `0` | Native conditional request compression |
 | `max_concurrency` | `8` | Active inference limit; admission queue is 8 times this |
 | `max_request_bytes` | `33554432` | HTTP request and assembled conversation limit |
@@ -190,6 +191,13 @@ Useful settings:
 | `stream_idle_timeout_seconds` | `300` | Upstream read inactivity limit |
 | `max_retries` | `3` | Safe upstream recovery limit; `0` disables |
 | `max_continuations` | `32` | CCPA continuation limit; `0` disables |
+
+For native CCPA model discovery, `BAICODE_USER_TIER` is an optional,
+separate entitlement source. Do not set it merely because `loadCodeAssist`
+returned `paidTier` or `currentTier`: those account-plan fields are not the
+same as the CLI provider's `GetEntitlement()` result. If no separate provider
+entitlement is present, the catalog request sends only `project`; `location`
+is included only alongside a nonempty entitlement.
 
 `models` provides explicit catalog metadata overrides. Discovery and eligibility
 still run; this option does not bypass account access or silently substitute a
