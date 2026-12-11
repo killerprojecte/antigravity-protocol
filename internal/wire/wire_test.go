@@ -254,7 +254,9 @@ func TestControlPlaneDoubleLoadModelsAndNoQuotaInference(t *testing.T) {
 	}))
 	defer s.Close()
 	auth := credentials()
-	auth.id.ProjectID = ""
+	// Even when a prior process persisted a project, native initialization
+	// starts loadCodeAssist with IDE metadata only.
+	auth.id.ProjectID = "stale-saved-project"
 	c := NewClient(auth, Options{BaseURL: s.URL})
 	models, err := c.Models(context.Background())
 	if err != nil {
