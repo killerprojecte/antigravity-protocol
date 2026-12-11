@@ -146,16 +146,22 @@ func (c *Client) action(ctx context.Context, name, requestType, responseType str
 	target := c.base + "/v1internal:" + name
 	if c.opts.Debugf != nil {
 		fields := make([]string, 0, len(body))
-		for key := range body { fields = append(fields, key) }
+		for key := range body {
+			fields = append(fields, key)
+		}
 		sort.Strings(fields)
 		c.opts.Debugf("control request: action=%s endpoint=%s fields=%v bytes=%d", name, target, fields, len(raw))
 	}
 	resp, err := c.do(ctx, http.MethodPost, target, raw, false)
 	if err != nil {
-		if c.opts.Debugf != nil { c.opts.Debugf("control transport error: action=%s error=%v", name, err) }
+		if c.opts.Debugf != nil {
+			c.opts.Debugf("control transport error: action=%s error=%v", name, err)
+		}
 		return nil, err
 	}
-	if c.opts.Debugf != nil { c.opts.Debugf("control response: action=%s status=%d", name, resp.StatusCode) }
+	if c.opts.Debugf != nil {
+		c.opts.Debugf("control response: action=%s status=%d", name, resp.StatusCode)
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, responseError(resp)
 	}
