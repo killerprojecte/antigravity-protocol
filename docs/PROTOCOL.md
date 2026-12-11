@@ -155,9 +155,12 @@ CCPA 使用 `/v1internal:<action>`。首次 `loadCodeAssist` 的 metadata 仅含
 `ideType: ANTIGRAVITY`，已有 project 才放入 `cloudaicompanionProject`。
 返回 project 但没有 paidTier 时，执行已观测到的第二次 load。
 没有 project 时，根据显式/默认 allowed tier 执行 `onboardUser`，并轮询 typed
-long-running operation。模型目录由 `fetchAvailableModels` 获取。对照 agy CLI 1.5.28 的实际请求，
-请求体只包含 `project`；虽然 protobuf schema 还定义 `requestId`、`location`
-和 `entitlement`，原版该调用不发送这些字段。
+long-running operation。模型目录由 `fetchAvailableModels` 获取。请求体总是包含
+`project`，但 `entitlement.userTier` 与 `location` 是条件字段：只有原版
+`CLIAuthProvider.GetEntitlement()` 返回非空 userTier 时才加入 entitlement，并读取
+`GetGCPLocation()` 作为可选 location。它们不是从 `loadCodeAssist.paidTier/currentTier`
+直接复制；没有独立 entitlement 时，原版实际请求只有 `project`。目录请求不填
+`requestId`。
 
 AICode 的原版实测路径通过 `v1alpha:fetchLicenses` 获得 userTier，并转换为内部
 cached entitlement。它不会先额外调用 CCPA `loadCodeAssist`。
