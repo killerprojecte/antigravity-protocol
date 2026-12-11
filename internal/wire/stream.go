@@ -16,28 +16,36 @@ import (
 
 const maxSSEBlock = 256 << 20
 
-func scanSSE(r io.Reader, consume func([]byte) error) error {
+func scanSSE(r io.Reader, route string, consume func([]byte) error) error {
 	scanner := bufio.NewScanner(r)
 	scanner.Buffer(make([]byte, 1024), maxSSEBlock)
 	var lines [][]byte
 	size := 0
 	emit := func() error {
 		var data [][]byte
+		event := ""
 		for _, line := range lines {
 			if bytes.HasPrefix(line, []byte("data:")) {
-				v := line[5:]
-				if len(v) > 0 && v[0] == ' ' {
-					v = v[1:]
+				v := bytes.TrimSpace(line[5:])
+				// CLI 1.5.28 has separate receivers: CCPA joins all data
+				// lines, while the legacy AICode receiver keeps the last one.
+				if route == "aicode" {
+					data = nil
 				}
 				data = append(data, v)
+			} else if bytes.HasPrefix(line, []byte("event:")) {
+				event = string(bytes.TrimSpace(line[6:]))
 			}
 		}
-		if len(data) == 0 && len(lines) > 0 && bytes.HasPrefix(bytes.TrimSpace(lines[0]), []byte("{")) {
-			data = lines
-		}
 		payload := bytes.Join(data, []byte{'\n'})
+		block := bytes.TrimSpace(bytes.Join(lines, []byte{'\n'}))
 		lines = nil
 		size = 0
+		if len(payload) == 0 && event == "" && bytes.HasPrefix(block, []byte("{")) {
+			// A bare JSON block is only an in-band HTTP-style error. It
+			// must not become a GenerateContentResponse without data:.
+			return inBandError(block)
+		}
 		if len(bytes.TrimSpace(payload)) == 0 {
 			return nil
 		}
@@ -63,18 +71,29 @@ func scanSSE(r io.Reader, consume func([]byte) error) error {
 	return emit()
 }
 
+func inBandError(raw []byte) error {
+	var envelope struct {
+		Error struct {
+			Code    int    `json:"code"`
+			Status  string `json:"status"`
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal(raw, &envelope); err != nil {
+		return fmt.Errorf("decoding in-band SSE JSON error: %w", err)
+	}
+	e := envelope.Error
+	if e.Code == 0 && e.Status == "" && e.Message == "" {
+		return nil
+	}
+	status := e.Code
+	if status < 400 || status > 599 {
+		status = http.StatusBadGateway
+	}
+	return &protocol.Error{Status: status, Code: e.Status, Message: e.Message}
+}
+
 func parseChunk(raw []byte, route string) (protocol.Chunk, bool, error) {
-	var check protocol.Object
-	if err := json.Unmarshal(raw, &check); err != nil {
-		return protocol.Chunk{}, false, fmt.Errorf("invalid native SSE JSON: %w", err)
-	}
-	if e := object(check["error"]); e != nil {
-		status := int(number(e["code"]))
-		if status < 400 || status > 599 {
-			status = 502
-		}
-		return protocol.Chunk{}, false, &protocol.Error{Status: status, Code: str(e["status"]), Message: str(e["message"])}
-	}
 	name := ccpaResponse
 	if route == "aicode" {
 		name = aicodeResponse
@@ -107,8 +126,8 @@ func parseChunk(raw []byte, route string) (protocol.Chunk, bool, error) {
 		chunk.Usage = &protocol.Usage{InputTokens: prompt, CachedTokens: cache, OutputTokens: thoughts + text, ReasoningTokens: thoughts, TotalTokens: prompt + thoughts + text}
 	}
 	if feedback := object(resp["promptFeedback"]); len(chunk.Candidates) == 0 && feedback != nil {
-		reason := str(feedback["blockReason"])
-		if reason != "" && reason != "BLOCK_REASON_UNSPECIFIED" {
+		reason := enumString(feedback["blockReason"])
+		if reason != "" && reason != "0" && reason != "BLOCK_REASON_UNSPECIFIED" && reason != "BLOCKED_REASON_UNSPECIFIED" {
 			chunk.Candidates = []protocol.Candidate{{Index: 0, FinishReason: "SAFETY"}}
 		}
 	}
@@ -140,7 +159,7 @@ func (c *Client) streamLeg(ctx context.Context, raw []byte, consume func(protoco
 		return responseError(resp)
 	}
 	defer resp.Body.Close()
-	return scanSSE(&idleReader{ReadCloser: resp.Body, idle: c.opts.IdleTimeout}, func(data []byte) error {
+	return scanSSE(&idleReader{ReadCloser: resp.Body, idle: c.opts.IdleTimeout}, c.opts.Route, func(data []byte) error {
 		chunk, present, err := parseChunk(data, c.opts.Route)
 		if err != nil {
 			return err
@@ -166,14 +185,19 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 		consume = func(protocol.Chunk) error { return nil }
 	}
 	continuation := ""
-	continuations, midRetries, initialRetries := 0, 0, 0
+	continuations, midRetries := 0, 0
 	var priorThought, priorText, pinnedInput, pinnedCache int64
 	var finalUsage *protocol.Usage
-	maxOutput := number(request.GenerationConfig["maxOutputTokens"])
-	if maxOutput == 0 {
+	inputPinned := false
+	sawCandidate := false
+	maxOutputValue, explicitMaxOutput := request.GenerationConfig["maxOutputTokens"]
+	maxOutput := number(maxOutputValue)
+	if !explicitMaxOutput {
 		maxOutput = int64(request.Model.MaxOutputTokens)
+		if maxOutput == 0 {
+			maxOutput = 16384 // Same request default as nativeInner.
+		}
 	}
-	anyReceived := false
 	for {
 		if err := ctx.Err(); err != nil {
 			return finalUsage, err
@@ -189,17 +213,20 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 		callbackErr := false
 		err = c.streamLeg(ctx, raw, func(chunk protocol.Chunk) error {
 			received = true
-			anyReceived = true
+			sawCandidate = sawCandidate || len(chunk.Candidates) > 0
 			if chunk.Usage != nil {
 				legThought = chunk.Usage.ReasoningTokens
 				legText = chunk.Usage.OutputTokens - legThought
 				if firstLeg {
 					pinnedInput = chunk.Usage.InputTokens
 					pinnedCache = chunk.Usage.CachedTokens
+					inputPinned = true
 				}
 				usage := *chunk.Usage
-				usage.InputTokens = pinnedInput
-				usage.CachedTokens = pinnedCache
+				if inputPinned {
+					usage.InputTokens = pinnedInput
+					usage.CachedTokens = pinnedCache
+				}
 				usage.ReasoningTokens = priorThought + legThought
 				usage.OutputTokens = priorThought + priorText + legThought + legText
 				usage.TotalTokens = usage.InputTokens + usage.OutputTokens
@@ -219,14 +246,28 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 				checkpointText = legText
 			} else if len(chunk.Candidates) > 0 && len(chunk.Candidates[0].Parts) > 0 {
 				uncheckpointed = true
+				if suppressed && chunk.Candidates[0].FinishReason == "" {
+					// A later content delta invalidates an earlier provisional
+					// continuation marker. Native accepts a clean EOF here.
+					finish, suppressed = "", false
+				}
+			}
+			if chunk.Usage != nil && hasCheckpoint && !uncheckpointed {
+				checkpointThought = legThought
+				checkpointText = legText
 			}
 			if len(chunk.Candidates) > 0 {
 				candidate := &chunk.Candidates[0]
 				if candidate.FinishReason != "" {
 					finish = candidate.FinishReason
+					suppressed = false
 					if c.opts.Route == "ccpa" && (finish == "CONTINUATION" || finish == "MAX_TOKENS") && hasCheckpoint && !uncheckpointed && continuations < c.opts.MaxContinuations && (maxOutput <= 0 || priorThought+priorText+legThought+legText < maxOutput) {
 						candidate.FinishReason = ""
 						suppressed = true
+					} else if c.opts.Route == "ccpa" && finish == "CONTINUATION" {
+						// The native codec maps an unresumable CONTINUATION to
+						// an output-limit stop, including a missing checkpoint.
+						candidate.FinishReason = "MAX_TOKENS"
 					}
 				}
 			}
@@ -243,14 +284,13 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 			return finalUsage, ctx.Err()
 		}
 		if err != nil {
-			if !anyReceived && initialRetries < c.opts.MaxRetries {
-				if delay, retry := retryDelay(err, initialRetries+1); retry {
-					initialRetries++
-					if waitErr := pause(ctx, delay); waitErr != nil {
-						return finalUsage, waitErr
-					}
-					continue
+			// Initial failures belong to the external agent executor. Native
+			// wire recovery only resumes a committed continuation checkpoint.
+			if c.opts.Route == "ccpa" && continuations > 0 && !uncheckpointed && continuationBudgetExhausted(err) {
+				if emitErr := consume(protocol.Chunk{Candidates: []protocol.Candidate{{Index: 0, FinishReason: "MAX_TOKENS"}}, Usage: finalUsage}); emitErr != nil {
+					return finalUsage, emitErr
 				}
+				return finalUsage, nil
 			}
 			var remote *protocol.Error
 			resourceExhausted := errors.As(err, &remote) && (remote.Status == 429 || remote.Code == "RESOURCE_EXHAUSTED")
@@ -258,6 +298,7 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 			if c.opts.Route == "ccpa" && !uncheckpointed && continuation != "" && !terminal && c.opts.MaxContinuations > 0 && continuations <= c.opts.MaxContinuations && midRetries < c.opts.MaxRetries && !resourceExhausted {
 				if delay, retry := retryDelay(err, midRetries+1); retry {
 					midRetries++
+					continuations++
 					priorThought += checkpointThought
 					priorText += checkpointText
 					if waitErr := pause(ctx, delay); waitErr != nil {
@@ -268,8 +309,11 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 			}
 			return finalUsage, err
 		}
-		if !received {
-			return finalUsage, &protocol.Error{Status: 502, Code: "EMPTY_UPSTREAM_STREAM", Message: "upstream closed the stream without a response"}
+		if !received || !sawCandidate {
+			// Original's outer executor handles this with its empty-output
+			// hook. A protocol gateway returns an error for its caller's
+			// harness instead of inventing a completed empty result.
+			return finalUsage, &protocol.Error{Status: 502, Code: "EMPTY_UPSTREAM_STREAM", Message: "upstream closed the stream without a candidate"}
 		}
 		canContinue := c.opts.Route == "ccpa" && hasCheckpoint && continuation != "" && !uncheckpointed && continuations < c.opts.MaxContinuations && (finish == "CONTINUATION" || finish == "MAX_TOKENS") && (maxOutput <= 0 || priorThought+priorText+legThought+legText < maxOutput)
 		if canContinue {
@@ -285,6 +329,23 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 		}
 		return finalUsage, nil
 	}
+}
+
+// The native continuation orchestrator treats only these provider errors as a
+// terminal output budget, not a general 400/429 failure. Message checks come
+// from 1.5.28 isContinuationBudgetExhaustedError, backed by isolated captures.
+func continuationBudgetExhausted(err error) bool {
+	var remote *protocol.Error
+	if !errors.As(err, &remote) {
+		return false
+	}
+	if remote.Code != "INVALID_ARGUMENT" && remote.Code != "OUT_OF_RANGE" && !(remote.Code == "" && remote.Status == http.StatusBadRequest) {
+		return false
+	}
+	message := strings.ToLower(remote.Message)
+	return (strings.Contains(message, "max_output_tokens") && strings.Contains(message, "has already been exhausted")) ||
+		strings.Contains(message, "the input token count exceeds the maximum number of tokens allowed") ||
+		strings.Contains(message, "more than the max tokens limit allowed")
 }
 
 // Endpoint returns the selected native inference URL without exposing tokens.

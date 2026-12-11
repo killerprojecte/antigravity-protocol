@@ -33,3 +33,8 @@ for AGP_TEST_SCENARIO in basic interleaved; do
   AGY_OPENCODE_REPLAY_FIXTURE="$AGP_TEST_FIXTURES/opencode-replay.json" \
     "$AGP_GO" test ./internal/responses -run 'Test(Pi|OpenCode|OpenAI)SDKReplayImport' -count=1 -v
 done
+
+AGP_CLIENT_CONFIG_FIXTURE="$AGP_TEST_WORK/client-config.json" \
+  "$AGP_GO" test ./internal/clientconfig -run TestCatalogControlsInClientConfiguration -count=1
+"$AGP_NODE" internal/clientconfig/check-sdk-config.mjs \
+  "$AGP_TEST_WORK/client-config.json" "$AGP_TEST_WORK/basic/events.json" "$AGP_TEST_PACKAGES/node_modules"

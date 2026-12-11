@@ -25,8 +25,9 @@ type Identity struct {
 	EntitlementUserTier string `json:"entitlement_user_tier,omitempty"`
 }
 
-// Credentials implementations serialize refreshes and persist a rotated token
-// before returning it. InvalidateToken only invalidates the supplied old token.
+// Credentials implementations serialize refreshes. Token persists base-token
+// rotation; ScopedToken follows native named scopes without changing stored base
+// credentials. InvalidateToken only invalidates the supplied old token.
 type Credentials interface {
 	Token(context.Context) (string, error)
 	ScopedToken(context.Context, []string) (string, error)

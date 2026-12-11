@@ -85,6 +85,7 @@ def main():
     parser.add_argument('--refresh-without-rotation', action='store_true')
     parser.add_argument('--unauthorized-once', action='store_true')
     parser.add_argument('--fixture-response', help='Optional JSON file mapping path actions to response objects')
+    parser.add_argument('--fixture-case', help='Select a cases[].id and its fixture_response from a sanitized audit golden')
     parser.add_argument('--env', action='append', default=[])
     parser.add_argument('args', nargs=argparse.REMAINDER)
     args = parser.parse_args()
@@ -124,6 +125,11 @@ def main():
             (config / (prefix + '-oauth-token')).chmod(0o600)
     records, lock, counts = [], threading.Lock(), {}
     canned = json.loads(Path(args.fixture_response).read_text()) if args.fixture_response else {}
+    if args.fixture_case:
+        selected = [case for case in canned.get('cases', []) if case.get('id') == args.fixture_case]
+        if len(selected) != 1:
+            raise ValueError('--fixture-case must select exactly one golden case')
+        canned = selected[0]['fixture_response']
 
     class Handler(http.server.BaseHTTPRequestHandler):
         protocol_version = 'HTTP/1.1'
@@ -271,6 +277,28 @@ def main():
                                b'data: ' + json.dumps(payload).encode() + b'\n\n')
                 elif args.scenario == 'done':
                     encoded = b'data: [DONE]\n\n'
+            # Synthetic responses can exercise multiple legs without ever
+            # contacting an external server. The last entry repeats at EOF.
+            sequence = canned.get('__response_sequences__', {}).get(action)
+            if sequence is None and action == 'streamGenerateContent':
+                sequence = canned.get('__wire_sequence__')
+            extra_headers, truncate = {}, False
+            if sequence is not None:
+                if not sequence:
+                    raise ValueError('fixture response sequence must not be empty')
+                spec = sequence[min(action_count - 1, len(sequence) - 1)]
+                status = spec.get('status', 200)
+                content_type = spec.get('content_type', 'application/json' if 'json' in spec else 'text/event-stream')
+                extra_headers, truncate = spec.get('headers', {}), spec.get('truncate', False)
+                if 'raw' in spec:
+                    encoded = spec['raw'].encode()
+                elif 'json' in spec:
+                    encoded = json.dumps(spec['json'], separators=(',', ':')).encode()
+                else:
+                    encoded = b''.join(b'data: ' + json.dumps(event, separators=(',', ':')).encode() + b'\n\n'
+                                       for event in spec.get('events', []))
+                if 'sleep_before_response' in spec:
+                    time.sleep(spec['sleep_before_response'])
             with lock:
                 entry['response_status'] = status
                 entry['response_content_type'] = content_type
@@ -278,7 +306,9 @@ def main():
                 (out / 'requests-raw.json').write_text(json.dumps(records, indent=2, ensure_ascii=False))
             self.send_response(status)
             self.send_header('Content-Type', content_type)
-            self.send_header('Content-Length', str(len(encoded)))
+            self.send_header('Content-Length', str(len(encoded) + (100000 if truncate else 0)))
+            for name, value in extra_headers.items():
+                self.send_header(name, str(value))
             self.send_header('Connection', 'close')
             self.end_headers()
             try:

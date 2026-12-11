@@ -179,7 +179,9 @@ func openAccounts(c config.Config) (*auth.Manager, error) {
 		if err != nil {
 			return nil, errors.New("invalid proxy configuration")
 		}
-		opts.HTTPClient = &http.Client{Transport: transport, Timeout: 30 * time.Second}
+		// The auth source applies the native base/scoped refresh deadlines;
+		// a client-wide timeout would also truncate longer named-scope calls.
+		opts.HTTPClient = &http.Client{Transport: transport}
 	}
 	return auth.OpenManager(c.StateDir, opts)
 }
@@ -564,7 +566,7 @@ func clientConfigCommand(ctx context.Context, args []string, out, errOut io.Writ
 	offline := f.Bool("offline", false, "skip model discovery; set explicit client limits/capabilities if needed")
 	contextWindow := f.Int("context-window", 0, "override the client's context limit")
 	maxTokens := f.Int("max-tokens", 0, "override the client's output limit")
-	thinking := f.Bool("thinking", false, "override whether the client offers reasoning controls")
+	thinking := f.Bool("thinking", false, "override whether the model returns reasoning; controls require catalog variants")
 	images := f.Bool("images", false, "override whether the client accepts images")
 	if err := f.Parse(args); err != nil {
 		return err
@@ -596,6 +598,18 @@ func clientConfigCommand(ctx context.Context, args []string, out, errOut io.Writ
 			}
 			if matches {
 				model = candidate
+				if candidate.ID != *modelID {
+					// Native variant aliases must keep their fixed model/effort.
+					// Resolving a family itself here would lose its other controls.
+					model, e = wire.ResolveThinkingVariant(candidate, *modelID, "")
+					if e != nil {
+						return e
+					}
+					// A native ID can collide with another user-facing slug
+					// (e.g. native flash-low is the medium selector). Preserve
+					// the caller's address while keeping resolved capabilities.
+					model.ID = *modelID
+				}
 				found = true
 				break
 			}

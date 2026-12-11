@@ -16,8 +16,10 @@ import (
 
 // These fixtures were extracted from fresh runs of the original executable,
 // including deliberately misleading model names and a mixed-provider native
-// planner/executor trajectory. They exercise discovery and the emitted HTTP
-// request, rather than manually assigning the desired request-builder fields.
+// planner/executor trajectory. The historical projection did not retain global
+// agentModelSorts/default metadata, so this suite deliberately exercises model
+// fields and emitted HTTP requests through an explicit static catalog. The new
+// complete native catalog fixtures cover actual HTTP discovery and selection.
 func TestNativeModelCatalogAndUsageParity(t *testing.T) {
 	var fixture struct {
 		Cases []struct {
@@ -42,10 +44,6 @@ func TestNativeModelCatalogAndUsageParity(t *testing.T) {
 			captured := make(chan protocol.Object, len(test.Requests))
 			s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				switch r.URL.Path {
-				case "/v1internal:loadCodeAssist":
-					fmt.Fprint(w, `{"cloudaicompanionProject":"fixture-project","paidTier":{"id":"standard-tier"}}`)
-				case "/v1internal:fetchAvailableModels":
-					_ = json.NewEncoder(w).Encode(protocol.Object{"models": test.Catalog})
 				case "/v1internal:streamGenerateContent":
 					var body protocol.Object
 					if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -61,7 +59,11 @@ func TestNativeModelCatalogAndUsageParity(t *testing.T) {
 				}
 			}))
 			defer s.Close()
-			c := NewClient(credentials(), Options{BaseURL: s.URL, MaxRetries: -1})
+			var catalog []protocol.Model
+			for id, metadata := range test.Catalog {
+				catalog = append(catalog, modelFromNativeDetails(id, metadata))
+			}
+			c := NewClient(credentials(), Options{BaseURL: s.URL, MaxRetries: -1, SkipDiscovery: true, Models: catalog})
 			models, err := c.Models(context.Background())
 			if err != nil {
 				t.Fatal(err)
@@ -69,11 +71,17 @@ func TestNativeModelCatalogAndUsageParity(t *testing.T) {
 			byID := map[string]protocol.Model{}
 			for _, model := range models {
 				byID[model.ID] = model
+				for _, alias := range model.Aliases {
+					byID[alias] = model
+				}
 			}
 			var previous map[string]string
 			for i, expected := range test.Requests {
 				req := testRequest()
-				req.Model = byID[expected.Model]
+				req.Model, err = ResolveThinkingVariant(byID[expected.Model], expected.Model, "")
+				if err != nil {
+					t.Fatal(err)
+				}
 				req.GenerationConfig = nil
 				req.Invocation = int32(i)
 				req.Labels = ModelUsageLabels(req.Model, previous)

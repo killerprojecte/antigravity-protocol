@@ -221,6 +221,14 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, "model_not_found", "Requested model is not in this account's catalog; check GET /v1/models.", "model")
 		return
 	}
+	// Public aliases remain in req.Model. Native history and opaque signatures
+	// must all bind to the same resolved upstream model, including its variant.
+	effort, _ := req.Reasoning["effort"].(string)
+	model, err = wire.ResolveThinkingVariant(model, req.Model, effort)
+	if err != nil {
+		writeError(w, 400, "unsupported_parameter", err.Error(), "reasoning.effort")
+		return
+	}
 	if prior != nil && prior.ModelID != model.ID {
 		writeError(w, 400, "model_mismatch", "A response chain must retain its model so native reasoning signatures remain valid.", "model")
 		return
@@ -255,9 +263,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	}
 	var replayModelMismatch bool
 	var replayPromptMismatch bool
-	effort, _ := req.Reasoning["effort"].(string)
-	conversionModel := wire.ResolveThinkingVariant(model, effort)
-	convertOpts := responses.ConvertOptions{Model: conversionModel, History: history, Codec: codec, PromptBridge: s.promptBridge,
+	convertOpts := responses.ConvertOptions{Model: model, History: history, Codec: codec, PromptBridge: s.promptBridge,
 		ResolveItem: func(id string) (protocol.Object, bool) {
 			if prev, ok := s.store.LookupLineage(identity.ID, id); ok {
 				if prev.PromptBridgeBinding != promptBinding {

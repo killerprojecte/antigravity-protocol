@@ -16,7 +16,8 @@ import (
 type StreamOptions struct {
 	ID        string
 	CreatedAt int64
-	// Model is the canonical native model ID used to bind encrypted reasoning.
+	// Model is the resolved native variant ID used to bind encrypted reasoning.
+	// The public response model remains Request.Model.
 	// If omitted Request.Model is used.
 	Model string
 	Codec Codec
@@ -155,10 +156,12 @@ func (s *Stream) Push(chunk protocol.Chunk) error {
 		copy := *chunk.Usage
 		s.usage = &copy
 	}
+	// The native executor checks cardinality, not the candidate's index. A
+	// single candidate with index=1 is valid; two index=0 candidates are not.
+	if len(chunk.Candidates) > 1 {
+		return &protocol.Error{Status: 502, Code: "unsupported_candidate", Message: "Upstream returned multiple candidates for one Responses result"}
+	}
 	for _, candidate := range chunk.Candidates {
-		if candidate.Index != 0 {
-			return &protocol.Error{Status: 502, Code: "unsupported_candidate", Message: "Upstream returned multiple candidates for one Responses result"}
-		}
 		if candidate.FinishReason != "" {
 			s.finishReason = candidate.FinishReason
 		}
@@ -367,7 +370,7 @@ func (s *Stream) pushCall(part, fc Object) error {
 	}
 	id := str(fc["id"])
 	if id == "" {
-		id = newID("call_")
+		id = newNativeCallID()
 		fc["id"] = id
 	}
 	if _, exists := s.calls[id]; exists {
@@ -504,17 +507,23 @@ func (s *Stream) Finish(usage *protocol.Usage) (Object, error) {
 	s.applyPendingSignatures()
 	status := "completed"
 	incomplete := ""
+	// wire.ParseChunk resolves known enum numbers with the route's own
+	// descriptor. CCPA and AICode assign different numbers from 10 onward;
+	// numeric strings left here are unknown values, not interchangeable enums.
 	switch s.finishReason {
-	case "MAX_TOKENS", "2":
+	case "", "STOP":
+	case "MAX_TOKENS":
 		status = "incomplete"
 		incomplete = "max_output_tokens"
-	case "SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "IMAGE_SAFETY", "3", "4", "6", "7", "8":
+	case "SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "MODEL_ARMOR", "IMAGE_SAFETY", "IMAGE_PROHIBITED_CONTENT", "IMAGE_RECITATION":
 		status = "incomplete"
 		incomplete = "content_filter"
-	case "MALFORMED_FUNCTION_CALL", "UNEXPECTED_TOOL_CALL", "9", "10":
+	case "MALFORMED_FUNCTION_CALL", "UNEXPECTED_TOOL_CALL", "TOO_MANY_TOOL_CALLS":
 		return nil, &protocol.Error{Status: 502, Code: "upstream_tool_error", Message: "Upstream rejected or malformed a tool call"}
-	case "CONTINUATION", "18":
+	case "CONTINUATION":
 		return nil, &protocol.Error{Status: 502, Code: "continuation_exhausted", Message: "Native continuation ended before a final result"}
+	default:
+		return nil, &protocol.Error{Status: 502, Code: "upstream_finish_reason", Message: fmt.Sprintf("Upstream ended without a successful result (finish reason %s)", s.finishReason)}
 	}
 	if s.reasoning != nil {
 		i := s.reasoning
@@ -658,4 +667,16 @@ func newID(prefix string) string {
 		panic("crypto/rand unavailable")
 	}
 	return prefix + hex.EncodeToString(bytes[:])
+}
+
+// Unlike the gateway's Responses item IDs, a missing native functionCall ID is
+// filled with an RFC 4122 UUID v4 by both audited CLI inference routes.
+func newNativeCallID() string {
+	var bytes [16]byte
+	if _, err := rand.Read(bytes[:]); err != nil {
+		panic("crypto/rand unavailable")
+	}
+	bytes[6] = (bytes[6] & 0x0f) | 0x40
+	bytes[8] = (bytes[8] & 0x3f) | 0x80
+	return fmt.Sprintf("%x-%x-%x-%x-%x", bytes[:4], bytes[4:6], bytes[6:8], bytes[8:10], bytes[10:])
 }

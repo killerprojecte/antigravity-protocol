@@ -1,0 +1,629 @@
+{
+  "binary_version": "1.5.28",
+  "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+  "method": "unmodified CLI; loopback-only network namespace; bubblewrap; synthetic credentials; local TLS service",
+  "network": {
+    "interfaces": [
+      "lo"
+    ],
+    "external_routes": [],
+    "production_google_calls": false
+  },
+  "redaction": "no full prompts, user content, or credentials; generated IDs normalized only to reveal relationships",
+  "experiment_fixture": {
+    "name": "invoke-subagent-config",
+    "enabled": true,
+    "allowFork": true
+  },
+  "cases": [
+    {
+      "name": "self",
+      "scenario": "subagent",
+      "fork": false,
+      "returncode": 0,
+      "timed_out": false,
+      "capture_sha256": "37f378eb07052662c4f6a2f4f1df0442071b4eded2c77c985cbb6770e5cd1144",
+      "inference_request_count": 4,
+      "requests": [
+        {
+          "capture_request_index": 14,
+          "http_method": "POST",
+          "path": "/v1internal:streamGenerateContent?alt=sse",
+          "model": "gemini-3-pro-high",
+          "labels": {
+            "cascade_id": "PARENT",
+            "last_step_index": "0",
+            "model_enum": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+            "request_id": "PARENT_TRAJECTORY-0",
+            "root_cascade_id": "PARENT",
+            "trajectory_id": "PARENT_TRAJECTORY",
+            "trajectory_source": "CORTEX_TRAJECTORY_SOURCE_CLI",
+            "used_claude": "false",
+            "used_claude_conservative": "false",
+            "used_non_gemini_model": "false"
+          },
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "kind": "text",
+                  "bytes": 178
+                }
+              ]
+            }
+          ],
+          "system_text_bytes": 10105,
+          "system_text_sha256": "345b89bcc0434f57af0a8850672cdbac5ba6a236037eb383041389bd5fbd619d",
+          "tools": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "raw_request_body_sha256": "8aaa83e6de03d869532d587c97114b1f34a7039cc9ebd247b73e716447a628ca"
+        },
+        {
+          "capture_request_index": 16,
+          "http_method": "POST",
+          "path": "/v1internal:streamGenerateContent?alt=sse",
+          "model": "gemini-3-pro-high",
+          "labels": {
+            "cascade_id": "PARENT",
+            "last_step_index": "2",
+            "model_enum": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+            "request_id": "PARENT_TRAJECTORY-1",
+            "root_cascade_id": "PARENT",
+            "trajectory_id": "PARENT_TRAJECTORY",
+            "trajectory_source": "CORTEX_TRAJECTORY_SOURCE_CLI",
+            "used_claude": "false",
+            "used_claude_conservative": "false",
+            "used_non_gemini_model": "false"
+          },
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "kind": "text",
+                  "bytes": 178
+                }
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                {
+                  "kind": "function_call",
+                  "name": "invoke_subagent",
+                  "argument_keys": [
+                    "Prompt",
+                    "Role",
+                    "TypeName"
+                  ],
+                  "thought_signature_present": true
+                }
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                {
+                  "kind": "function_response",
+                  "name": "invoke_subagent",
+                  "response_keys": [
+                    "output"
+                  ]
+                }
+              ]
+            }
+          ],
+          "system_text_bytes": 10105,
+          "system_text_sha256": "345b89bcc0434f57af0a8850672cdbac5ba6a236037eb383041389bd5fbd619d",
+          "tools": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "raw_request_body_sha256": "44ab127fbc31840a7b5c6cc95f3dcf0354cd52a17708d4ff22887292e32a51dd"
+        },
+        {
+          "capture_request_index": 17,
+          "http_method": "POST",
+          "path": "/v1internal:streamGenerateContent?alt=sse",
+          "model": "gemini-3-pro-high",
+          "labels": {
+            "cascade_id": "CHILD",
+            "inbound_edges": "0=PARENT@2|PARENT",
+            "last_step_index": "0",
+            "model_enum": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+            "parent_cascade_id": "PARENT",
+            "request_id": "CHILD_TRAJECTORY-0",
+            "root_cascade_id": "PARENT",
+            "subagent_type": "self",
+            "trajectory_id": "CHILD_TRAJECTORY",
+            "trajectory_source": "CORTEX_TRAJECTORY_SOURCE_CLI",
+            "used_claude": "false",
+            "used_claude_conservative": "false",
+            "used_non_gemini_model": "false"
+          },
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "kind": "text",
+                  "bytes": 333
+                }
+              ]
+            }
+          ],
+          "system_text_bytes": 10856,
+          "system_text_sha256": "4f19e9d945887f4023fa18bd482f0a437bb378fad619d86111720cc6b23c559e",
+          "tools": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "raw_request_body_sha256": "65cb9ad9599162132d43047c6ec6fdffc30c8144e90605e551f8b934ab2f14d1"
+        },
+        {
+          "capture_request_index": 19,
+          "http_method": "POST",
+          "path": "/v1internal:streamGenerateContent?alt=sse",
+          "model": "gemini-3-pro-high",
+          "labels": {
+            "cascade_id": "PARENT",
+            "inbound_edges": "4=CHILD@1|PARENT",
+            "last_step_index": "4",
+            "model_enum": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+            "request_id": "PARENT_TRAJECTORY-2",
+            "root_cascade_id": "PARENT",
+            "trajectory_id": "PARENT_TRAJECTORY",
+            "trajectory_source": "CORTEX_TRAJECTORY_SOURCE_CLI",
+            "used_claude": "false",
+            "used_claude_conservative": "false",
+            "used_non_gemini_model": "false"
+          },
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "kind": "text",
+                  "bytes": 178
+                }
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                {
+                  "kind": "function_call",
+                  "name": "invoke_subagent",
+                  "argument_keys": [
+                    "Prompt",
+                    "Role",
+                    "TypeName"
+                  ],
+                  "thought_signature_present": true
+                }
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                {
+                  "kind": "function_response",
+                  "name": "invoke_subagent",
+                  "response_keys": [
+                    "output"
+                  ]
+                }
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                {
+                  "kind": "text",
+                  "bytes": 17
+                }
+              ]
+            },
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "kind": "text",
+                  "bytes": 395
+                }
+              ]
+            }
+          ],
+          "system_text_bytes": 10105,
+          "system_text_sha256": "345b89bcc0434f57af0a8850672cdbac5ba6a236037eb383041389bd5fbd619d",
+          "tools": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "raw_request_body_sha256": "b6ec9140b51d94564a823fddb6f687e0cca2e130b9b83ca4fcc87e5b7b168bbc"
+        }
+      ]
+    },
+    {
+      "name": "fork",
+      "scenario": "subagent",
+      "fork": true,
+      "returncode": 0,
+      "timed_out": false,
+      "capture_sha256": "67e6b4dd5175700ee75a65d65ecae7f2ba2b2e35034fa57943d08c6630786b35",
+      "inference_request_count": 4,
+      "requests": [
+        {
+          "capture_request_index": 14,
+          "http_method": "POST",
+          "path": "/v1internal:streamGenerateContent?alt=sse",
+          "model": "gemini-3-pro-high",
+          "labels": {
+            "cascade_id": "PARENT",
+            "last_step_index": "0",
+            "model_enum": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+            "request_id": "PARENT_TRAJECTORY-0",
+            "root_cascade_id": "PARENT",
+            "trajectory_id": "PARENT_TRAJECTORY",
+            "trajectory_source": "CORTEX_TRAJECTORY_SOURCE_CLI",
+            "used_claude": "false",
+            "used_claude_conservative": "false",
+            "used_non_gemini_model": "false"
+          },
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "kind": "text",
+                  "bytes": 178
+                }
+              ]
+            }
+          ],
+          "system_text_bytes": 10105,
+          "system_text_sha256": "1fb818f8d71f23af7d6ed9e6893903837d4f25ba56eb400a01de27608880308e",
+          "tools": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "raw_request_body_sha256": "ee0d2aea5edee52599e707c46fdf4c5c61730810dda3b900d057406ddf30d5d5"
+        },
+        {
+          "capture_request_index": 16,
+          "http_method": "POST",
+          "path": "/v1internal:streamGenerateContent?alt=sse",
+          "model": "gemini-3-pro-high",
+          "labels": {
+            "cascade_id": "PARENT",
+            "last_step_index": "2",
+            "model_enum": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+            "request_id": "PARENT_TRAJECTORY-1",
+            "root_cascade_id": "PARENT",
+            "trajectory_id": "PARENT_TRAJECTORY",
+            "trajectory_source": "CORTEX_TRAJECTORY_SOURCE_CLI",
+            "used_claude": "false",
+            "used_claude_conservative": "false",
+            "used_non_gemini_model": "false"
+          },
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "kind": "text",
+                  "bytes": 178
+                }
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                {
+                  "kind": "function_call",
+                  "name": "invoke_subagent",
+                  "argument_keys": [
+                    "Fork",
+                    "Prompt",
+                    "Role",
+                    "TypeName"
+                  ],
+                  "thought_signature_present": true
+                }
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                {
+                  "kind": "function_response",
+                  "name": "invoke_subagent",
+                  "response_keys": [
+                    "output"
+                  ]
+                }
+              ]
+            }
+          ],
+          "system_text_bytes": 10105,
+          "system_text_sha256": "1fb818f8d71f23af7d6ed9e6893903837d4f25ba56eb400a01de27608880308e",
+          "tools": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "raw_request_body_sha256": "bb5cf7680074ab20b030fd2f9921c71113f7d471b85998caf83a211ed5e90d5c"
+        },
+        {
+          "capture_request_index": 17,
+          "http_method": "POST",
+          "path": "/v1internal:streamGenerateContent?alt=sse",
+          "model": "gemini-3-pro-high",
+          "labels": {
+            "cascade_id": "CHILD",
+            "fork_boundary_step_index": "2",
+            "fork_source_cascade_id": "PARENT",
+            "inbound_edges": "4=PARENT@2|PARENT",
+            "last_step_index": "4",
+            "model_enum": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+            "parent_cascade_id": "PARENT",
+            "request_id": "CHILD_TRAJECTORY-1",
+            "root_cascade_id": "PARENT",
+            "subagent_type": "self",
+            "trajectory_id": "CHILD_TRAJECTORY",
+            "trajectory_source": "CORTEX_TRAJECTORY_SOURCE_CLI",
+            "used_claude": "false",
+            "used_claude_conservative": "false",
+            "used_non_gemini_model": "false"
+          },
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "kind": "text",
+                  "bytes": 178
+                }
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                {
+                  "kind": "function_call",
+                  "name": "invoke_subagent",
+                  "argument_keys": [
+                    "Fork",
+                    "Prompt",
+                    "Role",
+                    "TypeName"
+                  ],
+                  "thought_signature_present": true
+                }
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                {
+                  "kind": "function_response",
+                  "name": "invoke_subagent",
+                  "response_keys": [
+                    "error"
+                  ]
+                }
+              ]
+            }
+          ],
+          "system_text_bytes": 10856,
+          "system_text_sha256": "23b605f925a090721e0327831bd638dee723108178cc9aef7c1556882e92aef5",
+          "tools": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "raw_request_body_sha256": "7e663534d5761dcfdec1eb7040bbb571ad66ceada7c06c8f2a626731e5b12df2"
+        },
+        {
+          "capture_request_index": 19,
+          "http_method": "POST",
+          "path": "/v1internal:streamGenerateContent?alt=sse",
+          "model": "gemini-3-pro-high",
+          "labels": {
+            "cascade_id": "PARENT",
+            "inbound_edges": "4=CHILD@5|PARENT",
+            "last_step_index": "4",
+            "model_enum": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+            "request_id": "PARENT_TRAJECTORY-2",
+            "root_cascade_id": "PARENT",
+            "trajectory_id": "PARENT_TRAJECTORY",
+            "trajectory_source": "CORTEX_TRAJECTORY_SOURCE_CLI",
+            "used_claude": "false",
+            "used_claude_conservative": "false",
+            "used_non_gemini_model": "false"
+          },
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "kind": "text",
+                  "bytes": 178
+                }
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                {
+                  "kind": "function_call",
+                  "name": "invoke_subagent",
+                  "argument_keys": [
+                    "Fork",
+                    "Prompt",
+                    "Role",
+                    "TypeName"
+                  ],
+                  "thought_signature_present": true
+                }
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                {
+                  "kind": "function_response",
+                  "name": "invoke_subagent",
+                  "response_keys": [
+                    "output"
+                  ]
+                }
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                {
+                  "kind": "text",
+                  "bytes": 17
+                }
+              ]
+            },
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "kind": "text",
+                  "bytes": 396
+                }
+              ]
+            }
+          ],
+          "system_text_bytes": 10105,
+          "system_text_sha256": "1fb818f8d71f23af7d6ed9e6893903837d4f25ba56eb400a01de27608880308e",
+          "tools": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "raw_request_body_sha256": "04bab79056b8c08ed3b8282256500b07dca05f6d0cb2dadba6e688968a8f5745"
+        }
+      ]
+    }
+  ],
+  "static_symbol_locations": {
+    "InvokeSubagentHandler.Handle": "0xd10aee0",
+    "InvokeSubagentHandler.launchSubagent": "0xd10bf80",
+    "ProtoStoreSubagentHub.Add": "0xa5e0e00",
+    "ProtoStoreSubagentHub.Fork": "0xa5e2060",
+    "GetModelRequestCustomMetadata": "0xa62f2c0"
+  },
+  "static_direct_calls_checked": {
+    "InvokeSubagentHandler.Handle": [
+      "FetchTieredModels",
+      "ResolveModelFromTierConfig",
+      "ResolveModelForTierFromConfig",
+      "launchSubagent"
+    ],
+    "InvokeSubagentHandler.launchSubagent": [
+      "inheritedCascadeConfig",
+      "foldCascadeConfigIntoAgent",
+      "ResolvedModel.ApplyToSubagent",
+      "resolveWorkspaceURIs",
+      "uuid.NewString",
+      "messages.Client.Send"
+    ],
+    "GetModelRequestCustomMetadata": [
+      "lastCrossConversationReference",
+      "inboundEdges"
+    ]
+  }
+}

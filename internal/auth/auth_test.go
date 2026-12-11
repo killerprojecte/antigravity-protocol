@@ -382,19 +382,19 @@ func TestScopedTokenAlwaysRefreshesAndKeepsBaseToken(t *testing.T) {
 		if r.PostForm.Get("scope") != strings.Join(BusinessScopes(), " ") {
 			t.Error("wrong scoped refresh scopes")
 		}
-		wantRefresh := "initial-refresh"
-		if n > 1 {
-			wantRefresh = fmt.Sprintf("rotate-%d", n-1)
+		if r.PostForm.Get("refresh_token") != "initial-refresh" {
+			t.Error("named-scope refresh replaced the base refresh token")
 		}
-		if r.PostForm.Get("refresh_token") != wantRefresh {
-			t.Error("refresh rotation not used")
-		}
-		fmt.Fprintf(w, `{"access_token":"scoped-%d","refresh_token":"rotate-%d","expires_in":3600}`, n, n)
+		fmt.Fprintf(w, `{"access_token":"scoped-%d","refresh_token":"rotate-%d","id_token":"scoped-id-token-%d","refresh_token_expires_in":7200,"expires_in":3600}`, n, n, n)
 	}))
 	defer server.Close()
 	m := mustManager(t, t.TempDir(), testOptions(server))
 	account := importFixture(t, m, "scope@example.test", "base-access", "initial-refresh", time.Now().Add(time.Hour), true, "consumer")
 	c, _ := m.Credentials(account.ID)
+	before, err := m.account(context.Background(), account.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for i := 1; i <= 2; i++ {
 		token, err := c.ScopedToken(context.Background(), BusinessScopes())
 		if err != nil || token != fmt.Sprintf("scoped-%d", i) {
@@ -404,6 +404,13 @@ func TestScopedTokenAlwaysRefreshesAndKeepsBaseToken(t *testing.T) {
 	base, err := c.Token(context.Background())
 	if err != nil || base != "base-access" || count.Load() != 2 {
 		t.Fatal("scoped token replaced base access token")
+	}
+	after, err := m.account(context.Background(), account.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after.Token.RefreshToken != before.Token.RefreshToken || after.Token.IDToken != before.Token.IDToken || string(after.Token.RefreshTokenExpiresIn) != string(before.Token.RefreshTokenExpiresIn) || !after.UpdatedAt.Equal(before.UpdatedAt) {
+		t.Fatal("named-scope refresh persisted token metadata")
 	}
 	if _, err = c.ScopedToken(context.Background(), []string{"openid"}); err == nil || count.Load() != 2 {
 		t.Fatal("unsupported named scope accepted")

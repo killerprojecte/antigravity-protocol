@@ -733,7 +733,25 @@ func generationConfig(req Request, model protocol.Model) (Object, error) {
 	if model.SupportsThinking {
 		budget = model.ThinkingBudget
 	}
-	if effort := str(req.Reasoning["effort"]); effort != "" {
+	effort := ""
+	if value := req.Reasoning["effort"]; value != nil {
+		var ok bool
+		effort, ok = value.(string)
+		if !ok {
+			return nil, invalid("reasoning.effort", "reasoning.effort must be a string")
+		}
+	}
+	// Selection and scalar configuration are distinct native paths. A catalog
+	// variant (including a none variant) must retain all of its own defaults.
+	// Do not first apply the generic effort map and then restore only the level.
+	if selectedEffort := str(model.Raw["_agpThinkingEffort"]); selectedEffort != "" {
+		if effort != "" && effort != selectedEffort {
+			return nil, invalid("reasoning.effort", "reasoning.effort conflicts with the selected native model variant")
+		}
+	} else if effort != "" {
+		if model.Raw["model"] != nil {
+			return nil, unsupported("reasoning.effort", "Selected native catalog model does not advertise adjustable effort")
+		}
 		levels := map[string]int{"minimal": 4, "low": 1, "medium": 2, "high": 3, "extra_high": 5, "max": 6, "xhigh": 7}
 		if effort == "none" {
 			level = 0
@@ -747,22 +765,6 @@ func generationConfig(req Request, model protocol.Model) (Object, error) {
 		} else {
 			return nil, invalid("reasoning.effort", "Unknown reasoning effort %q", effort)
 		}
-	}
-	// Hydrogen catalog variants encode effort in the native model enum. Keep
-	// the wire thinking level aligned with the selected variant; catalog value
-	// 100 is the CLI's XHigh sentinel and maps to wire enum XHIGH (7).
-	if selectedEffort := str(model.Raw["_agpThinkingEffort"]); selectedEffort != "" {
-		if !model.SupportsThinking {
-			return nil, unsupported("reasoning.effort", "Selected model does not advertise thinking support")
-		}
-		level = model.ThinkingLevel
-		if level == 100 {
-			level = 7
-		}
-		if str(req.Reasoning["effort"]) == "none" {
-			thinking["includeThoughts"] = false
-		}
-		budget = 0
 	}
 	for key, v := range req.Reasoning {
 		switch key {

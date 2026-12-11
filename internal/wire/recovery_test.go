@@ -85,7 +85,7 @@ func TestGzip415ReplayAndHostDisable(t *testing.T) {
 	}
 }
 
-func TestRetryBeforeEmission(t *testing.T) {
+func TestInitialFailureReturnsToHarness(t *testing.T) {
 	requests := 0
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requests++
@@ -102,10 +102,10 @@ func TestRetryBeforeEmission(t *testing.T) {
 	c.opts.MaxRetries = 1
 	calls := 0
 	_, err := c.Generate(context.Background(), testRequest(), func(protocol.Chunk) error { calls++; return nil })
-	if err != nil {
-		t.Fatal(err)
+	if err == nil {
+		t.Fatal("initial provider failure must return to the external harness")
 	}
-	if requests != 2 || calls != 1 {
+	if requests != 1 || calls != 0 {
 		t.Fatalf("requests=%d emitted=%d", requests, calls)
 	}
 }
@@ -166,8 +166,6 @@ func TestOnboardingOperationAndAnyType(t *testing.T) {
 	polls := 0
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/v1internal:loadCodeAssist":
-			fmt.Fprint(w, `{"allowedTiers":[{"id":"free-tier","isDefault":true}]}`)
 		case "/v1internal:onboardUser":
 			b, _ := io.ReadAll(r.Body)
 			body := decode(t, b)
@@ -193,11 +191,15 @@ func TestOnboardingOperationAndAnyType(t *testing.T) {
 	c := NewClient(auth, Options{BaseURL: s.URL})
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	if err := c.prepare(ctx); err != nil {
+	// This unit test covers the typed operation/poll parser. Complete captured
+	// control fixtures separately cover when onboarding runs and the required
+	// post-success account reload; operation.response alone is not identity.
+	project, err := c.onboard(ctx, "free-tier")
+	if err != nil {
 		t.Fatal(err)
 	}
-	if polls != 1 || auth.Identity().ProjectID != "new-project" || auth.Identity().UserTier != "free-tier" {
-		t.Fatal(auth.Identity(), polls)
+	if polls != 1 || project != "new-project" || auth.Identity().ProjectID != "" || auth.Identity().UserTier != "" {
+		t.Fatal(auth.Identity(), project, polls)
 	}
 }
 

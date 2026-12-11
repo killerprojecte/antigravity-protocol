@@ -190,6 +190,9 @@ func claims(token string) userInfo {
 
 func (m *Manager) userInfo(ctx context.Context, token Token) userInfo {
 	info := claims(token.IDToken)
+	if info.Email != "" {
+		return info
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, m.opts.UserInfoURL, nil)
 	if err != nil {
 		return info

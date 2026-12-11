@@ -7,6 +7,7 @@ import (
 	"crypto/tls"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -56,11 +57,25 @@ type Options struct {
 func (o Options) defaults() Options {
 	if o.HTTPClient == nil {
 		tr := http.DefaultTransport.(*http.Transport).Clone()
+		tr.MaxIdleConnsPerHost = 100
+		tr.ResponseHeaderTimeout = 0
 		tr.ForceAttemptHTTP2 = false
 		tr.TLSNextProto = make(map[string]func(string, *tls.Conn) http.RoundTripper)
 		tr.Protocols = new(http.Protocols)
 		tr.Protocols.SetHTTP1(true)
-		o.HTTPClient = &http.Client{Transport: tr, Timeout: 30 * time.Second}
+		if tr.TLSClientConfig != nil {
+			tr.TLSClientConfig = tr.TLSClientConfig.Clone()
+			protos := make([]string, 0, len(tr.TLSClientConfig.NextProtos))
+			for _, proto := range tr.TLSClientConfig.NextProtos {
+				if !strings.EqualFold(proto, "h2") {
+					protos = append(protos, proto)
+				}
+			}
+			tr.TLSClientConfig.NextProtos = protos
+		}
+		// Native OAuth requests use the Cloud Code transport without a client
+		// timeout. Base refresh and named scopes apply their own deadline rules.
+		o.HTTPClient = &http.Client{Transport: tr}
 	}
 	if o.AuthorizationURL == "" {
 		o.AuthorizationURL = AuthorizationURL

@@ -1,0 +1,3853 @@
+{
+  "format": "antigravity-native-control-plane-v1",
+  "binary_version": "1.5.28",
+  "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+  "archive_sha256": "b648a39bbab6d15c9b8516395cc59a14e39ae6c3ead23dc7f9d98cfe37371613",
+  "method": "Unmodified official CLI inside user/network namespace with only loopback and bubblewrap filesystem; synthetic identity and local TLS mock only. No real credentials or Google production calls. Prompt/experiment/tool content removed.",
+  "cases": [
+    {
+      "name": "control-fresh",
+      "load_code_assist_response": {
+        "cloudaicompanionProject": "fixture-project",
+        "currentTier": {
+          "id": "standard-tier",
+          "name": "Fixture",
+          "isDefault": true
+        },
+        "allowedTiers": [
+          {
+            "id": "standard-tier",
+            "name": "Fixture",
+            "isDefault": true
+          }
+        ],
+        "paidTier": {
+          "id": "g1-pro-tier",
+          "name": "Fixture Pro"
+        }
+      },
+      "exit_code": 0,
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "b065d3e3b428d19ee40074fd78195fc8badf209f87ab985e741a4168521db5ef",
+      "imported_identity": {},
+      "observed_control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ],
+            "paidTier": {
+              "id": "g1-pro-tier",
+              "name": "Fixture Pro"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-project"
+          },
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ],
+            "paidTier": {
+              "id": "g1-pro-tier",
+              "name": "Fixture Pro"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ],
+            "paidTier": {
+              "id": "g1-pro-tier",
+              "name": "Fixture Pro"
+            }
+          }
+        }
+      ],
+      "asserted_control_prefix": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ],
+            "paidTier": {
+              "id": "g1-pro-tier",
+              "name": "Fixture Pro"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-project"
+          },
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        }
+      ],
+      "prefix_scope": "Initial discovery/catalog and required eligibility onboarding/poll/reload only. Later CLI UI/status refresh calls are retained as observations but not replayed by the gateway.",
+      "stderr": "Fetching available models..."
+    },
+    {
+      "name": "control-fresh-free",
+      "load_code_assist_response": {
+        "cloudaicompanionProject": "fixture-project",
+        "currentTier": {
+          "id": "standard-tier",
+          "name": "Fixture",
+          "isDefault": true
+        },
+        "allowedTiers": [
+          {
+            "id": "standard-tier",
+            "name": "Fixture",
+            "isDefault": true
+          }
+        ]
+      },
+      "exit_code": 0,
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "4ffe515e30cafa8b4d3cfc2d011e7a4fc8063aabe8e6bb751c36212dfd7cc1de",
+      "imported_identity": {},
+      "observed_control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-project"
+          },
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ]
+          }
+        }
+      ],
+      "asserted_control_prefix": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-project"
+          },
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        }
+      ],
+      "prefix_scope": "Initial discovery/catalog and required eligibility onboarding/poll/reload only. Later CLI UI/status refresh calls are retained as observations but not replayed by the gateway.",
+      "stderr": "Fetching available models..."
+    },
+    {
+      "name": "control-cached-free",
+      "load_code_assist_response": {
+        "cloudaicompanionProject": "fixture-project",
+        "currentTier": {
+          "id": "standard-tier",
+          "name": "Fixture",
+          "isDefault": true
+        },
+        "allowedTiers": [
+          {
+            "id": "standard-tier",
+            "name": "Fixture",
+            "isDefault": true
+          }
+        ]
+      },
+      "exit_code": 0,
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "89aa57001fc04f99509f0551fc26246b2def0e6fd156aae8e1b35e2e442fb5c5",
+      "imported_identity": {
+        "project_id": "fixture-project",
+        "user_tier": "standard-tier"
+      },
+      "observed_control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-project",
+            "entitlement": {
+              "userTier": "standard-tier"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ]
+          }
+        }
+      ],
+      "asserted_control_prefix": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture",
+              "isDefault": true
+            },
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "name": "Fixture",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-project",
+            "entitlement": {
+              "userTier": "standard-tier"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        }
+      ],
+      "prefix_scope": "Initial discovery/catalog and required eligibility onboarding/poll/reload only. Later CLI UI/status refresh calls are retained as observations but not replayed by the gateway.",
+      "stderr": "Fetching available models..."
+    },
+    {
+      "name": "control-cached-other-project-print",
+      "load_code_assist_response": {
+        "cloudaicompanionProject": "fixture-other-project",
+        "paidTier": {
+          "id": "g1-pro-tier"
+        }
+      },
+      "exit_code": 0,
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-3-flash",
+          "project": "fixture-project",
+          "model_enum": "MODEL_PLACEHOLDER_M18",
+          "generation_config": {
+            "maxOutputTokens": 65536,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          },
+          "first_function_parameters_type": "OBJECT",
+          "function_response_keys": []
+        }
+      ],
+      "source_trace_sha256": "21643f361b9ebd7131ca7f0896d9660bfdf386bf6cd8a4dadc9454521b422d20",
+      "imported_identity": {
+        "project_id": "fixture-project",
+        "user_tier": "standard-tier"
+      },
+      "observed_control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-other-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-project",
+            "entitlement": {
+              "userTier": "standard-tier"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-other-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-operation",
+            "done": true,
+            "response": {
+              "@type": "type.googleapis.com/google.internal.cloud.code.v1internal.OnboardUserResponse",
+              "cloudaicompanionProject": {
+                "id": "fixture-project"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-other-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-other-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        }
+      ],
+      "asserted_control_prefix": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-other-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-project",
+            "entitlement": {
+              "userTier": "standard-tier"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-other-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-operation",
+            "done": true,
+            "response": {
+              "@type": "type.googleapis.com/google.internal.cloud.code.v1internal.OnboardUserResponse",
+              "cloudaicompanionProject": {
+                "id": "fixture-project"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-other-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        }
+      ],
+      "prefix_scope": "Initial discovery/catalog and required eligibility onboarding/poll/reload only. Later CLI UI/status refresh calls are retained as observations but not replayed by the gateway.",
+      "stderr": ""
+    },
+    {
+      "name": "control-fresh-other-project",
+      "load_code_assist_response": {
+        "cloudaicompanionProject": "fixture-other-project",
+        "paidTier": {
+          "id": "g1-pro-tier"
+        }
+      },
+      "exit_code": 0,
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "8750bbd6e149245415a1836c11dde4076dab05c494944d600b20ef164733facb",
+      "imported_identity": {},
+      "observed_control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-other-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-other-project"
+          },
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-other-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-operation",
+            "done": true,
+            "response": {
+              "@type": "type.googleapis.com/google.internal.cloud.code.v1internal.OnboardUserResponse",
+              "cloudaicompanionProject": {
+                "id": "fixture-project"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-other-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-other-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        }
+      ],
+      "asserted_control_prefix": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-other-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-other-project"
+          },
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-other-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-operation",
+            "done": true,
+            "response": {
+              "@type": "type.googleapis.com/google.internal.cloud.code.v1internal.OnboardUserResponse",
+              "cloudaicompanionProject": {
+                "id": "fixture-project"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-other-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        }
+      ],
+      "prefix_scope": "Initial discovery/catalog and required eligibility onboarding/poll/reload only. Later CLI UI/status refresh calls are retained as observations but not replayed by the gateway.",
+      "stderr": "Fetching available models..."
+    },
+    {
+      "name": "control-fresh-onboard-print",
+      "load_code_assist_response": {
+        "allowedTiers": [
+          {
+            "id": "standard-tier",
+            "isDefault": true
+          }
+        ]
+      },
+      "exit_code": 0,
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-3-flash",
+          "project": null,
+          "model_enum": "MODEL_PLACEHOLDER_M18",
+          "generation_config": {
+            "maxOutputTokens": 65536,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          },
+          "first_function_parameters_type": "OBJECT",
+          "function_response_keys": []
+        }
+      ],
+      "source_trace_sha256": "9acfdd52723d5b9410a4b5980824640b851eefa1678f497a56a80a4c2bb7c365",
+      "imported_identity": {},
+      "observed_control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {},
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-op",
+            "done": true,
+            "response": {
+              "@type": "type.googleapis.com/google.internal.cloud.code.v1internal.OnboardUserResponse",
+              "cloudaicompanionProject": {
+                "id": "fixture-onboarded-project"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        }
+      ],
+      "asserted_control_prefix": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {},
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-op",
+            "done": true,
+            "response": {
+              "@type": "type.googleapis.com/google.internal.cloud.code.v1internal.OnboardUserResponse",
+              "cloudaicompanionProject": {
+                "id": "fixture-onboarded-project"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        }
+      ],
+      "prefix_scope": "Initial discovery/catalog and required eligibility onboarding/poll/reload only. Later CLI UI/status refresh calls are retained as observations but not replayed by the gateway.",
+      "stderr": ""
+    },
+    {
+      "name": "control-cached-missing-project",
+      "load_code_assist_response": {
+        "allowedTiers": [
+          {
+            "id": "standard-tier",
+            "isDefault": true
+          }
+        ]
+      },
+      "exit_code": 0,
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "81d0a3cfe50024d9d34828128b8987cdae2e5290381ceb437403b6fe5769842f",
+      "imported_identity": {
+        "project_id": "fixture-project",
+        "user_tier": "standard-tier"
+      },
+      "observed_control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-project",
+            "entitlement": {
+              "userTier": "standard-tier"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-op",
+            "done": true,
+            "response": {
+              "@type": "type.googleapis.com/google.internal.cloud.code.v1internal.OnboardUserResponse",
+              "cloudaicompanionProject": {
+                "id": "fixture-onboarded-project"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        }
+      ],
+      "asserted_control_prefix": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-project",
+            "entitlement": {
+              "userTier": "standard-tier"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-op",
+            "done": true,
+            "response": {
+              "@type": "type.googleapis.com/google.internal.cloud.code.v1internal.OnboardUserResponse",
+              "cloudaicompanionProject": {
+                "id": "fixture-onboarded-project"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        }
+      ],
+      "prefix_scope": "Initial discovery/catalog and required eligibility onboarding/poll/reload only. Later CLI UI/status refresh calls are retained as observations but not replayed by the gateway.",
+      "stderr": "Fetching available models..."
+    },
+    {
+      "name": "control-project-error-print",
+      "load_code_assist_response": {
+        "cloudaicompanionProject": "fixture-project",
+        "paidTier": {
+          "id": "g1-pro-tier"
+        },
+        "projectValidationError": {
+          "code": 7,
+          "message": "Fixture project denied"
+        }
+      },
+      "exit_code": 0,
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-3-flash",
+          "project": "fixture-project",
+          "model_enum": "MODEL_PLACEHOLDER_M18",
+          "generation_config": {
+            "maxOutputTokens": 65536,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          },
+          "first_function_parameters_type": "OBJECT",
+          "function_response_keys": []
+        }
+      ],
+      "source_trace_sha256": "6f021d7f08ec75efdecce7261894147117867fc0bff6e187f210750684b075b6",
+      "imported_identity": {},
+      "observed_control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            },
+            "projectValidationError": {
+              "code": 7,
+              "message": "Fixture project denied"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-project"
+          },
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            },
+            "projectValidationError": {
+              "code": 7,
+              "message": "Fixture project denied"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-operation",
+            "done": true,
+            "response": {
+              "@type": "type.googleapis.com/google.internal.cloud.code.v1internal.OnboardUserResponse",
+              "cloudaicompanionProject": {
+                "id": "fixture-project"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            },
+            "projectValidationError": {
+              "code": 7,
+              "message": "Fixture project denied"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            },
+            "projectValidationError": {
+              "code": 7,
+              "message": "Fixture project denied"
+            }
+          }
+        }
+      ],
+      "asserted_control_prefix": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            },
+            "projectValidationError": {
+              "code": 7,
+              "message": "Fixture project denied"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-project"
+          },
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            },
+            "projectValidationError": {
+              "code": 7,
+              "message": "Fixture project denied"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-operation",
+            "done": true,
+            "response": {
+              "@type": "type.googleapis.com/google.internal.cloud.code.v1internal.OnboardUserResponse",
+              "cloudaicompanionProject": {
+                "id": "fixture-project"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-project",
+            "paidTier": {
+              "id": "g1-pro-tier"
+            },
+            "projectValidationError": {
+              "code": 7,
+              "message": "Fixture project denied"
+            }
+          }
+        }
+      ],
+      "prefix_scope": "Initial discovery/catalog and required eligibility onboarding/poll/reload only. Later CLI UI/status refresh calls are retained as observations but not replayed by the gateway.",
+      "stderr": ""
+    },
+    {
+      "name": "control-onboard-operation-error",
+      "load_code_assist_response": {
+        "allowedTiers": [
+          {
+            "id": "standard-tier",
+            "isDefault": true
+          }
+        ]
+      },
+      "exit_code": 1,
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "a007fa62f9e59e74855f8e51abb72916c9268c1fc03052c7b2106c80eca9270c",
+      "imported_identity": {},
+      "observed_control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {},
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-op",
+            "done": true,
+            "error": {
+              "code": 7,
+              "message": "Fixture onboarding denied"
+            }
+          }
+        }
+      ],
+      "asserted_control_prefix": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {},
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-op",
+            "done": true,
+            "error": {
+              "code": 7,
+              "message": "Fixture onboarding denied"
+            }
+          }
+        }
+      ],
+      "prefix_scope": "Initial discovery/catalog and required eligibility onboarding/poll/reload only. Later CLI UI/status refresh calls are retained as observations but not replayed by the gateway.",
+      "stderr": "error: Eligibility check failed: request failed (code 403): Fixture onboarding denied"
+    },
+    {
+      "name": "control-onboard-http403",
+      "load_code_assist_response": {
+        "allowedTiers": [
+          {
+            "id": "standard-tier",
+            "isDefault": true
+          }
+        ]
+      },
+      "exit_code": 1,
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "400e0d58b68e671a2a3acb327849c3e3385570d40eebc84cf603e3cc20103811",
+      "imported_identity": {},
+      "observed_control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {},
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 403,
+          "response": {
+            "error": {
+              "code": 403,
+              "status": "PERMISSION_DENIED",
+              "message": "Fixture onboarding denied"
+            }
+          }
+        }
+      ],
+      "asserted_control_prefix": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {},
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 403,
+          "response": {
+            "error": {
+              "code": 403,
+              "status": "PERMISSION_DENIED",
+              "message": "Fixture onboarding denied"
+            }
+          }
+        }
+      ],
+      "prefix_scope": "Initial discovery/catalog and required eligibility onboarding/poll/reload only. Later CLI UI/status refresh calls are retained as observations but not replayed by the gateway.",
+      "stderr": "error: Eligibility check failed: PERMISSION_DENIED (code 403): Fixture onboarding denied"
+    },
+    {
+      "name": "control-onboard-poll",
+      "load_code_assist_response": {
+        "allowedTiers": [
+          {
+            "id": "standard-tier",
+            "isDefault": true
+          }
+        ]
+      },
+      "exit_code": 0,
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-3-flash",
+          "project": null,
+          "model_enum": "MODEL_PLACEHOLDER_M18",
+          "generation_config": {
+            "maxOutputTokens": 65536,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          },
+          "first_function_parameters_type": "OBJECT",
+          "function_response_keys": []
+        }
+      ],
+      "source_trace_sha256": "fa5d151447f70baecead7e52eccff9e8b0787b9338e26465105d2cbf02db71cc",
+      "imported_identity": {},
+      "observed_control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {},
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-op",
+            "done": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1internal/operations/fixture-op",
+          "body": null,
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-op",
+            "done": true,
+            "response": {
+              "@type": "type.googleapis.com/google.internal.cloud.code.v1internal.OnboardUserResponse",
+              "cloudaicompanionProject": {
+                "id": "fixture-onboarded-project"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        }
+      ],
+      "asserted_control_prefix": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {},
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-op",
+            "done": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1internal/operations/fixture-op",
+          "body": null,
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-op",
+            "done": true,
+            "response": {
+              "@type": "type.googleapis.com/google.internal.cloud.code.v1internal.OnboardUserResponse",
+              "cloudaicompanionProject": {
+                "id": "fixture-onboarded-project"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        }
+      ],
+      "prefix_scope": "Initial discovery/catalog and required eligibility onboarding/poll/reload only. Later CLI UI/status refresh calls are retained as observations but not replayed by the gateway.",
+      "stderr": ""
+    },
+    {
+      "name": "control-empty-project-current-tier",
+      "load_code_assist_response": {
+        "allowedTiers": [
+          {
+            "id": "standard-tier",
+            "isDefault": true
+          }
+        ],
+        "currentTier": {
+          "id": "standard-tier",
+          "name": "Fixture Standard"
+        }
+      },
+      "exit_code": 0,
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-3-flash",
+          "project": null,
+          "model_enum": "MODEL_PLACEHOLDER_M18",
+          "generation_config": {
+            "maxOutputTokens": 65536,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          },
+          "first_function_parameters_type": "OBJECT",
+          "function_response_keys": []
+        }
+      ],
+      "source_trace_sha256": "5ea6818ca3bef4875fb14cadf47b83302893797b0831f1f24aba0b27f05fc4f0",
+      "imported_identity": {},
+      "observed_control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ],
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture Standard"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {},
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ],
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture Standard"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ],
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture Standard"
+            }
+          }
+        }
+      ],
+      "asserted_control_prefix": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ],
+            "currentTier": {
+              "id": "standard-tier",
+              "name": "Fixture Standard"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {},
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        }
+      ],
+      "prefix_scope": "Initial discovery/catalog and required eligibility onboarding/poll/reload only. Later CLI UI/status refresh calls are retained as observations but not replayed by the gateway.",
+      "stderr": ""
+    },
+    {
+      "name": "control-onboard-transition",
+      "load_code_assist_response": {
+        "allowedTiers": [
+          {
+            "id": "standard-tier",
+            "isDefault": true
+          }
+        ]
+      },
+      "exit_code": 0,
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-3-flash",
+          "project": "fixture-reloaded-project",
+          "model_enum": "MODEL_PLACEHOLDER_M18",
+          "generation_config": {
+            "maxOutputTokens": 65536,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          },
+          "first_function_parameters_type": "OBJECT",
+          "function_response_keys": []
+        }
+      ],
+      "source_trace_sha256": "0fd8298d8e872925eafa0ba30fb220e69bb319e49027052241a7f85cee89a1a3",
+      "imported_identity": {},
+      "observed_control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {},
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-op",
+            "done": true,
+            "response": {
+              "@type": "type.googleapis.com/google.internal.cloud.code.v1internal.OnboardUserResponse",
+              "cloudaicompanionProject": {
+                "id": "fixture-onboarded-project"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-reloaded-project",
+            "currentTier": {
+              "id": "standard-tier"
+            },
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-reloaded-project",
+            "currentTier": {
+              "id": "standard-tier"
+            },
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        }
+      ],
+      "asserted_control_prefix": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {},
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:onboardUser",
+          "body": {
+            "tierId": "free-tier",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "name": "operations/fixture-op",
+            "done": true,
+            "response": {
+              "@type": "type.googleapis.com/google.internal.cloud.code.v1internal.OnboardUserResponse",
+              "cloudaicompanionProject": {
+                "id": "fixture-onboarded-project"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "cloudaicompanionProject": "fixture-reloaded-project",
+            "currentTier": {
+              "id": "standard-tier"
+            },
+            "paidTier": {
+              "id": "g1-pro-tier"
+            }
+          }
+        }
+      ],
+      "prefix_scope": "Initial discovery/catalog and required eligibility onboarding/poll/reload only. Later CLI UI/status refresh calls are retained as observations but not replayed by the gateway.",
+      "stderr": ""
+    },
+    {
+      "name": "control-current-tier-empty-object",
+      "load_code_assist_response": {
+        "allowedTiers": [
+          {
+            "id": "standard-tier",
+            "isDefault": true
+          }
+        ],
+        "currentTier": {}
+      },
+      "exit_code": 0,
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-3-flash",
+          "project": null,
+          "model_enum": "MODEL_PLACEHOLDER_M18",
+          "generation_config": {
+            "maxOutputTokens": 65536,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          },
+          "first_function_parameters_type": "OBJECT",
+          "function_response_keys": []
+        }
+      ],
+      "source_trace_sha256": "22f8b13e109c3b3a08b40586f25d5c0ebd8d43bd1a90d0329ab6c24f60b4102b",
+      "imported_identity": {},
+      "observed_control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ],
+            "currentTier": {}
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {},
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ],
+            "currentTier": {}
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ],
+            "currentTier": {}
+          }
+        }
+      ],
+      "asserted_control_prefix": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          },
+          "response_status": 200,
+          "response": {
+            "allowedTiers": [
+              {
+                "id": "standard-tier",
+                "isDefault": true
+              }
+            ],
+            "currentTier": {}
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {},
+          "response_status": 200,
+          "response": {
+            "models": {
+              "gemini-3-flash": {
+                "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+                "displayName": "Gemini 3 Flash",
+                "maxOutputTokens": 65536,
+                "maxTokens": 1048576,
+                "model": "MODEL_PLACEHOLDER_M18",
+                "modelProvider": "MODEL_PROVIDER_GOOGLE",
+                "supportsImages": true,
+                "supportsThinking": true,
+                "supportsVideo": true,
+                "thinkingLevel": 3
+              }
+            },
+            "defaultAgentModelId": "gemini-3-flash",
+            "agentModelSorts": [
+              {
+                "displayName": "Fixture",
+                "groups": [
+                  {
+                    "displayName": "Fixture",
+                    "modelIds": [
+                      "gemini-3-flash"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "tieredModelIds": {
+              "pro": [
+                "gemini-3-flash"
+              ]
+            }
+          }
+        }
+      ],
+      "prefix_scope": "Initial discovery/catalog and required eligibility onboarding/poll/reload only. Later CLI UI/status refresh calls are retained as observations but not replayed by the gateway.",
+      "stderr": ""
+    }
+  ],
+  "refresh_observations": [
+    {
+      "name": "consumer-refresh",
+      "source_trace_sha256": "1cd774d0045dd9e23b1604dad5a2441bbd2dd78633b66361865d5d2d70c55238",
+      "control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-project",
+            "entitlement": {
+              "userTier": "standard-tier"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          }
+        }
+      ],
+      "persisted_identity_after_refresh": "project_id, region and user_tier absent; independent auth-audit verifies persistence; token values omitted."
+    },
+    {
+      "name": "consumer-401",
+      "source_trace_sha256": "7fabeb11537113a8b5f84b3848d62daaa05521d78f49b68d609030f04b0478b9",
+      "control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-project",
+            "entitlement": {
+              "userTier": "standard-tier"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          }
+        }
+      ],
+      "persisted_identity_after_refresh": "project_id, region and user_tier absent; independent auth-audit verifies persistence; token values omitted."
+    },
+    {
+      "name": "unified-consumer-refresh",
+      "source_trace_sha256": "a1be06207c8586e981b210579474e4a7f7e2adaf66fe53e2d70f613088611838",
+      "control_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:fetchAvailableModels",
+          "body": {
+            "project": "fixture-project",
+            "entitlement": {
+              "userTier": "standard-tier"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:loadCodeAssist",
+          "body": {
+            "cloudaicompanionProject": "fixture-project",
+            "metadata": {
+              "ideType": "ANTIGRAVITY"
+            }
+          }
+        }
+      ],
+      "persisted_identity_after_refresh": "project_id, region and user_tier absent; independent auth-audit verifies persistence; token values omitted."
+    }
+  ]
+}

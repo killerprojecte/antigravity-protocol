@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
+	"github.com/killerprojecte/antigravity-protocol/internal/wire"
 )
 
 type Options struct {
@@ -52,14 +53,29 @@ func Generate(opts Options) ([]byte, error) {
 	if images, _ := m.Raw["supportsImages"].(bool); images {
 		input = append(input, "image")
 	}
+	// Native supportsThinking says whether thoughts are returned. It does not
+	// establish that --effort is supported; only discovered model families do.
+	efforts := wire.SupportedThinkingEfforts(m)
+	// A family can default to a nonthinking "none" entry while still exposing
+	// other native variants. Keep those controls available in the client.
+	hasReasoning := m.SupportsThinking || len(efforts) > 1
 	var document protocol.Object
 	switch opts.Client {
 	case "pi":
-		model := protocol.Object{"id": m.ID, "name": name, "reasoning": m.SupportsThinking, "input": input, "contextWindow": contextWindow, "maxTokens": maxTokens, "cost": protocol.Object{"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}}
-		if m.SupportsThinking {
-			// Pi's default "off" otherwise becomes effort=none. The pinned native
-			// profile keeps thinking enabled for models that support it.
-			model["thinkingLevelMap"] = protocol.Object{"off": nil, "minimal": "minimal", "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max"}
+		model := protocol.Object{"id": m.ID, "name": name, "reasoning": hasReasoning, "input": input, "contextWindow": contextWindow, "maxTokens": maxTokens, "cost": protocol.Object{"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}}
+		if hasReasoning {
+			// Pi treats an omitted minimal/low/medium/high mapping as supported,
+			// so every unavailable level must be explicitly null. With no known
+			// controls this also suppresses Pi's implicit effort=none request.
+			levels := protocol.Object{"off": nil, "minimal": nil, "low": nil, "medium": nil, "high": nil, "xhigh": nil, "max": nil}
+			for _, effort := range efforts {
+				key := effort
+				if effort == "none" {
+					key = "off"
+				}
+				levels[key] = effort
+			}
+			model["thinkingLevelMap"] = levels
 		}
 		document = protocol.Object{"$schema": "https://pi.dev/schemas/models.schema.json", "providers": protocol.Object{"antigravity": protocol.Object{
 			"name": "Antigravity Protocol", "baseUrl": base, "api": "openai-responses", "apiKey": "$" + opts.APIKeyEnv, "authHeader": true,
@@ -67,9 +83,9 @@ func Generate(opts Options) ([]byte, error) {
 			"models": []any{model},
 		}}}
 	case "opencode":
-		reasoning := protocol.Object{"supported": m.SupportsThinking}
-		if m.SupportsThinking {
-			reasoning["effort"] = []string{"minimal", "low", "medium", "high", "xhigh", "max"}
+		reasoning := protocol.Object{"supported": hasReasoning}
+		if hasReasoning && len(efforts) > 0 {
+			reasoning["effort"] = efforts
 		}
 		document = protocol.Object{"$schema": "https://opencode.ai/config.json", "model": "antigravity/" + m.ID, "providers": protocol.Object{"antigravity": protocol.Object{
 			"name": "Antigravity Protocol", "package": "@opencode/ai/providers/openai", "env": []string{opts.APIKeyEnv},
@@ -77,9 +93,21 @@ func Generate(opts Options) ([]byte, error) {
 			"models":   protocol.Object{m.ID: protocol.Object{"name": name, "modelID": m.ID, "limit": protocol.Object{"context": contextWindow, "output": maxTokens}, "capabilities": protocol.Object{"tools": true, "input": input, "output": []string{"text"}, "temperature": false, "reasoning": reasoning}}},
 		}}}
 	case "opencode-v1":
+		// Legacy OpenCode synthesizes provider variants before applying the
+		// configuration. Disable its generic effort choices, then add only the
+		// native catalog's controls. This is not the v2 capabilities schema.
+		variants := protocol.Object{}
+		for _, effort := range []string{"none", "minimal", "low", "medium", "high", "xhigh", "max"} {
+			variants[effort] = protocol.Object{"disabled": true}
+		}
+		if hasReasoning {
+			for _, effort := range efforts {
+				variants[effort] = protocol.Object{"reasoningEffort": effort, "reasoningSummary": "auto", "include": []string{"reasoning.encrypted_content"}}
+			}
+		}
 		document = protocol.Object{"$schema": "https://opencode.ai/config.json", "model": "antigravity/" + m.ID, "provider": protocol.Object{"antigravity": protocol.Object{
 			"name": "Antigravity Protocol", "npm": "@ai-sdk/openai", "env": []string{opts.APIKeyEnv}, "options": protocol.Object{"baseURL": base, "apiKey": "{env:" + opts.APIKeyEnv + "}"},
-			"models": protocol.Object{m.ID: protocol.Object{"name": name, "reasoning": m.SupportsThinking, "tool_call": true, "temperature": false, "attachment": len(input) > 1, "limit": protocol.Object{"context": contextWindow, "output": maxTokens}, "modalities": protocol.Object{"input": input, "output": []string{"text"}}}},
+			"models": protocol.Object{m.ID: protocol.Object{"name": name, "reasoning": hasReasoning, "tool_call": true, "temperature": false, "attachment": len(input) > 1, "limit": protocol.Object{"context": contextWindow, "output": maxTokens}, "modalities": protocol.Object{"input": input, "output": []string{"text"}}, "variants": variants}},
 		}}}
 	default:
 		return nil, errors.New("client must be pi, opencode, or opencode-v1")

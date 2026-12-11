@@ -192,7 +192,7 @@ func nativeInner(req *protocol.GenerateRequest) protocol.Object {
 		}
 		config["maxOutputTokens"] = maxTokens
 	}
-	inner := protocol.Object{"contents": req.Contents, "generationConfig": config, "labels": nativeLabels(req), "sessionId": HashSessionID(req.ConversationID)}
+	inner := protocol.Object{"contents": nativeContents(req), "generationConfig": config, "labels": nativeLabels(req), "sessionId": HashSessionID(req.ConversationID)}
 	if req.SystemInstruction != nil {
 		system := protocol.Clone(req.SystemInstruction)
 		system["role"] = "user"
@@ -205,6 +205,45 @@ func nativeInner(req *protocol.GenerateRequest) protocol.Object {
 		inner["toolConfig"] = req.ToolConfig
 	}
 	return inner
+}
+
+// nativeContents applies the pinned formatter's missing-signature default only
+// after the harness has restored real message/call signatures. This is a fixed
+// native protocol placeholder, not a signature generated from a user summary.
+// One signed call prevents adding it to any other call in the same message.
+func nativeContents(req *protocol.GenerateRequest) []protocol.Object {
+	gemini := req.Model.IsGemini
+	if req.Model.Raw != nil {
+		gemini = nativeGeminiTarget(req.Model.ID, req.Model.Raw)
+	}
+	if !gemini || !req.Model.SupportsThinking {
+		return req.Contents
+	}
+	contents := protocol.Clone(req.Contents)
+	for _, content := range contents {
+		if str(content["role"]) != "model" {
+			continue
+		}
+		var firstCall protocol.Object
+		hasCallSignature := false
+		for _, value := range array(content["parts"]) {
+			part := object(value)
+			if object(part["functionCall"]) == nil {
+				continue
+			}
+			if firstCall == nil {
+				firstCall = part
+			}
+			if str(part["thoughtSignature"]) != "" {
+				hasCallSignature = true
+			}
+		}
+		if firstCall != nil && !hasCallSignature {
+			// Base64 of the 32-byte constant in CLI 1.5.28 buildRequest.
+			firstCall["thoughtSignature"] = "c2tpcF90aG91Z2h0X3NpZ25hdHVyZV92YWxpZGF0b3I="
+		}
+	}
+	return contents
 }
 
 func (c *Client) buildRequest(req *protocol.GenerateRequest, continuation string) ([]byte, error) {

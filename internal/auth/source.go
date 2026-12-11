@@ -57,7 +57,8 @@ func (s *Source) UpdateIdentity(ctx context.Context, identity protocol.Identity)
 			return ErrAccountNotFound
 		}
 		// Authentication route changes require a new login/scoped token. Control
-		// plane callers may only update the project, region and entitlement.
+		// plane callers may update the body project, region and load tier, but
+		// cannot replace the quota or entitlement imported from native storage.
 		a.Identity.ProjectID = identity.ProjectID
 		a.Identity.Region = identity.Region
 		a.Identity.UserTier = identity.UserTier
@@ -97,6 +98,7 @@ func applyToken(a *storedAccount, token Token, now time.Time) {
 		a.Identity.QuotaProject = ""
 		a.Identity.Region = ""
 		a.Identity.UserTier = ""
+		a.Identity.EntitlementUserTier = ""
 	}
 }
 
@@ -126,7 +128,11 @@ func (s *Source) Token(ctx context.Context) (string, error) {
 	if !s.isInvalidated(a.Token.AccessToken) && validToken(a.Token, s.manager.opts.Now(), 300*time.Second) {
 		return a.Token.AccessToken, nil
 	}
-	next, err := s.manager.refresh(ctx, a.Token, a.Identity.Unified, activeScopes(a))
+	// Native base sources apply their refresh timeout even when the caller has
+	// a longer deadline. Explicit TokenForScopes has a separate deadline policy.
+	refreshCtx, cancelRefresh := context.WithTimeout(ctx, s.manager.opts.RefreshTimeout)
+	next, err := s.manager.refresh(refreshCtx, a.Token, a.Identity.Unified, activeScopes(a))
+	cancelRefresh()
 	if err != nil {
 		return "", err
 	}
@@ -161,7 +167,8 @@ func (s *Source) Token(ctx context.Context) (string, error) {
 }
 
 // ScopedToken corresponds to UnifiedTokenSource.TokenForScopes: explicit named
-// scope calls refresh every time. It does not silently replace the base scope.
+// scope calls refresh every time without updating the base token or its refresh
+// token. The native savingTokenSource forwards this call without persisting it.
 func (s *Source) ScopedToken(ctx context.Context, scopes []string) (string, error) {
 	a, err := s.manager.account(ctx, s.id)
 	if err != nil {
@@ -191,7 +198,7 @@ func (s *Source) ScopedToken(ctx context.Context, scopes []string) (string, erro
 	if err != nil {
 		return "", err
 	}
-	err = s.manager.transaction(ctx, true, func(store *diskStore) error {
+	err = s.manager.transaction(ctx, false, func(store *diskStore) error {
 		current, ok := store.Accounts[s.id]
 		if !ok {
 			return ErrAccountNotFound
@@ -199,13 +206,6 @@ func (s *Source) ScopedToken(ctx context.Context, scopes []string) (string, erro
 		if current.Token.RefreshToken != a.Token.RefreshToken {
 			return errors.New("account changed during scoped refresh; retry the request")
 		}
-		current.Token.RefreshToken = next.RefreshToken
-		if next.IDToken != "" {
-			current.Token.IDToken = next.IDToken
-		}
-		current.Token.RefreshTokenExpiresIn = next.RefreshTokenExpiresIn
-		current.UpdatedAt = s.manager.opts.Now()
-		store.Accounts[s.id] = current
 		return nil
 	})
 	if err != nil {

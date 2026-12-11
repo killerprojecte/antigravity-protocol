@@ -1,0 +1,1108 @@
+{
+  "format": 1,
+  "binary_version": "1.5.28",
+  "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+  "method": "Unmodified original binary; isolated user/network namespace and filesystem; local TLS mock responses; synthetic credentials. These are CLI argument/model resolver observations, not production reasoning quality tests.",
+  "cases": [
+    {
+      "name": "bare-default",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": null,
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 0,
+      "stderr": "",
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-4-hydrogen-high",
+          "model_enum": "MODEL_PLACEHOLDER_M525",
+          "generationConfig": {
+            "maxOutputTokens": 262144,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          }
+        }
+      ],
+      "source_trace_sha256": "01e3bf3b6d7ecb77440e1a89dabe89c7d518aca98a04ee340d61b48b7dff2732",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bare-low",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": "low",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 0,
+      "stderr": "",
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-4-hydrogen-low",
+          "model_enum": "MODEL_PLACEHOLDER_M527",
+          "generationConfig": {
+            "maxOutputTokens": 262144,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "LOW"
+            }
+          }
+        }
+      ],
+      "source_trace_sha256": "1443cc5ff358b15b9c98ee70e1aee8f9d8496f6f71f0840f1f3239f7ae7e1ecd",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bare-xhigh-repeat",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": "xhigh",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 0,
+      "stderr": "",
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-4-hydrogen-xhigh",
+          "model_enum": "MODEL_PLACEHOLDER_M528",
+          "generationConfig": {
+            "maxOutputTokens": 262144,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": 100
+            }
+          }
+        }
+      ],
+      "source_trace_sha256": "53271d9010de1dbfd0646dacb68036d608839feb5e0217ed6f9c36f5d90d6ddc",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "low-effort-low",
+      "cli_model": "gemini-4-hydrogen-low",
+      "cli_effort": "low",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 0,
+      "stderr": "",
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-4-hydrogen-low",
+          "model_enum": "MODEL_PLACEHOLDER_M527",
+          "generationConfig": {
+            "maxOutputTokens": 262144,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "LOW"
+            }
+          }
+        }
+      ],
+      "source_trace_sha256": "96f64a3a414424f900b8fce482b3b9fb9eca2f8bab23f01868f1fd0638f036cd",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "xhigh-effort-xhigh-repeat",
+      "cli_model": "gemini-4-hydrogen-xhigh",
+      "cli_effort": "xhigh",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 0,
+      "stderr": "",
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-4-hydrogen-xhigh",
+          "model_enum": "MODEL_PLACEHOLDER_M528",
+          "generationConfig": {
+            "maxOutputTokens": 262144,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": 100
+            }
+          }
+        }
+      ],
+      "source_trace_sha256": "92b76cea7803f8ea0b9b292fa69094293ba0a76aa0c1a93e6808593a38f1ce47",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tiered-bare-xhigh",
+      "cli_model": "gemini-4-hydrogen-tiered",
+      "cli_effort": "xhigh",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-tiered-high",
+        "gemini-4-hydrogen-tiered-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-tiered-high",
+      "exit_code": 0,
+      "stderr": "",
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-4-hydrogen-tiered-xhigh",
+          "model_enum": "MODEL_PLACEHOLDER_M531",
+          "generationConfig": {
+            "maxOutputTokens": 262144,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": 100
+            }
+          }
+        }
+      ],
+      "source_trace_sha256": "c6c41ee5fde626e0e881ea7fd94c72c01dab8234a5bda776339e3c9e8e7fbb89",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-tiered-high",
+                "gemini-4-hydrogen-tiered-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "high-effort-low",
+      "cli_model": "gemini-4-hydrogen-high",
+      "cli_effort": "low",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 1,
+      "stderr": "error: invalid model selection (--model \"gemini-4-hydrogen-high\" --effort \"low\"): --model gemini-4-hydrogen-high conflicts with --effort=low",
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "bc2ea1b7e50a20f14af6b1865898f1fdb129eab4726b21f8a65b02a82cb0dfde",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "high-effort-xhigh",
+      "cli_model": "gemini-4-hydrogen-high",
+      "cli_effort": "xhigh",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 1,
+      "stderr": "error: invalid model selection (--model \"gemini-4-hydrogen-high\" --effort \"xhigh\"): --model gemini-4-hydrogen-high conflicts with --effort=xhigh",
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "a7f9e3e2f95c91c2c32a6fcaf57976d5abf6260ac06e0d3d2fda99727669120a",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "high-effort-none",
+      "cli_model": "gemini-4-hydrogen-high",
+      "cli_effort": "none",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 1,
+      "stderr": "error: invalid model selection (--model \"gemini-4-hydrogen-high\" --effort \"none\"): --model gemini-4-hydrogen-high conflicts with --effort=none",
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "6897a0526377dfcf200eb5447738b25723786b1a30b0a99f6fa599b5d24ae18c",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "high-effort-max",
+      "cli_model": "gemini-4-hydrogen-high",
+      "cli_effort": "max",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 1,
+      "stderr": "error: invalid model selection (--model \"gemini-4-hydrogen-high\" --effort \"max\"): --model gemini-4-hydrogen-high conflicts with --effort=max",
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "7210c3828f4d6106e16611e5328f621b2bade8bea75d2fa397c7e0fce01f159e",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bare-none",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": "none",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 1,
+      "stderr": "error: invalid model selection (--model \"gemini-4-hydrogen\" --effort \"none\"): gemini-4-hydrogen has no \"none\" effort (available: low, medium, high, xhigh)",
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "dcbb2ddef7b5e375e43a0ed43374d097f6e56aa0c926cd15a729144ef9cd033f",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bare-max",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": "max",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 1,
+      "stderr": "error: invalid model selection (--model \"gemini-4-hydrogen\" --effort \"max\"): gemini-4-hydrogen has no \"max\" effort (available: low, medium, high, xhigh)",
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "71b33b9e2ee83d30fd7a19a8afeb5868d9d5d70934eda48dde7aa75fd4cf3c4b",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tiered-bare-low",
+      "cli_model": "gemini-4-hydrogen-tiered",
+      "cli_effort": "low",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-tiered-high",
+        "gemini-4-hydrogen-tiered-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-tiered-high",
+      "exit_code": 1,
+      "stderr": "error: invalid model selection (--model \"gemini-4-hydrogen-tiered\" --effort \"low\"): gemini-4-hydrogen-tiered has no \"low\" effort (available: high, xhigh)",
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "da902e2360d1c4f0ebe38faeee00ea655219e0b3807e84446ed1246f1a196657",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-tiered-high",
+                "gemini-4-hydrogen-tiered-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tiered-bare-medium",
+      "cli_model": "gemini-4-hydrogen-tiered",
+      "cli_effort": "medium",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-tiered-high",
+        "gemini-4-hydrogen-tiered-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-tiered-high",
+      "exit_code": 1,
+      "stderr": "error: invalid model selection (--model \"gemini-4-hydrogen-tiered\" --effort \"medium\"): gemini-4-hydrogen-tiered has no \"medium\" effort (available: high, xhigh)",
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "22246085ac0459310c3f16f7b2c2bb1b978b87daf1a963b62384d3052e66b463",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-tiered-high",
+                "gemini-4-hydrogen-tiered-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "missing-medium",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": "medium",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 1,
+      "stderr": "error: invalid model selection (--model \"gemini-4-hydrogen\" --effort \"medium\"): gemini-4-hydrogen has no \"medium\" effort (available: low, high)",
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "4dcf59ee29a6eab4f770e3e9664ead2305783360cf1764a6c2a62685c0602ef6",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "missing-xhigh",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": "xhigh",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 1,
+      "stderr": "error: invalid model selection (--model \"gemini-4-hydrogen\" --effort \"xhigh\"): gemini-4-hydrogen has no \"xhigh\" effort (available: low, high)",
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "61e9317cefe14561d661f496e456c67968843ddc19ae8dfcbd7aaa5580d2159d",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bare-minimal",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": "minimal",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 1,
+      "stderr": "error: invalid model selection (--model \"gemini-4-hydrogen\" --effort \"minimal\"): invalid --effort \"minimal\" (valid: none, low, medium, high, xhigh, max)",
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "55ed554684872e9aad268324b78d2d237774e472e0f6d3d5dd15e3c5ade363a9",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bare-extra-high",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": "extra_high",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 1,
+      "stderr": "error: invalid model selection (--model \"gemini-4-hydrogen\" --effort \"extra_high\"): invalid --effort \"extra_high\" (valid: none, low, medium, high, xhigh, max)",
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "c55502e5e80450f2b83e3f629af9263fb424e8e46593c64b4bbbf80df8f0380a",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bare-auto",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": "auto",
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-high",
+      "exit_code": 1,
+      "stderr": "error: invalid model selection (--model \"gemini-4-hydrogen\" --effort \"auto\"): invalid --effort \"auto\" (valid: none, low, medium, high, xhigh, max)",
+      "inference_request_count": 0,
+      "requests": [],
+      "source_trace_sha256": "5c058976ea0d53f713ee16d8133e569427d7c68a004d66069b048a9723deb07a",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bare-default-low",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": null,
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-low",
+      "exit_code": 0,
+      "stderr": "",
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-4-hydrogen-low",
+          "model_enum": "MODEL_PLACEHOLDER_M527",
+          "generationConfig": {
+            "maxOutputTokens": 262144,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "LOW"
+            }
+          }
+        }
+      ],
+      "source_trace_sha256": "bc2a838c4b5ae4b3175c5a3cdf55e900e919235792c8ba2c9ccf93644282f9ef",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bare-default-xhigh",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": null,
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-xhigh",
+      "exit_code": 0,
+      "stderr": "",
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-4-hydrogen-xhigh",
+          "model_enum": "MODEL_PLACEHOLDER_M528",
+          "generationConfig": {
+            "maxOutputTokens": 262144,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": 100
+            }
+          }
+        }
+      ],
+      "source_trace_sha256": "bc754382657bc42a9148fe00690ea3b8f79e49c7d12236d478e56531bd0c7740",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bare-default-missing",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": null,
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": null,
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-4-hydrogen-high",
+          "model_enum": "MODEL_PLACEHOLDER_M525",
+          "generationConfig": {
+            "maxOutputTokens": 262144,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          }
+        }
+      ],
+      "source_trace_sha256": "1772a91400d901f3b40146c7df4cd421b4c3bfa2196061a5283ac1829dc0a0b7"
+    },
+    {
+      "name": "bare-default-sonar",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": null,
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-sonar",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-sonar",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh",
+                "gemini-4-hydrogen-sonar"
+              ]
+            }
+          ]
+        }
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-4-hydrogen-medium",
+          "model_enum": "MODEL_PLACEHOLDER_M526",
+          "generationConfig": {
+            "maxOutputTokens": 262144,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "MEDIUM"
+            }
+          }
+        }
+      ],
+      "source_trace_sha256": "9f0280ce895f9cb02724ab64576b9cb7a0a9afeba10c399cefbba6ddac3f2449"
+    },
+    {
+      "name": "bare-default-missing-repeat",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": null,
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": null,
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh"
+              ]
+            }
+          ]
+        }
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-4-hydrogen-high",
+          "model_enum": "MODEL_PLACEHOLDER_M525",
+          "generationConfig": {
+            "maxOutputTokens": 262144,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          }
+        }
+      ],
+      "source_trace_sha256": "82e80030eebc915b37509a192b8a5fbc741437f18f14ff2147aafc28b8086e37"
+    },
+    {
+      "name": "bare-default-sonar-repeat1",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": null,
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-sonar",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-sonar",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh",
+                "gemini-4-hydrogen-sonar"
+              ]
+            }
+          ]
+        }
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-4-hydrogen-medium",
+          "model_enum": "MODEL_PLACEHOLDER_M526",
+          "generationConfig": {
+            "maxOutputTokens": 262144,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "MEDIUM"
+            }
+          }
+        }
+      ],
+      "source_trace_sha256": "87b802d149d3c3cc48a8fc91fcb97bcc396c61f5df34a8dc6426e1d0dbcc32d6"
+    },
+    {
+      "name": "bare-default-sonar-repeat2",
+      "cli_model": "gemini-4-hydrogen",
+      "cli_effort": null,
+      "catalog_model_ids": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-sonar",
+        "gemini-4-hydrogen-xhigh"
+      ],
+      "catalog_default_agent_model_id": "gemini-4-hydrogen-sonar",
+      "catalog_agent_model_sorts": [
+        {
+          "displayName": "Fixture",
+          "groups": [
+            {
+              "displayName": "Fixture",
+              "modelIds": [
+                "gemini-4-hydrogen-high",
+                "gemini-4-hydrogen-low",
+                "gemini-4-hydrogen-medium",
+                "gemini-4-hydrogen-xhigh",
+                "gemini-4-hydrogen-sonar"
+              ]
+            }
+          ]
+        }
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "inference_request_count": 1,
+      "requests": [
+        {
+          "model": "gemini-4-hydrogen-medium",
+          "model_enum": "MODEL_PLACEHOLDER_M526",
+          "generationConfig": {
+            "maxOutputTokens": 262144,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "MEDIUM"
+            }
+          }
+        }
+      ],
+      "source_trace_sha256": "6efbddaa81d1409adeba0615f52b1cb6edf602ffe95923679ae1b808b52421ac"
+    }
+  ],
+  "inconclusive_initial_runs": [
+    {
+      "name": "bare-xhigh",
+      "exit_code": 0,
+      "stderr": "warning: run ended with no output and no recorded error",
+      "inference_request_count": 0,
+      "note": "Initial original process ended without dispatch; separately repeated identical requested selection to obtain observed inference. This initial run is not treated as a successful parity case."
+    },
+    {
+      "name": "xhigh-effort-xhigh",
+      "exit_code": 0,
+      "stderr": "warning: run ended with no output and no recorded error",
+      "inference_request_count": 0,
+      "note": "Initial original process ended without dispatch; separately repeated identical requested selection to obtain observed inference. This initial run is not treated as a successful parity case."
+    }
+  ],
+  "static_evidence": {
+    "default_effort": "backend.DefaultEffortForBase @0xc7b8120: baseEffortForLabel(defaultLabel) if matching requested base, else EffortsForBase; chooses medium if present, otherwise first supported effort, empty if none.",
+    "effort_order": "backend.EffortsForBase @0xc7b6c20 iterates global string slice at 0x10a829d0 (data array 0x10afdf00), confirmed order none,low,medium,high,xhigh,max.",
+    "scope": "The missing-defaultAgentModelId fixture yields High before the family resolver, while unrelated Sonar default yields Medium. The fallback source selection of a default label before DefaultEffortForBase is not fully reconstructed; fixture agentModelSorts puts High first."
+  },
+  "catalog_model_metadata": {
+    "gemini-4-hydrogen-high": {
+      "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+      "displayName": "Gemini 4 Hydrogen (High)",
+      "maxOutputTokens": 262144,
+      "maxTokens": 1048576,
+      "model": "MODEL_PLACEHOLDER_M525",
+      "modelProvider": "MODEL_PROVIDER_GOOGLE",
+      "supportsImages": true,
+      "supportsThinking": true,
+      "thinkingLevel": 3
+    },
+    "gemini-4-hydrogen-low": {
+      "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+      "displayName": "Gemini 4 Hydrogen (Low)",
+      "maxOutputTokens": 262144,
+      "maxTokens": 1048576,
+      "model": "MODEL_PLACEHOLDER_M527",
+      "modelProvider": "MODEL_PROVIDER_GOOGLE",
+      "supportsImages": true,
+      "supportsThinking": true,
+      "thinkingLevel": 1
+    },
+    "gemini-4-hydrogen-medium": {
+      "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+      "displayName": "Gemini 4 Hydrogen (Medium)",
+      "maxOutputTokens": 262144,
+      "maxTokens": 1048576,
+      "model": "MODEL_PLACEHOLDER_M526",
+      "modelProvider": "MODEL_PROVIDER_GOOGLE",
+      "supportsImages": true,
+      "supportsThinking": true,
+      "thinkingLevel": 2
+    },
+    "gemini-4-hydrogen-sonar": {
+      "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+      "maxOutputTokens": 65536,
+      "maxTokens": 1048576,
+      "model": "MODEL_PLACEHOLDER_M578",
+      "modelProvider": "MODEL_PROVIDER_GOOGLE",
+      "supportsImages": true,
+      "supportsThinking": true,
+      "thinkingLevel": 1,
+      "displayName": "Fixture Sonar"
+    },
+    "gemini-4-hydrogen-tiered-high": {
+      "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+      "displayName": "Gemini 4 Hydrogen (High)",
+      "maxOutputTokens": 262144,
+      "maxTokens": 1048576,
+      "model": "MODEL_PLACEHOLDER_M530",
+      "modelProvider": "MODEL_PROVIDER_GOOGLE",
+      "supportsImages": true,
+      "supportsThinking": true,
+      "thinkingLevel": 3
+    },
+    "gemini-4-hydrogen-tiered-xhigh": {
+      "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+      "displayName": "Gemini 4 Hydrogen (XHigh)",
+      "maxOutputTokens": 262144,
+      "maxTokens": 1048576,
+      "model": "MODEL_PLACEHOLDER_M531",
+      "modelProvider": "MODEL_PROVIDER_GOOGLE",
+      "supportsImages": true,
+      "supportsThinking": true,
+      "thinkingLevel": 100
+    },
+    "gemini-4-hydrogen-xhigh": {
+      "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+      "displayName": "Gemini 4 Hydrogen (XHigh)",
+      "maxOutputTokens": 262144,
+      "maxTokens": 1048576,
+      "model": "MODEL_PLACEHOLDER_M528",
+      "modelProvider": "MODEL_PROVIDER_GOOGLE",
+      "supportsImages": true,
+      "supportsThinking": true,
+      "thinkingLevel": 100
+    }
+  }
+}

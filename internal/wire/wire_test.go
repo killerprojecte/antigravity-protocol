@@ -202,7 +202,7 @@ func TestAICodeConversion(t *testing.T) {
 func TestSSECRLFMultilineAndDoneError(t *testing.T) {
 	text := "event: message\r\ndata: {\r\ndata: \"response\":{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"ok\"}]}}]}}\r\n\r\n: ping\r\n\r\n"
 	var chunks []protocol.Chunk
-	err := scanSSE(strings.NewReader(text), func(raw []byte) error {
+	err := scanSSE(strings.NewReader(text), "ccpa", func(raw []byte) error {
 		c, p, err := parseChunk(raw, "ccpa")
 		if p {
 			chunks = append(chunks, c)
@@ -242,7 +242,7 @@ func TestControlPlaneDoubleLoadModelsAndNoQuotaInference(t *testing.T) {
 			if len(loads)%2 == 1 {
 				fmt.Fprint(w, `{"cloudaicompanionProject":"new-project","currentTier":{"id":"free-tier"}}`)
 			} else {
-				fmt.Fprint(w, `{"cloudaicompanionProject":"new-project","paidTier":{"id":"paid-tier"}}`)
+				fmt.Fprint(w, `{"cloudaicompanionProject":"new-project","currentTier":{"id":"free-tier"},"paidTier":{"id":"paid-tier"}}`)
 			}
 		case "/v1internal:fetchAvailableModels":
 			catalogs++
@@ -250,7 +250,7 @@ func TestControlPlaneDoubleLoadModelsAndNoQuotaInference(t *testing.T) {
 			if len(body) != 1 || body["project"] != "new-project" {
 				t.Errorf("native fetchAvailableModels body must contain only project: %#v", body)
 			}
-			fmt.Fprint(w, `{"models":{"gemini-test":{"displayName":"Test","supportsThinking":true,"thinkingLevel":3,"maxOutputTokens":8192,"model":"MODEL_GOOGLE_GEMINI_2_5_PRO"}},"deprecatedModelIds":{"old":{"newModelId":"gemini-test"}}}`)
+			fmt.Fprint(w, `{"models":{"gemini-test":{"displayName":"Test","supportsThinking":true,"thinkingLevel":3,"maxOutputTokens":8192,"model":"MODEL_GOOGLE_GEMINI_2_5_PRO"}},"agentModelSorts":[{"groups":[{"modelIds":["gemini-test"]}]}],"deprecatedModelIds":{"old":{"newModelId":"gemini-test"}}}`)
 		default:
 			t.Error(r.URL.Path)
 			w.WriteHeader(404)
@@ -258,8 +258,8 @@ func TestControlPlaneDoubleLoadModelsAndNoQuotaInference(t *testing.T) {
 	}))
 	defer s.Close()
 	auth := credentials()
-	// Even when a prior process persisted a project, native initialization
-	// starts loadCodeAssist with IDE metadata only.
+	// A project persisted by discovery is not an imported native token project.
+	// Only QuotaProject records that provenance for the initial request.
 	auth.id.ProjectID = "stale-saved-project"
 	c := NewClient(auth, Options{BaseURL: s.URL})
 	models, err := c.Models(context.Background())
@@ -281,11 +281,17 @@ func TestControlPlaneDoubleLoadModelsAndNoQuotaInference(t *testing.T) {
 	if restarted.quotaProject != "" {
 		t.Fatal("discovered project became quota header")
 	}
+	if _, err = restarted.Models(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(loads) != 4 || loads[2]["cloudaicompanionProject"] != nil || quotas[2] != "" {
+		t.Fatalf("discovered project became a native identity on restart: loads=%v quotas=%v", loads, quotas)
+	}
 	c.RefreshModels()
 	if _, err = c.Models(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if len(loads) != 4 || catalogs != 2 {
+	if len(loads) != 6 || catalogs != 3 {
 		t.Fatalf("explicit refresh retained stale entitlement: loads=%d catalogs=%d", len(loads), catalogs)
 	}
 }
@@ -338,7 +344,7 @@ func TestStreamUsageSnapshotsAndAICodeLicenses(t *testing.T) {
 				}
 				if strings.Contains(r.URL.Path, "loadCodeAssist") {
 					loads++
-					fmt.Fprint(w, `{"cloudaicompanionProject":"fixture-project","paidTier":{"id":"standard-tier"}}`)
+					fmt.Fprint(w, `{"cloudaicompanionProject":"fixture-project","currentTier":{"id":"standard-tier"},"paidTier":{"id":"standard-tier"}}`)
 					return
 				}
 				w.Header().Set("Content-Type", "text/event-stream")
@@ -441,7 +447,7 @@ func TestModelCatalogEntitlementUsesIndependentProviderSource(t *testing.T) {
 		raw, _ := io.ReadAll(r.Body)
 		switch r.URL.Path {
 		case "/v1internal:loadCodeAssist":
-			fmt.Fprint(w, `{"cloudaicompanionProject":"new-project","paidTier":{"id":"load-paid-tier"}}`)
+			fmt.Fprint(w, `{"cloudaicompanionProject":"new-project","currentTier":{"id":"standard-tier"},"paidTier":{"id":"load-paid-tier"}}`)
 		case "/v1internal:fetchAvailableModels":
 			body := decode(t, raw)
 			entitlement := object(body["entitlement"])
@@ -449,7 +455,7 @@ func TestModelCatalogEntitlementUsesIndependentProviderSource(t *testing.T) {
 				entitlement["userTier"] != "explicit-provider-tier" || body["location"] != "us-central1" {
 				t.Fatalf("catalog entitlement did not use the independent provider source: %#v", body)
 			}
-			fmt.Fprint(w, `{"models":{"gemini-test":{"displayName":"Test","supportsThinking":true}}}`)
+			fmt.Fprint(w, `{"models":{"gemini-test":{"displayName":"Test","supportsThinking":true}},"agentModelSorts":[{"groups":[{"modelIds":["gemini-test"]}]}]}`)
 		default:
 			t.Errorf("unexpected control action %s", r.URL.Path)
 			w.WriteHeader(http.StatusNotFound)

@@ -36,6 +36,9 @@ OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关�
 请求的原始 HTTP/TLS 传输回放。完整覆盖矩阵、具体差异和未验证项见
 [PARITY.md](PARITY.md)；固定编译器及传输数据见
 [TRANSPORT_PARITY.md](TRANSPORT_PARITY.md)。
+本轮按全链路重新核验后纠正的模型、控制面、认证及流处理结论，以
+[CLI 1.5.28 审计总表](AUDIT_1.5.28.md)和其中各分项证据为准。旧场景的通过只覆盖
+该场景，不能推广成所有模型、身份状态或服务端行为的证明。
 
 ## OAuth
 
@@ -88,6 +91,10 @@ Content-Type: application/x-www-form-urlencoded
 `client_id`、`client_secret`、`grant_type=refresh_token`、`refresh_token`；
 不会加入 `scope`、`redirect_uri` 或 `code_verifier`。
 
+授权码交换得到的 OIDC id_token 已含 email 时，原版可直接取该身份信息，不再 GET
+userinfo；缺失时才走用户信息端点。这是已认证 token 交换结果的身份读取顺序，
+不是把客户端自行提交的任意 JWT 当作授权凭据。
+
 ### Unified
 
 初次登录只请求 `flexible-api`，使用 hosted 回调。代码交换后先请求 business
@@ -99,11 +106,22 @@ Consumer track 的 scoped refresh 使用基础五项加 `aicode`，不重新加�
 基础 token 提前 300 秒刷新。刷新响应缺少 refresh token 时保留旧值，返回新值时原子更新。
 跨线程和跨进程刷新锁防止同一账号并发重复刷新或覆盖轮换后的 token。
 
+额外 named-scope 的 `TokenForScopes` 与基础 Token 刷新分开：原版直接返回所需
+scope 的 access token，不把该次 refresh_token/IDToken/expiry 覆盖基础凭据。
+本项目按该分支对齐。基础 consumer 和 unified-consumer 刷新会清空持久化
+project/tier 来源；unified-gcp 保留。已有 provider 使用初始化快照，新实例重新
+读取凭据，不能混为一谈。OAuth client 不设置全局 30 秒 timeout；基础 Token 的
+外层刷新包装仍施加 30 秒上限，额外 named-scope 刷新则保留已有 deadline、只在
+缺省时补 30 秒。这两个调用层不能由一个 HTTPClient.Timeout 取代。
+
 ### 401
 
 上游返回 401 时，transport 对旧 token 做条件失效，获得一个不同的新 token 后，
 使用相同请求体重放一次。刷新失败、token 不变或上下文已取消时，不无限循环。
 OAuth 401 重放与推理层错误重试是两个独立层次。
+gzip 415 的外层未压缩重放会重新进入 OAuth 层，因此可以出现
+`401 → refresh → 415 → identity body → 401 → refresh → 200`；不能用一个全局
+“已刷新”标记提前阻断第二个 compression leg。
 
 ## 原生 HTTP
 
@@ -125,7 +143,7 @@ antigravity/cli/1.5.28 (aidev_client; os_type=linux; arch=amd64; cl=1040625269; 
 | `User-Agent` | 原生应用 profile |
 | `Content-Type: application/json` | 原生 POST |
 | `Accept-Encoding: gzip` | Go HTTP transport 的正常行为 |
-| `X-Aicode-Account-Track` | Unified track |
+| `X-Aicode-Account-Track` | Unified consumer 为 consumer，GCP 为 business；不能原样发内部 gcp 字符串 |
 | `X-Goog-User-Project` | 显式 `quota_project`，或导入原版 token 时其 `project_id` 的 provider 初始化快照 |
 | `X-Goog-Request-Reason` | 显式 `request_reason` |
 | `Content-Encoding: gzip` | 达到阈值、收益和 host/path 条件的原生推理请求 |
@@ -153,25 +171,42 @@ session resumption、时序和 Google 服务端检测逻辑。
 
 CCPA 使用 `/v1internal:<action>`。首次 `loadCodeAssist` 的 metadata 仅含
 `ideType: ANTIGRAVITY`，已有 project 才放入 `cloudaicompanionProject`。
-返回 project 但没有 paidTier 时，执行已观测到的第二次 load。
-没有 project 时，根据显式/默认 allowed tier 执行 `onboardUser`，并轮询 typed
-long-running operation。模型目录由 `fetchAvailableModels` 获取。请求体总是包含
-`project`，但 `entitlement.userTier` 与 `location` 是条件字段：只有原版
+只有 provider 初始没有 project、load 返回 project 且没有 paidTier 时，执行
+已观测到的第二次 load。已有 provider project 优先，不被另一返回项目替换。
+模型目录由 `fetchAvailableModels` 获取，project 为空时请求体省略该字段。
+`entitlement.userTier` 与 `location` 也有来源条件：只有原版
 `CLIAuthProvider.GetEntitlement()` 返回非空 userTier 时才加入 entitlement，并读取
 `GetGCPLocation()` 作为可选 location。它们不是从 `loadCodeAssist.paidTier/currentTier`
-直接复制；没有独立 entitlement 时，原版实际请求只有 `project`。目录请求不填
+直接复制；没有独立 entitlement 时不会补造 tier。目录请求不填
 `requestId`。
+
+首次目录请求后，缺少 `currentTier` 对象会触发 free-tier onboarding；存在该对象
+但 project 为空时不会仅因此 onboard。操作未完成时约一秒轮询 typed long-running
+operation；HTTP 或 operation error 阻断推理。成功后重新 load，当前 body project
+来自重新查询或原有 provider，不能直接用 onboarding operation 的 project 替换，
+也不能把新发现项目升级成 token 文件来源。显式 `onboard_tier` 是网关扩展。
+`projectValidationError` 字段本身不被改造成额外的本地 403 门槛，上游实际拒绝仍
+按原响应返回。具体 fresh/cached/restart/onboard 分支见
+[模型与控制面审计](AUDIT_MODELS_CONTROL.md)。
 
 AICode 的原版实测路径通过 `v1alpha:fetchLicenses` 获得 userTier，并转换为内部
 cached entitlement。它不会先额外调用 CCPA `loadCodeAssist`。
 显式刷新模型目录也重新执行 eligibility/load，避免账户计划更新后一直使用旧 tier。
 
-模型名、模型枚举、thinking 能力和预算、输出上限、deprecated alias 来自真实目录。
+模型名、模型枚举、thinking 能力和预算、输出上限来自真实目录；在线可选性由
+agentModelSorts 与 disabled 控制。deprecated alias 的接受是明确的网关扩展，
+不能当成原版 CLI 一定接受的模型名。
 
 Hydrogen 变体按 effort 聚合：对外公开 `gemini-4-hydrogen` 与
 `gemini-4-hydrogen-tiered`，内部保留各档位对应的原生模型 ID 和 model enum。
 Responses 的 `reasoning.effort` 在请求转换前选定具体目录变体；XHigh 的目录
-sentinel `100` 在请求中规范化为 wire enum `7`。
+等级 `100` 在 CCPA 请求中原样保留，并触发整条请求的数字枚举序列化，不能改成 `7`。
+缺失档位或显式变体与 effort 冲突时返回错误，不静默降档。聚合也遵循通用后缀和
+原版静态兼容名称。省略 effort 时尊重该模型族的有效默认；没有 defaultAgentModelId
+时还需看 agentModelSorts，而非固定 high。跨族默认按原版 DefaultEffortForBase
+选 medium 或首个可用档位。平面目录模型 supportsThinking=true 不代表可显式调档。
+原版二进制隔离捕获、AICode 差异及 Sub2API 实现对照见
+[thinking compatibility](THINKING_COMPATIBILITY.md)。
 显式模型覆盖用于修正元数据，不能替代服务端账号授权。
 目录 `maxOutputTokens` 为 0 时，普通原生 builder 的发送默认值为 16384；非零值
 原样保留，调用方显式指定的输出上限优先。目录本身仍保留 0，不把发送默认值误报为
@@ -281,7 +316,9 @@ AICode 使用默认字符串枚举，丢弃不支持的 thinking level，按原�
 ## 流、工具与签名
 
 CCPA SSE data 是 `{response:{candidates,usageMetadata,...},...}`，AICode 是平铺响应。
-解析支持 CRLF、多行 data、未知 protobuf 字段和 normal EOF；原版 `[DONE]` 不是合法
+解析支持 CRLF、未知 protobuf 字段和 normal EOF；CCPA 拼接同一 block 的多行 data，
+AICode 仅取最后一行，两者不能共用一种 SSE 假设。普通裸 JSON 不作 data event。
+原版 `[DONE]` 不是合法
 protobuf JSON，因此不会把它当作上游成功结束标记。
 
 工具历史保留以下原生形态：
@@ -290,7 +327,9 @@ protobuf JSON，因此不会把它当作上游成功结束标记。
 2. `model` 的 thought/text/functionCall parts。
 3. `model` role 的 functionResponse，保留相同 function ID。
 
-Google thoughtSignature 的内容保持 opaque，不重签或生成替代签名。文字 part 上的
+Google 返回的真实 thoughtSignature 保持 opaque，不重签或用占位值覆盖。对原版
+Gemini thinking builder 已证实的无调用签名分支，按其条件给第一条调用加入原版
+固定占位值；这不是从 reasoning 文本重新生成真实签名。文字 part 上的
 签名按原版提升为消息级状态；多片段先 base64 解码，再按到达顺序拼接字节并重新编码，
 不是拼接 base64 字符串，也不能只保留第一段。functionCall 自带的签名保持独立。
 原版下一轮的 model parts 先合并 thought，再合并可见 text，最后放 functionCall；
@@ -310,6 +349,10 @@ Usage 是每个流阶段的累计快照。OpenAI `input_tokens` 含缓存子集�
 CCPA 保留 continuation token、原有 contents/system/tools/config，重新生成 requestId。
 只有已提交 checkpoint 的中断可恢复，避免重复输出或重复执行工具；没有 checkpoint 的
 已输出内容不会被当成可安全重试。AICode 没有套用这套 CCPA continuation orchestration。
+首包 429/503 直接交给调用方 harness，不在 Generate 内快速重发；401/415 属于
+传输层重放，checkpoint 后恢复属于另一分支。终止原因按各路由 descriptor 解析后
+转成 completed/incomplete/failed，未知终止不再错误地作为成功。详见
+[推理 wire 审计](AUDIT_INFERENCE_WIRE.md)和 [Responses/harness 审计](AUDIT_RESPONSES_HARNESS.md)。
 
 ## 会话、子代理和编排边界
 

@@ -15,7 +15,7 @@ client; generated Pi/OpenCode configurations do this explicitly.
 
 | Responses field/item | Native behavior |
 |---|---|
-| `model` | Account catalog ID or a deprecated alias; resolves canonical model metadata |
+| `model` | Selectable account catalog model/family; resolves actual native model metadata. Deprecated aliases are an explicit gateway extension |
 | string `input` | One user text content |
 | message `input` | user/assistant contents; assistant becomes native `model` |
 | system/developer input | Default: leading caller-instructions content; legacy passthrough: `systemInstruction`; persisted in response chains |
@@ -31,14 +31,7 @@ client; generated Pi/OpenCode configurations do this explicitly.
 | `tool_choice: none` | Native NONE |
 | `tool_choice: auto` | Native Gemini-compatible VALIDATED or other-provider AUTO, then route enum conversion |
 | omitted tool choice | Keep native omission |
-| `reasoning.effort` | Supported native thinking level/budget mapping |
-
-Hydrogen is exposed as the canonical model ID `gemini-4-hydrogen` (and
-`gemini-4-hydrogen-tiered`) rather than separate `-low` / `-medium` / `-high` /
-`-xhigh` catalog entries. The requested `reasoning.effort` selects the matching
-account-native model variant and enum. `minimal` and `none` use the lowest
-available variant; `extra_high` and `max` use `xhigh`. The original native
-variant IDs remain internal and are not advertised by `GET /v1/models`.
+| `reasoning.effort` | Selects an available native catalog variant; native flat models do not automatically allow effort controls |
 | `max_output_tokens` | Native maxOutputTokens |
 | `temperature`, `top_p` | Explicit native sampling override; omitted by default |
 | `text.format` | Native MIME/Schema/JSON Schema format when representable |
@@ -47,6 +40,45 @@ variant IDs remain internal and are not advertised by `GET /v1/models`.
 | `previous_response_id` | Restore persisted native history and input system/developer parts |
 | `store: false` | No response/transcript persistence; bounded encrypted tool metadata remains |
 | `background: true` | Gateway task continues after HTTP disconnect; requires storage |
+
+### Native thinking variants
+
+`GET /v1/models` groups the discovered variants into `gemini-4-hydrogen` and
+`gemini-4-hydrogen-tiered`. `reasoning.effort` must name an available native
+variant: standard Hydrogen advertises `low`, `medium`, `high`, `xhigh`; the
+supplied tiered catalog advertises only `high`, `xhigh`. Missing variants and
+unsupported values (`none`, `minimal`, `max`, `extra_high`, `auto`) return a
+field-specific 400; they are never silently mapped to another effort.
+
+When effort is omitted, the effective native default in the requested family
+wins. Discovery considers both `defaultAgentModelId` and `agentModelSorts`;
+the latter also controls which enabled models the CLI can select. If the
+effective default belongs to another family, the native selection rule prefers
+`medium`, then the first available effort in `none`, `low`, `medium`, `high`,
+`xhigh`, `max` order. Static custom lists lack native global sorting/default
+metadata and use an explicitly documented adapter default. Missing metadata
+is not evidence that all native catalogs default to high.
+
+Native variant IDs and their deprecated aliases remain accepted as explicit
+model selections without adding separate public catalog rows. A conflicting
+`reasoning.effort` is rejected. CCPA preserves the selected catalog level,
+including numeric `100` for XHigh; it does not convert `100` to `7` or omit
+the level. AICode applies its separate native schema conversion.
+
+Grouping follows the original generic suffix parser and compatibility names,
+not only the Hydrogen example. `supportsThinking` alone does not make a model
+adjustable: the native CLI rejects all explicit efforts for the audited flat
+`gemini-3-flash`. Client configurations offer only established controls. The
+generic scalar override is retained only for explicitly supplied custom models
+without native catalog metadata; it is not a native selector compatibility claim.
+
+Responses keep the caller's public `model`, while encrypted reasoning, stored
+response chains and cached tools bind to the resolved native variant. Reuse
+the same variant for signed history; changing it requires a new context.
+Legacy Hydrogen state created before this binding fix also requires a new
+context because it did not record which variant produced the signatures.
+See [original CLI and Sub2API comparison](THINKING_COMPATIBILITY.md) for captured
+requests, exact scope and the distinction from generic reasoning overrides.
 
 Remote media URLs are passed to the native provider. The gateway does not fetch
 arbitrary user URLs or upload files to Google. Provider support and access to a
@@ -82,6 +114,9 @@ Function IDs remain the native IDs. Arguments use JSON object encoding with
 incremental fragments when native partialArgs are present. A malformed/incomplete
 argument stream fails the response instead of completing an executable function.
 The completed response carries the same output items as a unary request.
+If the provider omits a function ID, the gateway fills a lowercase UUID v4,
+matching both audited native routes; the same ID is retained in call_id and the
+subsequent native functionResponse. Responses output-item IDs remain separate.
 
 `usage.input_tokens_details.cached_tokens` is part of input_tokens, and
 `usage.output_tokens_details.reasoning_tokens` is part of output_tokens. This is
@@ -101,7 +136,8 @@ item that belongs to an opaque signed turn is rejected, rather than restoring
 different hidden native contents. Remove the entire old signed turn and establish
 a fresh model context when intentionally changing it.
 
-Stored chains and signed native turns stay on the same canonical model. Google
+Stored chains and signed native turns stay on the same resolved native model,
+including the exact effort variant. Google
 signatures are not reusable across models/accounts. Current Pi and OpenCode
 provider behavior has been exercised with real published packages; their ordinary
 same-model replay preserves the necessary state.

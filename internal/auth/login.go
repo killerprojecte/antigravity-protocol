@@ -297,6 +297,7 @@ func (m *Manager) CompleteLogin(ctx context.Context, s *LoginSession, input stri
 	if err != nil {
 		return account, err
 	}
+	initialIDToken := token.IDToken
 	track := "consumer"
 	if s.Unified {
 		if token.RefreshToken == "" {
@@ -316,7 +317,15 @@ func (m *Manager) CompleteLogin(ctx context.Context, s *LoginSession, input stri
 	if token.RefreshToken == "" {
 		return account, errors.New("OAuth login returned no refresh token; authorize again with consent")
 	}
-	info := m.userInfo(ctx, token)
+	info := claims(token.IDToken)
+	if s.Unified && info.Email == "" {
+		// exchangeAndScope first uses the scoped token's OIDC email, then the
+		// original authorization token, before asking the userinfo endpoint.
+		info = claims(initialIDToken)
+	}
+	if info.Email == "" {
+		info = m.userInfo(ctx, token)
+	}
 	id, err := accountID(info, s.Unified, track, m.opts.Random)
 	if err != nil {
 		return account, err

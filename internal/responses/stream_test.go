@@ -21,6 +21,82 @@ func eventKinds(events []Object) map[string]int {
 	return m
 }
 
+// Native 1.5.28's candidate-second-index and candidate-two captures establish
+// that cardinality, rather than the numeric index, selects a Responses result.
+func TestNativeCandidateCardinality(t *testing.T) {
+	for _, index := range []int{0, 1} {
+		s := NewStream(testRequest(), StreamOptions{})
+		if err := s.Push(protocol.Chunk{Candidates: []protocol.Candidate{{Index: index, Parts: []Object{{"text": "INDEX_ONE"}}, FinishReason: "STOP"}}}); err != nil {
+			t.Fatalf("single candidate index=%d: %v", index, err)
+		}
+		response, err := s.Finish(nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		items, _ := objects(response["output"])
+		parts, _ := objects(items[0]["content"])
+		if parts[0]["text"] != "INDEX_ONE" {
+			t.Fatalf("candidate index=%d lost text: %#v", index, response)
+		}
+	}
+	for _, secondIndex := range []int{0, 1} {
+		s := NewStream(testRequest(), StreamOptions{})
+		err := s.Push(protocol.Chunk{Candidates: []protocol.Candidate{{Index: 0, Parts: []Object{{"text": "one"}}}, {Index: secondIndex, Parts: []Object{{"text": "two"}}}}})
+		var protocolErr *protocol.Error
+		if !errors.As(err, &protocolErr) || protocolErr.Code != "unsupported_candidate" || protocolErr.Status != 502 {
+			t.Fatalf("multiple candidates (second index=%d) accepted: %v", secondIndex, err)
+		}
+	}
+}
+
+func TestNativeFinishReasonsDoNotReportFalseSuccess(t *testing.T) {
+	cases := []struct {
+		reason, status, incomplete, errorCode string
+	}{
+		{"STOP", "completed", "", ""},
+		{"MAX_TOKENS", "incomplete", "max_output_tokens", ""},
+	}
+	for _, reason := range []string{"SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "MODEL_ARMOR", "IMAGE_SAFETY", "IMAGE_PROHIBITED_CONTENT", "IMAGE_RECITATION"} {
+		cases = append(cases, struct{ reason, status, incomplete, errorCode string }{reason, "incomplete", "content_filter", ""})
+	}
+	for _, reason := range []string{"MALFORMED_FUNCTION_CALL", "UNEXPECTED_TOOL_CALL", "TOO_MANY_TOOL_CALLS"} {
+		cases = append(cases, struct{ reason, status, incomplete, errorCode string }{reason, "", "", "upstream_tool_error"})
+	}
+	for _, reason := range []string{"FINISH_REASON_UNSPECIFIED", "OTHER", "IMAGE_OTHER", "NO_IMAGE", "MALFORMED_RESPONSE", "111", "FUTURE_UNKNOWN_REASON"} {
+		cases = append(cases, struct{ reason, status, incomplete, errorCode string }{reason, "", "", "upstream_finish_reason"})
+	}
+	cases = append(cases, struct{ reason, status, incomplete, errorCode string }{"CONTINUATION", "", "", "continuation_exhausted"})
+	for _, tc := range cases {
+		t.Run(tc.reason, func(t *testing.T) {
+			s := NewStream(testRequest(), StreamOptions{})
+			if err := s.Push(protocol.Chunk{Candidates: []protocol.Candidate{{Parts: []Object{{"text": "partial output"}}, FinishReason: tc.reason}}}); err != nil {
+				t.Fatal(err)
+			}
+			out, err := s.Finish(nil)
+			if tc.errorCode != "" {
+				var upstream *protocol.Error
+				if !errors.As(err, &upstream) || upstream.Status != 502 || upstream.Code != tc.errorCode {
+					t.Fatalf("incorrect error: %v", err)
+				}
+				out, err = s.Fail(err)
+				if err != nil || out["status"] != "failed" {
+					t.Fatalf("error became a success: %v %v", out, err)
+				}
+				return
+			}
+			if err != nil || out["status"] != tc.status {
+				t.Fatalf("incorrect terminal state: %v %v", out, err)
+			}
+			if tc.incomplete != "" {
+				details, _ := asObject(out["incomplete_details"])
+				if details["reason"] != tc.incomplete {
+					t.Fatalf("incorrect incomplete reason: %v", details)
+				}
+			}
+		})
+	}
+}
+
 func TestTextLifecycleAndCumulativeUsage(t *testing.T) {
 	var events []Object
 	s := NewStream(testRequest(), StreamOptions{ID: "resp_test", CreatedAt: 123, Emit: func(e Object) error { events = append(events, e); return nil }})

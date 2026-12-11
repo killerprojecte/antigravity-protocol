@@ -46,15 +46,23 @@ type Client struct {
 	initErr      error
 	base         string
 	quotaProject string
-	mu           sync.Mutex
-	prepared     bool
-	project      string
-	tier         string
-	models       []protocol.Model
-	modelsAt     time.Time
-	tierSource   string
-	gzipMu       sync.Mutex
-	gzipDisabled map[string]bool
+	// Native identity context is an instance snapshot. A token refresh may
+	// clear its persisted source; discovery must not replace it with paidTier
+	// or promote a newly returned body project into a saved native project.
+	providerProject string
+	entitlementTier string
+	providerRegion  string
+	needsOnboarding bool
+	eligibilityDone bool
+	mu              sync.Mutex
+	prepared        bool
+	project         string
+	tier            string
+	models          []protocol.Model
+	modelsAt        time.Time
+	tierSource      string
+	gzipMu          sync.Mutex
+	gzipDisabled    map[string]bool
 }
 
 var _ protocol.Backend = (*Client)(nil)
@@ -68,6 +76,11 @@ func NewClient(credentials protocol.Credentials, opts Options) *Client {
 	id := credentials.Identity()
 	c.project = id.ProjectID
 	c.tier = id.UserTier
+	// QuotaProject stores the original native token's project_id provenance.
+	// opts.QuotaProject is a separate header override and never feeds this body.
+	c.providerProject = id.QuotaProject
+	c.entitlementTier = id.EntitlementUserTier
+	c.providerRegion = id.Region
 	c.base = strings.TrimRight(opts.BaseURL, "/")
 	if c.base == "" {
 		c.base = "https://daily-cloudcode-pa.googleapis.com"
@@ -191,8 +204,15 @@ func readBounded(r io.Reader, max int64) ([]byte, error) {
 
 func (c *Client) prepare(ctx context.Context) error {
 	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.prepareLocked(ctx)
+	err := c.prepareLocked(ctx)
+	needsCatalog := err == nil && c.needsOnboarding && !c.eligibilityDone
+	c.mu.Unlock()
+	if needsCatalog {
+		// The native CLI obtains the model catalog before its new-account
+		// onboarding check. Generate callers cannot skip that eligibility gate.
+		_, err = c.Models(ctx)
+	}
+	return err
 }
 
 func (c *Client) prepareLocked(ctx context.Context) error {
@@ -250,26 +270,16 @@ func (c *Client) prepareLocked(ctx context.Context) error {
 		c.prepared = true
 		return nil
 	}
-	// Match the native CLI: the first loadCodeAssist request contains only
-	// IDE metadata. A saved project is not sent speculatively; the server may
-	// return a project that must be confirmed by the conditional second request.
-	req := protocol.Object{"metadata": protocol.Object{"ideType": "ANTIGRAVITY"}}
-	load, err := c.action(ctx, "loadCodeAssist", "LoadCodeAssistRequest", controlPrefix+"LoadCodeAssistResponse", req)
+	load, err := c.loadNativeContext(ctx)
 	if err != nil {
 		return fmt.Errorf("loadCodeAssist (initial account discovery): %w", err)
 	}
-	if project := str(load["cloudaicompanionProject"]); project != "" && object(load["paidTier"]) == nil {
-		req["cloudaicompanionProject"] = project
-		load, err = c.action(ctx, "loadCodeAssist", "LoadCodeAssistRequest", controlPrefix+"LoadCodeAssistResponse", req)
-		if err != nil {
-			return fmt.Errorf("loadCodeAssist (project confirmation): %w", err)
-		}
-	}
-	if failure := object(load["projectValidationError"]); number(failure["code"]) != 0 {
-		return &protocol.Error{Status: 403, Code: "PROJECT_VALIDATION_FAILED", Message: str(failure["message"])}
-	}
-	if project := str(load["cloudaicompanionProject"]); project != "" {
-		c.project = project
+	// Native getCAICProject prefers the provider snapshot even if the service
+	// returns a different project. Fresh callers use the returned project,
+	// which may be empty; the native catalog and inference then omit it.
+	c.project = c.providerProject
+	if c.project == "" {
+		c.project = str(load["cloudaicompanionProject"])
 	}
 	if tier := str(object(load["paidTier"])["id"]); tier != "" {
 		c.tier, c.tierSource = tier, "paidTier"
@@ -278,29 +288,8 @@ func (c *Client) prepareLocked(ctx context.Context) error {
 	} else {
 		c.tier, c.tierSource = "", "none"
 	}
-	if c.project == "" {
-		tier := c.opts.OnboardTier
-		if tier == "" {
-			for _, t := range array(load["allowedTiers"]) {
-				m := object(t)
-				if truth(m["isDefault"]) {
-					tier = str(m["id"])
-					break
-				}
-			}
-		}
-		if tier == "" {
-			return &protocol.Error{Status: 403, Code: "ONBOARDING_REQUIRED", Message: "account has no project; choose an allowed onboarding tier with onboard_tier"}
-		}
-		project, err := c.onboard(ctx, tier)
-		if err != nil {
-			return fmt.Errorf("onboardUser: %w", err)
-		}
-		c.project = project
-		if c.tier == "" {
-			c.tier, c.tierSource = tier, "onboardTier"
-		}
-	}
+	c.needsOnboarding = object(load["currentTier"]) == nil || (c.project == "" && c.opts.OnboardTier != "")
+	c.eligibilityDone = !c.needsOnboarding
 	id := c.credentials.Identity()
 	id.ProjectID = c.project
 	id.UserTier = c.tier
@@ -311,11 +300,71 @@ func (c *Client) prepareLocked(ctx context.Context) error {
 	return nil
 }
 
+func (c *Client) loadNativeContext(ctx context.Context) (protocol.Object, error) {
+	req := protocol.Object{"metadata": protocol.Object{"ideType": "ANTIGRAVITY"}}
+	if c.providerProject != "" {
+		req["cloudaicompanionProject"] = c.providerProject
+	}
+	load, err := c.action(ctx, "loadCodeAssist", "LoadCodeAssistRequest", controlPrefix+"LoadCodeAssistResponse", req)
+	if err != nil {
+		return nil, err
+	}
+	if project := str(load["cloudaicompanionProject"]); c.providerProject == "" && project != "" && object(load["paidTier"]) == nil {
+		req["cloudaicompanionProject"] = project
+		return c.action(ctx, "loadCodeAssist", "LoadCodeAssistRequest", controlPrefix+"LoadCodeAssistResponse", req)
+	}
+	return load, nil
+}
+
+// The CLI's eligibility check follows catalog discovery. Missing project alone
+// does not require onboarding; missing currentTier does. A failed operation or
+// HTTP error is terminal and must never be treated as permission to infer.
+func (c *Client) ensureEligibilityLocked(ctx context.Context) error {
+	if c.eligibilityDone || !c.needsOnboarding || c.opts.SkipDiscovery || c.opts.Route == "aicode" {
+		return nil
+	}
+	load, err := c.loadNativeContext(ctx)
+	if err != nil {
+		return fmt.Errorf("loadCodeAssist (eligibility): %w", err)
+	}
+	if object(load["currentTier"]) != nil && c.opts.OnboardTier == "" {
+		c.eligibilityDone = true
+		return nil
+	}
+	tier := c.opts.OnboardTier
+	if tier == "" {
+		tier = "free-tier"
+	}
+	if _, err = c.onboard(ctx, tier); err != nil {
+		return fmt.Errorf("onboardUser (eligibility): %w", err)
+	}
+	// The operation's response project is not adopted. CLI 1.5.28 reloads
+	// account context after success, and only that discovery result may update
+	// a fresh caller's request project. A saved provider project still wins.
+	load, err = c.loadNativeContext(ctx)
+	if err != nil {
+		return fmt.Errorf("loadCodeAssist (after onboarding): %w", err)
+	}
+	c.project = c.providerProject
+	if c.project == "" {
+		c.project = str(load["cloudaicompanionProject"])
+	}
+	if paid := str(object(load["paidTier"])["id"]); paid != "" {
+		c.tier, c.tierSource = paid, "paidTier"
+	} else {
+		c.tier, c.tierSource = str(object(load["currentTier"])["id"]), "currentTier"
+	}
+	id := c.credentials.Identity()
+	id.ProjectID, id.UserTier = c.project, c.tier
+	if err = c.credentials.UpdateIdentity(ctx, id); err != nil {
+		return fmt.Errorf("persist account context after onboarding: %w", err)
+	}
+	c.eligibilityDone = true
+	return nil
+}
+
 func (c *Client) onboard(ctx context.Context, tier string) (string, error) {
 	body := protocol.Object{"tierId": tier, "metadata": protocol.Object{"ideType": "ANTIGRAVITY"}}
-	if c.project != "" {
-		body["cloudaicompanionProject"] = c.project
-	}
 	op, err := c.action(ctx, "onboardUser", "OnboardUserRequest", "google.longrunning.Operation", body)
 	if err != nil {
 		return "", err
@@ -369,7 +418,7 @@ func (c *Client) Models(ctx context.Context) ([]protocol.Model, error) {
 		return protocol.Clone(c.models), nil
 	}
 	if c.opts.SkipDiscovery {
-		c.models = protocol.Clone(c.opts.Models)
+		c.models = collapseHydrogenVariants(protocol.Clone(c.opts.Models), "")
 		c.modelsAt = time.Now()
 		return protocol.Clone(c.models), nil
 	}
@@ -382,13 +431,13 @@ func (c *Client) Models(ctx context.Context) ([]protocol.Model, error) {
 	entitlementTier := strings.TrimSpace(c.opts.EntitlementUserTier)
 	entitlementSource := "BAICODE_USER_TIER"
 	if entitlementTier == "" {
-		entitlementTier = strings.TrimSpace(identity.EntitlementUserTier)
+		entitlementTier = strings.TrimSpace(c.entitlementTier)
 		entitlementSource = "provider.userTier"
 	}
 	body := protocol.Object{"project": c.project}
 	if entitlementTier != "" {
 		body["entitlement"] = protocol.Object{"userTier": entitlementTier}
-		if location := strings.TrimSpace(identity.Region); location != "" {
+		if location := strings.TrimSpace(c.providerRegion); location != "" {
 			body["location"] = location
 		}
 	} else {
@@ -401,15 +450,17 @@ func (c *Client) Models(ctx context.Context) ([]protocol.Model, error) {
 	if err != nil {
 		return nil, fmt.Errorf("fetchAvailableModels (model catalog): %w", err)
 	}
+	if err = c.ensureEligibilityLocked(ctx); err != nil {
+		return nil, err
+	}
+	visible := nativeAgentModelIDs(resp)
 	byID := map[string]protocol.Model{}
 	for id, value := range object(resp["models"]) {
 		m := object(value)
-		if truth(m["disabled"]) {
+		if !visible[id] || truth(m["disabled"]) {
 			continue
 		}
-		modelEnum := enumString(m["model"])
-		gemini := nativeGeminiTarget(id, m)
-		byID[id] = protocol.Model{ID: id, Name: str(m["displayName"]), ModelEnum: modelEnum, SupportsThinking: truth(m["supportsThinking"]), ThinkingLevel: int(number(m["thinkingLevel"])), ThinkingBudget: int(number(m["thinkingBudget"])), MinimumThinkingBudget: int(number(m["minThinkingBudget"])), MaxOutputTokens: int(number(m["maxOutputTokens"])), MaxInputTokens: int(number(m["maxTokens"])), IsGemini: gemini, Raw: m}
+		byID[id] = modelFromNativeDetails(id, m)
 	}
 	for alias, value := range object(resp["deprecatedModelIds"]) {
 		id := str(object(value)["newModelId"])
@@ -427,7 +478,7 @@ func (c *Client) Models(ctx context.Context) ([]protocol.Model, error) {
 	for _, m := range byID {
 		models = append(models, m)
 	}
-	models = collapseHydrogenVariants(models)
+	models = collapseThinkingVariants(models, nativeCatalogDefault(resp))
 	sort.Slice(models, func(i, j int) bool { return models[i].ID < models[j].ID })
 	if len(models) == 0 {
 		return nil, &protocol.Error{Status: 503, Code: "NO_MODELS", Message: "upstream returned no enabled models; configure explicit model metadata if the account catalog is unavailable"}
@@ -435,6 +486,58 @@ func (c *Client) Models(ctx context.Context) ([]protocol.Model, error) {
 	c.models = models
 	c.modelsAt = time.Now()
 	return protocol.Clone(models), nil
+}
+
+func modelFromNativeDetails(id string, detail protocol.Object) protocol.Model {
+	raw := protocol.Clone(detail)
+	if raw == nil {
+		raw = protocol.Object{}
+	}
+	raw[nativeCatalogKey] = true
+	return protocol.Model{
+		ID: id, Name: str(detail["displayName"]), ModelEnum: enumString(detail["model"]),
+		SupportsThinking: truth(detail["supportsThinking"]), ThinkingLevel: int(number(detail["thinkingLevel"])),
+		ThinkingBudget: int(number(detail["thinkingBudget"])), MinimumThinkingBudget: int(number(detail["minThinkingBudget"])),
+		MaxOutputTokens: int(number(detail["maxOutputTokens"])), MaxInputTokens: int(number(detail["maxTokens"])),
+		IsGemini: nativeGeminiTarget(id, detail), Raw: raw,
+	}
+}
+
+// AgentModelSorts controls the CLI's selectable agent catalog. The models map
+// also contains image/tab/background models which are not necessarily valid
+// --model targets. Explicit Options.Models entries are merged after this filter.
+func nativeAgentModelIDs(catalog protocol.Object) map[string]bool {
+	visible := make(map[string]bool)
+	for _, ordering := range array(catalog["agentModelSorts"]) {
+		for _, group := range array(object(ordering)["groups"]) {
+			for _, id := range array(object(group)["modelIds"]) {
+				visible[str(id)] = true
+			}
+		}
+	}
+	return visible
+}
+
+func nativeCatalogDefault(catalog protocol.Object) string {
+	if id := str(catalog["defaultAgentModelId"]); id != "" {
+		return id
+	}
+	// An omitted default starts at the first enabled entry in the first
+	// ordering. It does not universally prefer high: low/xhigh first entries
+	// select those native variants in the original executable.
+	orderings := array(catalog["agentModelSorts"])
+	if len(orderings) != 0 {
+		models := object(catalog["models"])
+		for _, group := range array(object(orderings[0])["groups"]) {
+			for _, value := range array(object(group)["modelIds"]) {
+				id := str(value)
+				if detail := object(models[id]); detail != nil && !truth(detail["disabled"]) {
+					return id
+				}
+			}
+		}
+	}
+	return ""
 }
 
 // RefreshModels invalidates the catalog and its eligibility context, so an

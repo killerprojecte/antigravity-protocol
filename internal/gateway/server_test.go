@@ -176,9 +176,9 @@ func TestOAuthToNativeToolLoopThroughHTTP(t *testing.T) {
 		}
 		switch r.URL.Path {
 		case "/v1internal:loadCodeAssist":
-			fmt.Fprint(w, `{"cloudaicompanionProject":"fixture-project","paidTier":{"id":"standard-tier"}}`)
+			fmt.Fprint(w, `{"cloudaicompanionProject":"fixture-project","currentTier":{"id":"standard-tier"},"paidTier":{"id":"standard-tier"}}`)
 		case "/v1internal:fetchAvailableModels":
-			fmt.Fprint(w, `{"models":{"fixture-model":{"displayName":"Fixture","supportsThinking":true,"thinkingLevel":3,"maxOutputTokens":1024,"maxTokens":100000}}}`)
+			fmt.Fprint(w, `{"models":{"fixture-model":{"displayName":"Fixture","supportsThinking":true,"thinkingLevel":3,"maxOutputTokens":1024,"maxTokens":100000}},"agentModelSorts":[{"displayName":"Fixture","groups":[{"displayName":"Fixture","modelIds":["fixture-model"]}]}]}`)
 		case "/v1internal:streamGenerateContent":
 			if r.URL.Query().Get("alt") != "sse" {
 				t.Error("missing alt=sse")

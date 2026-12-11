@@ -73,7 +73,11 @@ func (c *Client) setHeaders(req *http.Request, token string) {
 		req.Header.Set("X-Goog-Request-Reason", c.opts.RequestReason)
 	}
 	if id.Unified && id.Track != "" {
-		req.Header.Set("X-Aicode-Account-Track", id.Track)
+		track := id.Track
+		if track == "gcp" {
+			track = "business"
+		}
+		req.Header.Set("X-Aicode-Account-Track", track)
 	}
 	if c.quotaProject != "" {
 		req.Header.Set("X-Goog-User-Project", c.quotaProject)
@@ -109,7 +113,7 @@ func (c *Client) compression(raw []byte, u *url.URL, inference bool) ([]byte, bo
 		return raw, false
 	}
 	c.gzipMu.Lock()
-	disabled := c.gzipDisabled[u.Host]
+	disabled := c.gzipDisabled[strings.ToLower(u.Host)]
 	c.gzipMu.Unlock()
 	if disabled {
 		return raw, false
@@ -128,22 +132,57 @@ func (c *Client) compression(raw []byte, u *url.URL, inference bool) ([]byte, bo
 	return out.Bytes(), true
 }
 
-// do keeps OAuth 401 replay and gzip 415 replay separate from model retries.
-// Bodies always have GetBody through bytes.Reader; each layer can replay once.
+// do wraps OAuth transport in the native gzip fallback. Each compressed or
+// uncompressed leg gets its own single OAuth replay; a 415 starts a new leg.
 func (c *Client) do(ctx context.Context, method, target string, raw []byte, inference bool) (*http.Response, error) {
 	if c.initErr != nil {
 		return nil, c.initErr
-	}
-	token, err := c.credentials.Token(ctx)
-	if err != nil {
-		return nil, err
 	}
 	u, err := url.Parse(target)
 	if err != nil {
 		return nil, err
 	}
 	encoded, compressed := c.compression(raw, u, inference)
-	refreshed, decompressed := false, false
+	resp, err := c.doOAuth(ctx, method, target, encoded, compressed)
+	if err != nil || !compressed || resp.StatusCode != http.StatusUnsupportedMediaType {
+		return resp, err
+	}
+	drainGzipResponse(ctx, resp.Body)
+	c.gzipMu.Lock()
+	c.gzipDisabled[strings.ToLower(u.Host)] = true
+	c.gzipMu.Unlock()
+	if err = ctx.Err(); err != nil {
+		return nil, err
+	}
+	return c.doOAuth(ctx, method, target, raw, false)
+}
+
+// The native gzip wrapper drains at most 64 KiB for 500 ms before closing a
+// rejected compressed response. OAuth's separate 401 path uses a 4 KiB drain.
+func drainGzipResponse(ctx context.Context, body io.ReadCloser) {
+	if body == nil {
+		return
+	}
+	closeBody := sync.OnceFunc(func() { _ = body.Close() })
+	defer closeBody()
+	if ctx.Err() != nil {
+		return
+	}
+	drainCtx, cancel := context.WithTimeout(ctx, 500*time.Millisecond)
+	defer cancel()
+	stop := context.AfterFunc(drainCtx, closeBody)
+	defer stop()
+	_, _ = io.CopyN(io.Discard, body, 64<<10)
+}
+
+// Bodies have GetBody through bytes.Reader, so the native OAuth retry is safe
+// here. Token lookup happens for each transport leg, including the 415 fallback.
+func (c *Client) doOAuth(ctx context.Context, method, target string, encoded []byte, compressed bool) (*http.Response, error) {
+	token, err := c.credentials.Token(ctx)
+	if err != nil {
+		return nil, err
+	}
+	refreshed := false
 	for {
 		req, err := http.NewRequestWithContext(ctx, method, target, bytes.NewReader(encoded))
 		if err != nil {
@@ -172,17 +211,6 @@ func (c *Client) do(ctx context.Context, method, target string, raw []byte, infe
 				continue
 			}
 			return resp, nil
-		}
-		if resp.StatusCode == http.StatusUnsupportedMediaType && compressed && !decompressed && ctx.Err() == nil {
-			_, _ = io.CopyN(io.Discard, resp.Body, 4096)
-			_ = resp.Body.Close()
-			c.gzipMu.Lock()
-			c.gzipDisabled[u.Host] = true
-			c.gzipMu.Unlock()
-			encoded = raw
-			compressed = false
-			decompressed = true
-			continue
 		}
 		return resp, nil
 	}

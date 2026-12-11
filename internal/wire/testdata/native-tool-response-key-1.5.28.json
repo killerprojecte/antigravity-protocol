@@ -1,0 +1,299 @@
+{
+  "format": "antigravity-native-tool-response-key-v1",
+  "binary_version": "1.5.28",
+  "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+  "archive_sha256": "b648a39bbab6d15c9b8516395cc59a14e39ae6c3ead23dc7f9d98cfe37371613",
+  "method": "Unmodified official CLI inside user/network namespace with only loopback and bubblewrap filesystem; synthetic identity and local TLS mock only. No real credentials or Google production calls. Prompt/experiment/tool content removed.",
+  "cases": [
+    {
+      "name": "tool-key-None",
+      "load_code_assist_response": {
+        "cloudaicompanionProject": "fixture-project",
+        "currentTier": {
+          "id": "standard-tier",
+          "name": "Fixture",
+          "isDefault": true
+        },
+        "allowedTiers": [
+          {
+            "id": "standard-tier",
+            "name": "Fixture",
+            "isDefault": true
+          }
+        ],
+        "paidTier": {
+          "id": "g1-pro-tier",
+          "name": "Fixture Pro"
+        }
+      },
+      "cli_model": "gemini-3-flash",
+      "cli_effort": null,
+      "exit_code": 0,
+      "inference_request_count": 2,
+      "requests": [
+        {
+          "model": "gemini-3-flash",
+          "project": "fixture-project",
+          "model_enum": "MODEL_PLACEHOLDER_M18",
+          "generation_config": {
+            "maxOutputTokens": 65536,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          },
+          "first_function_parameters_type": "OBJECT",
+          "function_response_keys": []
+        },
+        {
+          "model": "gemini-3-flash",
+          "project": "fixture-project",
+          "model_enum": "MODEL_PLACEHOLDER_M18",
+          "generation_config": {
+            "maxOutputTokens": 65536,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          },
+          "first_function_parameters_type": "OBJECT",
+          "function_response_keys": [
+            [
+              "output"
+            ]
+          ]
+        }
+      ],
+      "source_trace_sha256": "55f387a0a5a2236f5f9df4cecfc36a59406b821435ce3ea3de0f7a03c063b774",
+      "catalog": {
+        "models": {
+          "gemini-3-flash": {
+            "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+            "displayName": "Gemini 3 Flash",
+            "maxOutputTokens": 65536,
+            "maxTokens": 1048576,
+            "model": "MODEL_PLACEHOLDER_M18",
+            "modelProvider": "MODEL_PROVIDER_GOOGLE",
+            "supportsImages": true,
+            "supportsThinking": true,
+            "supportsVideo": true,
+            "thinkingLevel": 3
+          }
+        },
+        "defaultAgentModelId": "gemini-3-flash",
+        "agentModelSorts": [
+          {
+            "displayName": "Fixture",
+            "groups": [
+              {
+                "displayName": "Fixture",
+                "modelIds": [
+                  "gemini-3-flash"
+                ]
+              }
+            ]
+          }
+        ],
+        "tieredModelIds": {
+          "pro": [
+            "gemini-3-flash"
+          ]
+        }
+      }
+    },
+    {
+      "name": "tool-key-result",
+      "load_code_assist_response": {
+        "cloudaicompanionProject": "fixture-project",
+        "currentTier": {
+          "id": "standard-tier",
+          "name": "Fixture",
+          "isDefault": true
+        },
+        "allowedTiers": [
+          {
+            "id": "standard-tier",
+            "name": "Fixture",
+            "isDefault": true
+          }
+        ],
+        "paidTier": {
+          "id": "g1-pro-tier",
+          "name": "Fixture Pro"
+        }
+      },
+      "cli_model": "gemini-3-flash",
+      "cli_effort": null,
+      "exit_code": 0,
+      "inference_request_count": 2,
+      "requests": [
+        {
+          "model": "gemini-3-flash",
+          "project": "fixture-project",
+          "model_enum": "MODEL_PLACEHOLDER_M18",
+          "generation_config": {
+            "maxOutputTokens": 65536,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          },
+          "first_function_parameters_type": "OBJECT",
+          "function_response_keys": []
+        },
+        {
+          "model": "gemini-3-flash",
+          "project": "fixture-project",
+          "model_enum": "MODEL_PLACEHOLDER_M18",
+          "generation_config": {
+            "maxOutputTokens": 65536,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          },
+          "first_function_parameters_type": "OBJECT",
+          "function_response_keys": [
+            [
+              "output"
+            ]
+          ]
+        }
+      ],
+      "source_trace_sha256": "0bc4adb2963d706a9f7c66ab54dfa472f22aeafd62930bdf1c38062db61df506",
+      "catalog": {
+        "models": {
+          "gemini-3-flash": {
+            "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+            "displayName": "Gemini 3 Flash",
+            "maxOutputTokens": 65536,
+            "maxTokens": 1048576,
+            "model": "MODEL_PLACEHOLDER_M18",
+            "modelProvider": "MODEL_PROVIDER_GOOGLE",
+            "supportsImages": true,
+            "supportsThinking": true,
+            "supportsVideo": true,
+            "thinkingLevel": 3,
+            "toolResponseKey": "result"
+          }
+        },
+        "defaultAgentModelId": "gemini-3-flash",
+        "agentModelSorts": [
+          {
+            "displayName": "Fixture",
+            "groups": [
+              {
+                "displayName": "Fixture",
+                "modelIds": [
+                  "gemini-3-flash"
+                ]
+              }
+            ]
+          }
+        ],
+        "tieredModelIds": {
+          "pro": [
+            "gemini-3-flash"
+          ]
+        }
+      }
+    },
+    {
+      "name": "tool-key-custom_result",
+      "load_code_assist_response": {
+        "cloudaicompanionProject": "fixture-project",
+        "currentTier": {
+          "id": "standard-tier",
+          "name": "Fixture",
+          "isDefault": true
+        },
+        "allowedTiers": [
+          {
+            "id": "standard-tier",
+            "name": "Fixture",
+            "isDefault": true
+          }
+        ],
+        "paidTier": {
+          "id": "g1-pro-tier",
+          "name": "Fixture Pro"
+        }
+      },
+      "cli_model": "gemini-3-flash",
+      "cli_effort": null,
+      "exit_code": 0,
+      "inference_request_count": 2,
+      "requests": [
+        {
+          "model": "gemini-3-flash",
+          "project": "fixture-project",
+          "model_enum": "MODEL_PLACEHOLDER_M18",
+          "generation_config": {
+            "maxOutputTokens": 65536,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          },
+          "first_function_parameters_type": "OBJECT",
+          "function_response_keys": []
+        },
+        {
+          "model": "gemini-3-flash",
+          "project": "fixture-project",
+          "model_enum": "MODEL_PLACEHOLDER_M18",
+          "generation_config": {
+            "maxOutputTokens": 65536,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingLevel": "HIGH"
+            }
+          },
+          "first_function_parameters_type": "OBJECT",
+          "function_response_keys": [
+            [
+              "output"
+            ]
+          ]
+        }
+      ],
+      "source_trace_sha256": "d2232588a274ce858ced21aa8f7fe606ec73e0649610060c7d2831366f43be13",
+      "catalog": {
+        "models": {
+          "gemini-3-flash": {
+            "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+            "displayName": "Gemini 3 Flash",
+            "maxOutputTokens": 65536,
+            "maxTokens": 1048576,
+            "model": "MODEL_PLACEHOLDER_M18",
+            "modelProvider": "MODEL_PROVIDER_GOOGLE",
+            "supportsImages": true,
+            "supportsThinking": true,
+            "supportsVideo": true,
+            "thinkingLevel": 3,
+            "toolResponseKey": "custom_result"
+          }
+        },
+        "defaultAgentModelId": "gemini-3-flash",
+        "agentModelSorts": [
+          {
+            "displayName": "Fixture",
+            "groups": [
+              {
+                "displayName": "Fixture",
+                "modelIds": [
+                  "gemini-3-flash"
+                ]
+              }
+            ]
+          }
+        ],
+        "tieredModelIds": {
+          "pro": [
+            "gemini-3-flash"
+          ]
+        }
+      }
+    }
+  ]
+}

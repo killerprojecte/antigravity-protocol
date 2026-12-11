@@ -21,6 +21,11 @@ prompts, tools, startup traffic and subagent scheduling differ, and no real
 Google account inference was performed. See the [parity matrix](docs/PARITY.md),
 [transport evidence](docs/TRANSPORT_PARITY.md), and [protocol specification](docs/PROTOCOL.md).
 
+The follow-up [CLI 1.5.28 audit](docs/AUDIT_1.5.28.md) corrects confirmed model,
+OAuth/control-plane, transport, stream recovery and client-configuration errors.
+Its evidence matrix separates original binary captures, static analysis,
+gateway adaptations and unverified production behavior.
+
 ## Quick start
 
 For the audited Linux x64 transport profile, use the `native-linux-amd64`
@@ -34,7 +39,7 @@ cp dist/antigravity-protocol-linux-amd64-native ./antigravity-protocol
 # Opens Google's authorization URL and receives a localhost callback.
 ./antigravity-protocol login
 
-# Display the account catalog with Hydrogen effort variants grouped.
+# Display selectable account models with native effort variants grouped.
 ./antigravity-protocol models
 
 # Choose a gateway key; this is independent of your Google credentials.
@@ -50,8 +55,14 @@ The account catalog may expose Hydrogen as several native IDs (`-low`, `-medium`
 `gemini-4-hydrogen` and `gemini-4-hydrogen-tiered` in `GET /v1/models`.
 OpenCode/Pi select the canonical ID and send `reasoning.effort`; the gateway
 routes to the matching native catalog entry and uses that entry's model enum.
-For Hydrogen, `minimal`/`none` fit to the lowest available variant, while
-`extra_high`/`max` fit to XHigh. Other model IDs are not renamed by this rule.
+Available efforts follow the account catalog: standard Hydrogen supports
+`low`, `medium`, `high`, `xhigh`; the supplied tiered catalog supports `high`
+and `xhigh`. Unsupported or missing efforts fail explicitly. An omitted effort
+uses the native catalog default when it belongs to this family. CCPA retains
+the catalog's numeric `100` for XHigh. See the
+[original CLI / Sub2API comparison](docs/THINKING_COMPATIBILITY.md) for default
+selection, protocol evidence and replay rules. Grouping also follows the CLI's
+generic variant parser and its compatibility names; flat models remain flat.
 
 The default server address is `http://127.0.0.1:8787` and the API base URL is
 `http://127.0.0.1:8787/v1`. Open the server URL for the account dashboard.
@@ -117,8 +128,11 @@ that require a nonempty credential. A non-loopback bind requires at least a
 
 Pi's displayed cost fields are `0` when the native catalog supplies no pricing;
 this is a local display value, not a statement about the service's pricing.
-The recommended Pi profile leaves thinking defaults to the native model catalog.
-Explicit supported reasoning efforts can still override the catalog.
+Generated profiles preserve the distinction between a model that can think and
+a model that offers selectable effort. Only actual catalog variants are exposed;
+Pi's unsupported levels are explicitly disabled, so it does not inject a generic
+`none` effort for a native model without that option. Omitted effort uses native
+catalog defaults. An explicit supported effort selects its matching native entry.
 
 For a gateway on a different host:
 

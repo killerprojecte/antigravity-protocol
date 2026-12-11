@@ -1,0 +1,505 @@
+{
+  "format": 1,
+  "binary_version": "1.5.28",
+  "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+  "archive_sha256": "b648a39bbab6d15c9b8516395cc59a14e39ae6c3ead23dc7f9d98cfe37371613",
+  "method": "Unmodified original executable in loopback-only Linux user/network namespace; isolated filesystem with bubblewrap; local TLS fixture; synthetic OAuth token and licenses; catalog numeric fields copied from supplied models.json, excluding experiment prompts. Standard and tiered catalogs isolated to avoid equal display-name ambiguity. No production service contacted.",
+  "cases": [
+    {
+      "name": "standard-low",
+      "route": "ccpa",
+      "cli_model": "gemini-4-hydrogen-low",
+      "catalog_model": {
+        "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+        "displayName": "Gemini 4 Hydrogen (Low)",
+        "maxOutputTokens": 262144,
+        "maxTokens": 1048576,
+        "model": "MODEL_PLACEHOLDER_M527",
+        "modelProvider": "MODEL_PROVIDER_GOOGLE",
+        "supportsImages": true,
+        "supportsThinking": true,
+        "thinkingLevel": 1
+      },
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "model": "gemini-4-hydrogen-low",
+      "model_enum": "MODEL_PLACEHOLDER_M527",
+      "generationConfig": {
+        "maxOutputTokens": 262144,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingLevel": "LOW"
+        }
+      },
+      "function_parameter_types": [
+        {
+          "name": "read_file",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "run_command",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "manage_task",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "send_message",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "schedule",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "write_file",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "edit_file",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "generate_image",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "search_web",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "ask_question",
+          "parameters_type": "OBJECT"
+        }
+      ],
+      "source_trace_sha256": "a02dd97225b8c0323ff4b1d51c17f2586971c2252c4dc7cfaf6933ad106c4d1a",
+      "exit_code": 0
+    },
+    {
+      "name": "standard-medium",
+      "route": "ccpa",
+      "cli_model": "gemini-4-hydrogen-medium",
+      "catalog_model": {
+        "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+        "displayName": "Gemini 4 Hydrogen (Medium)",
+        "maxOutputTokens": 262144,
+        "maxTokens": 1048576,
+        "model": "MODEL_PLACEHOLDER_M526",
+        "modelProvider": "MODEL_PROVIDER_GOOGLE",
+        "supportsImages": true,
+        "supportsThinking": true,
+        "thinkingLevel": 2
+      },
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "model": "gemini-4-hydrogen-medium",
+      "model_enum": "MODEL_PLACEHOLDER_M526",
+      "generationConfig": {
+        "maxOutputTokens": 262144,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingLevel": "MEDIUM"
+        }
+      },
+      "function_parameter_types": [
+        {
+          "name": "read_file",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "run_command",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "manage_task",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "send_message",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "schedule",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "write_file",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "edit_file",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "generate_image",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "search_web",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "ask_question",
+          "parameters_type": "OBJECT"
+        }
+      ],
+      "source_trace_sha256": "3908e072f08583eb1b1517f8d5315351746bbf374374468a74e39124bb55bd3c",
+      "exit_code": 0
+    },
+    {
+      "name": "standard-high",
+      "route": "ccpa",
+      "cli_model": "gemini-4-hydrogen-high",
+      "catalog_model": {
+        "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+        "displayName": "Gemini 4 Hydrogen (High)",
+        "maxOutputTokens": 262144,
+        "maxTokens": 1048576,
+        "model": "MODEL_PLACEHOLDER_M525",
+        "modelProvider": "MODEL_PROVIDER_GOOGLE",
+        "supportsImages": true,
+        "supportsThinking": true,
+        "thinkingLevel": 3
+      },
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "model": "gemini-4-hydrogen-high",
+      "model_enum": "MODEL_PLACEHOLDER_M525",
+      "generationConfig": {
+        "maxOutputTokens": 262144,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingLevel": "HIGH"
+        }
+      },
+      "function_parameter_types": [
+        {
+          "name": "read_file",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "run_command",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "manage_task",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "send_message",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "schedule",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "write_file",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "edit_file",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "generate_image",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "search_web",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "ask_question",
+          "parameters_type": "OBJECT"
+        }
+      ],
+      "source_trace_sha256": "a77e22ccf7c7df8119a52a6f5e761a197c0372923ac2877af62bf1dcc2ac876c",
+      "exit_code": 0
+    },
+    {
+      "name": "standard-xhigh",
+      "route": "ccpa",
+      "cli_model": "gemini-4-hydrogen-xhigh",
+      "catalog_model": {
+        "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+        "displayName": "Gemini 4 Hydrogen (XHigh)",
+        "maxOutputTokens": 262144,
+        "maxTokens": 1048576,
+        "model": "MODEL_PLACEHOLDER_M528",
+        "modelProvider": "MODEL_PROVIDER_GOOGLE",
+        "supportsImages": true,
+        "supportsThinking": true,
+        "thinkingLevel": 100
+      },
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "model": "gemini-4-hydrogen-xhigh",
+      "model_enum": "MODEL_PLACEHOLDER_M528",
+      "generationConfig": {
+        "maxOutputTokens": 262144,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingLevel": 100
+        }
+      },
+      "function_parameter_types": [
+        {
+          "name": "read_file",
+          "parameters_type": 6
+        },
+        {
+          "name": "run_command",
+          "parameters_type": 6
+        },
+        {
+          "name": "manage_task",
+          "parameters_type": 6
+        },
+        {
+          "name": "send_message",
+          "parameters_type": 6
+        },
+        {
+          "name": "schedule",
+          "parameters_type": 6
+        },
+        {
+          "name": "write_file",
+          "parameters_type": 6
+        },
+        {
+          "name": "edit_file",
+          "parameters_type": 6
+        },
+        {
+          "name": "generate_image",
+          "parameters_type": 6
+        },
+        {
+          "name": "search_web",
+          "parameters_type": 6
+        },
+        {
+          "name": "ask_question",
+          "parameters_type": 6
+        }
+      ],
+      "source_trace_sha256": "7221831a1cf86f88d8339321335f84797b4fb7c9e3c20529a08a7991a32383e0",
+      "exit_code": 0
+    },
+    {
+      "name": "tiered-high",
+      "route": "ccpa",
+      "cli_model": "gemini-4-hydrogen-tiered-high",
+      "catalog_model": {
+        "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+        "displayName": "Gemini 4 Hydrogen (High)",
+        "maxOutputTokens": 262144,
+        "maxTokens": 1048576,
+        "model": "MODEL_PLACEHOLDER_M530",
+        "modelProvider": "MODEL_PROVIDER_GOOGLE",
+        "supportsImages": true,
+        "supportsThinking": true,
+        "thinkingLevel": 3
+      },
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "model": "gemini-4-hydrogen-tiered-high",
+      "model_enum": "MODEL_PLACEHOLDER_M530",
+      "generationConfig": {
+        "maxOutputTokens": 262144,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingLevel": "HIGH"
+        }
+      },
+      "function_parameter_types": [
+        {
+          "name": "read_file",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "run_command",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "manage_task",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "send_message",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "schedule",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "write_file",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "edit_file",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "generate_image",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "search_web",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "ask_question",
+          "parameters_type": "OBJECT"
+        }
+      ],
+      "source_trace_sha256": "93065cd413f355c4b67e8600feeab874bb15204e7a794b05af64cd131924378d",
+      "exit_code": 0
+    },
+    {
+      "name": "tiered-xhigh",
+      "route": "ccpa",
+      "cli_model": "gemini-4-hydrogen-tiered-xhigh",
+      "catalog_model": {
+        "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+        "displayName": "Gemini 4 Hydrogen (XHigh)",
+        "maxOutputTokens": 262144,
+        "maxTokens": 1048576,
+        "model": "MODEL_PLACEHOLDER_M531",
+        "modelProvider": "MODEL_PROVIDER_GOOGLE",
+        "supportsImages": true,
+        "supportsThinking": true,
+        "thinkingLevel": 100
+      },
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "model": "gemini-4-hydrogen-tiered-xhigh",
+      "model_enum": "MODEL_PLACEHOLDER_M531",
+      "generationConfig": {
+        "maxOutputTokens": 262144,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingLevel": 100
+        }
+      },
+      "function_parameter_types": [
+        {
+          "name": "read_file",
+          "parameters_type": 6
+        },
+        {
+          "name": "run_command",
+          "parameters_type": 6
+        },
+        {
+          "name": "manage_task",
+          "parameters_type": 6
+        },
+        {
+          "name": "send_message",
+          "parameters_type": 6
+        },
+        {
+          "name": "schedule",
+          "parameters_type": 6
+        },
+        {
+          "name": "write_file",
+          "parameters_type": 6
+        },
+        {
+          "name": "edit_file",
+          "parameters_type": 6
+        },
+        {
+          "name": "generate_image",
+          "parameters_type": 6
+        },
+        {
+          "name": "search_web",
+          "parameters_type": 6
+        },
+        {
+          "name": "ask_question",
+          "parameters_type": 6
+        }
+      ],
+      "source_trace_sha256": "dc3740ef914779814383eb5a441547c52df16ad520f9a24f2743d61667428e2e",
+      "exit_code": 0
+    },
+    {
+      "name": "aicode-hydrogen-xhigh",
+      "route": "aicode",
+      "cli_model": "gemini-4-hydrogen-xhigh",
+      "catalog_model": {
+        "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+        "displayName": "Gemini 4 Hydrogen (XHigh)",
+        "maxOutputTokens": 262144,
+        "maxTokens": 1048576,
+        "model": "MODEL_PLACEHOLDER_M528",
+        "modelProvider": "MODEL_PROVIDER_GOOGLE",
+        "supportsImages": true,
+        "supportsThinking": true,
+        "thinkingLevel": 100
+      },
+      "path": "/v1alpha:streamGenerateContent?alt=sse",
+      "model": null,
+      "model_enum": "MODEL_PLACEHOLDER_M528",
+      "generationConfig": {
+        "maxOutputTokens": 262144,
+        "responseMimeType": "",
+        "thinkingConfig": {
+          "includeThoughts": true
+        }
+      },
+      "function_parameter_types": [
+        {
+          "name": "read_file",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "run_command",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "manage_task",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "send_message",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "schedule",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "write_file",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "edit_file",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "generate_image",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "search_web",
+          "parameters_type": "OBJECT"
+        },
+        {
+          "name": "ask_question",
+          "parameters_type": "OBJECT"
+        }
+      ],
+      "source_trace_sha256": "a8286198aa9199ca48332759c3abf5cd3f9fed888145364718328710b1869235",
+      "exit_code": 0
+    }
+  ],
+  "static_evidence": {
+    "catalog_level_getter": "ModelInfo.GetThinkingLevel @0x95ff840 returns int32 at struct+0x88.",
+    "ccpa_builder": "google3/third_party/jetski/model_api/codecs/ccpa/ccpa.buildRequest @0xabb19a0: 0xabb2e3e loads catalog ModelInfo+0x88, optional nonzero explicit override at 0xabb2e4c..0xabb2e72, nonzero value copied unchanged into ThinkingLevel pointer at 0xabb2e80..0xabb2f1a. No 100->7 case.",
+    "ccpa_marshaler": "google3/third_party/jetski/model_api/transports/ccpahttp/ccpahttp.MarshalRequest @0xabcc520: level>4 sets whole-message protojson enum-number option before calling MarshalOptions.marshal.",
+    "cli_scalar_mapping": "backend.effortToThinkingLevel @0xc7b8300 maps xhigh->7 and max->6 for callers of this helper; this does not rewrite the catalog level during the native model-family selection path, as demonstrated by bare --model gemini-4-hydrogen --effort xhigh retaining 100."
+  }
+}
