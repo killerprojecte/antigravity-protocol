@@ -46,7 +46,7 @@ func collapseHydrogenVariants(models []protocol.Model) []protocol.Model {
 			if !ok {
 				continue
 			}
-				variants[effort] = protocol.Object{
+			variants[effort] = protocol.Object{
 				"id":                      model.ID,
 				"model_enum":              model.ModelEnum,
 				"supports_thinking":       model.SupportsThinking,
@@ -127,10 +127,10 @@ func ResolveThinkingVariant(model protocol.Model, effort string) protocol.Model 
 		return model
 	}
 	order := map[string][]string{
-		"low": {"low", "medium", "high", "xhigh"},
+		"low":    {"low", "medium", "high", "xhigh"},
 		"medium": {"medium", "high", "low", "xhigh"},
-		"high": {"high", "medium", "xhigh", "low"},
-		"xhigh": {"xhigh", "high", "medium", "low"},
+		"high":   {"high", "medium", "xhigh", "low"},
+		"xhigh":  {"xhigh", "high", "medium", "low"},
 	}
 	var selected protocol.Object
 	selectedEffort := ""
