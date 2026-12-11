@@ -422,3 +422,13 @@ func TestCancellationAndConsumerErrorStopsStream(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+
+func TestResponseErrorPreservesGoogleBadRequestDetails(t *testing.T) {
+	body := `{"error":{"code":400,"status":"INVALID_ARGUMENT","message":"Request contains an invalid argument.","details":[{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"metadata.ideType","description":"invalid value"}]}]}}`
+	resp := &http.Response{StatusCode: 400, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body))}
+	err := responseError(resp)
+	if err == nil || !strings.Contains(err.Error(), "fieldViolations") || !strings.Contains(err.Error(), "metadata.ideType") {
+		t.Fatalf("structured Google error details were lost: %v", err)
+	}
+}
