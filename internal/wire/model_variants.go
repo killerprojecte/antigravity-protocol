@@ -136,6 +136,9 @@ func ResolveThinkingVariant(model protocol.Model, effort string) protocol.Model 
 	model.ModelEnum = str(selected["model_enum"])
 	model.SupportsThinking = truth(selected["supports_thinking"])
 	model.ThinkingLevel = int(number(selected["thinking_level"]))
+	if model.ThinkingLevel == 100 {
+		model.ThinkingLevel = 7
+	}
 	model.ThinkingBudget = int(number(selected["thinking_budget"]))
 	model.MinimumThinkingBudget = int(number(selected["minimum_thinking_budget"]))
 	model.MaxOutputTokens = int(number(selected["max_output_tokens"]))
