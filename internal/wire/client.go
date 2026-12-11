@@ -232,10 +232,10 @@ func (c *Client) prepareLocked(ctx context.Context) error {
 		c.prepared = true
 		return nil
 	}
+	// Match the native CLI: the first loadCodeAssist request contains only
+	// IDE metadata. A saved project is not sent speculatively; the server may
+	// return a project that must be confirmed by the conditional second request.
 	req := protocol.Object{"metadata": protocol.Object{"ideType": "ANTIGRAVITY"}}
-	if c.project != "" {
-		req["cloudaicompanionProject"] = c.project
-	}
 	load, err := c.action(ctx, "loadCodeAssist", "LoadCodeAssistRequest", controlPrefix+"LoadCodeAssistResponse", req)
 	if err != nil {
 		return err
