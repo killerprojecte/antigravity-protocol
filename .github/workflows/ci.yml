@@ -22,6 +22,7 @@ jobs:
       - name: Verify formatting
         shell: bash
         run: |
+          gofmt -d internal/wire/client.go
           files="$(gofmt -l cmd internal)"
           if [ -n "$files" ]; then
             printf 'Files requiring gofmt:\\n%s\\n' "$files"
