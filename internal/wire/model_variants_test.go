@@ -59,14 +59,14 @@ func TestCollapseHydrogenThinkingVariants(t *testing.T) {
 		t.Fatalf("wrong canonical model metadata: %#v", base)
 	}
 	for effort, want := range map[string]string{
-		"low": "gemini-4-hydrogen-low",
-		"medium": "gemini-4-hydrogen-medium",
-		"high": "gemini-4-hydrogen-high",
-		"xhigh": "gemini-4-hydrogen-xhigh",
+		"low":        "gemini-4-hydrogen-low",
+		"medium":     "gemini-4-hydrogen-medium",
+		"high":       "gemini-4-hydrogen-high",
+		"xhigh":      "gemini-4-hydrogen-xhigh",
 		"extra_high": "gemini-4-hydrogen-xhigh",
-		"max": "gemini-4-hydrogen-xhigh",
-		"minimal": "gemini-4-hydrogen-low",
-		"none": "gemini-4-hydrogen-low",
+		"max":        "gemini-4-hydrogen-xhigh",
+		"minimal":    "gemini-4-hydrogen-low",
+		"none":       "gemini-4-hydrogen-low",
 	} {
 		selected := ResolveThinkingVariant(base, effort)
 		if selected.ID != want {
