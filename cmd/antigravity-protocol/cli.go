@@ -461,6 +461,10 @@ func accountsCommand(ctx context.Context, args []string, in io.Reader, out, errO
 }
 
 func fetchModels(ctx context.Context, c config.Config) ([]protocol.Model, error) {
+	return fetchModelsWithDebug(ctx, c, nil)
+}
+
+func fetchModelsWithDebug(ctx context.Context, c config.Config, debugf func(string, ...any)) ([]protocol.Model, error) {
 	m, err := openAccounts(c)
 	if err != nil {
 		return nil, err
@@ -469,12 +473,15 @@ func fetchModels(ctx context.Context, c config.Config) ([]protocol.Model, error)
 	if err != nil {
 		return nil, err
 	}
-	return wire.NewClient(credentials, gateway.WireOptions(c)).Models(ctx)
+	opts := gateway.WireOptions(c)
+	opts.Debugf = debugf
+	return wire.NewClient(credentials, opts).Models(ctx)
 }
 
 func modelsCommand(ctx context.Context, args []string, out, errOut io.Writer) error {
 	f, common := newFlags("models", errOut)
 	asJSON := f.Bool("json", false, "print model metadata as JSON")
+	debug := f.Bool("debug", false, "print sanitized upstream model-discovery diagnostics to stderr")
 	if err := f.Parse(args); err != nil {
 		return err
 	}
@@ -488,7 +495,11 @@ func modelsCommand(ctx context.Context, args []string, out, errOut io.Writer) er
 	if err = c.Validate(); err != nil {
 		return err
 	}
-	models, err := fetchModels(ctx, c)
+	var debugf func(string, ...any)
+	if *debug {
+		debugf = func(format string, args ...any) { fmt.Fprintf(errOut, "[models-debug] "+format+"\\n", args...) }
+	}
+	models, err := fetchModelsWithDebug(ctx, c, debugf)
 	if err != nil {
 		return err
 	}
