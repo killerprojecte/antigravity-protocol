@@ -431,3 +431,37 @@ func TestResponseErrorPreservesGoogleBadRequestDetails(t *testing.T) {
 		t.Fatalf("structured Google error details were lost: %v", err)
 	}
 }
+
+
+func TestModelCatalogEntitlementUsesIndependentProviderSource(t *testing.T) {
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw, _ := io.ReadAll(r.Body)
+		switch r.URL.Path {
+		case "/v1internal:loadCodeAssist":
+			fmt.Fprint(w, `{"cloudaicompanionProject":"new-project","paidTier":{"id":"load-paid-tier"}}`)
+		case "/v1internal:fetchAvailableModels":
+			body := decode(t, raw)
+			entitlement := object(body["entitlement"])
+			if len(body) != 3 || body["project"] != "new-project" ||
+				entitlement["userTier"] != "explicit-provider-tier" || body["location"] != "us-central1" {
+				t.Fatalf("catalog entitlement did not use the independent provider source: %#v", body)
+			}
+			fmt.Fprint(w, `{"models":{"gemini-test":{"displayName":"Test","supportsThinking":true}}}`)
+		default:
+			t.Errorf("unexpected control action %s", r.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer s.Close()
+
+	auth := credentials()
+	auth.id.Region = "us-central1"
+	client := NewClient(auth, Options{BaseURL: s.URL, EntitlementUserTier: "explicit-provider-tier"})
+	models, err := client.Models(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(models) != 1 || models[0].ID != "gemini-test" {
+		t.Fatalf("unexpected models: %#v", models)
+	}
+}
