@@ -423,7 +423,6 @@ func TestCancellationAndConsumerErrorStopsStream(t *testing.T) {
 	}
 }
 
-
 func TestResponseErrorPreservesGoogleBadRequestDetails(t *testing.T) {
 	body := `{"error":{"code":400,"status":"INVALID_ARGUMENT","message":"Request contains an invalid argument.","details":[{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"metadata.ideType","description":"invalid value"}]}]}}`
 	resp := &http.Response{StatusCode: 400, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body))}
