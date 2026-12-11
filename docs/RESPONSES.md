@@ -32,6 +32,13 @@ client; generated Pi/OpenCode configurations do this explicitly.
 | `tool_choice: auto` | Native Gemini-compatible VALIDATED or other-provider AUTO, then route enum conversion |
 | omitted tool choice | Keep native omission |
 | `reasoning.effort` | Supported native thinking level/budget mapping |
+
+Hydrogen is exposed as the canonical model ID `gemini-4-hydrogen` (and
+`gemini-4-hydrogen-tiered`) rather than separate `-low` / `-medium` / `-high` /
+`-xhigh` catalog entries. The requested `reasoning.effort` selects the matching
+account-native model variant and enum. `minimal` and `none` use the lowest
+available variant; `extra_high` and `max` use `xhigh`. The original native
+variant IDs remain internal and are not advertised by `GET /v1/models`.
 | `max_output_tokens` | Native maxOutputTokens |
 | `temperature`, `top_p` | Explicit native sampling override; omitted by default |
 | `text.format` | Native MIME/Schema/JSON Schema format when representable |
