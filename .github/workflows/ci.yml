@@ -21,7 +21,12 @@ jobs:
           cache: true
       - name: Verify formatting
         shell: bash
-        run: test -z "$(gofmt -l cmd internal)"
+        run: |
+          files="$(gofmt -l cmd internal)"
+          if [ -n "$files" ]; then
+            printf 'Files requiring gofmt:\\n%s\\n' "$files"
+            exit 1
+          fi
       - name: Unit, protocol golden, integration and race tests
         run: go test -race -count=1 -coverprofile=coverage.out ./...
       - name: Vet
