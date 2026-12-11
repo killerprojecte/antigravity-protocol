@@ -243,8 +243,8 @@ func TestControlPlaneDoubleLoadModelsAndNoQuotaInference(t *testing.T) {
 		case "/v1internal:fetchAvailableModels":
 			catalogs++
 			body := decode(t, raw)
-			if body["requestId"] != nil || body["project"] != "new-project" || object(body["entitlement"])["userTier"] != "standard-tier" {
-				t.Error(body)
+			if len(body) != 1 || body["project"] != "new-project" {
+				t.Errorf("native fetchAvailableModels body must contain only project: %#v", body)
 			}
 			fmt.Fprint(w, `{"models":{"gemini-test":{"displayName":"Test","supportsThinking":true,"thinkingLevel":3,"maxOutputTokens":8192,"model":"MODEL_GOOGLE_GEMINI_2_5_PRO"}},"deprecatedModelIds":{"old":{"newModelId":"gemini-test"}}}`)
 		default:
