@@ -27,6 +27,11 @@ OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关�
 这些证据能够验证客户端字段结构、编码和已覆盖的执行分支。它们不能证明 Google
 生产账号的 eligibility、服务端实验、所有 enterprise 路由或者模型采样结果。
 
+后续对照还包括 16 次原版签名/工具回传实验、8 次模型目录/默认值实验，以及 15 个
+请求的原始 HTTP/TLS 传输回放。完整覆盖矩阵、具体差异和未验证项见
+[PARITY.md](PARITY.md)；固定编译器及传输数据见
+[TRANSPORT_PARITY.md](TRANSPORT_PARITY.md)。
+
 ## OAuth
 
 ### 端点与应用参数
@@ -106,7 +111,8 @@ Linux amd64 的应用 UA 基线：
 antigravity/cli/1.5.28 (aidev_client; os_type=linux; arch=amd64; cl=1040625269; auth_method=consumer)
 ```
 
-其他构建平台使用相应的 `os_type`、`arch`。这个应用层 UA 不等于原版的完整 TLS 指纹。
+本项目固定使用这份 Linux amd64 样本的应用 UA，其他平台的普通构建也不会自动改写
+`os_type`、`arch`。UA 只是其中一层；TLS 另受编译器、运行时和硬件能力影响。
 
 | 请求头 | 实现条件 |
 |---|---|
@@ -115,7 +121,7 @@ antigravity/cli/1.5.28 (aidev_client; os_type=linux; arch=amd64; cl=1040625269; 
 | `Content-Type: application/json` | 原生 POST |
 | `Accept-Encoding: gzip` | Go HTTP transport 的正常行为 |
 | `X-Aicode-Account-Track` | Unified track |
-| `X-Goog-User-Project` | 显式 `quota_project` |
+| `X-Goog-User-Project` | 显式 `quota_project`，或导入原版 token 时其 `project_id` 的 provider 初始化快照 |
 | `X-Goog-Request-Reason` | 显式 `request_reason` |
 | `Content-Encoding: gzip` | 达到阈值、收益和 host/path 条件的原生推理请求 |
 
@@ -123,9 +129,20 @@ antigravity/cli/1.5.28 (aidev_client; os_type=linux; arch=amd64; cl=1040625269; 
 `X-Goog-Api-Client`、子代理专属 header 或显式 `Accept: text/event-stream`。
 原生 transport 只启用 HTTP/1，关闭 HTTP/2 和 h2 ALPN，单 host 最多 100 个 idle 连接。
 
+Quota project 的来源和寿命单独保存：原版 consumer refresh 清空 token 文件中的
+project，但已建立的 provider 仍使用初始化时捕获的 quota header；进程重启后不再
+从已清空的凭据恢复它。服务端新发现的 body project 不会将这个 header 重新开启。
+网关保留同样的区分，显式 `quota_project` 具有最高优先级。
+
 gzip 使用 Go 默认压缩级别，只有至少节约 `max(n/16, 1)` 字节时才发送压缩体；
 OAuth/STS/userinfo 等 host 不参与。415 会对同一请求未压缩重放一次，并对该 host
 关闭后续压缩。默认阈值为零，即关闭请求压缩；响应 gzip 仍由 transport 处理。
+
+普通 Go 1.27.5 构建在 TLS 上缺少原版的 ECH GREASE 扩展，并多出 certificate
+signature algorithms 扩展。推荐的 Linux x64 native 构建固定 Go 公共提交
+`747bcf6f41386dd1d2338bb8a0aad2301cc614b9`、`boringcrypto` 和 Go 1.28 默认值，
+已匹配本次捕获提取的 ClientHello 稳定字段。这个结论排除随机材料，不覆盖连接复用、
+session resumption、时序和 Google 服务端检测逻辑。
 
 ## 控制面
 
@@ -142,6 +159,9 @@ cached entitlement。它不会先额外调用 CCPA `loadCodeAssist`。
 
 模型名、模型枚举、thinking 能力和预算、输出上限、deprecated alias 来自真实目录。
 显式模型覆盖用于修正元数据，不能替代服务端账号授权。
+目录 `maxOutputTokens` 为 0 时，普通原生 builder 的发送默认值为 16384；非零值
+原样保留，调用方显式指定的输出上限优先。目录本身仍保留 0，不把发送默认值误报为
+已发现的模型最大容量。
 
 ## CCPA 推理
 
@@ -186,6 +206,13 @@ int64 十进制字符串；不能用语言默认 hash，也不能先规范化 UU
 常用 labels 包括 `cascade_id`、`root_cascade_id`、`trajectory_id`、`last_step_index`、
 `request_id`、`trajectory_source`、`model_enum`、模型族标记；子代理的 parent/root/type
 可以通过下面的 metadata 显式提供。所有 label 值是字符串。
+
+`used_claude`、`used_claude_conservative`、`used_non_gemini_model` 是 trajectory
+历史标记，不能只根据当前 model 名称重算。新会话从 false 开始；当前目录的
+`API_PROVIDER_ANTHROPIC_VERTEX` 会设置前两个标记，非 `MODEL_PROVIDER_GOOGLE`
+会设置第三个；一旦为 true，在后续调用中保持。恢复的旧历史缺少字段时，原版默认
+`used_claude=false`，另两项为 true。网关在会话、存储记录和加密 reasoning envelope
+中维护这组累计值。Gemini target 的判断是另一套 provider/name 规则，不能把两者混用。
 
 ### Thinking 和 Schema
 
@@ -249,7 +276,11 @@ protobuf JSON，因此不会把它当作上游成功结束标记。
 2. `model` 的 thought/text/functionCall parts。
 3. `model` role 的 functionResponse，保留相同 function ID。
 
-Google thoughtSignature 按 opaque base64 保存，不解析、重签或伪造。
+Google thoughtSignature 的内容保持 opaque，不重签或生成替代签名。文字 part 上的
+签名按原版提升为消息级状态；多片段先 base64 解码，再按到达顺序拼接字节并重新编码，
+不是拼接 base64 字符串，也不能只保留第一段。functionCall 自带的签名保持独立。
+原版下一轮的 model parts 先合并 thought，再合并可见 text，最后放 functionCall；
+网关的原生历史按这个顺序回传，而面向 Responses 的流式事件仍按实际到达顺序输出。
 Responses 下游通过 `reasoning.encrypted_content` 保存完整 native assistant turn，
 同时绑定账户、模型、item/call IDs 和可见内容 hash，防止重复回放或者把修改后的工具参数
 悄悄替换回旧的签名内容。丢弃 reasoning 的客户端可以在限定保留期内按相同 call ID、

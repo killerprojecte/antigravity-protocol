@@ -29,7 +29,7 @@ try {
   assert.equal(response.id, 'resp_sdk_fixture');
   assert.equal(response.status, 'completed');
   assert.equal(response.output_text, 'I will inspect it.');
-  assert.equal(response.output.length, 3);
+  assert.equal(response.output.length, final.output.length);
   const reasoning = response.output.find(item => item.type === 'reasoning');
   assert.equal(reasoning.summary[0].text, 'Inspect the file.');
   assert.ok(reasoning.encrypted_content);

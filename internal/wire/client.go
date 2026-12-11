@@ -108,6 +108,12 @@ func NewClient(credentials protocol.Credentials, opts Options) *Client {
 		c.opts.MaxContinuations = 0
 	}
 	c.quotaProject = opts.QuotaProject
+	if c.quotaProject == "" {
+		// The original provider snapshots the project from the native token file
+		// before a possible refresh. A newly discovered body project does not
+		// become this header, and refreshing the token does not alter the snapshot.
+		c.quotaProject = id.QuotaProject
+	}
 	if opts.HTTPClient != nil {
 		copy := *opts.HTTPClient
 		c.httpClient = &copy
@@ -367,13 +373,7 @@ func (c *Client) Models(ctx context.Context) ([]protocol.Model, error) {
 			continue
 		}
 		modelEnum := enumString(m["model"])
-		gemini := strings.Contains(strings.ToLower(modelEnum), "gemini") || strings.Contains(strings.ToLower(str(m["modelProvider"])), "google") || strings.HasPrefix(id, "gemini")
-		provider := str(m["apiProvider"])
-		// The numeric provider overrides are retained in Raw and resolved through
-		// the schema enum when possible; a model ID alone is not the whole policy.
-		if provider == "API_PROVIDER_ANTHROPIC_VERTEX" || provider == "API_PROVIDER_OPENAI_VERTEX" || provider == "API_PROVIDER_OPENAI_RESPONSES_VERTEX" {
-			gemini = false
-		}
+		gemini := nativeGeminiTarget(id, m)
 		byID[id] = protocol.Model{ID: id, Name: str(m["displayName"]), ModelEnum: modelEnum, SupportsThinking: truth(m["supportsThinking"]), ThinkingLevel: int(number(m["thinkingLevel"])), ThinkingBudget: int(number(m["thinkingBudget"])), MinimumThinkingBudget: int(number(m["minThinkingBudget"])), MaxOutputTokens: int(number(m["maxOutputTokens"])), MaxInputTokens: int(number(m["maxTokens"])), IsGemini: gemini, Raw: m}
 	}
 	for alias, value := range object(resp["deprecatedModelIds"]) {

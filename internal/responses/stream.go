@@ -2,6 +2,7 @@ package responses
 
 import (
 	"crypto/rand"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -37,23 +38,23 @@ type outputItem struct {
 // Stream serially consumes native chunks. The gateway should call it from the
 // same goroutine as Backend.Generate; callbacks may propagate cancellation.
 type Stream struct {
-	req               Request
-	opts              StreamOptions
-	response          Object
-	items             []*outputItem
-	seq               int
-	started           bool
-	finished          bool
-	text              *outputItem
-	reasoning         *outputItem
-	openCall          *outputItem
-	lastKind          string
-	nativeParts       []Object
-	calls             map[string]Object
-	usage             *protocol.Usage
-	finishReason      string
-	pendingSignatures []string
-	hasSignature      bool
+	req              Request
+	opts             StreamOptions
+	response         Object
+	items            []*outputItem
+	seq              int
+	started          bool
+	finished         bool
+	text             *outputItem
+	reasoning        *outputItem
+	openCall         *outputItem
+	lastKind         string
+	nativeParts      []Object
+	calls            map[string]Object
+	usage            *protocol.Usage
+	finishReason     string
+	pendingSignature []byte
+	hasSignature     bool
 }
 
 func NewStream(req Request, opts StreamOptions) *Stream {
@@ -171,7 +172,21 @@ func (s *Stream) Push(chunk protocol.Chunk) error {
 }
 
 func (s *Stream) pushPart(part Object) error {
-	if signature := str(part["thoughtSignature"]); signature != "" {
+	var signature []byte
+	if encoded := str(part["thoughtSignature"]); encoded != "" {
+		encoding := base64.StdEncoding
+		if strings.ContainsAny(encoded, "-_") {
+			encoding = base64.URLEncoding
+		}
+		if len(encoded)%4 != 0 {
+			encoding = encoding.WithPadding(base64.NoPadding)
+		}
+		var err error
+		signature, err = encoding.DecodeString(encoded)
+		if err != nil {
+			return &protocol.Error{Status: 502, Code: "invalid_upstream_signature", Message: "Upstream thought signature is not valid ProtoJSON base64"}
+		}
+		part["thoughtSignature"] = base64.StdEncoding.EncodeToString(signature)
 		s.hasSignature = true
 		if err := s.ensureReasoning(); err != nil {
 			return err
@@ -182,6 +197,15 @@ func (s *Stream) pushPart(part Object) error {
 	}
 	text, hasText := part["text"].(string)
 	if hasText {
+		if len(signature) > 0 {
+			// CLI 1.5.28 consumes text signatures into message-level bytes,
+			// including signatures delivered across parts or later SSE blocks.
+			// The request-side attacher later selects visible text, then a call,
+			// then the first part, without replacing a call's own signature.
+			// Both original CCPA and AICode replay captures verify this behavior.
+			s.pendingSignature = append(s.pendingSignature, signature...)
+			delete(part, "thoughtSignature")
+		}
 		if err := s.closeCall(); err != nil {
 			return err
 		}
@@ -226,10 +250,10 @@ func (s *Stream) pushPart(part Object) error {
 		s.lastKind = kind
 		return nil
 	}
-	if signature := str(part["thoughtSignature"]); signature != "" {
+	if len(signature) > 0 {
 		// Standalone signatures are message-level state in the original codec.
 		// Attach at completion using its non-thought/text, call, first-part order.
-		s.pendingSignatures = append(s.pendingSignatures, signature)
+		s.pendingSignature = append(s.pendingSignature, signature...)
 		return nil
 	}
 	if len(part) == 0 {
@@ -398,37 +422,65 @@ func (s *Stream) closeCall() error {
 	return s.emit("response.function_call_arguments.done", Object{"item_id": i.object["id"], "output_index": i.index, "arguments": i.arguments.String()})
 }
 
-func (s *Stream) applyPendingSignatures() {
-	for _, sig := range s.pendingSignatures {
-		index := -1
-		for i, part := range s.nativeParts {
-			if !truth(part["thought"]) {
-				if _, call := part["functionCall"]; !call {
-					index = i
-					break
-				}
-			}
-		}
-		if index < 0 {
-			for i, part := range s.nativeParts {
-				if _, ok := part["functionCall"]; ok {
-					index = i
-					break
-				}
-			}
-		}
-		if index < 0 && len(s.nativeParts) > 0 {
-			index = 0
-		}
-		if index < 0 {
-			s.nativeParts = append(s.nativeParts, Object{"thoughtSignature": sig})
-			continue
-		}
-		if str(s.nativeParts[index]["thoughtSignature"]) == "" {
-			s.nativeParts[index]["thoughtSignature"] = sig
+func (s *Stream) normalizeNativeHistory() {
+	// The native agent collects one master message before rebuilding history.
+	// Its replay has concatenated thought text, concatenated visible text, then
+	// calls, even when the upstream SSE interleaved those parts. Keep downstream
+	// Responses events in arrival order; only the native replay is normalized.
+	var thought, text strings.Builder
+	var calls []Object
+	for _, part := range s.nativeParts {
+		if _, ok := part["functionCall"]; ok {
+			calls = append(calls, part)
+		} else if truth(part["thought"]) {
+			thought.WriteString(str(part["text"]))
+		} else {
+			text.WriteString(str(part["text"]))
 		}
 	}
-	s.pendingSignatures = nil
+	parts := make([]Object, 0, 2+len(calls))
+	if thought.Len() > 0 {
+		parts = append(parts, Object{"text": thought.String(), "thought": true})
+	}
+	if text.Len() > 0 {
+		parts = append(parts, Object{"text": text.String()})
+	}
+	s.nativeParts = append(parts, calls...)
+}
+
+func (s *Stream) applyPendingSignatures() {
+	if len(s.pendingSignature) == 0 {
+		return
+	}
+	sig := base64.StdEncoding.EncodeToString(s.pendingSignature)
+	s.pendingSignature = nil
+	index := -1
+	for i, part := range s.nativeParts {
+		if !truth(part["thought"]) {
+			if _, call := part["functionCall"]; !call {
+				index = i
+				break
+			}
+		}
+	}
+	if index < 0 {
+		for i, part := range s.nativeParts {
+			if _, ok := part["functionCall"]; ok {
+				index = i
+				break
+			}
+		}
+	}
+	if index < 0 && len(s.nativeParts) > 0 {
+		index = 0
+	}
+	if index < 0 {
+		s.nativeParts = append(s.nativeParts, Object{"thoughtSignature": sig})
+		return
+	}
+	if str(s.nativeParts[index]["thoughtSignature"]) == "" {
+		s.nativeParts[index]["thoughtSignature"] = sig
+	}
 }
 
 func (s *Stream) Finish(usage *protocol.Usage) (Object, error) {
@@ -448,6 +500,7 @@ func (s *Stream) Finish(usage *protocol.Usage) (Object, error) {
 	if err := s.closeText(); err != nil {
 		return nil, err
 	}
+	s.normalizeNativeHistory()
 	s.applyPendingSignatures()
 	status := "completed"
 	incomplete := ""

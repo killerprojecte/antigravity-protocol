@@ -20,6 +20,16 @@ capsule, preventing duplicate tool calls or duplicated reasoning during replay.
 Semantic item hashes reject edits instead of silently overriding visible input
 with an older signed turn. The capsule also binds its canonical model ID.
 
+Native history follows the original client's message assembly. Text-attached and
+standalone signature deltas are decoded and concatenated as bytes; a function
+call's own signature stays on that call. Completed native history contains
+concatenated thought text, concatenated visible text, then function calls. The
+message signature attaches to the first visible part, otherwise the first call,
+otherwise the first part, and never replaces an existing call signature.
+Downstream Responses events retain arrival order. The original executable
+capture matrix in `testdata/original-signature-replay.json` verifies these rules
+across both CCPA and AICode, including signatures split across SSE blocks.
+
 `ResolveCall` is a fallback when a client drops reasoning state but replays a
 function call. The gateway must scope that lookup to both account and canonical
 model, and only original name/arguments can reuse its signature. A function result

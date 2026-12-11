@@ -15,8 +15,11 @@ type Identity struct {
 	Track     string `json:"track"`
 	Unified   bool   `json:"unified,omitempty"`
 	ProjectID string `json:"project_id,omitempty"`
-	Region    string `json:"region,omitempty"`
-	UserTier  string `json:"user_tier,omitempty"`
+	// QuotaProject records a project imported from the original token file.
+	// Control-plane discovery must not promote a body project to this header.
+	QuotaProject string `json:"quota_project,omitempty"`
+	Region       string `json:"region,omitempty"`
+	UserTier     string `json:"user_tier,omitempty"`
 }
 
 // Credentials implementations serialize refreshes and persist a rotated token

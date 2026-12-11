@@ -147,10 +147,10 @@ func TestStandaloneSignatureAttachmentMatchesOriginalPriority(t *testing.T) {
 		t.Fatal(e)
 	}
 	parts, _ := objects(s.NativeOutput()[0]["parts"])
-	if parts[2]["thoughtSignature"] != "AAECAw==" {
+	if parts[1]["text"] != "visible" || parts[1]["thoughtSignature"] != "AAECAw==" {
 		t.Fatal(parts)
 	}
-	if _, ok := parts[1]["thoughtSignature"]; ok {
+	if _, ok := parts[2]["thoughtSignature"]; ok {
 		t.Fatal("signature wrongly preferred function call over visible text")
 	}
 }

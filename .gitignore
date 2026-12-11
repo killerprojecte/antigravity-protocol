@@ -10,3 +10,6 @@
 node_modules/
 .env
 coverage.txt
+__pycache__/
+*.py[cod]
+/.native-go-cache/

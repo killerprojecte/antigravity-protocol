@@ -10,21 +10,26 @@ opaque reasoning state, response chains, background responses, and a small
 account-management dashboard. It builds as one executable with no external
 database or JavaScript runtime requirement.
 
-**Protocol scope:** the native request structure, headers, encoding, OAuth
-forms, and inference recovery rules are pinned to an analyzed 1.5.28 executable.
-Five requests captured from that executable are used as golden tests. Real
-OpenAI, Pi, and OpenCode SDKs validate the downstream Responses interface.
-Production acceptance with a real Google account still requires an account
-smoke test. Model outputs, original agent prompts, TLS byte fingerprints, and
-enterprise BAIC/Vertex routing are outside this compatibility claim. See
-[Protocol fidelity](docs/PROTOCOL.md).
+**Protocol scope:** native request structure, headers, encoding, OAuth forms,
+signature replay, model defaults and inference recovery are checked against an
+analyzed 1.5.28 executable. The Linux x64 native build also matches the captured
+stable TLS ClientHello fields. In a transport replay with identical inputs,
+15/15 ordered HTTP headers and 15/15 wire bodies matched, including gzip.
+Real OpenAI, Pi, and OpenCode SDKs validate the downstream Responses interface.
+These results do not establish server-side indistinguishability: original
+prompts, tools, startup traffic and subagent scheduling differ, and no real
+Google account inference was performed. See the [parity matrix](docs/PARITY.md),
+[transport evidence](docs/TRANSPORT_PARITY.md), and [protocol specification](docs/PROTOCOL.md).
 
 ## Quick start
 
-Requires Go 1.26 or later to build:
+For the audited Linux x64 transport profile, use the `native-linux-amd64`
+artifact from a successful GitHub Actions run, or build locally with Go 1.26 or
+later, Python 3, Bash and a C compiler on Linux x64:
 
 ```sh
-go build -trimpath -o antigravity-protocol ./cmd/antigravity-protocol
+./scripts/build-native.sh
+cp dist/antigravity-protocol-linux-amd64-native ./antigravity-protocol
 
 # Opens Google's authorization URL and receives a localhost callback.
 ./antigravity-protocol login
@@ -40,6 +45,22 @@ export AGP_API_KEY='replace-with-a-long-random-gateway-key'
 The default server address is `http://127.0.0.1:8787` and the API base URL is
 `http://127.0.0.1:8787/v1`. Open the server URL for the account dashboard.
 The API is ready after login; no API key from Google AI Studio is needed.
+
+The native script builds a checksum-pinned, unreleased Go source revision and
+runs a real emitted-ClientHello check before producing the executable. It leaves
+the installed Go compiler unchanged. The native executable uses the C runtime;
+the default Docker image provides a matched build/runtime distribution.
+
+For other platforms, an ordinary Go build is available:
+
+```sh
+go build -trimpath -o antigravity-protocol ./cmd/antigravity-protocol
+```
+
+This ordinary build and the CI `binaries` artifact provide application protocol
+compatibility, using the selected compiler's TLS behavior. They do not carry the
+native TLS profile claim. Both builds deliberately send the supplied Linux x64
+sample's application User-Agent.
 
 For SSH, containers, or a machine without a browser:
 
@@ -158,7 +179,7 @@ Useful settings:
 | `cloud_code_url` / `CLOUD_CODE_URL` | native consumer endpoint | CCPA base URL |
 | `aicode_url` / `AICODE_ENDPOINT_URL` | native AICode endpoint | AICode base URL |
 | `proxy_url` / `AGP_PROXY_URL` | transport environment | Outbound proxy for login and inference |
-| `quota_project` | empty | Explicit quota header, independent of body project |
+| `quota_project` | empty | Override the quota header; otherwise use the imported native token's project snapshot |
 | `gzip_min_bytes` / `AGY_GZIP_REQUEST_MIN_BYTES` | `0` | Native conditional request compression |
 | `max_concurrency` | `8` | Active inference limit; admission queue is 8 times this |
 | `max_request_bytes` | `33554432` | HTTP request and assembled conversation limit |
@@ -189,6 +210,11 @@ hosted-callback login, or run:
 ```sh
 docker compose exec antigravity-protocol /antigravity-protocol login --no-browser
 ```
+
+The default Dockerfile uses the audited Linux x64 native build. Its first build
+also compiles the pinned Go toolchain and requires a Linux/amd64 build target.
+For an ordinary compiler build on another architecture, use
+`docker build -f Dockerfile.standard -t antigravity-protocol:standard .`.
 
 ## HTTP surface
 
@@ -235,11 +261,16 @@ go test -race ./...
 go vet ./...
 go build ./cmd/antigravity-protocol
 
+# Full suite with the pinned native compiler and emitted TLS profile gate.
+./scripts/build-native.sh test
+
 # Optional published-SDK integration tests (Node.js + npm required).
 ./scripts/test-sdks.sh
 ```
 
-The test suite includes exact native golden requests, OAuth state/PKCE/forms,
+The test suite includes exact native golden requests, 16 original-client
+signature-replay captures, native model-catalog/provider policy, imported quota
+project provenance, OAuth state/PKCE/forms,
 concurrent refresh and rotation, 401/415 replays, SSE parsing, continuation and
 checkpoint recovery, account/model signature isolation, and an HTTP test of the
 complete login → refresh → native inference → tool result → inference chain.
@@ -249,7 +280,8 @@ admission limits, accumulated context limits, and encrypted persistence.
 The optional SDK suite uses pinned published versions: OpenAI Node `7.72.0`, Pi
 `@earendil-works/pi-ai` `1.9.1`, and OpenCode `@opencode/ai` `2.5.1`. Their real
 tool replay payloads are fed back through the Go adapter. No Google credentials
-are used by the test suite.
+are used by the test suite. Both a basic stream and an interleaved
+thought/text/tool stream with fragmented signatures run through all three SDKs.
 
 Project source is MIT licensed. Extracted protocol descriptors and sanitized
 third-party request fixtures have separate provenance in [NOTICE](NOTICE).

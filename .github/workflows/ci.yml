@@ -79,3 +79,31 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:8787/admin/accounts -H 'Authorization: Bearer container-smoke-fixture-key'
           docker exec agp-test /antigravity-protocol version
+
+  native-profile:
+    runs-on: ubuntu-latest
+    env:
+      AGP_NATIVE_CACHE_DIR: ${{ github.workspace }}/.native-go-cache
+      AGP_NATIVE_OUTPUT: ${{ github.workspace }}/dist/antigravity-protocol-linux-amd64-native
+      AGP_NATIVE_VERSION: main-native
+      AGP_NATIVE_GIT_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+          cache: true
+      - uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.native-go-cache
+          key: native-go-747bcf6f41386dd1d2338bb8a0aad2301cc614b9-${{ runner.os }}-${{ runner.arch }}
+      - name: Test with the pinned compiler and emitted native ClientHello gate
+        run: ./scripts/build-native.sh test
+      - name: Build audited native Linux x64 profile
+        run: ./scripts/build-native.sh build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-linux-amd64
+          path: dist/antigravity-protocol-linux-amd64-native
+          retention-days: 14

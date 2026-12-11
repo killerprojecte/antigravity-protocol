@@ -9,3 +9,6 @@ client-configs
 node_modules
 .env
 antigravity-protocol
+.native-go-cache
+__pycache__
+*.pyc

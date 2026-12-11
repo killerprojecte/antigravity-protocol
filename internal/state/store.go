@@ -54,6 +54,7 @@ type Record struct {
 	SubagentType    string                     `json:"subagent_type,omitempty"`
 	Step            int32                      `json:"step"`
 	Invocation      int32                      `json:"invocation"`
+	ModelUsage      map[string]string          `json:"model_usage,omitempty"`
 	ItemIDs         []string                   `json:"item_ids,omitempty"`
 	Events          []protocol.Object          `json:"events,omitempty"`
 }

@@ -14,20 +14,30 @@ import (
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 	"github.com/killerprojecte/antigravity-protocol/internal/responses"
 	"github.com/killerprojecte/antigravity-protocol/internal/state"
+	"github.com/killerprojecte/antigravity-protocol/internal/wire"
 )
 
 type sessionHint struct {
-	ConversationID  string `json:"conversation_id"`
-	TrajectoryID    string `json:"trajectory_id"`
-	RootCascadeID   string `json:"root_cascade_id"`
-	ParentCascadeID string `json:"parent_cascade_id,omitempty"`
-	SubagentType    string `json:"subagent_type,omitempty"`
-	Invocation      int32  `json:"invocation"`
+	ConversationID  string            `json:"conversation_id"`
+	TrajectoryID    string            `json:"trajectory_id"`
+	RootCascadeID   string            `json:"root_cascade_id"`
+	ParentCascadeID string            `json:"parent_cascade_id,omitempty"`
+	SubagentType    string            `json:"subagent_type,omitempty"`
+	Invocation      int32             `json:"invocation"`
+	ModelUsage      map[string]string `json:"model_usage,omitempty"`
 }
 type sessionState struct {
 	Hint      sessionHint
 	Next      int32
 	UpdatedAt time.Time
+}
+
+// sessionSeed contains only request-local identity inputs. Selecting a seed must
+// not mark a model as used: admission, context limits and queued cancellation can
+// still prevent the request from reaching the backend.
+type sessionSeed struct {
+	Hint       sessionHint
+	HadHistory bool
 }
 type capsuleCodec struct {
 	store   *state.Store
@@ -62,7 +72,7 @@ func (c *capsuleCodec) Decode(v string) (responses.Capsule, error) {
 	return env.Capsule, nil
 }
 func hintFrom(r *state.Record) sessionHint {
-	return sessionHint{ConversationID: r.ConversationID, TrajectoryID: r.TrajectoryID, RootCascadeID: r.RootCascadeID, ParentCascadeID: r.ParentCascadeID, SubagentType: r.SubagentType, Invocation: r.Invocation}
+	return sessionHint{ConversationID: r.ConversationID, TrajectoryID: r.TrajectoryID, RootCascadeID: r.RootCascadeID, ParentCascadeID: r.ParentCascadeID, SubagentType: r.SubagentType, Invocation: r.Invocation, ModelUsage: protocol.Clone(r.ModelUsage)}
 }
 
 type task struct {
@@ -262,11 +272,12 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		respondError(w, err)
 		return
 	}
-	hint, err := s.sessionIdentity(r, req, identity.ID, codec.hint, prior)
+	seed, err := prepareSessionIdentity(r, req, codec.hint, prior)
 	if err != nil {
 		respondError(w, err)
 		return
 	}
+	hint := seed.Hint
 	codec.hint = hint
 	native := converted.Native
 	assembled, err := json.Marshal(native)
@@ -284,6 +295,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	native.ParentCascadeID = hint.ParentCascadeID
 	native.SubagentType = hint.SubagentType
 	native.Invocation = hint.Invocation
+	native.Labels = protocol.Clone(hint.ModelUsage)
 	native.Step = int32(max(len(native.Contents), 1))
 	native.RequestType = "agent"
 	native.EnableCredits = s.cfg.EnableCredits
@@ -304,7 +316,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 413, "context_too_large", "The assembled Responses history exceeds max_request_bytes. Compact the client conversation before continuing.", "input")
 		return
 	}
-	record := &state.Record{ID: id, AccountID: identity.ID, ModelID: model.ID, CreatedAt: now, Stored: stored, Input: input, SystemParts: converted.SystemParts, ConversationID: hint.ConversationID, TrajectoryID: hint.TrajectoryID, RootCascadeID: hint.RootCascadeID, ParentCascadeID: hint.ParentCascadeID, SubagentType: hint.SubagentType, Invocation: hint.Invocation, Step: native.Step}
+	record := &state.Record{ID: id, AccountID: identity.ID, ModelID: model.ID, CreatedAt: now, Stored: stored, Input: input, SystemParts: converted.SystemParts, ConversationID: hint.ConversationID, TrajectoryID: hint.TrajectoryID, RootCascadeID: hint.RootCascadeID, ParentCascadeID: hint.ParentCascadeID, SubagentType: hint.SubagentType, Invocation: hint.Invocation, Step: native.Step, ModelUsage: protocol.Clone(hint.ModelUsage)}
 	ctx, cancel := context.WithTimeout(s.ctx, time.Duration(s.cfg.RequestTimeoutSeconds)*time.Second)
 	t := &task{id: id, account: identity.ID, background: req.Background, cancel: cancel, done: make(chan struct{}), changed: make(chan struct{}), response: protocol.Object{"id": id, "object": "response", "created_at": now, "model": req.Model, "status": "queued", "background": req.Background, "output": []any{}, "error": nil, "incomplete_details": nil, "usage": nil, "metadata": req.Metadata, "store": stored}}
 	s.mu.Lock()
@@ -341,7 +353,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		stop = context.AfterFunc(r.Context(), cancel)
 	}
 	handedOff = true
-	go s.run(ctx, t, req, codec, model.ID, backend, native, record, stop)
+	go s.run(ctx, t, req, seed, codec, model.ID, backend, native, record, stop)
 	w.Header().Set("X-Request-ID", id)
 	if req.Stream {
 		s.follow(w, r, t, -1)
@@ -385,7 +397,16 @@ func responseItems(r protocol.Object) []protocol.Object {
 	return out
 }
 
-func (s *Server) sessionIdentity(r *http.Request, req responses.Request, account string, hint sessionHint, prior *state.Record) (sessionHint, error) {
+func (s *Server) sessionIdentity(r *http.Request, req responses.Request, account string, hint sessionHint, prior *state.Record, model protocol.Model) (sessionHint, error) {
+	seed, err := prepareSessionIdentity(r, req, hint, prior)
+	if err != nil {
+		return hint, err
+	}
+	return s.commitSessionIdentity(r.Context(), req, account, seed, model)
+}
+
+func prepareSessionIdentity(r *http.Request, req responses.Request, hint sessionHint, prior *state.Record) (sessionSeed, error) {
+	hint = protocol.Clone(hint)
 	explicit := req.Metadata["agp_session_id"]
 	for _, v := range []string{r.Header.Get("X-Agp-Session-ID"), r.Header.Get("Session-ID"), r.Header.Get("X-Session-ID"), req.PromptCacheKey} {
 		if explicit == "" {
@@ -393,12 +414,12 @@ func (s *Server) sessionIdentity(r *http.Request, req responses.Request, account
 		}
 	}
 	if len(explicit) > 512 {
-		return hint, &responses.Error{Param: "prompt_cache_key", Code: "invalid_request_error", Message: "Session identifiers cannot exceed 512 bytes."}
+		return sessionSeed{}, &responses.Error{Param: "prompt_cache_key", Code: "invalid_request_error", Message: "Session identifiers cannot exceed 512 bytes."}
 	}
 	if prior != nil {
 		hint = hintFrom(prior)
 		if explicit != "" && explicit != hint.ConversationID {
-			return hint, &responses.Error{Param: "previous_response_id", Code: "session_mismatch", Message: "Explicit session identity differs from the previous response."}
+			return sessionSeed{}, &responses.Error{Param: "previous_response_id", Code: "session_mismatch", Message: "Explicit session identity differs from the previous response."}
 		}
 	}
 	hadHistory := hint.ConversationID != ""
@@ -409,11 +430,24 @@ func (s *Server) sessionIdentity(r *http.Request, req responses.Request, account
 	if hint.ConversationID == "" {
 		hint.ConversationID = newID("")
 	}
+	return sessionSeed{Hint: hint, HadHistory: hadHistory}, nil
+}
+
+// commitSessionIdentity runs immediately before backend.Generate, after local
+// validation, admission and execution-slot acquisition. It merges the latest
+// session state under the mutex so concurrently dispatched requests do not lose
+// cumulative model usage. A dispatched inference is never rolled back merely
+// because the backend later fails or the caller disconnects.
+func (s *Server) commitSessionIdentity(ctx context.Context, req responses.Request, account string, seed sessionSeed, model protocol.Model) (sessionHint, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return sessionHint{}, err
+	}
+	hint := seed.Hint
 	key := account + "\x00" + hint.ConversationID
 	invocation := int32(0)
-	if hadHistory {
+	if seed.HadHistory {
 		invocation = hint.Invocation + 1
 	}
 	if existing, ok := s.sessions[key]; ok {
@@ -421,6 +455,16 @@ func (s *Server) sessionIdentity(r *http.Request, req responses.Request, account
 			hint = existing.Hint
 		}
 		invocation = max(invocation, existing.Next)
+		if hint.ModelUsage == nil {
+			hint.ModelUsage = protocol.Clone(existing.Hint.ModelUsage)
+		} else {
+			hint.ModelUsage = protocol.Clone(hint.ModelUsage)
+			for label, value := range existing.Hint.ModelUsage {
+				if value == "true" {
+					hint.ModelUsage[label] = "true"
+				}
+			}
+		}
 	}
 	if hint.TrajectoryID == "" {
 		hint.TrajectoryID = newID("")
@@ -439,6 +483,10 @@ func (s *Server) sessionIdentity(r *http.Request, req responses.Request, account
 		}
 	}
 	hint.Invocation = invocation
+	if hint.ModelUsage == nil && (seed.HadHistory || invocation > 0) {
+		hint.ModelUsage = map[string]string{}
+	}
+	hint.ModelUsage = wire.ModelUsageLabels(model, hint.ModelUsage)
 	if len(s.sessions) >= s.cfg.MaxResponseRecords {
 		oldest := ""
 		var at time.Time
@@ -454,7 +502,7 @@ func (s *Server) sessionIdentity(r *http.Request, req responses.Request, account
 	return hint, nil
 }
 
-func (s *Server) run(ctx context.Context, t *task, req responses.Request, codec *capsuleCodec, model string, backend protocol.Backend, native *protocol.GenerateRequest, record *state.Record, stop func() bool) {
+func (s *Server) run(ctx context.Context, t *task, req responses.Request, seed sessionSeed, codec *capsuleCodec, model string, backend protocol.Backend, native *protocol.GenerateRequest, record *state.Record, stop func() bool) {
 	defer func() { <-s.admission }()
 	defer s.wg.Done()
 	defer t.cancel()
@@ -482,7 +530,29 @@ func (s *Server) run(ctx context.Context, t *task, req responses.Request, codec 
 		err = stream.Start()
 	}
 	if err == nil {
-		usage, err = backend.Generate(ctx, native, stream.Push)
+		var hint sessionHint
+		hint, err = s.commitSessionIdentity(ctx, req, t.account, seed, native.Model)
+		if err == nil {
+			// Stream holds the codec pointer, but no upstream chunk or reasoning
+			// capsule exists yet. Both persisted state and future capsules must
+			// carry the identity assigned at actual backend dispatch.
+			codec.hint = hint
+			native.ConversationID = hint.ConversationID
+			native.TrajectoryID = hint.TrajectoryID
+			native.RootCascadeID = hint.RootCascadeID
+			native.ParentCascadeID = hint.ParentCascadeID
+			native.SubagentType = hint.SubagentType
+			native.Invocation = hint.Invocation
+			native.Labels = protocol.Clone(hint.ModelUsage)
+			record.ConversationID = hint.ConversationID
+			record.TrajectoryID = hint.TrajectoryID
+			record.RootCascadeID = hint.RootCascadeID
+			record.ParentCascadeID = hint.ParentCascadeID
+			record.SubagentType = hint.SubagentType
+			record.Invocation = hint.Invocation
+			record.ModelUsage = protocol.Clone(hint.ModelUsage)
+			usage, err = backend.Generate(ctx, native, stream.Push)
+		}
 	}
 	if err == nil {
 		result, err = stream.Finish(usage)

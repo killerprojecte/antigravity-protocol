@@ -1,0 +1,951 @@
+[
+  {
+    "case": "interleaved_thought_text_call-aicode-sse",
+    "route": "aicode",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "019ec7e8496fc8a74443030298fb82d1da6cbf35588e655af04a651ea1dbec38",
+    "source_inference_body_sha256": "6cea5130437cc05873f3d06d97ab5bbfb710a513d064712b018406d2437cf5bc",
+    "source_response_sha256": "5fa69b600ca43be36b5c6776e0f2f7abaf9673eb9d9b638b2097c0b1555ec31b",
+    "input_chunks": [
+      [
+        {
+          "text": "BEFORE"
+        }
+      ],
+      [
+        {
+          "text": "THOUGHT_ONE",
+          "thought": true
+        }
+      ],
+      [
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ],
+      [
+        {
+          "text": "THOUGHT_TWO",
+          "thought": true,
+          "thoughtSignature": "AQ=="
+        }
+      ],
+      [
+        {
+          "text": "AFTER"
+        }
+      ],
+      [
+        {
+          "thoughtSignature": "AgM="
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "parts": [
+        {
+          "text": "THOUGHT_ONETHOUGHT_TWO",
+          "thought": true
+        },
+        {
+          "text": "BEFOREAFTER",
+          "thoughtSignature": "AQID"
+        },
+        {
+          "functionCall": {
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            },
+            "id": "fixture-call-1"
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ],
+      "role": "model"
+    }
+  },
+  {
+    "case": "interleaved_thought_text_call-ccpa-sse",
+    "route": "ccpa",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "e6de0393b2dedfcb204135194ca0d86cfcc82f6291ed58e08bfac0b413477ff4",
+    "source_inference_body_sha256": "1696eb58f5681ea00773fef353a9c8026b3d6a153afbdf6be632fbeecde389cc",
+    "source_response_sha256": "94254a46522d45dead95c60ca80d7c23a1537e7f007e803e8dc509af3305d1af",
+    "input_chunks": [
+      [
+        {
+          "text": "BEFORE"
+        }
+      ],
+      [
+        {
+          "text": "THOUGHT_ONE",
+          "thought": true
+        }
+      ],
+      [
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ],
+      [
+        {
+          "text": "THOUGHT_TWO",
+          "thought": true,
+          "thoughtSignature": "AQ=="
+        }
+      ],
+      [
+        {
+          "text": "AFTER"
+        }
+      ],
+      [
+        {
+          "thoughtSignature": "AgM="
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "role": "model",
+      "parts": [
+        {
+          "text": "THOUGHT_ONETHOUGHT_TWO",
+          "thought": true
+        },
+        {
+          "text": "BEFOREAFTER",
+          "thoughtSignature": "AQID"
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ]
+    }
+  },
+  {
+    "case": "thought_call_tail-ccpa",
+    "route": "ccpa",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "3486408de309b79560db833a0e670d8ffd9ee416238aecd5479091f99357afda",
+    "source_inference_body_sha256": "807569108feeb5a1162493b65501a5897f25556cb3f59e14dba4b9ea75c7ac56",
+    "source_response_sha256": "d3140d462d6ef6a3819e1c05d613312279cf4fedd7d26a1a5db6fac8336ab7d3",
+    "input_chunks": [
+      [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true,
+          "thoughtSignature": "AQID"
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        },
+        {
+          "thoughtSignature": "BwgJ"
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "role": "model",
+      "parts": [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ]
+    }
+  },
+  {
+    "case": "thought_tail_call-ccpa",
+    "route": "ccpa",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "433a7a20154720b6813ac89881d722f1555d3fccc6f3b3f5b7641d4738a1b255",
+    "source_inference_body_sha256": "fe8e45c293e9c801fbc5b85583754283b7429adc99a6b5a474d1af22db9214d4",
+    "source_response_sha256": "6fec82183fa6496102abbc967346f11e0c40b02a1268df298fdde823ef2ff1da",
+    "input_chunks": [
+      [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        },
+        {
+          "thoughtSignature": "AQID"
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "role": "model",
+      "parts": [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ]
+    }
+  },
+  {
+    "case": "thought_text_call-aicode",
+    "route": "aicode",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "ebb63805b4eb03925eedb26622e5d80acbd62638ab27ecc9fda9056565d4eb6f",
+    "source_inference_body_sha256": "876c2abc6ff83c61f2e02da4a661238e22167c25bcb9ba6f74532246998f89de",
+    "source_response_sha256": "d8134a229d2889d695f7da18ca4455e3046e63f72b108890e3160bfd4465f075",
+    "input_chunks": [
+      [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true,
+          "thoughtSignature": "AQID"
+        },
+        {
+          "text": "FIXTURE_TEXT"
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "parts": [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        },
+        {
+          "text": "FIXTURE_TEXT",
+          "thoughtSignature": "AQID"
+        },
+        {
+          "functionCall": {
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            },
+            "id": "fixture-call-1"
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ],
+      "role": "model"
+    }
+  },
+  {
+    "case": "thought_text_call-ccpa",
+    "route": "ccpa",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "48c778db30d48020f8514e842cf8655654c02c8a0e2638814d5b45c06ae7b210",
+    "source_inference_body_sha256": "b982cf1899a3901e3456e17a6d99e1d65abddb33b130628d026c40db8d6052eb",
+    "source_response_sha256": "4c60f60ce7f4e8c9c1ca620792d74da8faf428a37f53af4f8a4e2d998ab0a838",
+    "input_chunks": [
+      [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true,
+          "thoughtSignature": "AQID"
+        },
+        {
+          "text": "FIXTURE_TEXT"
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "role": "model",
+      "parts": [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        },
+        {
+          "text": "FIXTURE_TEXT",
+          "thoughtSignature": "AQID"
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ]
+    }
+  },
+  {
+    "case": "thought_text_call_tail-aicode",
+    "route": "aicode",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "b16b6f8f4aee3195231bccbdcb8d51f33eddfbfde82323622b9b25fa76d737c3",
+    "source_inference_body_sha256": "3c831867a70cef43589a1097cb32fd798930ba68c98b376868048e82614d240c",
+    "source_response_sha256": "a0b33a6477e053fad949294e89b656e08519b381f36a51bcd94dd716c1f9c3d9",
+    "input_chunks": [
+      [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true,
+          "thoughtSignature": "AQID"
+        },
+        {
+          "text": "FIXTURE_TEXT"
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        },
+        {
+          "thoughtSignature": "BwgJ"
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "parts": [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        },
+        {
+          "text": "FIXTURE_TEXT",
+          "thoughtSignature": "AQIDBwgJ"
+        },
+        {
+          "functionCall": {
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            },
+            "id": "fixture-call-1"
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ],
+      "role": "model"
+    }
+  },
+  {
+    "case": "thought_text_call_tail-ccpa",
+    "route": "ccpa",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "770efc72f2705b4e529341d98278020c9d94a35ab90cbdf0d09aa0a34ceb608d",
+    "source_inference_body_sha256": "e6a8abdb414ff2ba5ae637b358170a8463630b4c5054b7726a4fff8aaa74fb39",
+    "source_response_sha256": "7c37b02abe348867b975a3f48157351a8e486c3c35807a64082cfd3d12131ea4",
+    "input_chunks": [
+      [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true,
+          "thoughtSignature": "AQID"
+        },
+        {
+          "text": "FIXTURE_TEXT"
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        },
+        {
+          "thoughtSignature": "BwgJ"
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "role": "model",
+      "parts": [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        },
+        {
+          "text": "FIXTURE_TEXT",
+          "thoughtSignature": "AQIDBwgJ"
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ]
+    }
+  },
+  {
+    "case": "thought_text_call_tail_padded-aicode-sse",
+    "route": "aicode",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "b6d8c78276ef8b9628be6a09d74123307ac235e7fe2141a0d4a0d721056a82a0",
+    "source_inference_body_sha256": "456c85483ef6f793928528e2ca484a8bb76fa6f4841cc4e5573510d6f4205cf6",
+    "source_response_sha256": "516bfdb46655a3669192c4dfefe30cb3c4e087d7eb00090dc35b4e70aa38b7b8",
+    "input_chunks": [
+      [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true,
+          "thoughtSignature": "AQ=="
+        }
+      ],
+      [
+        {
+          "text": "FIXTURE_TEXT"
+        }
+      ],
+      [
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ],
+      [
+        {
+          "thoughtSignature": "AgM="
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "parts": [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        },
+        {
+          "text": "FIXTURE_TEXT",
+          "thoughtSignature": "AQID"
+        },
+        {
+          "functionCall": {
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            },
+            "id": "fixture-call-1"
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ],
+      "role": "model"
+    }
+  },
+  {
+    "case": "thought_text_call_tail_padded-ccpa-sse",
+    "route": "ccpa",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "f8fde3f94c596e75170e1f2a00cc1892b90b3d7845af763197c2d0522834cf7d",
+    "source_inference_body_sha256": "9691a0aeb2fed2b671d88c080db1a2b0fd222e15c33b1ccd758df9d5d600f998",
+    "source_response_sha256": "793efa4b5720417866f75353fb011ee822aa5f49bca5262f0c75a6e2ec8fc7eb",
+    "input_chunks": [
+      [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true,
+          "thoughtSignature": "AQ=="
+        }
+      ],
+      [
+        {
+          "text": "FIXTURE_TEXT"
+        }
+      ],
+      [
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ],
+      [
+        {
+          "thoughtSignature": "AgM="
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "role": "model",
+      "parts": [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        },
+        {
+          "text": "FIXTURE_TEXT",
+          "thoughtSignature": "AQID"
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ]
+    }
+  },
+  {
+    "case": "thought_text_tail_call-ccpa",
+    "route": "ccpa",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "076be01d2191bb9c39ac1f4047b48771e376ff4bd640cac690da1da939ff1dfc",
+    "source_inference_body_sha256": "129f0480a007025fa678ed3c3cf86b862ac10358a042a73e1f991f486e4c478a",
+    "source_response_sha256": "8dbb171bec05c0c630f950697ea08bec6c9b659c4d1aa484f0b294ef9ff0f343",
+    "input_chunks": [
+      [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        },
+        {
+          "text": "FIXTURE_TEXT"
+        },
+        {
+          "thoughtSignature": "AQID"
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "role": "model",
+      "parts": [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        },
+        {
+          "text": "FIXTURE_TEXT",
+          "thoughtSignature": "AQID"
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ]
+    }
+  },
+  {
+    "case": "thought_two_sig_call-ccpa",
+    "route": "ccpa",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "1a215064e9f117cd36c3ea921da56e643acd6195a38d7ccd2c9d41f5f6963e19",
+    "source_inference_body_sha256": "66128f3b1f98ccfb8f4afd75f88eed49b23d9abaa84935ffb34d20cdd7a7a5ef",
+    "source_response_sha256": "943304cdcec91558f626a9eb508c8fa8e147bc382f5106fc0f0c393a88b81cda",
+    "input_chunks": [
+      [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true,
+          "thoughtSignature": "AQID"
+        },
+        {
+          "text": "SECOND_THOUGHT",
+          "thought": true,
+          "thoughtSignature": "BwgJ"
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "role": "model",
+      "parts": [
+        {
+          "text": "FIXTURE_THOUGHTSECOND_THOUGHT",
+          "thought": true
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ]
+    }
+  },
+  {
+    "case": "visible_signature_after_call-aicode-sse",
+    "route": "aicode",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "ea1717484d536c9cab4e46618070852dfa6753685b02313011092dcb8cb1f7b1",
+    "source_inference_body_sha256": "dafeb7fee88777ae2c2861e4e440beed6361be535c03f86612bd9fafe6d84028",
+    "source_response_sha256": "e4804d8a4df8cebd51282b7a785deac5853a14d259b7ee7f3dd7bbe3f92fb8f5",
+    "input_chunks": [
+      [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        }
+      ],
+      [
+        {
+          "text": "FIXTURE_BEFORE"
+        }
+      ],
+      [
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ],
+      [
+        {
+          "text": "FIXTURE_AFTER",
+          "thoughtSignature": "AQ=="
+        }
+      ],
+      [
+        {
+          "thoughtSignature": "AgM="
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "parts": [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        },
+        {
+          "text": "FIXTURE_BEFOREFIXTURE_AFTER",
+          "thoughtSignature": "AQID"
+        },
+        {
+          "functionCall": {
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            },
+            "id": "fixture-call-1"
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ],
+      "role": "model"
+    }
+  },
+  {
+    "case": "visible_signature_after_call-ccpa-sse",
+    "route": "ccpa",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "f1e21ffce964fdc035df1a8696f6b40365509de032af0567ef7db75a0ea2c1a6",
+    "source_inference_body_sha256": "012d309f86e4705b970ae873fee2d5009aeabd8657c4efd60232d006e6809705",
+    "source_response_sha256": "a61b0e82481e5e2c51167670579a7c7fc8c3c27a8917cf74fc2d76ecf00cd16e",
+    "input_chunks": [
+      [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        }
+      ],
+      [
+        {
+          "text": "FIXTURE_BEFORE"
+        }
+      ],
+      [
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ],
+      [
+        {
+          "text": "FIXTURE_AFTER",
+          "thoughtSignature": "AQ=="
+        }
+      ],
+      [
+        {
+          "thoughtSignature": "AgM="
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "role": "model",
+      "parts": [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        },
+        {
+          "text": "FIXTURE_BEFOREFIXTURE_AFTER",
+          "thoughtSignature": "AQID"
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ]
+    }
+  },
+  {
+    "case": "visible_signed_call_tail-aicode-sse",
+    "route": "aicode",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "bf6f6e0698274e43fdf09e809044060bbe1c1e3bb3085fd4d305d0dc28786b2b",
+    "source_inference_body_sha256": "7aacb55870904fecc991501d5b5449354dab9e4e1c18732305b9b525a86dd4da",
+    "source_response_sha256": "32650f2abbe2f5512b6cba3b532a0574bc6ca9403876f5b665b5e05f0ccf972c",
+    "input_chunks": [
+      [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        }
+      ],
+      [
+        {
+          "text": "FIXTURE_TEXT",
+          "thoughtSignature": "AQ=="
+        }
+      ],
+      [
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ],
+      [
+        {
+          "thoughtSignature": "AgM="
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "parts": [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        },
+        {
+          "text": "FIXTURE_TEXT",
+          "thoughtSignature": "AQID"
+        },
+        {
+          "functionCall": {
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            },
+            "id": "fixture-call-1"
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ],
+      "role": "model"
+    }
+  },
+  {
+    "case": "visible_signed_call_tail-ccpa-sse",
+    "route": "ccpa",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+    "capture_sha256": "07701c8b023d13e823ff3cd08f810e382f043a44310b0c7507f96a38c18bc879",
+    "source_inference_body_sha256": "b6eb50140a908a74806f1c5ce65cf874e3f23023ca9b9c62c28478f8422c355a",
+    "source_response_sha256": "25afaccd0573a5b4489202dd4fb4eda4de6aa2f71673b5b1d83fdfd9af807aa0",
+    "input_chunks": [
+      [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        }
+      ],
+      [
+        {
+          "text": "FIXTURE_TEXT",
+          "thoughtSignature": "AQ=="
+        }
+      ],
+      [
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ],
+      [
+        {
+          "thoughtSignature": "AgM="
+        }
+      ]
+    ],
+    "expected_native_content": {
+      "role": "model",
+      "parts": [
+        {
+          "text": "FIXTURE_THOUGHT",
+          "thought": true
+        },
+        {
+          "text": "FIXTURE_TEXT",
+          "thoughtSignature": "AQID"
+        },
+        {
+          "functionCall": {
+            "id": "fixture-call-1",
+            "name": "read_file",
+            "args": {
+              "Path": "/work/fixture.txt"
+            }
+          },
+          "thoughtSignature": "BAUG"
+        }
+      ]
+    }
+  }
+]

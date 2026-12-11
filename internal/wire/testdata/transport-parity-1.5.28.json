@@ -1,0 +1,1855 @@
+{
+  "audit_date": "2026-12-11",
+  "reference_cli_version": "1.5.28",
+  "reference_platform": "linux/amd64",
+  "source": {
+    "url": "https://codeload.github.com/golang/go/tar.gz/747bcf6f41386dd1d2338bb8a0aad2301cc614b9",
+    "commit": "747bcf6f41386dd1d2338bb8a0aad2301cc614b9",
+    "bytes": 37617600,
+    "sha256": "dea9e3f6f62e5ef5640ebd32257ccbf395d120a8c898253d7176a0e2d48eca93"
+  },
+  "cases": {
+    "stable_go1_27_5": {
+      "format": 1,
+      "scope": "isolated synthetic request replay through production wire.Client.do and wire.NewTransport",
+      "native_go_version": "go1.28-20261207-RC00 cl/1038649476 +747bcf6f41 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+      "gateway_go_version": "go1.27.5 linux/amd64",
+      "native_binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+      "gateway_helper_sha256": "63dfc227db4278357bfdd05e70970c98061d142571299f5870521afb548e3fd3",
+      "request_count": 15,
+      "equal_raw_header_count": 15,
+      "equal_raw_body_count": 15,
+      "client_hello_stable_fields_equal": false,
+      "requests": [
+        {
+          "method": "POST",
+          "host": "oauth2.googleapis.com",
+          "path": "/token",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Content-Type",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "1f07c12a21c25ccad51eacbbc3de15a2ee66875f1e6894114cd0301e866f6a32",
+          "gateway_header_sha256": "1f07c12a21c25ccad51eacbbc3de15a2ee66875f1e6894114cd0301e866f6a32",
+          "native_body_sha256": "f035bb221e0c10c8893ee6862e138a1fb27e04cf1739428e964e0deecb6b1d79",
+          "gateway_body_sha256": "f035bb221e0c10c8893ee6862e138a1fb27e04cf1739428e964e0deecb6b1d79",
+          "native_body_bytes": 200,
+          "gateway_body_bytes": 200,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:listExperiments",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "gateway_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:loadCodeAssist",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "2a5b3d09410e50ac3a2c7be519b8f44d3540bb658a5b5e62dd26a86eb7e8d3c9",
+          "gateway_header_sha256": "2a5b3d09410e50ac3a2c7be519b8f44d3540bb658a5b5e62dd26a86eb7e8d3c9",
+          "native_body_sha256": "8c4409f145bcc24f0632fb6f6fcbef4144b0dae1420ec300d604eb38a994de26",
+          "gateway_body_sha256": "8c4409f145bcc24f0632fb6f6fcbef4144b0dae1420ec300d604eb38a994de26",
+          "native_body_bytes": 83,
+          "gateway_body_bytes": 83,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchAdminControls",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "fe830a07cdc092a394535266b85bceedf5612d9379607a13ca27b72dd77575d8",
+          "gateway_header_sha256": "fe830a07cdc092a394535266b85bceedf5612d9379607a13ca27b72dd77575d8",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "b0dc518bdd8855b85a374cf5589b617c619b4fa733317e75fa31b7fd56f313bb",
+          "gateway_header_sha256": "b0dc518bdd8855b85a374cf5589b617c619b4fa733317e75fa31b7fd56f313bb",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchUserInfo",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "a7439509e05651afa9d42ac31c275e332207a51648005c132508e5f92bdb9905",
+          "gateway_header_sha256": "a7439509e05651afa9d42ac31c275e332207a51648005c132508e5f92bdb9905",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchAvailableModels",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "1a3081b1bbe86d5de983198a5e56e21c9f8a9fa746dd2c0f2ec812350bf735f9",
+          "gateway_header_sha256": "1a3081b1bbe86d5de983198a5e56e21c9f8a9fa746dd2c0f2ec812350bf735f9",
+          "native_body_sha256": "1cc642f434260b12d994efb974f42a05ad6de3a567752d7bb33165b168b4d30c",
+          "gateway_body_sha256": "1cc642f434260b12d994efb974f42a05ad6de3a567752d7bb33165b168b4d30c",
+          "native_body_bytes": 73,
+          "gateway_body_bytes": 73,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:loadCodeAssist",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "2a5b3d09410e50ac3a2c7be519b8f44d3540bb658a5b5e62dd26a86eb7e8d3c9",
+          "gateway_header_sha256": "2a5b3d09410e50ac3a2c7be519b8f44d3540bb658a5b5e62dd26a86eb7e8d3c9",
+          "native_body_sha256": "8c4409f145bcc24f0632fb6f6fcbef4144b0dae1420ec300d604eb38a994de26",
+          "gateway_body_sha256": "8c4409f145bcc24f0632fb6f6fcbef4144b0dae1420ec300d604eb38a994de26",
+          "native_body_bytes": 83,
+          "gateway_body_bytes": 83,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:listExperiments",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "gateway_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchUserInfo",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "a7439509e05651afa9d42ac31c275e332207a51648005c132508e5f92bdb9905",
+          "gateway_header_sha256": "a7439509e05651afa9d42ac31c275e332207a51648005c132508e5f92bdb9905",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:loadCodeAssist",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "2a5b3d09410e50ac3a2c7be519b8f44d3540bb658a5b5e62dd26a86eb7e8d3c9",
+          "gateway_header_sha256": "2a5b3d09410e50ac3a2c7be519b8f44d3540bb658a5b5e62dd26a86eb7e8d3c9",
+          "native_body_sha256": "8c4409f145bcc24f0632fb6f6fcbef4144b0dae1420ec300d604eb38a994de26",
+          "gateway_body_sha256": "8c4409f145bcc24f0632fb6f6fcbef4144b0dae1420ec300d604eb38a994de26",
+          "native_body_bytes": 83,
+          "gateway_body_bytes": 83,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:listExperiments",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "gateway_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:listExperiments",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "gateway_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:writeTrajectoryAcls",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "b8f65917f6494c01ebb540e44f19177598c67bf29a689d2a38da5387f908ed2e",
+          "gateway_header_sha256": "b8f65917f6494c01ebb540e44f19177598c67bf29a689d2a38da5387f908ed2e",
+          "native_body_sha256": "595300709466f1defd11de4f3113f8be258b1bd34c13d09220b70c09db18771a",
+          "gateway_body_sha256": "595300709466f1defd11de4f3113f8be258b1bd34c13d09220b70c09db18771a",
+          "native_body_bytes": 55,
+          "gateway_body_bytes": 55,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:streamGenerateContent?alt=sse",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Encoding",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "4b2d55280f6d308929a6ec25dd2bf5b26f2ff296f86db209b50bbd0f305ec4a9",
+          "gateway_header_sha256": "4b2d55280f6d308929a6ec25dd2bf5b26f2ff296f86db209b50bbd0f305ec4a9",
+          "native_body_sha256": "3dd33b38c6016d749fb918de74a46e83b9d313e6a244277fe8c41c858d519221",
+          "gateway_body_sha256": "3dd33b38c6016d749fb918de74a46e83b9d313e6a244277fe8c41c858d519221",
+          "native_body_bytes": 7830,
+          "gateway_body_bytes": 7830,
+          "content_encoding": "gzip"
+        }
+      ],
+      "native_tls_profiles": [
+        {
+          "profile": {
+            "record_version": 769,
+            "legacy_version": 771,
+            "session_id_length": 32,
+            "cipher_suites": [
+              49195,
+              49199,
+              49196,
+              49200,
+              52393,
+              52392,
+              49161,
+              49171,
+              49162,
+              49172,
+              4865,
+              4866,
+              4867
+            ],
+            "compression_methods": [
+              0
+            ],
+            "extensions": [
+              {
+                "type": 0,
+                "length": 26
+              },
+              {
+                "type": 11,
+                "length": 2
+              },
+              {
+                "type": 65281,
+                "length": 1
+              },
+              {
+                "type": 23,
+                "length": 0
+              },
+              {
+                "type": 18,
+                "length": 0
+              },
+              {
+                "type": 65037,
+                "length": 314
+              },
+              {
+                "type": 5,
+                "length": 5
+              },
+              {
+                "type": 10,
+                "length": 16
+              },
+              {
+                "type": 13,
+                "length": 28
+              },
+              {
+                "type": 16,
+                "length": 11
+              },
+              {
+                "type": 43,
+                "length": 5
+              },
+              {
+                "type": 51,
+                "length": 1323
+              }
+            ],
+            "server_names": [
+              "oauth2.googleapis.com"
+            ],
+            "point_formats": [
+              0
+            ],
+            "extension_65281": "00",
+            "extension_23": "",
+            "extension_18": "",
+            "ech_outer": {
+              "kdf": 1,
+              "encapsulated_key_length": 32,
+              "payload_length": 272
+            },
+            "extension_5": "0100000000",
+            "groups": [
+              4588,
+              4587,
+              4589,
+              24,
+              25,
+              29,
+              23
+            ],
+            "signature_algorithms": [
+              2308,
+              2309,
+              2310,
+              2052,
+              1027,
+              2055,
+              2053,
+              2054,
+              1025,
+              1281,
+              1537,
+              1283,
+              1539
+            ],
+            "alpn": [
+              "http/1.1"
+            ],
+            "supported_versions": [
+              772,
+              771
+            ],
+            "key_shares": [
+              {
+                "group": 4588,
+                "length": 1216
+              },
+              {
+                "group": 24,
+                "length": 97
+              }
+            ]
+          },
+          "connections": 1,
+          "observed_ech_aead_counts": {
+            "2": 1
+          }
+        },
+        {
+          "profile": {
+            "record_version": 769,
+            "legacy_version": 771,
+            "session_id_length": 32,
+            "cipher_suites": [
+              49195,
+              49199,
+              49196,
+              49200,
+              52393,
+              52392,
+              49161,
+              49171,
+              49162,
+              49172,
+              4865,
+              4866,
+              4867
+            ],
+            "compression_methods": [
+              0
+            ],
+            "extensions": [
+              {
+                "type": 0,
+                "length": 38
+              },
+              {
+                "type": 11,
+                "length": 2
+              },
+              {
+                "type": 65281,
+                "length": 1
+              },
+              {
+                "type": 23,
+                "length": 0
+              },
+              {
+                "type": 18,
+                "length": 0
+              },
+              {
+                "type": 65037,
+                "length": 314
+              },
+              {
+                "type": 5,
+                "length": 5
+              },
+              {
+                "type": 10,
+                "length": 16
+              },
+              {
+                "type": 13,
+                "length": 28
+              },
+              {
+                "type": 16,
+                "length": 11
+              },
+              {
+                "type": 43,
+                "length": 5
+              },
+              {
+                "type": 51,
+                "length": 1323
+              }
+            ],
+            "server_names": [
+              "daily-cloudcode-pa.googleapis.com"
+            ],
+            "point_formats": [
+              0
+            ],
+            "extension_65281": "00",
+            "extension_23": "",
+            "extension_18": "",
+            "ech_outer": {
+              "kdf": 1,
+              "encapsulated_key_length": 32,
+              "payload_length": 272
+            },
+            "extension_5": "0100000000",
+            "groups": [
+              4588,
+              4587,
+              4589,
+              24,
+              25,
+              29,
+              23
+            ],
+            "signature_algorithms": [
+              2308,
+              2309,
+              2310,
+              2052,
+              1027,
+              2055,
+              2053,
+              2054,
+              1025,
+              1281,
+              1537,
+              1283,
+              1539
+            ],
+            "alpn": [
+              "http/1.1"
+            ],
+            "supported_versions": [
+              772,
+              771
+            ],
+            "key_shares": [
+              {
+                "group": 4588,
+                "length": 1216
+              },
+              {
+                "group": 24,
+                "length": 97
+              }
+            ]
+          },
+          "connections": 14,
+          "observed_ech_aead_counts": {
+            "2": 3,
+            "3": 5,
+            "1": 6
+          }
+        }
+      ],
+      "gateway_tls_profiles": [
+        {
+          "profile": {
+            "record_version": 769,
+            "legacy_version": 771,
+            "session_id_length": 32,
+            "cipher_suites": [
+              49195,
+              49199,
+              49196,
+              49200,
+              52393,
+              52392,
+              49161,
+              49171,
+              49162,
+              49172,
+              4865,
+              4866,
+              4867
+            ],
+            "compression_methods": [
+              0
+            ],
+            "extensions": [
+              {
+                "type": 0,
+                "length": 26
+              },
+              {
+                "type": 11,
+                "length": 2
+              },
+              {
+                "type": 65281,
+                "length": 1
+              },
+              {
+                "type": 23,
+                "length": 0
+              },
+              {
+                "type": 18,
+                "length": 0
+              },
+              {
+                "type": 5,
+                "length": 5
+              },
+              {
+                "type": 10,
+                "length": 16
+              },
+              {
+                "type": 13,
+                "length": 28
+              },
+              {
+                "type": 50,
+                "length": 26
+              },
+              {
+                "type": 16,
+                "length": 11
+              },
+              {
+                "type": 43,
+                "length": 5
+              },
+              {
+                "type": 51,
+                "length": 1323
+              }
+            ],
+            "server_names": [
+              "oauth2.googleapis.com"
+            ],
+            "point_formats": [
+              0
+            ],
+            "extension_65281": "00",
+            "extension_23": "",
+            "extension_18": "",
+            "extension_5": "0100000000",
+            "groups": [
+              4588,
+              4587,
+              4589,
+              24,
+              25,
+              29,
+              23
+            ],
+            "signature_algorithms": [
+              2308,
+              2309,
+              2310,
+              2052,
+              1027,
+              2055,
+              2053,
+              2054,
+              1025,
+              1281,
+              1537,
+              1283,
+              1539
+            ],
+            "certificate_signature_algorithms": [
+              2052,
+              1027,
+              2055,
+              2053,
+              2054,
+              1025,
+              1281,
+              1537,
+              1283,
+              1539,
+              513,
+              515
+            ],
+            "alpn": [
+              "http/1.1"
+            ],
+            "supported_versions": [
+              772,
+              771
+            ],
+            "key_shares": [
+              {
+                "group": 4588,
+                "length": 1216
+              },
+              {
+                "group": 24,
+                "length": 97
+              }
+            ]
+          },
+          "connections": 1,
+          "observed_ech_aead_counts": {}
+        },
+        {
+          "profile": {
+            "record_version": 769,
+            "legacy_version": 771,
+            "session_id_length": 32,
+            "cipher_suites": [
+              49195,
+              49199,
+              49196,
+              49200,
+              52393,
+              52392,
+              49161,
+              49171,
+              49162,
+              49172,
+              4865,
+              4866,
+              4867
+            ],
+            "compression_methods": [
+              0
+            ],
+            "extensions": [
+              {
+                "type": 0,
+                "length": 38
+              },
+              {
+                "type": 11,
+                "length": 2
+              },
+              {
+                "type": 65281,
+                "length": 1
+              },
+              {
+                "type": 23,
+                "length": 0
+              },
+              {
+                "type": 18,
+                "length": 0
+              },
+              {
+                "type": 5,
+                "length": 5
+              },
+              {
+                "type": 10,
+                "length": 16
+              },
+              {
+                "type": 13,
+                "length": 28
+              },
+              {
+                "type": 50,
+                "length": 26
+              },
+              {
+                "type": 16,
+                "length": 11
+              },
+              {
+                "type": 43,
+                "length": 5
+              },
+              {
+                "type": 51,
+                "length": 1323
+              }
+            ],
+            "server_names": [
+              "daily-cloudcode-pa.googleapis.com"
+            ],
+            "point_formats": [
+              0
+            ],
+            "extension_65281": "00",
+            "extension_23": "",
+            "extension_18": "",
+            "extension_5": "0100000000",
+            "groups": [
+              4588,
+              4587,
+              4589,
+              24,
+              25,
+              29,
+              23
+            ],
+            "signature_algorithms": [
+              2308,
+              2309,
+              2310,
+              2052,
+              1027,
+              2055,
+              2053,
+              2054,
+              1025,
+              1281,
+              1537,
+              1283,
+              1539
+            ],
+            "certificate_signature_algorithms": [
+              2052,
+              1027,
+              2055,
+              2053,
+              2054,
+              1025,
+              1281,
+              1537,
+              1283,
+              1539,
+              513,
+              515
+            ],
+            "alpn": [
+              "http/1.1"
+            ],
+            "supported_versions": [
+              772,
+              771
+            ],
+            "key_shares": [
+              {
+                "group": 4588,
+                "length": 1216
+              },
+              {
+                "group": 24,
+                "length": 97
+              }
+            ]
+          },
+          "connections": 14,
+          "observed_ech_aead_counts": {}
+        }
+      ],
+      "excluded": [
+        "Gateway request body builders: replay uses native decoded request bodies as input.",
+        "Gateway scheduling/orchestration: replay uses native recorded path order.",
+        "Userinfo and telemetry HTTP requests are not replayed.",
+        "Random ClientHello bytes, session IDs, key material, GREASE config IDs and payloads.",
+        "GREASE AEAD random choice: observed values are reported, not required to match per connection.",
+        "Connection reuse and resumption: fixture server sends Connection: close.",
+        "Real Google server responses, risk evaluation, timing, TCP behavior and unseen branches."
+      ]
+    },
+    "pinned_native_profile": {
+      "format": 1,
+      "scope": "isolated synthetic request replay through production wire.Client.do and wire.NewTransport",
+      "native_go_version": "go1.28-20261207-RC00 cl/1038649476 +747bcf6f41 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+      "gateway_go_version": "devel go1.28-747bcf6f41386dd1d2338bb8a0aad2301cc614b9 X:boringcrypto; GODEBUG default=go1.28",
+      "native_binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+      "gateway_helper_sha256": "0b742988253a689e8c4d7ff450900321541adda70b310998837ec97f240df683",
+      "request_count": 15,
+      "equal_raw_header_count": 15,
+      "equal_raw_body_count": 15,
+      "client_hello_stable_fields_equal": true,
+      "requests": [
+        {
+          "method": "POST",
+          "host": "oauth2.googleapis.com",
+          "path": "/token",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Content-Type",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "1f07c12a21c25ccad51eacbbc3de15a2ee66875f1e6894114cd0301e866f6a32",
+          "gateway_header_sha256": "1f07c12a21c25ccad51eacbbc3de15a2ee66875f1e6894114cd0301e866f6a32",
+          "native_body_sha256": "f035bb221e0c10c8893ee6862e138a1fb27e04cf1739428e964e0deecb6b1d79",
+          "gateway_body_sha256": "f035bb221e0c10c8893ee6862e138a1fb27e04cf1739428e964e0deecb6b1d79",
+          "native_body_bytes": 200,
+          "gateway_body_bytes": 200,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:listExperiments",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "gateway_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:loadCodeAssist",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "2a5b3d09410e50ac3a2c7be519b8f44d3540bb658a5b5e62dd26a86eb7e8d3c9",
+          "gateway_header_sha256": "2a5b3d09410e50ac3a2c7be519b8f44d3540bb658a5b5e62dd26a86eb7e8d3c9",
+          "native_body_sha256": "8c4409f145bcc24f0632fb6f6fcbef4144b0dae1420ec300d604eb38a994de26",
+          "gateway_body_sha256": "8c4409f145bcc24f0632fb6f6fcbef4144b0dae1420ec300d604eb38a994de26",
+          "native_body_bytes": 83,
+          "gateway_body_bytes": 83,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchAdminControls",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "fe830a07cdc092a394535266b85bceedf5612d9379607a13ca27b72dd77575d8",
+          "gateway_header_sha256": "fe830a07cdc092a394535266b85bceedf5612d9379607a13ca27b72dd77575d8",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "b0dc518bdd8855b85a374cf5589b617c619b4fa733317e75fa31b7fd56f313bb",
+          "gateway_header_sha256": "b0dc518bdd8855b85a374cf5589b617c619b4fa733317e75fa31b7fd56f313bb",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchUserInfo",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "a7439509e05651afa9d42ac31c275e332207a51648005c132508e5f92bdb9905",
+          "gateway_header_sha256": "a7439509e05651afa9d42ac31c275e332207a51648005c132508e5f92bdb9905",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchAvailableModels",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "1a3081b1bbe86d5de983198a5e56e21c9f8a9fa746dd2c0f2ec812350bf735f9",
+          "gateway_header_sha256": "1a3081b1bbe86d5de983198a5e56e21c9f8a9fa746dd2c0f2ec812350bf735f9",
+          "native_body_sha256": "1cc642f434260b12d994efb974f42a05ad6de3a567752d7bb33165b168b4d30c",
+          "gateway_body_sha256": "1cc642f434260b12d994efb974f42a05ad6de3a567752d7bb33165b168b4d30c",
+          "native_body_bytes": 73,
+          "gateway_body_bytes": 73,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:loadCodeAssist",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "2a5b3d09410e50ac3a2c7be519b8f44d3540bb658a5b5e62dd26a86eb7e8d3c9",
+          "gateway_header_sha256": "2a5b3d09410e50ac3a2c7be519b8f44d3540bb658a5b5e62dd26a86eb7e8d3c9",
+          "native_body_sha256": "8c4409f145bcc24f0632fb6f6fcbef4144b0dae1420ec300d604eb38a994de26",
+          "gateway_body_sha256": "8c4409f145bcc24f0632fb6f6fcbef4144b0dae1420ec300d604eb38a994de26",
+          "native_body_bytes": 83,
+          "gateway_body_bytes": 83,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:listExperiments",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "gateway_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchUserInfo",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "a7439509e05651afa9d42ac31c275e332207a51648005c132508e5f92bdb9905",
+          "gateway_header_sha256": "a7439509e05651afa9d42ac31c275e332207a51648005c132508e5f92bdb9905",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:loadCodeAssist",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "2a5b3d09410e50ac3a2c7be519b8f44d3540bb658a5b5e62dd26a86eb7e8d3c9",
+          "gateway_header_sha256": "2a5b3d09410e50ac3a2c7be519b8f44d3540bb658a5b5e62dd26a86eb7e8d3c9",
+          "native_body_sha256": "8c4409f145bcc24f0632fb6f6fcbef4144b0dae1420ec300d604eb38a994de26",
+          "gateway_body_sha256": "8c4409f145bcc24f0632fb6f6fcbef4144b0dae1420ec300d604eb38a994de26",
+          "native_body_bytes": 83,
+          "gateway_body_bytes": 83,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:listExperiments",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "gateway_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:listExperiments",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "gateway_header_sha256": "a47de3a1235eeac1cdc6c654e6b9eca3fd9f78677456da7cb6ad96fca8c9e614",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:writeTrajectoryAcls",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "b8f65917f6494c01ebb540e44f19177598c67bf29a689d2a38da5387f908ed2e",
+          "gateway_header_sha256": "b8f65917f6494c01ebb540e44f19177598c67bf29a689d2a38da5387f908ed2e",
+          "native_body_sha256": "595300709466f1defd11de4f3113f8be258b1bd34c13d09220b70c09db18771a",
+          "gateway_body_sha256": "595300709466f1defd11de4f3113f8be258b1bd34c13d09220b70c09db18771a",
+          "native_body_bytes": 55,
+          "gateway_body_bytes": 55,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:streamGenerateContent?alt=sse",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Encoding",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "4b2d55280f6d308929a6ec25dd2bf5b26f2ff296f86db209b50bbd0f305ec4a9",
+          "gateway_header_sha256": "4b2d55280f6d308929a6ec25dd2bf5b26f2ff296f86db209b50bbd0f305ec4a9",
+          "native_body_sha256": "3dd33b38c6016d749fb918de74a46e83b9d313e6a244277fe8c41c858d519221",
+          "gateway_body_sha256": "3dd33b38c6016d749fb918de74a46e83b9d313e6a244277fe8c41c858d519221",
+          "native_body_bytes": 7830,
+          "gateway_body_bytes": 7830,
+          "content_encoding": "gzip"
+        }
+      ],
+      "native_tls_profiles": [
+        {
+          "profile": {
+            "record_version": 769,
+            "legacy_version": 771,
+            "session_id_length": 32,
+            "cipher_suites": [
+              49195,
+              49199,
+              49196,
+              49200,
+              52393,
+              52392,
+              49161,
+              49171,
+              49162,
+              49172,
+              4865,
+              4866,
+              4867
+            ],
+            "compression_methods": [
+              0
+            ],
+            "extensions": [
+              {
+                "type": 0,
+                "length": 26
+              },
+              {
+                "type": 11,
+                "length": 2
+              },
+              {
+                "type": 65281,
+                "length": 1
+              },
+              {
+                "type": 23,
+                "length": 0
+              },
+              {
+                "type": 18,
+                "length": 0
+              },
+              {
+                "type": 65037,
+                "length": 314
+              },
+              {
+                "type": 5,
+                "length": 5
+              },
+              {
+                "type": 10,
+                "length": 16
+              },
+              {
+                "type": 13,
+                "length": 28
+              },
+              {
+                "type": 16,
+                "length": 11
+              },
+              {
+                "type": 43,
+                "length": 5
+              },
+              {
+                "type": 51,
+                "length": 1323
+              }
+            ],
+            "server_names": [
+              "oauth2.googleapis.com"
+            ],
+            "point_formats": [
+              0
+            ],
+            "extension_65281": "00",
+            "extension_23": "",
+            "extension_18": "",
+            "ech_outer": {
+              "kdf": 1,
+              "encapsulated_key_length": 32,
+              "payload_length": 272
+            },
+            "extension_5": "0100000000",
+            "groups": [
+              4588,
+              4587,
+              4589,
+              24,
+              25,
+              29,
+              23
+            ],
+            "signature_algorithms": [
+              2308,
+              2309,
+              2310,
+              2052,
+              1027,
+              2055,
+              2053,
+              2054,
+              1025,
+              1281,
+              1537,
+              1283,
+              1539
+            ],
+            "alpn": [
+              "http/1.1"
+            ],
+            "supported_versions": [
+              772,
+              771
+            ],
+            "key_shares": [
+              {
+                "group": 4588,
+                "length": 1216
+              },
+              {
+                "group": 24,
+                "length": 97
+              }
+            ]
+          },
+          "connections": 1,
+          "observed_ech_aead_counts": {
+            "2": 1
+          }
+        },
+        {
+          "profile": {
+            "record_version": 769,
+            "legacy_version": 771,
+            "session_id_length": 32,
+            "cipher_suites": [
+              49195,
+              49199,
+              49196,
+              49200,
+              52393,
+              52392,
+              49161,
+              49171,
+              49162,
+              49172,
+              4865,
+              4866,
+              4867
+            ],
+            "compression_methods": [
+              0
+            ],
+            "extensions": [
+              {
+                "type": 0,
+                "length": 38
+              },
+              {
+                "type": 11,
+                "length": 2
+              },
+              {
+                "type": 65281,
+                "length": 1
+              },
+              {
+                "type": 23,
+                "length": 0
+              },
+              {
+                "type": 18,
+                "length": 0
+              },
+              {
+                "type": 65037,
+                "length": 314
+              },
+              {
+                "type": 5,
+                "length": 5
+              },
+              {
+                "type": 10,
+                "length": 16
+              },
+              {
+                "type": 13,
+                "length": 28
+              },
+              {
+                "type": 16,
+                "length": 11
+              },
+              {
+                "type": 43,
+                "length": 5
+              },
+              {
+                "type": 51,
+                "length": 1323
+              }
+            ],
+            "server_names": [
+              "daily-cloudcode-pa.googleapis.com"
+            ],
+            "point_formats": [
+              0
+            ],
+            "extension_65281": "00",
+            "extension_23": "",
+            "extension_18": "",
+            "ech_outer": {
+              "kdf": 1,
+              "encapsulated_key_length": 32,
+              "payload_length": 272
+            },
+            "extension_5": "0100000000",
+            "groups": [
+              4588,
+              4587,
+              4589,
+              24,
+              25,
+              29,
+              23
+            ],
+            "signature_algorithms": [
+              2308,
+              2309,
+              2310,
+              2052,
+              1027,
+              2055,
+              2053,
+              2054,
+              1025,
+              1281,
+              1537,
+              1283,
+              1539
+            ],
+            "alpn": [
+              "http/1.1"
+            ],
+            "supported_versions": [
+              772,
+              771
+            ],
+            "key_shares": [
+              {
+                "group": 4588,
+                "length": 1216
+              },
+              {
+                "group": 24,
+                "length": 97
+              }
+            ]
+          },
+          "connections": 14,
+          "observed_ech_aead_counts": {
+            "2": 3,
+            "3": 5,
+            "1": 6
+          }
+        }
+      ],
+      "gateway_tls_profiles": [
+        {
+          "profile": {
+            "record_version": 769,
+            "legacy_version": 771,
+            "session_id_length": 32,
+            "cipher_suites": [
+              49195,
+              49199,
+              49196,
+              49200,
+              52393,
+              52392,
+              49161,
+              49171,
+              49162,
+              49172,
+              4865,
+              4866,
+              4867
+            ],
+            "compression_methods": [
+              0
+            ],
+            "extensions": [
+              {
+                "type": 0,
+                "length": 26
+              },
+              {
+                "type": 11,
+                "length": 2
+              },
+              {
+                "type": 65281,
+                "length": 1
+              },
+              {
+                "type": 23,
+                "length": 0
+              },
+              {
+                "type": 18,
+                "length": 0
+              },
+              {
+                "type": 65037,
+                "length": 314
+              },
+              {
+                "type": 5,
+                "length": 5
+              },
+              {
+                "type": 10,
+                "length": 16
+              },
+              {
+                "type": 13,
+                "length": 28
+              },
+              {
+                "type": 16,
+                "length": 11
+              },
+              {
+                "type": 43,
+                "length": 5
+              },
+              {
+                "type": 51,
+                "length": 1323
+              }
+            ],
+            "server_names": [
+              "oauth2.googleapis.com"
+            ],
+            "point_formats": [
+              0
+            ],
+            "extension_65281": "00",
+            "extension_23": "",
+            "extension_18": "",
+            "ech_outer": {
+              "kdf": 1,
+              "encapsulated_key_length": 32,
+              "payload_length": 272
+            },
+            "extension_5": "0100000000",
+            "groups": [
+              4588,
+              4587,
+              4589,
+              24,
+              25,
+              29,
+              23
+            ],
+            "signature_algorithms": [
+              2308,
+              2309,
+              2310,
+              2052,
+              1027,
+              2055,
+              2053,
+              2054,
+              1025,
+              1281,
+              1537,
+              1283,
+              1539
+            ],
+            "alpn": [
+              "http/1.1"
+            ],
+            "supported_versions": [
+              772,
+              771
+            ],
+            "key_shares": [
+              {
+                "group": 4588,
+                "length": 1216
+              },
+              {
+                "group": 24,
+                "length": 97
+              }
+            ]
+          },
+          "connections": 1,
+          "observed_ech_aead_counts": {
+            "3": 1
+          }
+        },
+        {
+          "profile": {
+            "record_version": 769,
+            "legacy_version": 771,
+            "session_id_length": 32,
+            "cipher_suites": [
+              49195,
+              49199,
+              49196,
+              49200,
+              52393,
+              52392,
+              49161,
+              49171,
+              49162,
+              49172,
+              4865,
+              4866,
+              4867
+            ],
+            "compression_methods": [
+              0
+            ],
+            "extensions": [
+              {
+                "type": 0,
+                "length": 38
+              },
+              {
+                "type": 11,
+                "length": 2
+              },
+              {
+                "type": 65281,
+                "length": 1
+              },
+              {
+                "type": 23,
+                "length": 0
+              },
+              {
+                "type": 18,
+                "length": 0
+              },
+              {
+                "type": 65037,
+                "length": 314
+              },
+              {
+                "type": 5,
+                "length": 5
+              },
+              {
+                "type": 10,
+                "length": 16
+              },
+              {
+                "type": 13,
+                "length": 28
+              },
+              {
+                "type": 16,
+                "length": 11
+              },
+              {
+                "type": 43,
+                "length": 5
+              },
+              {
+                "type": 51,
+                "length": 1323
+              }
+            ],
+            "server_names": [
+              "daily-cloudcode-pa.googleapis.com"
+            ],
+            "point_formats": [
+              0
+            ],
+            "extension_65281": "00",
+            "extension_23": "",
+            "extension_18": "",
+            "ech_outer": {
+              "kdf": 1,
+              "encapsulated_key_length": 32,
+              "payload_length": 272
+            },
+            "extension_5": "0100000000",
+            "groups": [
+              4588,
+              4587,
+              4589,
+              24,
+              25,
+              29,
+              23
+            ],
+            "signature_algorithms": [
+              2308,
+              2309,
+              2310,
+              2052,
+              1027,
+              2055,
+              2053,
+              2054,
+              1025,
+              1281,
+              1537,
+              1283,
+              1539
+            ],
+            "alpn": [
+              "http/1.1"
+            ],
+            "supported_versions": [
+              772,
+              771
+            ],
+            "key_shares": [
+              {
+                "group": 4588,
+                "length": 1216
+              },
+              {
+                "group": 24,
+                "length": 97
+              }
+            ]
+          },
+          "connections": 14,
+          "observed_ech_aead_counts": {
+            "1": 8,
+            "3": 1,
+            "2": 5
+          }
+        }
+      ],
+      "excluded": [
+        "Gateway request body builders: replay uses native decoded request bodies as input.",
+        "Gateway scheduling/orchestration: replay uses native recorded path order.",
+        "Userinfo and telemetry HTTP requests are not replayed.",
+        "Random ClientHello bytes, session IDs, key material, GREASE config IDs and payloads.",
+        "GREASE AEAD random choice: observed values are reported, not required to match per connection.",
+        "Connection reuse and resumption: fixture server sends Connection: close.",
+        "Real Google server responses, risk evaluation, timing, TCP behavior and unseen branches."
+      ]
+    }
+  }
+}

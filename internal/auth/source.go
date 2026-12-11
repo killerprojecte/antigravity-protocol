@@ -94,6 +94,7 @@ func applyToken(a *storedAccount, token Token, now time.Time) {
 	}
 	if a.Identity.Track == "consumer" {
 		a.Identity.ProjectID = ""
+		a.Identity.QuotaProject = ""
 		a.Identity.Region = ""
 		a.Identity.UserTier = ""
 	}

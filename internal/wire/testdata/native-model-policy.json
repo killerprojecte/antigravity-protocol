@@ -1,0 +1,570 @@
+{
+  "format": "antigravity-native-model-policy-v1",
+  "binary_version": "1.5.28",
+  "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16",
+  "observation": "Original executable against synthetic services in an isolated loopback-only network namespace; no Google service calls and no real credentials. Only model catalog, generation config, model-family labels, and aggregate action counts retained. Native prompts, tools, credentials, and generated identifiers omitted.",
+  "static_evidence": {
+    "model_usage": "GetModelRequestCustomMetadata @0xa62f2c0; third_party/jetski/cortex/utils/trajectory_utils.go:1943",
+    "target_policy": "IsGeminiTarget @0xa18bb80 and InferAPIProviderFromModelName @0xa18b820; third_party/jetski/models/model_config/model_config.go:176,208"
+  },
+  "cases": [
+    {
+      "name": "max0",
+      "source_trace_sha256": "b769764d3624fd5d7d216272dae13dccd67f238653427a1b05e463685471c221",
+      "catalog": {
+        "gemini-3-pro-high": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 0,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+          "apiProvider": "API_PROVIDER_INTERNAL",
+          "modelProvider": "MODEL_PROVIDER_GOOGLE"
+        },
+        "gemini-2.5-flash": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 8192,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_FLASH",
+          "apiProvider": "API_PROVIDER_INTERNAL",
+          "modelProvider": "MODEL_PROVIDER_GOOGLE"
+        }
+      },
+      "requests": [
+        {
+          "model": "gemini-3-pro-high",
+          "generation_config": {
+            "maxOutputTokens": 16384,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "model_usage": {
+            "used_claude": "false",
+            "used_claude_conservative": "false",
+            "used_non_gemini_model": "false"
+          },
+          "step": 1,
+          "last_step_index": 0,
+          "invocation": 0,
+          "content_count": 1
+        }
+      ],
+      "request_counts": {
+        "listExperiments": 4,
+        "loadCodeAssist": 3,
+        "fetchUserInfo": 2,
+        "fetchAvailableModels": 1,
+        "/oauth2/v2/userinfo": 2,
+        "fetchAdminControls": 1,
+        "retrieveUserQuotaSummary": 1,
+        "writeTrajectoryAcls": 1,
+        "streamGenerateContent": 1,
+        "/log": 2
+      }
+    },
+    {
+      "name": "max100000",
+      "source_trace_sha256": "b0151cd01d1d6def745b5e6b8d219e5d25e43af4d854c20c791775c645fc54d3",
+      "catalog": {
+        "gemini-3-pro-high": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 100000,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+          "apiProvider": "API_PROVIDER_INTERNAL",
+          "modelProvider": "MODEL_PROVIDER_GOOGLE"
+        },
+        "gemini-2.5-flash": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 8192,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_FLASH",
+          "apiProvider": "API_PROVIDER_INTERNAL",
+          "modelProvider": "MODEL_PROVIDER_GOOGLE"
+        }
+      },
+      "requests": [
+        {
+          "model": "gemini-3-pro-high",
+          "generation_config": {
+            "maxOutputTokens": 100000,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "model_usage": {
+            "used_claude": "false",
+            "used_claude_conservative": "false",
+            "used_non_gemini_model": "false"
+          },
+          "step": 1,
+          "last_step_index": 0,
+          "invocation": 0,
+          "content_count": 1
+        }
+      ],
+      "request_counts": {
+        "listExperiments": 4,
+        "loadCodeAssist": 3,
+        "fetchUserInfo": 2,
+        "fetchAvailableModels": 1,
+        "/oauth2/v2/userinfo": 2,
+        "fetchAdminControls": 1,
+        "retrieveUserQuotaSummary": 1,
+        "writeTrajectoryAcls": 1,
+        "streamGenerateContent": 1,
+        "/log": 3
+      }
+    },
+    {
+      "name": "provider_anthropic",
+      "source_trace_sha256": "b5785b4b19ef7ab0aaea7bc4716f52fdfc5f0850aff9d87cc71985a49cc4802d",
+      "catalog": {
+        "gemini-3-pro-high": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 8192,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+          "apiProvider": "API_PROVIDER_ANTHROPIC_VERTEX",
+          "modelProvider": "MODEL_PROVIDER_ANTHROPIC"
+        },
+        "gemini-2.5-flash": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 8192,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_FLASH",
+          "apiProvider": "API_PROVIDER_INTERNAL",
+          "modelProvider": "MODEL_PROVIDER_GOOGLE"
+        }
+      },
+      "requests": [
+        {
+          "model": "gemini-3-pro-high",
+          "generation_config": {
+            "maxOutputTokens": 8192,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "model_usage": {
+            "used_claude": "true",
+            "used_claude_conservative": "true",
+            "used_non_gemini_model": "true"
+          },
+          "step": 1,
+          "last_step_index": 0,
+          "invocation": 0,
+          "content_count": 1
+        }
+      ],
+      "request_counts": {
+        "listExperiments": 4,
+        "fetchUserInfo": 2,
+        "loadCodeAssist": 3,
+        "/oauth2/v2/userinfo": 2,
+        "fetchAdminControls": 1,
+        "retrieveUserQuotaSummary": 1,
+        "fetchAvailableModels": 1,
+        "writeTrajectoryAcls": 1,
+        "streamGenerateContent": 1,
+        "/log": 3
+      }
+    },
+    {
+      "name": "provider_openai",
+      "source_trace_sha256": "68d69080f52a5ea185ef06e0fdf545318ddcff4b6115a820b235ff34308ccfef",
+      "catalog": {
+        "gemini-3-pro-high": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 8192,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+          "apiProvider": "API_PROVIDER_OPENAI_RESPONSES_VERTEX",
+          "modelProvider": "MODEL_PROVIDER_OPENAI"
+        },
+        "gemini-2.5-flash": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 8192,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_FLASH",
+          "apiProvider": "API_PROVIDER_INTERNAL",
+          "modelProvider": "MODEL_PROVIDER_GOOGLE"
+        }
+      },
+      "requests": [
+        {
+          "model": "gemini-3-pro-high",
+          "generation_config": {
+            "maxOutputTokens": 8192,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "model_usage": {
+            "used_claude": "false",
+            "used_claude_conservative": "false",
+            "used_non_gemini_model": "true"
+          },
+          "step": 1,
+          "last_step_index": 0,
+          "invocation": 0,
+          "content_count": 1
+        }
+      ],
+      "request_counts": {
+        "listExperiments": 4,
+        "loadCodeAssist": 3,
+        "fetchUserInfo": 2,
+        "fetchAvailableModels": 1,
+        "/oauth2/v2/userinfo": 2,
+        "fetchAdminControls": 1,
+        "retrieveUserQuotaSummary": 1,
+        "writeTrajectoryAcls": 1,
+        "streamGenerateContent": 1,
+        "/log": 2
+      }
+    },
+    {
+      "name": "max0_anthropic",
+      "source_trace_sha256": "61817644bf32db2c712e43a7bc33eea3ccd3fb0e4c4f7b2ac77b287b72850e26",
+      "catalog": {
+        "gemini-2.5-flash": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 8192,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_FLASH",
+          "apiProvider": "API_PROVIDER_INTERNAL",
+          "modelProvider": "MODEL_PROVIDER_GOOGLE"
+        },
+        "gemini-3-pro-high": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 0,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+          "apiProvider": "API_PROVIDER_ANTHROPIC_VERTEX",
+          "modelProvider": "MODEL_PROVIDER_ANTHROPIC"
+        }
+      },
+      "requests": [
+        {
+          "model": "gemini-3-pro-high",
+          "generation_config": {
+            "maxOutputTokens": 16384,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "model_usage": {
+            "used_claude": "true",
+            "used_claude_conservative": "true",
+            "used_non_gemini_model": "true"
+          },
+          "step": 1,
+          "last_step_index": 0,
+          "invocation": 0,
+          "content_count": 1
+        }
+      ],
+      "request_counts": {
+        "listExperiments": 4,
+        "loadCodeAssist": 3,
+        "fetchUserInfo": 2,
+        "fetchAvailableModels": 1,
+        "/oauth2/v2/userinfo": 2,
+        "fetchAdminControls": 1,
+        "retrieveUserQuotaSummary": 1,
+        "writeTrajectoryAcls": 1,
+        "streamGenerateContent": 1,
+        "/log": 3
+      }
+    },
+    {
+      "name": "name_claude_internal",
+      "source_trace_sha256": "8276c79950e332ca0e1f5d196b957ccd1ffb1354d5c1fbee84a454fa2db88378",
+      "catalog": {
+        "gemini-2.5-flash": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 8192,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_FLASH",
+          "apiProvider": "API_PROVIDER_INTERNAL",
+          "modelProvider": "MODEL_PROVIDER_GOOGLE"
+        },
+        "claude-test": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 8192,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+          "apiProvider": "API_PROVIDER_INTERNAL",
+          "modelProvider": "MODEL_PROVIDER_GOOGLE"
+        }
+      },
+      "requests": [
+        {
+          "model": "claude-test",
+          "generation_config": {
+            "maxOutputTokens": 8192,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "model_usage": {
+            "used_claude": "false",
+            "used_claude_conservative": "false",
+            "used_non_gemini_model": "false"
+          },
+          "step": 1,
+          "last_step_index": 0,
+          "invocation": 0,
+          "content_count": 1
+        }
+      ],
+      "request_counts": {
+        "listExperiments": 4,
+        "loadCodeAssist": 3,
+        "fetchUserInfo": 2,
+        "fetchAvailableModels": 1,
+        "fetchAdminControls": 1,
+        "/oauth2/v2/userinfo": 2,
+        "retrieveUserQuotaSummary": 1,
+        "writeTrajectoryAcls": 1,
+        "streamGenerateContent": 1,
+        "/log": 3
+      }
+    },
+    {
+      "name": "provider_unspecified",
+      "source_trace_sha256": "327627c4d9648f67583b81e8e99aabed081c2725de688ca4b6c5ee91bd7920ad",
+      "catalog": {
+        "gemini-2.5-flash": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 8192,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_FLASH",
+          "apiProvider": "API_PROVIDER_INTERNAL",
+          "modelProvider": "MODEL_PROVIDER_GOOGLE"
+        },
+        "gemini-3-pro-high": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 8192,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+          "apiProvider": "API_PROVIDER_UNSPECIFIED",
+          "modelProvider": "MODEL_PROVIDER_UNSPECIFIED"
+        }
+      },
+      "requests": [
+        {
+          "model": "gemini-3-pro-high",
+          "generation_config": {
+            "maxOutputTokens": 8192,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "model_usage": {
+            "used_claude": "false",
+            "used_claude_conservative": "false",
+            "used_non_gemini_model": "true"
+          },
+          "step": 1,
+          "last_step_index": 0,
+          "invocation": 0,
+          "content_count": 1
+        }
+      ],
+      "request_counts": {
+        "loadCodeAssist": 3,
+        "listExperiments": 4,
+        "fetchUserInfo": 2,
+        "fetchAvailableModels": 1,
+        "/oauth2/v2/userinfo": 2,
+        "fetchAdminControls": 1,
+        "retrieveUserQuotaSummary": 1,
+        "writeTrajectoryAcls": 1,
+        "streamGenerateContent": 1,
+        "/log": 3
+      }
+    },
+    {
+      "name": "provider_history",
+      "source_trace_sha256": "91f639abfda23d7050a42948764006250533e5ff517f30bf8e290b2568ccde5c",
+      "catalog": {
+        "gemini-3-pro-high": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 8192,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+          "apiProvider": "API_PROVIDER_ANTHROPIC_VERTEX",
+          "modelProvider": "MODEL_PROVIDER_ANTHROPIC"
+        },
+        "gemini-2.5-flash": {
+          "displayName": "Fixture Gemini",
+          "supportsImages": true,
+          "supportsThinking": true,
+          "supportsThoughtCirculation": true,
+          "maxTokens": 1048576,
+          "maxOutputTokens": 8192,
+          "thinkingBudget": 1024,
+          "toolResponseKey": "output",
+          "model": "MODEL_GOOGLE_GEMINI_2_5_FLASH",
+          "apiProvider": "API_PROVIDER_INTERNAL",
+          "modelProvider": "MODEL_PROVIDER_GOOGLE"
+        }
+      },
+      "requests": [
+        {
+          "model": "gemini-3-pro-high",
+          "generation_config": {
+            "maxOutputTokens": 8192,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "model_usage": {
+            "used_claude": "true",
+            "used_claude_conservative": "true",
+            "used_non_gemini_model": "true"
+          },
+          "step": 1,
+          "last_step_index": 0,
+          "invocation": 0,
+          "content_count": 1
+        },
+        {
+          "model": "gemini-2.5-flash",
+          "generation_config": {
+            "maxOutputTokens": 8192,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "model_usage": {
+            "used_claude": "true",
+            "used_claude_conservative": "true",
+            "used_non_gemini_model": "true"
+          },
+          "step": 4,
+          "last_step_index": 3,
+          "invocation": 1,
+          "content_count": 3
+        },
+        {
+          "model": "gemini-3-pro-high",
+          "generation_config": {
+            "maxOutputTokens": 8192,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "model_usage": {
+            "used_claude": "true",
+            "used_claude_conservative": "true",
+            "used_non_gemini_model": "true"
+          },
+          "step": 7,
+          "last_step_index": 6,
+          "invocation": 2,
+          "content_count": 5
+        }
+      ],
+      "request_counts": {
+        "listExperiments": 4,
+        "loadCodeAssist": 3,
+        "fetchUserInfo": 2,
+        "fetchAvailableModels": 1,
+        "/oauth2/v2/userinfo": 2,
+        "fetchAdminControls": 1,
+        "retrieveUserQuotaSummary": 1,
+        "writeTrajectoryAcls": 1,
+        "streamGenerateContent": 3,
+        "/log": 3
+      }
+    }
+  ]
+}

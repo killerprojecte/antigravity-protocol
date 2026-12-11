@@ -32,8 +32,106 @@ func thinkingLevel(value any) int {
 	return int(number(value))
 }
 
+var nativeAPIProviders = map[string]int64{
+	"API_PROVIDER_UNSPECIFIED":             0,
+	"API_PROVIDER_INTERNAL":                1,
+	"API_PROVIDER_GOOGLE_VERTEX":           3,
+	"API_PROVIDER_GOOGLE_GEMINI":           24,
+	"API_PROVIDER_ANTHROPIC_VERTEX":        26,
+	"API_PROVIDER_GOOGLE_EVERGREEN":        30,
+	"API_PROVIDER_OPENAI_VERTEX":           31,
+	"API_PROVIDER_OPENAI_RESPONSES_VERTEX": 32,
+}
+
+var nativeModelProviders = map[string]int64{
+	"MODEL_PROVIDER_UNSPECIFIED": 0,
+	"MODEL_PROVIDER_ANTIGRAVITY": 1,
+	"MODEL_PROVIDER_OPENAI":      2,
+	"MODEL_PROVIDER_ANTHROPIC":   3,
+	"MODEL_PROVIDER_GOOGLE":      4,
+	"MODEL_PROVIDER_XAI":         5,
+	"MODEL_PROVIDER_DEEPSEEK":    6,
+	"MODEL_PROVIDER_GLM":         7,
+	"MODEL_PROVIDER_KIMI":        8,
+}
+
+func providerNumber(value any, names map[string]int64) int64 {
+	if s, ok := value.(string); ok {
+		if n, ok := names[s]; ok {
+			return n
+		}
+		if n, err := strconv.ParseInt(s, 10, 32); err == nil {
+			return n
+		}
+		return -1
+	}
+	return number(value)
+}
+
+// ModelUsageLabels carries the model-family history recorded by native
+// GetModelRequestCustomMetadata, rather than classifying only the current name.
+// A nil previous map denotes a fresh trajectory. A non-nil map denotes a prior
+// inference; the native conservative/non-Google flags default true if missing
+// from that prior inference's metadata. The returned map never aliases previous.
+func ModelUsageLabels(model protocol.Model, previous map[string]string) map[string]string {
+	claude, conservative, nonGoogle := false, false, false
+	if previous != nil {
+		claude = previous["used_claude"] == "true"
+		value, present := previous["used_claude_conservative"]
+		conservative = !present || value == "true"
+		value, present = previous["used_non_gemini_model"]
+		nonGoogle = !present || value == "true"
+	}
+	if providerNumber(model.Raw["apiProvider"], nativeAPIProviders) == 26 {
+		claude, conservative = true, true
+	}
+	// The native label checks modelProvider == GOOGLE, which is deliberately
+	// different from IsGeminiTarget's routing predicate. Explicit/static models
+	// without raw provider metadata retain the caller's IsGemini declaration.
+	if model.Raw != nil {
+		nonGoogle = nonGoogle || providerNumber(model.Raw["modelProvider"], nativeModelProviders) != 4
+	} else {
+		nonGoogle = nonGoogle || !model.IsGemini
+	}
+	return map[string]string{
+		"used_claude":              strconv.FormatBool(claude),
+		"used_claude_conservative": strconv.FormatBool(conservative),
+		"used_non_gemini_model":    strconv.FormatBool(nonGoogle),
+	}
+}
+
+// nativeGeminiTarget follows model_config.IsGeminiTarget in the pinned binary.
+// Provider metadata takes precedence over Gemini-looking aliases. Conversely,
+// unspecified/internal provider metadata can still represent a Gemini target.
+func nativeGeminiTarget(id string, info protocol.Object) bool {
+	for _, name := range []string{id, str(info["chatModelName"]), str(info["modelName"])} {
+		name = strings.ToLower(strings.TrimSpace(name))
+		leaf := name[strings.LastIndex(name, "/")+1:]
+		if strings.Contains(name, "claude") || strings.HasPrefix(name, "anthropic/") || strings.Contains(name, "/anthropic/") ||
+			strings.HasPrefix(name, "openai/") || strings.Contains(name, "/openai/") {
+			return false
+		}
+		for _, prefix := range []string{"fable-", "opus-", "sonnet-", "haiku-", "gpt-", "o1-", "o3-", "o4-", "glm-", "kimi-"} {
+			if strings.HasPrefix(leaf, prefix) {
+				return false
+			}
+		}
+	}
+	switch providerNumber(info["modelProvider"], nativeModelProviders) {
+	case 0, 1, 4:
+	default:
+		return false
+	}
+	switch providerNumber(info["apiProvider"], nativeAPIProviders) {
+	case 0, 1, 3, 24, 30:
+		return true
+	default:
+		return false
+	}
+}
+
 func nativeLabels(req *protocol.GenerateRequest) map[string]string {
-	labels := map[string]string{}
+	labels := ModelUsageLabels(req.Model, nil)
 	root := req.RootCascadeID
 	if root == "" {
 		root = req.ConversationID
@@ -57,10 +155,6 @@ func nativeLabels(req *protocol.GenerateRequest) map[string]string {
 	if req.Model.ModelEnum != "" {
 		labels["model_enum"] = req.Model.ModelEnum
 	}
-	claude := strings.Contains(strings.ToLower(req.Model.ModelEnum+" "+req.Model.ID), "claude")
-	labels["used_claude"] = strconv.FormatBool(claude)
-	labels["used_claude_conservative"] = strconv.FormatBool(claude)
-	labels["used_non_gemini_model"] = strconv.FormatBool(!req.Model.IsGemini)
 	if req.ParentCascadeID != "" {
 		labels["parent_cascade_id"] = req.ParentCascadeID
 	}
@@ -89,8 +183,14 @@ func nativeInner(req *protocol.GenerateRequest) protocol.Object {
 		}
 		config["thinkingConfig"] = thinking
 	}
-	if _, ok := config["maxOutputTokens"]; !ok && req.Model.MaxOutputTokens != 0 {
-		config["maxOutputTokens"] = req.Model.MaxOutputTokens
+	if _, ok := config["maxOutputTokens"]; !ok {
+		maxTokens := req.Model.MaxOutputTokens
+		if maxTokens == 0 {
+			// The ordinary native agent uses 16384 when the discovered catalog
+			// leaves maxOutputTokens unspecified. Explicit caller values win.
+			maxTokens = 16384
+		}
+		config["maxOutputTokens"] = maxTokens
 	}
 	inner := protocol.Object{"contents": req.Contents, "generationConfig": config, "labels": nativeLabels(req), "sessionId": HashSessionID(req.ConversationID)}
 	if req.SystemInstruction != nil {

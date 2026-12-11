@@ -71,6 +71,6 @@ func (m *Manager) Import(ctx context.Context, reader io.Reader, makeDefault bool
 	if err != nil {
 		return result, err
 	}
-	a := storedAccount{Identity: protocol.Identity{ID: id, Email: info.Email, Track: native.AuthMethod, Unified: native.Unified, ProjectID: native.ProjectID, Region: native.Region, UserTier: native.UserTier}, Name: info.Name, Token: *native.Token}
+	a := storedAccount{Identity: protocol.Identity{ID: id, Email: info.Email, Track: native.AuthMethod, Unified: native.Unified, ProjectID: native.ProjectID, QuotaProject: native.ProjectID, Region: native.Region, UserTier: native.UserTier}, Name: info.Name, Token: *native.Token}
 	return m.saveAccount(ctx, a, makeDefault)
 }
