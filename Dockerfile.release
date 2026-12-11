@@ -1,0 +1,23 @@
+# syntax=docker/dockerfile:1
+# CI packages the exact native Linux/amd64 binary tested by native-profile.
+# Build context: the downloaded binary plus an empty data/ directory.
+FROM gcr.io/distroless/base-debian13:nonroot
+ARG VERSION=dev
+ARG COMMIT=unknown
+ARG BUILD_DATE=unknown
+LABEL org.opencontainers.image.title="Antigravity Protocol" \
+      org.opencontainers.image.description="Responses gateway with the audited Antigravity CLI 1.5.28 Linux/amd64 transport profile" \
+      org.opencontainers.image.source="https://github.com/killerprojecte/antigravity-protocol" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${COMMIT}" \
+      org.opencontainers.image.created="${BUILD_DATE}"
+COPY --chmod=0555 antigravity-protocol-linux-amd64-native /antigravity-protocol
+COPY --chown=65532:65532 data/ /data/
+ENV AGP_STATE_DIR=/data
+ENV AGP_LISTEN=0.0.0.0:8787
+WORKDIR /data
+USER nonroot:nonroot
+EXPOSE 8787
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD ["/antigravity-protocol", "healthcheck"]
+ENTRYPOINT ["/antigravity-protocol"]
+CMD ["serve"]

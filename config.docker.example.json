@@ -1,0 +1,18 @@
+{
+  "prompt_bridge": {
+    "enabled": true,
+    "system_guardrails": []
+  },
+  "gzip_min_bytes": 0,
+  "max_retries": 3,
+  "max_continuations": 32,
+  "enable_credits": false,
+  "model_cache_seconds": 300,
+  "response_ttl_hours": 24,
+  "max_response_records": 10000,
+  "max_request_bytes": 33554432,
+  "max_concurrency": 8,
+  "request_timeout_seconds": 1800,
+  "stream_idle_timeout_seconds": 300,
+  "cors_origins": []
+}

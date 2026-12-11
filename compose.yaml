@@ -1,19 +1,55 @@
+name: antigravity-protocol
+
 services:
   antigravity-protocol:
-    build: .
-    image: antigravity-protocol:local
+    image: ${AGP_IMAGE:-ghcr.io/killerprojecte/antigravity-protocol:latest}
+    platform: linux/amd64
     restart: unless-stopped
+    init: true
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
-      - "127.0.0.1:8787:8787"
+      - target: 8787
+        published: "${AGP_PORT:-8787}"
+        host_ip: "${AGP_BIND_HOST:-127.0.0.1}"
+        protocol: tcp
     environment:
-      AGP_API_KEY: ${AGP_API_KEY:?Set a gateway API key of at least 16 characters}
+      AGP_API_KEY: ${AGP_API_KEY:?Run ./scripts/docker-start.sh or set a gateway API key of at least 16 characters in .env}
+      AGP_CONFIG: /etc/antigravity/config.json
+      # Keep the container listener and published target port together.
+      # Change AGP_BIND_HOST / AGP_PORT to change host access.
       AGP_LISTEN: 0.0.0.0:8787
       AGP_STATE_DIR: /data
-      # Forward an explicitly supplied host value; leave unset otherwise.
-      AGP_PROMPT_BRIDGE:
+      AGP_ROUTE: ${AGP_ROUTE:-ccpa}
+      AGP_PROMPT_BRIDGE: ${AGP_PROMPT_BRIDGE:-true}
+      AGP_PROXY_URL: ${AGP_PROXY_URL:-}
     volumes:
       - antigravity-state:/data
-    stop_grace_period: 20s
+      - type: bind
+        source: ${AGP_CONFIG_FILE:-./config.docker.json}
+        target: /etc/antigravity/config.json
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,noexec,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "/antigravity-protocol", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   antigravity-state:

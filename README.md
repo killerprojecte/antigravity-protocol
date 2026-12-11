@@ -28,6 +28,25 @@ gateway adaptations and unverified production behavior.
 
 ## Quick start
 
+For Docker, the published native Linux/amd64 image includes the compiled gateway.
+With Docker Compose v2 installed, no local Go build is needed:
+
+```sh
+git clone https://github.com/killerprojecte/antigravity-protocol.git
+cd antigravity-protocol
+./scripts/docker-start.sh
+```
+
+The script creates `.env` with a random API key and `config.docker.json` with
+advanced defaults, pulls `ghcr.io/killerprojecte/antigravity-protocol:latest`,
+and waits for the service to become healthy. Open `http://127.0.0.1:8787`, enter
+the `AGP_API_KEY` from `.env`, and add your Google account. The same key is used
+by OpenCode/Pi. Host binding, port, proxy and prompt mode are configured in
+that same `.env`; existing settings are preserved on repeat runs. See the
+[Docker deployment guide](docs/DOCKER.md) for remote access and client setup.
+
+### Run the executable directly
+
 For the audited Linux x64 transport profile, use the `native-linux-amd64`
 artifact from a successful GitHub Actions run, or build locally with Go 1.26 or
 later, Python 3, Bash and a C compiler on Linux x64:
@@ -71,7 +90,7 @@ The API is ready after login; no API key from Google AI Studio is needed.
 The native script builds a checksum-pinned, unreleased Go source revision and
 runs a real emitted-ClientHello check before producing the executable. It leaves
 the installed Go compiler unchanged. The native executable uses the C runtime;
-the default Docker image provides a matched build/runtime distribution.
+the default Docker image provides a compatible runtime and CA certificates.
 
 For other platforms, an ordinary Go build is available:
 
@@ -198,6 +217,7 @@ Useful settings:
 
 | Setting | Default | Purpose |
 |---|---|---|
+| `AGP_CONFIG` / `--config` | no file | Shared JSON configuration for serve and all account/model/client commands; an explicit flag wins |
 | `listen` / `AGP_LISTEN` | `127.0.0.1:8787` | HTTP listen address |
 | `api_key` / `AGP_API_KEY` | empty on loopback | Gateway authentication |
 | `route` / `AGP_ROUTE` | `ccpa` | Native `ccpa` or `aicode` protocol |
@@ -287,28 +307,54 @@ when another configuration source disables it. See
 ## Docker
 
 ```sh
-export AGP_API_KEY='replace-with-a-long-random-gateway-key'
-docker compose up --build -d
+./scripts/docker-start.sh
 ```
 
-To select the legacy passthrough mode for this container:
+The image is `ghcr.io/killerprojecte/antigravity-protocol:latest`. Main updates
+publish `latest`, `main` and commit tags only after tests, the native compiler
+gate and container/Compose checks succeed. The image targets **Linux/amd64,
+GOAMD64=v1**, runs as UID 65532, and includes the C runtime and CA certificates.
+See [the deployment guide](docs/DOCKER.md) for tags and fixed-version deployment.
+
+Use one `.env` for the gateway API key and common deployment settings:
+
+```dotenv
+AGP_API_KEY=YOUR_RANDOM_KEY_FROM_THE_GENERATED_ENV_FILE
+AGP_IMAGE=ghcr.io/killerprojecte/antigravity-protocol:latest
+AGP_BIND_HOST=127.0.0.1
+AGP_PORT=8787
+AGP_CONFIG_FILE=./config.docker.json
+AGP_ROUTE=ccpa
+AGP_PROMPT_BRIDGE=true
+AGP_PROXY_URL=
+```
+
+`docker-start.sh --init-only` generates these files without starting Docker.
+For manual setup, copy `.env.example` to `.env`, enter a key of at least 16
+characters, copy `config.docker.example.json` to `config.docker.json`, and run
+`docker compose up -d --wait`. The API key stays in `.env`, not in the mounted
+JSON. Advanced concurrency, timeouts, retention and allowed origins are in the
+JSON file. The container reads it through `AGP_CONFIG`, including when you run
+CLI commands with `docker compose exec`.
+
+The default host address is `127.0.0.1:8787`; set `AGP_BIND_HOST=0.0.0.0` for
+remote/LAN access and choose the host port with `AGP_PORT`. The container
+listener stays `0.0.0.0:8787`. Login is available in the dashboard or terminal:
 
 ```sh
-AGP_PROMPT_BRIDGE=false docker compose up --build -d
+docker compose exec antigravity-protocol /antigravity-protocol login --no-browser --default
+docker compose exec antigravity-protocol /antigravity-protocol models
 ```
 
-The compose file publishes port 8787 on host loopback and persists the state
-directory in a named volume. Use the dashboard at `http://127.0.0.1:8787` for
-hosted-callback login, or run:
+The named volume retains accounts, encryption keys and response state across
+updates. No database service or extra OAuth callback port is needed. The health
+check verifies the local process; Google login is still required before model
+requests. Update the image with `docker compose pull && docker compose up -d --wait`.
 
-```sh
-docker compose exec antigravity-protocol /antigravity-protocol login --no-browser
-```
-
-The default Dockerfile uses the audited Linux x64 native build. Its first build
-also compiles the pinned Go toolchain and requires a Linux/amd64 build target.
-For an ordinary compiler build on another architecture, use
-`docker build -f Dockerfile.standard -t antigravity-protocol:standard .`.
+For a local native source build, use `docker build -t antigravity-protocol:local .`
+and set `AGP_IMAGE=antigravity-protocol:local` before `docker compose up -d --wait`.
+`Dockerfile.standard` remains available for ordinary Go builds on other
+architectures; those builds do not carry the audited native TLS profile claim.
 
 ## HTTP surface
 

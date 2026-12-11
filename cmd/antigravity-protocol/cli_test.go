@@ -30,7 +30,7 @@ func TestHelpVersionAndFlagErrors(t *testing.T) {
 			t.Fatalf("%v: %s %v", args, out, err)
 		}
 	}
-	for _, args := range [][]string{{"serve", "--help"}, {"login", "--help"}, {"models", "--help"}, {"client-config", "--help"}} {
+	for _, args := range [][]string{{"serve", "--help"}, {"healthcheck", "--help"}, {"login", "--help"}, {"models", "--help"}, {"client-config", "--help"}} {
 		_, out, err := invoke(t, args, "")
 		if !errors.Is(err, flag.ErrHelp) || !strings.Contains(out, "Usage") {
 			t.Fatalf("command help %v: %s %v", args, out, err)

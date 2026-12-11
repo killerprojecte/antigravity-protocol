@@ -3,11 +3,14 @@
 dist
 data
 config.json
+config.docker.json
 client-configs
 *.key
 *.db
 node_modules
 .env
+.env.*
+!.env.example
 antigravity-protocol
 .native-go-cache
 __pycache__

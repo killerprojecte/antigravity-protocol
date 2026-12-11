@@ -32,6 +32,7 @@ const usage = `antigravity-protocol — OpenAI Responses gateway for Antigravity
 
 Usage:
   antigravity-protocol serve [--config FILE] [--state-dir DIR] [--listen HOST:PORT] [--prompt-bridge=false]
+  antigravity-protocol healthcheck [--timeout 3s]
   antigravity-protocol login [--no-browser] [--unified] [--default]
   antigravity-protocol accounts list [--json]
   antigravity-protocol accounts default ACCOUNT_ID
@@ -44,6 +45,7 @@ Usage:
   antigravity-protocol version
 
 Common options: --config FILE, --state-dir DIR, --account ACCOUNT_ID.
+AGP_CONFIG supplies the default config file; an explicit --config overrides it.
 Configuration precedence: defaults < JSON config < environment < command flags.
 Use COMMAND --help for command-specific options. Keep flags before positional IDs.
 Google login is local to this gateway. Configure clients with /v1 as their base URL.
@@ -88,6 +90,8 @@ func run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer
 	switch command {
 	case "serve":
 		return serveCommand(ctx, rest, out, errOut)
+	case "healthcheck":
+		return healthcheckCommand(ctx, rest, out, errOut)
 	case "login":
 		return loginCommand(ctx, rest, in, out, errOut)
 	case "auth":
@@ -124,7 +128,7 @@ func newFlags(name string, out io.Writer) (*flag.FlagSet, *commonFlags) {
 	f := flag.NewFlagSet(name, flag.ContinueOnError)
 	f.SetOutput(out)
 	common := new(commonFlags)
-	f.StringVar(&common.configPath, "config", "", "JSON configuration file")
+	f.StringVar(&common.configPath, "config", os.Getenv("AGP_CONFIG"), "JSON configuration file (default AGP_CONFIG)")
 	f.StringVar(&common.stateDir, "state-dir", "", "account and response state directory")
 	f.StringVar(&common.account, "account", "", "account ID (otherwise the configured/default account)")
 	return f, common

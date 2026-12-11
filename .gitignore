@@ -2,6 +2,7 @@
 /dist/
 /data/
 /config.json
+/config.docker.json
 /client-configs/
 *.test
 *.out
@@ -9,6 +10,8 @@
 *.key
 node_modules/
 .env
+.env.*
+!.env.example
 coverage.txt
 __pycache__/
 *.py[cod]
