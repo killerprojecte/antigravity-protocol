@@ -35,6 +35,7 @@ type Options struct {
 	GzipMinBytes     int64
 	EnableCredits    bool
 	SkipDiscovery    bool // Explicit offline/static mode; requires a project and models.
+	Debugf           func(string, ...any) // Sanitized control-plane diagnostics; never logs credentials or project values.
 }
 
 type Client struct {
@@ -50,6 +51,7 @@ type Client struct {
 	tier         string
 	models       []protocol.Model
 	modelsAt     time.Time
+	tierSource   string
 	gzipMu       sync.Mutex
 	gzipDisabled map[string]bool
 }
@@ -141,10 +143,19 @@ func (c *Client) action(ctx context.Context, name, requestType, responseType str
 	if err != nil {
 		return nil, err
 	}
-	resp, err := c.do(ctx, http.MethodPost, c.base+"/v1internal:"+name, raw, false)
+	target := c.base + "/v1internal:" + name
+	if c.opts.Debugf != nil {
+		fields := make([]string, 0, len(body))
+		for key := range body { fields = append(fields, key) }
+		sort.Strings(fields)
+		c.opts.Debugf("control request: action=%s endpoint=%s fields=%v bytes=%d", name, target, fields, len(raw))
+	}
+	resp, err := c.do(ctx, http.MethodPost, target, raw, false)
 	if err != nil {
+		if c.opts.Debugf != nil { c.opts.Debugf("control transport error: action=%s error=%v", name, err) }
 		return nil, err
 	}
+	if c.opts.Debugf != nil { c.opts.Debugf("control response: action=%s status=%d", name, resp.StatusCode) }
 	if resp.StatusCode != http.StatusOK {
 		return nil, responseError(resp)
 	}
@@ -254,9 +265,11 @@ func (c *Client) prepareLocked(ctx context.Context) error {
 		c.project = project
 	}
 	if tier := str(object(load["paidTier"])["id"]); tier != "" {
-		c.tier = tier
+		c.tier, c.tierSource = tier, "paidTier"
 	} else if tier = str(object(load["currentTier"])["id"]); tier != "" {
-		c.tier = tier
+		c.tier, c.tierSource = tier, "currentTier"
+	} else {
+		c.tier, c.tierSource = "", "none"
 	}
 	if c.project == "" {
 		tier := c.opts.OnboardTier
@@ -278,7 +291,7 @@ func (c *Client) prepareLocked(ctx context.Context) error {
 		}
 		c.project = project
 		if c.tier == "" {
-			c.tier = tier
+			c.tier, c.tierSource = tier, "onboardTier"
 		}
 	}
 	id := c.credentials.Identity()
@@ -361,6 +374,9 @@ func (c *Client) Models(ctx context.Context) ([]protocol.Model, error) {
 		if location := c.credentials.Identity().Region; location != "" {
 			body["location"] = location
 		}
+	}
+	if c.opts.Debugf != nil {
+		c.opts.Debugf("model catalog context: track=%s endpoint=%s project_present=%t tier_source=%s tier_present=%t region_present=%t", c.credentials.Identity().Track, c.base, c.project != "", c.tierSource, c.tier != "", c.credentials.Identity().Region != "")
 	}
 	resp, err := c.action(ctx, "fetchAvailableModels", "FetchAvailableModelsRequest", controlPrefix+"FetchAvailableModelsResponse", body)
 	if err != nil {
