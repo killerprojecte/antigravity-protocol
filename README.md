@@ -34,13 +34,24 @@ cp dist/antigravity-protocol-linux-amd64-native ./antigravity-protocol
 # Opens Google's authorization URL and receives a localhost callback.
 ./antigravity-protocol login
 
-# Display the actual model IDs available to your account.
+# Display the account catalog with Hydrogen effort variants grouped.
 ./antigravity-protocol models
 
 # Choose a gateway key; this is independent of your Google credentials.
 export AGP_API_KEY='replace-with-a-long-random-gateway-key'
 ./antigravity-protocol serve
 ```
+
+
+### Canonical Hydrogen model and reasoning effort
+
+The account catalog may expose Hydrogen as several native IDs (`-low`, `-medium`,
+`-high`, `-xhigh`, and tiered variants). The gateway groups these into
+`gemini-4-hydrogen` and `gemini-4-hydrogen-tiered` in `GET /v1/models`.
+OpenCode/Pi select the canonical ID and send `reasoning.effort`; the gateway
+routes to the matching native catalog entry and uses that entry's model enum.
+For Hydrogen, `minimal`/`none` fit to the lowest available variant, while
+`extra_high`/`max` fit to XHigh. Other model IDs are not renamed by this rule.
 
 The default server address is `http://127.0.0.1:8787` and the API base URL is
 `http://127.0.0.1:8787/v1`. Open the server URL for the account dashboard.
