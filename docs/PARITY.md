@@ -89,7 +89,7 @@ project 不会自动成为这个 header。Consumer refresh 清空持久凭据中
 
 | 观察点 | 原版 1.5.28 | 本项目保留 OpenCode/Pi 时 |
 |---|---|---|
-| 系统提示词 | 原版 OneHarness/Cortex 提示词与运行上下文 | 调用方的 instructions、developer/system 内容 |
+| 系统提示词 | 原版 OneHarness/Cortex 提示词与运行上下文 | 默认精简 base 与可选 guardrails；调用方指令原文在前置 user content。手动选择旧 passthrough 时，调用方指令在 systemInstruction |
 | 用户消息包装 | 观测路径包含原版 `USER_REQUEST` 与 `ADDITIONAL_METADATA` 包装 | 按 Responses 输入语义转换，不复制原版全部上下文注入器 |
 | 工具清单 | 原版内置工具及其 schema、描述、调用约定 | OpenCode/Pi 向网关提交的 function tools |
 | 首次推理前的请求 | 实验、userinfo、admin、quota、trajectory ACL 等原版模块调用 | 实现登录、eligibility、模型目录、license、推理所需调用 |
