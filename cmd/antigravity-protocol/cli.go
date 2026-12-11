@@ -497,7 +497,9 @@ func modelsCommand(ctx context.Context, args []string, out, errOut io.Writer) er
 	}
 	var debugf func(string, ...any)
 	if *debug {
-		debugf = func(format string, args ...any) { fmt.Fprintf(errOut, "[models-debug] "+format+"\n", args...) }
+		debugf = func(format string, args ...any) {
+			fmt.Fprintf(errOut, "[models-debug] "+format+"\n", args...)
+		}
 	}
 	models, err := fetchModelsWithDebug(ctx, c, debugf)
 	if err != nil {
