@@ -1,0 +1,11 @@
+.git
+.github
+dist
+data
+config.json
+client-configs
+*.key
+*.db
+node_modules
+.env
+antigravity-protocol

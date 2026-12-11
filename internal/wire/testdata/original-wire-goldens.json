@@ -1,0 +1,2861 @@
+[
+  {
+    "case": "mock-print3",
+    "route": "ccpa",
+    "body": {
+      "project": "fixture-project",
+      "requestId": "agent/4bfd230f-bd61-4ac4-9ff7-a8b7e39372ea/1796974865808/d886e9bc-1d4d-4c35-8ffc-428b7ac037fa/1",
+      "request": {
+        "contents": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "<OMITTED_TEXT bytes=166 sha256=d0420300e1ba82174ed55625718f3df38c7a620c34ccf17d94298c4527473058>"
+              }
+            ]
+          }
+        ],
+        "systemInstruction": {
+          "role": "user",
+          "parts": [
+            {
+              "text": "<OMITTED_TEXT bytes=8351 sha256=fd78528b5c860d64e559d627d9115e9e9770a6dca488b83fa38fc18edc1be330>"
+            }
+          ]
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "read_file",
+                "description": "<OMITTED_TEXT bytes=94 sha256=ebd5e41be602a6097d027db0975a20365df5f1d004e1218a17d5eecb2a05b8c4>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "ByteOffset": {
+                      "type": "INTEGER",
+                      "description": "<OMITTED_TEXT bytes=101 sha256=982ef7929b639739599111975f8ba780e287463cd42c3b8de537c87d47d4a1b8>"
+                    },
+                    "EndLine": {
+                      "type": "INTEGER",
+                      "description": "<OMITTED_TEXT bytes=97 sha256=9596ba069181bce99e864b6d8a201da1dcfdf8c5d4a62e9c4841053a1d5dbccf>"
+                    },
+                    "Path": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=38 sha256=5078ae648f56fd367e65abaee9bf0c5cbec61eefa7ec76171fd3e23651e45d88>"
+                    },
+                    "StartLine": {
+                      "type": "INTEGER",
+                      "description": "<OMITTED_TEXT bytes=76 sha256=7d56b3a8fa805468051539b554d60e964b422c2f57def1fb37e97e6beb575b41>"
+                    }
+                  },
+                  "required": [
+                    "Path"
+                  ]
+                }
+              },
+              {
+                "name": "run_command",
+                "description": "<OMITTED_TEXT bytes=400 sha256=df3ecb15c59527e66d674c3c74056ccc3000f411e1960e0aead750d6f6d7cd2c>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "CommandLine": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=41 sha256=763501b7a8eab70ca24e8c7c9d4281704374a68675fdca1340b4e4141f088747>"
+                    },
+                    "IsDaemon": {
+                      "type": "BOOLEAN",
+                      "description": "<OMITTED_TEXT bytes=275 sha256=1df521489bc917bfe7b9574967274e93ad3abe0884736d6aece90d4c6c57fa7c>"
+                    },
+                    "WaitMsBeforeAsync": {
+                      "type": "INTEGER",
+                      "description": "<OMITTED_TEXT bytes=232 sha256=63c75ae35e615e23699fb0a532000586f4375394d9ba27f52c61a163921c9987>"
+                    },
+                    "toolSummary": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=180 sha256=745cd31fc3638670a645a99e3eeb0b5bd3dbad448ae39b055a27153763effd36>"
+                    }
+                  },
+                  "required": [
+                    "CommandLine",
+                    "toolSummary",
+                    "WaitMsBeforeAsync"
+                  ]
+                }
+              },
+              {
+                "name": "manage_task",
+                "description": "<OMITTED_TEXT bytes=281 sha256=f063bd077bb10104346fba08b7a96ccec82f15e5aa89959124a9aed8bb295b76>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "Action": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=88 sha256=e311cfe0266ce494e256927ad70205d763559eb1dda0f436d7d4f334814cf8e9>",
+                      "enum": [
+                        "list",
+                        "kill",
+                        "status",
+                        "send_input"
+                      ]
+                    },
+                    "Input": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=56 sha256=64be001160b853d4bd0a86e1555af5ac3c4a6a4ae649ba0183ca886a8af4c252>"
+                    },
+                    "TaskId": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=86 sha256=94ca4ea75557a1653ee3950d358bfa31b0d982bd215ae81d5a2e7cd3ff5ab42b>"
+                    }
+                  },
+                  "required": [
+                    "Action"
+                  ]
+                }
+              },
+              {
+                "name": "send_message",
+                "description": "<OMITTED_TEXT bytes=87 sha256=5e4628111cd7cf8f7c4bc9af0f1990f94c7ca1b59bff6158b4fac6da6935b088>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "Message": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=23 sha256=0bbd68c8465d68157476ae5de5e1e2177079eafd9ec40ed533b2e083cdbc8986>",
+                      "minLength": "1"
+                    },
+                    "Recipient": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=40 sha256=ad8089eceac7bfe8ba78c23e0bd1f438bbb08b00ba8b5082071d5f7b86dec83f>",
+                      "minLength": "1"
+                    }
+                  },
+                  "required": [
+                    "Recipient",
+                    "Message"
+                  ]
+                }
+              },
+              {
+                "name": "schedule",
+                "description": "<OMITTED_TEXT bytes=617 sha256=5cff75ef08085ecd29605aaa35000c6c98cb0629e4a10cfa3795fa578283ade9>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "CronExpression": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=140 sha256=16a76e1b859250697049346c0ee5a8938fda3794a5d1639927975c10932c0cd4>"
+                    },
+                    "DurationSeconds": {
+                      "type": "INTEGER",
+                      "description": "<OMITTED_TEXT bytes=77 sha256=9b23fd9b41ae5cce11ed16d72be563971d2b17462055b6fec9911ccd2e407843>"
+                    },
+                    "ExactTiming": {
+                      "type": "BOOLEAN",
+                      "description": "<OMITTED_TEXT bytes=240 sha256=f553597f97cc94e90c44f2e888a689ba6bd8afad8a8f296306abc68f2a9ddee5>"
+                    },
+                    "IsDaemon": {
+                      "type": "BOOLEAN",
+                      "description": "<OMITTED_TEXT bytes=112 sha256=2f7c86a79220a11cae0f23a4f73a381e77aae469b72c0a71af91e0775a5c3fcf>"
+                    },
+                    "MaxIterations": {
+                      "type": "INTEGER",
+                      "description": "<OMITTED_TEXT bytes=87 sha256=0b217bb1daca60a4f8b18caadb0ab5dd7c1293b41934d77758d6124498512a05>"
+                    },
+                    "Prompt": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=94 sha256=e4b7f24b106909c9aa4c1b8043e2657ec821fd5e7e094655bde0d60f2a4ee12c>"
+                    },
+                    "TimerCondition": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=174 sha256=33a49c7b2604a69aa9dbcb88ca207b8b207991acfaa3f91bed4739ff767a0fcf>"
+                    }
+                  },
+                  "required": [
+                    "Prompt"
+                  ]
+                }
+              },
+              {
+                "name": "write_file",
+                "description": "<OMITTED_TEXT bytes=321 sha256=01a4d5ddf9574a7873664afffc525f2dc9128310d0265d1bad41f400ba147533>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "Append": {
+                      "type": "BOOLEAN",
+                      "description": "<OMITTED_TEXT bytes=130 sha256=753ac2c43f09b2013f9a67681da7cdf2858ee5082b73a0225d076bcbd624c0bb>"
+                    },
+                    "ArtifactMetadata": {
+                      "type": "OBJECT",
+                      "description": "<OMITTED_TEXT bytes=163 sha256=009be01a6447a4183da076968141ca43205f180e16f195583419edafa096587d>",
+                      "properties": {
+                        "RequestFeedback": {
+                          "type": "BOOLEAN",
+                          "description": "<OMITTED_TEXT bytes=148 sha256=579d17426ecfde7c2abeffa78b27f8e86a8f85fd538611730c8e0805544e7ba2>"
+                        },
+                        "Summary": {
+                          "type": "STRING",
+                          "description": "<OMITTED_TEXT bytes=67 sha256=78ad4cd0f6f9c9d58e7bad46ec6d3dae8d9ccf8f75db769181b148b7becc6e84>"
+                        },
+                        "UserFacing": {
+                          "type": "BOOLEAN",
+                          "description": "<OMITTED_TEXT bytes=54 sha256=d5b9148c09e8137f2a04c62c1264cabc028b289bfd8e57116c8efedf2056bcdc>"
+                        }
+                      },
+                      "required": [
+                        "Summary",
+                        "UserFacing",
+                        "RequestFeedback"
+                      ]
+                    },
+                    "Content": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=39 sha256=466aa0b50d07f1c8f59644bc1fe467f1bde83e4ba42c75bda32ff6ec41317d5e>"
+                    },
+                    "Overwrite": {
+                      "type": "BOOLEAN",
+                      "description": "<OMITTED_TEXT bytes=69 sha256=23fd470a7bbc5dc8684f907cc5fbe0e9318b30095a93eb25d6276f030fbb1649>"
+                    },
+                    "Path": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=40 sha256=5af9943fad930082a8af94b5d1a269525031bccd5ead49345bbbe06086a58800>",
+                      "minLength": "1"
+                    }
+                  },
+                  "required": [
+                    "Path",
+                    "Content"
+                  ]
+                }
+              },
+              {
+                "name": "edit_file",
+                "description": "<OMITTED_TEXT bytes=823 sha256=01a37fab73c8f4823cdedb3c6112e05bcb6d87d6933e6d8257b9d9b67cc355a3>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "ArtifactMetadata": {
+                      "type": "OBJECT",
+                      "description": "<OMITTED_TEXT bytes=180 sha256=68c47d8d2e8a8dfcf0e9e82f68facce679f3ea0b20b3cacbafc2e91c3dd26448>",
+                      "properties": {
+                        "RequestFeedback": {
+                          "type": "BOOLEAN",
+                          "description": "<OMITTED_TEXT bytes=148 sha256=579d17426ecfde7c2abeffa78b27f8e86a8f85fd538611730c8e0805544e7ba2>"
+                        },
+                        "Summary": {
+                          "type": "STRING",
+                          "description": "<OMITTED_TEXT bytes=67 sha256=78ad4cd0f6f9c9d58e7bad46ec6d3dae8d9ccf8f75db769181b148b7becc6e84>"
+                        },
+                        "UserFacing": {
+                          "type": "BOOLEAN",
+                          "description": "<OMITTED_TEXT bytes=54 sha256=d5b9148c09e8137f2a04c62c1264cabc028b289bfd8e57116c8efedf2056bcdc>"
+                        }
+                      },
+                      "required": [
+                        "Summary",
+                        "UserFacing",
+                        "RequestFeedback"
+                      ]
+                    },
+                    "Edits": {
+                      "type": "ARRAY",
+                      "description": "<OMITTED_TEXT bytes=244 sha256=98c5ccfaed1ed69b48cad5250df1c692cf8e74330b6bca76d38c59247f9373a9>",
+                      "items": {
+                        "type": "OBJECT",
+                        "properties": {
+                          "Replacement": {
+                            "type": "STRING",
+                            "description": "<OMITTED_TEXT bytes=74 sha256=9f6234cc91bc64580bf4be56b1a89e513cfd7c7d8fdf3eecbc87d40635f0b6ec>"
+                          },
+                          "Target": {
+                            "type": "STRING",
+                            "description": "<OMITTED_TEXT bytes=96 sha256=423bbf262e515c36bcc0074bc1149aae30ff632586342d3828b734dfb5ecacfb>",
+                            "minLength": "1"
+                          }
+                        },
+                        "required": [
+                          "Target",
+                          "Replacement"
+                        ]
+                      }
+                    },
+                    "Path": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=40 sha256=2df4d7cb04955882d55fa24b63102b194c80a851af7e20a744abf966408a1c9c>",
+                      "minLength": "1"
+                    },
+                    "Replacement": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=111 sha256=9bee8f2f2a5645cc0d3d189da3a0b9898a8f90aed38f30cfffb04b895719396c>"
+                    },
+                    "Target": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=156 sha256=131e4216643239ef1e35255884200f765a2f955631a15c620b6ae4c7e9c90f57>"
+                    }
+                  },
+                  "required": [
+                    "Path"
+                  ]
+                }
+              },
+              {
+                "name": "generate_image",
+                "description": "<OMITTED_TEXT bytes=63 sha256=3315c4e1cabe05889e2943ce495e051bdc8ce3dda3bb6f752ed6eb7e5b13fb85>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "AspectRatio": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=16 sha256=dd7aeddf2673971afe4df28e51f90bdadcc2f96b75b18e72f5f81dc0fe48a4c6>",
+                      "enum": [
+                        "1:1",
+                        "2:3",
+                        "3:2",
+                        "3:4",
+                        "4:3",
+                        "9:16",
+                        "16:9"
+                      ]
+                    },
+                    "ImageName": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=42 sha256=acc82419fd10c3b5fda0ee6b98306a9de23fdc18b9c1e90d16f95a07d0f58369>",
+                      "minLength": "1"
+                    },
+                    "ImagePaths": {
+                      "type": "ARRAY",
+                      "description": "<OMITTED_TEXT bytes=46 sha256=69c43021ebf762924676714c79fb44a6dd2cba4e32fa5e71c68e914e9dbb9a29>",
+                      "items": {
+                        "type": "STRING"
+                      },
+                      "maxItems": "3"
+                    },
+                    "Prompt": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=62 sha256=d5de7b04c9fac09665466465ff1d9a67d682760fd87c544466b1f8f7a187f18e>",
+                      "minLength": "1"
+                    }
+                  },
+                  "required": [
+                    "Prompt",
+                    "ImageName"
+                  ]
+                }
+              },
+              {
+                "name": "search_web",
+                "description": "<OMITTED_TEXT bytes=108 sha256=e49a882cd58fb15b42a004a9af8102f716e203e08132a52c94ca49c07f733fba>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "domain": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=50 sha256=a3518ca287f051fce20869b9b377d64fc4e4a0bae5b6c7399b504babea12c342>"
+                    },
+                    "query": {
+                      "type": "STRING"
+                    }
+                  },
+                  "required": [
+                    "query"
+                  ]
+                }
+              },
+              {
+                "name": "ask_question",
+                "description": "<OMITTED_TEXT bytes=175 sha256=6ef4574942f1867ea4b1acd1e262ee9de54bd2850e4c7cbf640e95c534345435>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "questions": {
+                      "type": "ARRAY",
+                      "items": {
+                        "type": "OBJECT",
+                        "properties": {
+                          "is_multi_select": {
+                            "type": "BOOLEAN",
+                            "description": "<OMITTED_TEXT bytes=44 sha256=8f677c27c752a460bd3609b3a098bc3224dfe4183b881eae724f20ccfbb381d0>"
+                          },
+                          "options": {
+                            "type": "ARRAY",
+                            "description": "<OMITTED_TEXT bytes=146 sha256=0e8beaa7ca3c87539cd03918539701bbb030de9ae3a75be2a25ad24690025402>",
+                            "items": {
+                              "type": "STRING"
+                            },
+                            "minItems": "2"
+                          },
+                          "question": {
+                            "type": "STRING",
+                            "description": "<OMITTED_TEXT bytes=75 sha256=f0c640e1002ce90df429adb03725c7b44deb3e9cbe4bb773de58d8be2e9889ab>",
+                            "minLength": "1"
+                          }
+                        },
+                        "required": [
+                          "question",
+                          "options"
+                        ]
+                      },
+                      "minItems": "1"
+                    }
+                  },
+                  "required": [
+                    "questions"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "labels": {
+          "cascade_id": "4bfd230f-bd61-4ac4-9ff7-a8b7e39372ea",
+          "last_step_index": "0",
+          "model_enum": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+          "request_id": "d886e9bc-1d4d-4c35-8ffc-428b7ac037fa-0",
+          "root_cascade_id": "4bfd230f-bd61-4ac4-9ff7-a8b7e39372ea",
+          "trajectory_id": "d886e9bc-1d4d-4c35-8ffc-428b7ac037fa",
+          "trajectory_source": "CORTEX_TRAJECTORY_SOURCE_CLI",
+          "used_claude": "false",
+          "used_claude_conservative": "false",
+          "used_non_gemini_model": "false"
+        },
+        "generationConfig": {
+          "maxOutputTokens": 8192,
+          "thinkingConfig": {
+            "includeThoughts": true,
+            "thinkingBudget": 1024
+          }
+        },
+        "sessionId": "-6238164605005060848"
+      },
+      "model": "gemini-3-pro-high",
+      "userAgent": "antigravity",
+      "requestType": "agent"
+    },
+    "source_body_sha256": "e9428657752547ac537a9c2138c8fdaf85edf18d7ab376b5c80ce5816c1b86da",
+    "sample_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16"
+  },
+  {
+    "case": "mock-numeric",
+    "route": "ccpa",
+    "body": {
+      "project": "fixture-project",
+      "requestId": "agent/7b889888-dc26-4a00-b236-b543563b9142/1796975177664/a5783130-a22a-439b-9c79-c367ac4e1bf8/1",
+      "request": {
+        "contents": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "<OMITTED_TEXT bytes=142 sha256=784f46499029ceb241e749ba94082be618b769cd26ef7ac1dff6270353cb8228>"
+              }
+            ]
+          }
+        ],
+        "systemInstruction": {
+          "role": "user",
+          "parts": [
+            {
+              "text": "<OMITTED_TEXT bytes=8351 sha256=ac54250a009fd42eb6a839fa4cd3dce06f22be4c5d85531f673ae68185e454eb>"
+            }
+          ]
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "read_file",
+                "description": "<OMITTED_TEXT bytes=94 sha256=ebd5e41be602a6097d027db0975a20365df5f1d004e1218a17d5eecb2a05b8c4>",
+                "parameters": {
+                  "type": 6,
+                  "properties": {
+                    "ByteOffset": {
+                      "type": 3,
+                      "description": "<OMITTED_TEXT bytes=101 sha256=982ef7929b639739599111975f8ba780e287463cd42c3b8de537c87d47d4a1b8>"
+                    },
+                    "EndLine": {
+                      "type": 3,
+                      "description": "<OMITTED_TEXT bytes=97 sha256=9596ba069181bce99e864b6d8a201da1dcfdf8c5d4a62e9c4841053a1d5dbccf>"
+                    },
+                    "Path": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=38 sha256=5078ae648f56fd367e65abaee9bf0c5cbec61eefa7ec76171fd3e23651e45d88>"
+                    },
+                    "StartLine": {
+                      "type": 3,
+                      "description": "<OMITTED_TEXT bytes=76 sha256=7d56b3a8fa805468051539b554d60e964b422c2f57def1fb37e97e6beb575b41>"
+                    }
+                  },
+                  "required": [
+                    "Path"
+                  ]
+                }
+              },
+              {
+                "name": "run_command",
+                "description": "<OMITTED_TEXT bytes=400 sha256=df3ecb15c59527e66d674c3c74056ccc3000f411e1960e0aead750d6f6d7cd2c>",
+                "parameters": {
+                  "type": 6,
+                  "properties": {
+                    "CommandLine": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=41 sha256=763501b7a8eab70ca24e8c7c9d4281704374a68675fdca1340b4e4141f088747>"
+                    },
+                    "IsDaemon": {
+                      "type": 4,
+                      "description": "<OMITTED_TEXT bytes=275 sha256=1df521489bc917bfe7b9574967274e93ad3abe0884736d6aece90d4c6c57fa7c>"
+                    },
+                    "WaitMsBeforeAsync": {
+                      "type": 3,
+                      "description": "<OMITTED_TEXT bytes=232 sha256=63c75ae35e615e23699fb0a532000586f4375394d9ba27f52c61a163921c9987>"
+                    },
+                    "toolSummary": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=180 sha256=745cd31fc3638670a645a99e3eeb0b5bd3dbad448ae39b055a27153763effd36>"
+                    }
+                  },
+                  "required": [
+                    "CommandLine",
+                    "toolSummary",
+                    "WaitMsBeforeAsync"
+                  ]
+                }
+              },
+              {
+                "name": "manage_task",
+                "description": "<OMITTED_TEXT bytes=281 sha256=f063bd077bb10104346fba08b7a96ccec82f15e5aa89959124a9aed8bb295b76>",
+                "parameters": {
+                  "type": 6,
+                  "properties": {
+                    "Action": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=88 sha256=e311cfe0266ce494e256927ad70205d763559eb1dda0f436d7d4f334814cf8e9>",
+                      "enum": [
+                        "list",
+                        "kill",
+                        "status",
+                        "send_input"
+                      ]
+                    },
+                    "Input": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=56 sha256=64be001160b853d4bd0a86e1555af5ac3c4a6a4ae649ba0183ca886a8af4c252>"
+                    },
+                    "TaskId": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=86 sha256=94ca4ea75557a1653ee3950d358bfa31b0d982bd215ae81d5a2e7cd3ff5ab42b>"
+                    }
+                  },
+                  "required": [
+                    "Action"
+                  ]
+                }
+              },
+              {
+                "name": "send_message",
+                "description": "<OMITTED_TEXT bytes=87 sha256=5e4628111cd7cf8f7c4bc9af0f1990f94c7ca1b59bff6158b4fac6da6935b088>",
+                "parameters": {
+                  "type": 6,
+                  "properties": {
+                    "Message": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=23 sha256=0bbd68c8465d68157476ae5de5e1e2177079eafd9ec40ed533b2e083cdbc8986>",
+                      "minLength": "1"
+                    },
+                    "Recipient": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=40 sha256=ad8089eceac7bfe8ba78c23e0bd1f438bbb08b00ba8b5082071d5f7b86dec83f>",
+                      "minLength": "1"
+                    }
+                  },
+                  "required": [
+                    "Recipient",
+                    "Message"
+                  ]
+                }
+              },
+              {
+                "name": "schedule",
+                "description": "<OMITTED_TEXT bytes=617 sha256=5cff75ef08085ecd29605aaa35000c6c98cb0629e4a10cfa3795fa578283ade9>",
+                "parameters": {
+                  "type": 6,
+                  "properties": {
+                    "CronExpression": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=140 sha256=16a76e1b859250697049346c0ee5a8938fda3794a5d1639927975c10932c0cd4>"
+                    },
+                    "DurationSeconds": {
+                      "type": 3,
+                      "description": "<OMITTED_TEXT bytes=77 sha256=9b23fd9b41ae5cce11ed16d72be563971d2b17462055b6fec9911ccd2e407843>"
+                    },
+                    "ExactTiming": {
+                      "type": 4,
+                      "description": "<OMITTED_TEXT bytes=240 sha256=f553597f97cc94e90c44f2e888a689ba6bd8afad8a8f296306abc68f2a9ddee5>"
+                    },
+                    "IsDaemon": {
+                      "type": 4,
+                      "description": "<OMITTED_TEXT bytes=112 sha256=2f7c86a79220a11cae0f23a4f73a381e77aae469b72c0a71af91e0775a5c3fcf>"
+                    },
+                    "MaxIterations": {
+                      "type": 3,
+                      "description": "<OMITTED_TEXT bytes=87 sha256=0b217bb1daca60a4f8b18caadb0ab5dd7c1293b41934d77758d6124498512a05>"
+                    },
+                    "Prompt": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=94 sha256=e4b7f24b106909c9aa4c1b8043e2657ec821fd5e7e094655bde0d60f2a4ee12c>"
+                    },
+                    "TimerCondition": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=174 sha256=33a49c7b2604a69aa9dbcb88ca207b8b207991acfaa3f91bed4739ff767a0fcf>"
+                    }
+                  },
+                  "required": [
+                    "Prompt"
+                  ]
+                }
+              },
+              {
+                "name": "write_file",
+                "description": "<OMITTED_TEXT bytes=321 sha256=01a4d5ddf9574a7873664afffc525f2dc9128310d0265d1bad41f400ba147533>",
+                "parameters": {
+                  "type": 6,
+                  "properties": {
+                    "Append": {
+                      "type": 4,
+                      "description": "<OMITTED_TEXT bytes=130 sha256=753ac2c43f09b2013f9a67681da7cdf2858ee5082b73a0225d076bcbd624c0bb>"
+                    },
+                    "ArtifactMetadata": {
+                      "type": 6,
+                      "description": "<OMITTED_TEXT bytes=163 sha256=009be01a6447a4183da076968141ca43205f180e16f195583419edafa096587d>",
+                      "properties": {
+                        "RequestFeedback": {
+                          "type": 4,
+                          "description": "<OMITTED_TEXT bytes=148 sha256=579d17426ecfde7c2abeffa78b27f8e86a8f85fd538611730c8e0805544e7ba2>"
+                        },
+                        "Summary": {
+                          "type": 1,
+                          "description": "<OMITTED_TEXT bytes=67 sha256=78ad4cd0f6f9c9d58e7bad46ec6d3dae8d9ccf8f75db769181b148b7becc6e84>"
+                        },
+                        "UserFacing": {
+                          "type": 4,
+                          "description": "<OMITTED_TEXT bytes=54 sha256=d5b9148c09e8137f2a04c62c1264cabc028b289bfd8e57116c8efedf2056bcdc>"
+                        }
+                      },
+                      "required": [
+                        "Summary",
+                        "UserFacing",
+                        "RequestFeedback"
+                      ]
+                    },
+                    "Content": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=39 sha256=466aa0b50d07f1c8f59644bc1fe467f1bde83e4ba42c75bda32ff6ec41317d5e>"
+                    },
+                    "Overwrite": {
+                      "type": 4,
+                      "description": "<OMITTED_TEXT bytes=69 sha256=23fd470a7bbc5dc8684f907cc5fbe0e9318b30095a93eb25d6276f030fbb1649>"
+                    },
+                    "Path": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=40 sha256=5af9943fad930082a8af94b5d1a269525031bccd5ead49345bbbe06086a58800>",
+                      "minLength": "1"
+                    }
+                  },
+                  "required": [
+                    "Path",
+                    "Content"
+                  ]
+                }
+              },
+              {
+                "name": "edit_file",
+                "description": "<OMITTED_TEXT bytes=823 sha256=01a37fab73c8f4823cdedb3c6112e05bcb6d87d6933e6d8257b9d9b67cc355a3>",
+                "parameters": {
+                  "type": 6,
+                  "properties": {
+                    "ArtifactMetadata": {
+                      "type": 6,
+                      "description": "<OMITTED_TEXT bytes=180 sha256=68c47d8d2e8a8dfcf0e9e82f68facce679f3ea0b20b3cacbafc2e91c3dd26448>",
+                      "properties": {
+                        "RequestFeedback": {
+                          "type": 4,
+                          "description": "<OMITTED_TEXT bytes=148 sha256=579d17426ecfde7c2abeffa78b27f8e86a8f85fd538611730c8e0805544e7ba2>"
+                        },
+                        "Summary": {
+                          "type": 1,
+                          "description": "<OMITTED_TEXT bytes=67 sha256=78ad4cd0f6f9c9d58e7bad46ec6d3dae8d9ccf8f75db769181b148b7becc6e84>"
+                        },
+                        "UserFacing": {
+                          "type": 4,
+                          "description": "<OMITTED_TEXT bytes=54 sha256=d5b9148c09e8137f2a04c62c1264cabc028b289bfd8e57116c8efedf2056bcdc>"
+                        }
+                      },
+                      "required": [
+                        "Summary",
+                        "UserFacing",
+                        "RequestFeedback"
+                      ]
+                    },
+                    "Edits": {
+                      "type": 5,
+                      "description": "<OMITTED_TEXT bytes=244 sha256=98c5ccfaed1ed69b48cad5250df1c692cf8e74330b6bca76d38c59247f9373a9>",
+                      "items": {
+                        "type": 6,
+                        "properties": {
+                          "Replacement": {
+                            "type": 1,
+                            "description": "<OMITTED_TEXT bytes=74 sha256=9f6234cc91bc64580bf4be56b1a89e513cfd7c7d8fdf3eecbc87d40635f0b6ec>"
+                          },
+                          "Target": {
+                            "type": 1,
+                            "description": "<OMITTED_TEXT bytes=96 sha256=423bbf262e515c36bcc0074bc1149aae30ff632586342d3828b734dfb5ecacfb>",
+                            "minLength": "1"
+                          }
+                        },
+                        "required": [
+                          "Target",
+                          "Replacement"
+                        ]
+                      }
+                    },
+                    "Path": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=40 sha256=2df4d7cb04955882d55fa24b63102b194c80a851af7e20a744abf966408a1c9c>",
+                      "minLength": "1"
+                    },
+                    "Replacement": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=111 sha256=9bee8f2f2a5645cc0d3d189da3a0b9898a8f90aed38f30cfffb04b895719396c>"
+                    },
+                    "Target": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=156 sha256=131e4216643239ef1e35255884200f765a2f955631a15c620b6ae4c7e9c90f57>"
+                    }
+                  },
+                  "required": [
+                    "Path"
+                  ]
+                }
+              },
+              {
+                "name": "generate_image",
+                "description": "<OMITTED_TEXT bytes=63 sha256=3315c4e1cabe05889e2943ce495e051bdc8ce3dda3bb6f752ed6eb7e5b13fb85>",
+                "parameters": {
+                  "type": 6,
+                  "properties": {
+                    "AspectRatio": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=16 sha256=dd7aeddf2673971afe4df28e51f90bdadcc2f96b75b18e72f5f81dc0fe48a4c6>",
+                      "enum": [
+                        "1:1",
+                        "2:3",
+                        "3:2",
+                        "3:4",
+                        "4:3",
+                        "9:16",
+                        "16:9"
+                      ]
+                    },
+                    "ImageName": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=42 sha256=acc82419fd10c3b5fda0ee6b98306a9de23fdc18b9c1e90d16f95a07d0f58369>",
+                      "minLength": "1"
+                    },
+                    "ImagePaths": {
+                      "type": 5,
+                      "description": "<OMITTED_TEXT bytes=46 sha256=69c43021ebf762924676714c79fb44a6dd2cba4e32fa5e71c68e914e9dbb9a29>",
+                      "items": {
+                        "type": 1
+                      },
+                      "maxItems": "3"
+                    },
+                    "Prompt": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=62 sha256=d5de7b04c9fac09665466465ff1d9a67d682760fd87c544466b1f8f7a187f18e>",
+                      "minLength": "1"
+                    }
+                  },
+                  "required": [
+                    "Prompt",
+                    "ImageName"
+                  ]
+                }
+              },
+              {
+                "name": "search_web",
+                "description": "<OMITTED_TEXT bytes=108 sha256=e49a882cd58fb15b42a004a9af8102f716e203e08132a52c94ca49c07f733fba>",
+                "parameters": {
+                  "type": 6,
+                  "properties": {
+                    "domain": {
+                      "type": 1,
+                      "description": "<OMITTED_TEXT bytes=50 sha256=a3518ca287f051fce20869b9b377d64fc4e4a0bae5b6c7399b504babea12c342>"
+                    },
+                    "query": {
+                      "type": 1
+                    }
+                  },
+                  "required": [
+                    "query"
+                  ]
+                }
+              },
+              {
+                "name": "ask_question",
+                "description": "<OMITTED_TEXT bytes=175 sha256=6ef4574942f1867ea4b1acd1e262ee9de54bd2850e4c7cbf640e95c534345435>",
+                "parameters": {
+                  "type": 6,
+                  "properties": {
+                    "questions": {
+                      "type": 5,
+                      "items": {
+                        "type": 6,
+                        "properties": {
+                          "is_multi_select": {
+                            "type": 4,
+                            "description": "<OMITTED_TEXT bytes=44 sha256=8f677c27c752a460bd3609b3a098bc3224dfe4183b881eae724f20ccfbb381d0>"
+                          },
+                          "options": {
+                            "type": 5,
+                            "description": "<OMITTED_TEXT bytes=146 sha256=0e8beaa7ca3c87539cd03918539701bbb030de9ae3a75be2a25ad24690025402>",
+                            "items": {
+                              "type": 1
+                            },
+                            "minItems": "2"
+                          },
+                          "question": {
+                            "type": 1,
+                            "description": "<OMITTED_TEXT bytes=75 sha256=f0c640e1002ce90df429adb03725c7b44deb3e9cbe4bb773de58d8be2e9889ab>",
+                            "minLength": "1"
+                          }
+                        },
+                        "required": [
+                          "question",
+                          "options"
+                        ]
+                      },
+                      "minItems": "1"
+                    }
+                  },
+                  "required": [
+                    "questions"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "labels": {
+          "cascade_id": "7b889888-dc26-4a00-b236-b543563b9142",
+          "last_step_index": "0",
+          "model_enum": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+          "request_id": "a5783130-a22a-439b-9c79-c367ac4e1bf8-0",
+          "root_cascade_id": "7b889888-dc26-4a00-b236-b543563b9142",
+          "trajectory_id": "a5783130-a22a-439b-9c79-c367ac4e1bf8",
+          "trajectory_source": "CORTEX_TRAJECTORY_SOURCE_CLI",
+          "used_claude": "false",
+          "used_claude_conservative": "false",
+          "used_non_gemini_model": "false"
+        },
+        "generationConfig": {
+          "maxOutputTokens": 8192,
+          "thinkingConfig": {
+            "includeThoughts": true,
+            "thinkingLevel": 7
+          }
+        },
+        "sessionId": "-2164102788678060436"
+      },
+      "model": "gemini-3-pro-high",
+      "userAgent": "antigravity",
+      "requestType": "agent"
+    },
+    "source_body_sha256": "32e86b573be3fcfcd500ab9dfffa36a0d8fcaaa135e7e8c6e45039bda2c32155",
+    "sample_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16"
+  },
+  {
+    "case": "mock-tools",
+    "route": "ccpa",
+    "body": {
+      "project": "fixture-project",
+      "requestId": "agent/8a668c0b-8756-4f62-bc35-6d229160ca3d/1796975067906/2c577da1-2c86-4010-a695-288bd45325c4/3",
+      "request": {
+        "contents": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "<OMITTED_TEXT bytes=166 sha256=46848d6964afefeaa4d101760eb32b20a4972be5e849e5dcd8c117c73c30f2f4>"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "FIXTURE_THOUGHT",
+                "thought": true
+              },
+              {
+                "functionCall": {
+                  "id": "fixture-call-1",
+                  "name": "read_file",
+                  "args": {
+                    "Path": "/work/fixture.txt"
+                  }
+                },
+                "thoughtSignature": "Zml4dHVyZS1jYWxsLXNpZw=="
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "fixture-call-1",
+                  "name": "read_file",
+                  "response": {
+                    "output": "Showing lines 1-1 of 1\n1: FIXTURE_FILE_CONTENT"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "systemInstruction": {
+          "role": "user",
+          "parts": [
+            {
+              "text": "<OMITTED_TEXT bytes=8351 sha256=99d716d00d40d0fa695f661c221a32207e69333c5b2be4d336684b39b30ebb25>"
+            }
+          ]
+        },
+        "tools": [
+          {
+            "functionDeclarations": [
+              {
+                "name": "read_file",
+                "description": "<OMITTED_TEXT bytes=94 sha256=ebd5e41be602a6097d027db0975a20365df5f1d004e1218a17d5eecb2a05b8c4>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "ByteOffset": {
+                      "type": "INTEGER",
+                      "description": "<OMITTED_TEXT bytes=101 sha256=982ef7929b639739599111975f8ba780e287463cd42c3b8de537c87d47d4a1b8>"
+                    },
+                    "EndLine": {
+                      "type": "INTEGER",
+                      "description": "<OMITTED_TEXT bytes=97 sha256=9596ba069181bce99e864b6d8a201da1dcfdf8c5d4a62e9c4841053a1d5dbccf>"
+                    },
+                    "Path": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=38 sha256=5078ae648f56fd367e65abaee9bf0c5cbec61eefa7ec76171fd3e23651e45d88>"
+                    },
+                    "StartLine": {
+                      "type": "INTEGER",
+                      "description": "<OMITTED_TEXT bytes=76 sha256=7d56b3a8fa805468051539b554d60e964b422c2f57def1fb37e97e6beb575b41>"
+                    }
+                  },
+                  "required": [
+                    "Path"
+                  ]
+                }
+              },
+              {
+                "name": "run_command",
+                "description": "<OMITTED_TEXT bytes=400 sha256=df3ecb15c59527e66d674c3c74056ccc3000f411e1960e0aead750d6f6d7cd2c>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "CommandLine": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=41 sha256=763501b7a8eab70ca24e8c7c9d4281704374a68675fdca1340b4e4141f088747>"
+                    },
+                    "IsDaemon": {
+                      "type": "BOOLEAN",
+                      "description": "<OMITTED_TEXT bytes=275 sha256=1df521489bc917bfe7b9574967274e93ad3abe0884736d6aece90d4c6c57fa7c>"
+                    },
+                    "WaitMsBeforeAsync": {
+                      "type": "INTEGER",
+                      "description": "<OMITTED_TEXT bytes=232 sha256=63c75ae35e615e23699fb0a532000586f4375394d9ba27f52c61a163921c9987>"
+                    },
+                    "toolSummary": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=180 sha256=745cd31fc3638670a645a99e3eeb0b5bd3dbad448ae39b055a27153763effd36>"
+                    }
+                  },
+                  "required": [
+                    "CommandLine",
+                    "toolSummary",
+                    "WaitMsBeforeAsync"
+                  ]
+                }
+              },
+              {
+                "name": "manage_task",
+                "description": "<OMITTED_TEXT bytes=281 sha256=f063bd077bb10104346fba08b7a96ccec82f15e5aa89959124a9aed8bb295b76>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "Action": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=88 sha256=e311cfe0266ce494e256927ad70205d763559eb1dda0f436d7d4f334814cf8e9>",
+                      "enum": [
+                        "list",
+                        "kill",
+                        "status",
+                        "send_input"
+                      ]
+                    },
+                    "Input": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=56 sha256=64be001160b853d4bd0a86e1555af5ac3c4a6a4ae649ba0183ca886a8af4c252>"
+                    },
+                    "TaskId": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=86 sha256=94ca4ea75557a1653ee3950d358bfa31b0d982bd215ae81d5a2e7cd3ff5ab42b>"
+                    }
+                  },
+                  "required": [
+                    "Action"
+                  ]
+                }
+              },
+              {
+                "name": "send_message",
+                "description": "<OMITTED_TEXT bytes=87 sha256=5e4628111cd7cf8f7c4bc9af0f1990f94c7ca1b59bff6158b4fac6da6935b088>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "Message": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=23 sha256=0bbd68c8465d68157476ae5de5e1e2177079eafd9ec40ed533b2e083cdbc8986>",
+                      "minLength": "1"
+                    },
+                    "Recipient": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=40 sha256=ad8089eceac7bfe8ba78c23e0bd1f438bbb08b00ba8b5082071d5f7b86dec83f>",
+                      "minLength": "1"
+                    }
+                  },
+                  "required": [
+                    "Recipient",
+                    "Message"
+                  ]
+                }
+              },
+              {
+                "name": "schedule",
+                "description": "<OMITTED_TEXT bytes=617 sha256=5cff75ef08085ecd29605aaa35000c6c98cb0629e4a10cfa3795fa578283ade9>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "CronExpression": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=140 sha256=16a76e1b859250697049346c0ee5a8938fda3794a5d1639927975c10932c0cd4>"
+                    },
+                    "DurationSeconds": {
+                      "type": "INTEGER",
+                      "description": "<OMITTED_TEXT bytes=77 sha256=9b23fd9b41ae5cce11ed16d72be563971d2b17462055b6fec9911ccd2e407843>"
+                    },
+                    "ExactTiming": {
+                      "type": "BOOLEAN",
+                      "description": "<OMITTED_TEXT bytes=240 sha256=f553597f97cc94e90c44f2e888a689ba6bd8afad8a8f296306abc68f2a9ddee5>"
+                    },
+                    "IsDaemon": {
+                      "type": "BOOLEAN",
+                      "description": "<OMITTED_TEXT bytes=112 sha256=2f7c86a79220a11cae0f23a4f73a381e77aae469b72c0a71af91e0775a5c3fcf>"
+                    },
+                    "MaxIterations": {
+                      "type": "INTEGER",
+                      "description": "<OMITTED_TEXT bytes=87 sha256=0b217bb1daca60a4f8b18caadb0ab5dd7c1293b41934d77758d6124498512a05>"
+                    },
+                    "Prompt": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=94 sha256=e4b7f24b106909c9aa4c1b8043e2657ec821fd5e7e094655bde0d60f2a4ee12c>"
+                    },
+                    "TimerCondition": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=174 sha256=33a49c7b2604a69aa9dbcb88ca207b8b207991acfaa3f91bed4739ff767a0fcf>"
+                    }
+                  },
+                  "required": [
+                    "Prompt"
+                  ]
+                }
+              },
+              {
+                "name": "write_file",
+                "description": "<OMITTED_TEXT bytes=321 sha256=01a4d5ddf9574a7873664afffc525f2dc9128310d0265d1bad41f400ba147533>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "Append": {
+                      "type": "BOOLEAN",
+                      "description": "<OMITTED_TEXT bytes=130 sha256=753ac2c43f09b2013f9a67681da7cdf2858ee5082b73a0225d076bcbd624c0bb>"
+                    },
+                    "ArtifactMetadata": {
+                      "type": "OBJECT",
+                      "description": "<OMITTED_TEXT bytes=163 sha256=009be01a6447a4183da076968141ca43205f180e16f195583419edafa096587d>",
+                      "properties": {
+                        "RequestFeedback": {
+                          "type": "BOOLEAN",
+                          "description": "<OMITTED_TEXT bytes=148 sha256=579d17426ecfde7c2abeffa78b27f8e86a8f85fd538611730c8e0805544e7ba2>"
+                        },
+                        "Summary": {
+                          "type": "STRING",
+                          "description": "<OMITTED_TEXT bytes=67 sha256=78ad4cd0f6f9c9d58e7bad46ec6d3dae8d9ccf8f75db769181b148b7becc6e84>"
+                        },
+                        "UserFacing": {
+                          "type": "BOOLEAN",
+                          "description": "<OMITTED_TEXT bytes=54 sha256=d5b9148c09e8137f2a04c62c1264cabc028b289bfd8e57116c8efedf2056bcdc>"
+                        }
+                      },
+                      "required": [
+                        "Summary",
+                        "UserFacing",
+                        "RequestFeedback"
+                      ]
+                    },
+                    "Content": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=39 sha256=466aa0b50d07f1c8f59644bc1fe467f1bde83e4ba42c75bda32ff6ec41317d5e>"
+                    },
+                    "Overwrite": {
+                      "type": "BOOLEAN",
+                      "description": "<OMITTED_TEXT bytes=69 sha256=23fd470a7bbc5dc8684f907cc5fbe0e9318b30095a93eb25d6276f030fbb1649>"
+                    },
+                    "Path": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=40 sha256=5af9943fad930082a8af94b5d1a269525031bccd5ead49345bbbe06086a58800>",
+                      "minLength": "1"
+                    }
+                  },
+                  "required": [
+                    "Path",
+                    "Content"
+                  ]
+                }
+              },
+              {
+                "name": "edit_file",
+                "description": "<OMITTED_TEXT bytes=823 sha256=01a37fab73c8f4823cdedb3c6112e05bcb6d87d6933e6d8257b9d9b67cc355a3>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "ArtifactMetadata": {
+                      "type": "OBJECT",
+                      "description": "<OMITTED_TEXT bytes=180 sha256=68c47d8d2e8a8dfcf0e9e82f68facce679f3ea0b20b3cacbafc2e91c3dd26448>",
+                      "properties": {
+                        "RequestFeedback": {
+                          "type": "BOOLEAN",
+                          "description": "<OMITTED_TEXT bytes=148 sha256=579d17426ecfde7c2abeffa78b27f8e86a8f85fd538611730c8e0805544e7ba2>"
+                        },
+                        "Summary": {
+                          "type": "STRING",
+                          "description": "<OMITTED_TEXT bytes=67 sha256=78ad4cd0f6f9c9d58e7bad46ec6d3dae8d9ccf8f75db769181b148b7becc6e84>"
+                        },
+                        "UserFacing": {
+                          "type": "BOOLEAN",
+                          "description": "<OMITTED_TEXT bytes=54 sha256=d5b9148c09e8137f2a04c62c1264cabc028b289bfd8e57116c8efedf2056bcdc>"
+                        }
+                      },
+                      "required": [
+                        "Summary",
+                        "UserFacing",
+                        "RequestFeedback"
+                      ]
+                    },
+                    "Edits": {
+                      "type": "ARRAY",
+                      "description": "<OMITTED_TEXT bytes=244 sha256=98c5ccfaed1ed69b48cad5250df1c692cf8e74330b6bca76d38c59247f9373a9>",
+                      "items": {
+                        "type": "OBJECT",
+                        "properties": {
+                          "Replacement": {
+                            "type": "STRING",
+                            "description": "<OMITTED_TEXT bytes=74 sha256=9f6234cc91bc64580bf4be56b1a89e513cfd7c7d8fdf3eecbc87d40635f0b6ec>"
+                          },
+                          "Target": {
+                            "type": "STRING",
+                            "description": "<OMITTED_TEXT bytes=96 sha256=423bbf262e515c36bcc0074bc1149aae30ff632586342d3828b734dfb5ecacfb>",
+                            "minLength": "1"
+                          }
+                        },
+                        "required": [
+                          "Target",
+                          "Replacement"
+                        ]
+                      }
+                    },
+                    "Path": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=40 sha256=2df4d7cb04955882d55fa24b63102b194c80a851af7e20a744abf966408a1c9c>",
+                      "minLength": "1"
+                    },
+                    "Replacement": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=111 sha256=9bee8f2f2a5645cc0d3d189da3a0b9898a8f90aed38f30cfffb04b895719396c>"
+                    },
+                    "Target": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=156 sha256=131e4216643239ef1e35255884200f765a2f955631a15c620b6ae4c7e9c90f57>"
+                    }
+                  },
+                  "required": [
+                    "Path"
+                  ]
+                }
+              },
+              {
+                "name": "generate_image",
+                "description": "<OMITTED_TEXT bytes=63 sha256=3315c4e1cabe05889e2943ce495e051bdc8ce3dda3bb6f752ed6eb7e5b13fb85>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "AspectRatio": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=16 sha256=dd7aeddf2673971afe4df28e51f90bdadcc2f96b75b18e72f5f81dc0fe48a4c6>",
+                      "enum": [
+                        "1:1",
+                        "2:3",
+                        "3:2",
+                        "3:4",
+                        "4:3",
+                        "9:16",
+                        "16:9"
+                      ]
+                    },
+                    "ImageName": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=42 sha256=acc82419fd10c3b5fda0ee6b98306a9de23fdc18b9c1e90d16f95a07d0f58369>",
+                      "minLength": "1"
+                    },
+                    "ImagePaths": {
+                      "type": "ARRAY",
+                      "description": "<OMITTED_TEXT bytes=46 sha256=69c43021ebf762924676714c79fb44a6dd2cba4e32fa5e71c68e914e9dbb9a29>",
+                      "items": {
+                        "type": "STRING"
+                      },
+                      "maxItems": "3"
+                    },
+                    "Prompt": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=62 sha256=d5de7b04c9fac09665466465ff1d9a67d682760fd87c544466b1f8f7a187f18e>",
+                      "minLength": "1"
+                    }
+                  },
+                  "required": [
+                    "Prompt",
+                    "ImageName"
+                  ]
+                }
+              },
+              {
+                "name": "search_web",
+                "description": "<OMITTED_TEXT bytes=108 sha256=e49a882cd58fb15b42a004a9af8102f716e203e08132a52c94ca49c07f733fba>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "domain": {
+                      "type": "STRING",
+                      "description": "<OMITTED_TEXT bytes=50 sha256=a3518ca287f051fce20869b9b377d64fc4e4a0bae5b6c7399b504babea12c342>"
+                    },
+                    "query": {
+                      "type": "STRING"
+                    }
+                  },
+                  "required": [
+                    "query"
+                  ]
+                }
+              },
+              {
+                "name": "ask_question",
+                "description": "<OMITTED_TEXT bytes=175 sha256=6ef4574942f1867ea4b1acd1e262ee9de54bd2850e4c7cbf640e95c534345435>",
+                "parameters": {
+                  "type": "OBJECT",
+                  "properties": {
+                    "questions": {
+                      "type": "ARRAY",
+                      "items": {
+                        "type": "OBJECT",
+                        "properties": {
+                          "is_multi_select": {
+                            "type": "BOOLEAN",
+                            "description": "<OMITTED_TEXT bytes=44 sha256=8f677c27c752a460bd3609b3a098bc3224dfe4183b881eae724f20ccfbb381d0>"
+                          },
+                          "options": {
+                            "type": "ARRAY",
+                            "description": "<OMITTED_TEXT bytes=146 sha256=0e8beaa7ca3c87539cd03918539701bbb030de9ae3a75be2a25ad24690025402>",
+                            "items": {
+                              "type": "STRING"
+                            },
+                            "minItems": "2"
+                          },
+                          "question": {
+                            "type": "STRING",
+                            "description": "<OMITTED_TEXT bytes=75 sha256=f0c640e1002ce90df429adb03725c7b44deb3e9cbe4bb773de58d8be2e9889ab>",
+                            "minLength": "1"
+                          }
+                        },
+                        "required": [
+                          "question",
+                          "options"
+                        ]
+                      },
+                      "minItems": "1"
+                    }
+                  },
+                  "required": [
+                    "questions"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "labels": {
+          "cascade_id": "8a668c0b-8756-4f62-bc35-6d229160ca3d",
+          "last_step_index": "2",
+          "model_enum": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+          "request_id": "2c577da1-2c86-4010-a695-288bd45325c4-1",
+          "root_cascade_id": "8a668c0b-8756-4f62-bc35-6d229160ca3d",
+          "trajectory_id": "2c577da1-2c86-4010-a695-288bd45325c4",
+          "trajectory_source": "CORTEX_TRAJECTORY_SOURCE_CLI",
+          "used_claude": "false",
+          "used_claude_conservative": "false",
+          "used_non_gemini_model": "false"
+        },
+        "generationConfig": {
+          "maxOutputTokens": 8192,
+          "thinkingConfig": {
+            "includeThoughts": true,
+            "thinkingBudget": 1024
+          }
+        },
+        "sessionId": "-1949935998950560783"
+      },
+      "model": "gemini-3-pro-high",
+      "userAgent": "antigravity",
+      "requestType": "agent"
+    },
+    "source_body_sha256": "bbb2dcc5689c6cbb878b57b3054712e7530287e8a84bbe436ecefaa150177ee9",
+    "sample_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16"
+  },
+  {
+    "case": "aicode-level7",
+    "route": "aicode",
+    "body": {
+      "aicode": {
+        "experience": "chat-gemini-3.1-pro-low"
+      },
+      "contents": [
+        {
+          "parts": [
+            {
+              "text": "<OMITTED_TEXT bytes=159 sha256=1851b7bd741d38c2b7091ce0a69a47685943e7762c55b12a241cc6643a77229a>"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "systemInstruction": {
+        "parts": [
+          {
+            "text": "<OMITTED_TEXT bytes=8351 sha256=cd9a991dd4a4b0fe49f11b2ba2f18bd166e574fcacf0a183b3c919ba96338dc9>"
+          }
+        ],
+        "role": "user"
+      },
+      "tools": [
+        {
+          "functionDeclarations": [
+            {
+              "name": "read_file",
+              "description": "<OMITTED_TEXT bytes=94 sha256=ebd5e41be602a6097d027db0975a20365df5f1d004e1218a17d5eecb2a05b8c4>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "ByteOffset": {
+                    "type": "INTEGER",
+                    "description": "<OMITTED_TEXT bytes=101 sha256=982ef7929b639739599111975f8ba780e287463cd42c3b8de537c87d47d4a1b8>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "EndLine": {
+                    "type": "INTEGER",
+                    "description": "<OMITTED_TEXT bytes=97 sha256=9596ba069181bce99e864b6d8a201da1dcfdf8c5d4a62e9c4841053a1d5dbccf>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Path": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=38 sha256=5078ae648f56fd367e65abaee9bf0c5cbec61eefa7ec76171fd3e23651e45d88>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "StartLine": {
+                    "type": "INTEGER",
+                    "description": "<OMITTED_TEXT bytes=76 sha256=7d56b3a8fa805468051539b554d60e964b422c2f57def1fb37e97e6beb575b41>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "Path"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "run_command",
+              "description": "<OMITTED_TEXT bytes=400 sha256=df3ecb15c59527e66d674c3c74056ccc3000f411e1960e0aead750d6f6d7cd2c>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "CommandLine": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=41 sha256=763501b7a8eab70ca24e8c7c9d4281704374a68675fdca1340b4e4141f088747>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "IsDaemon": {
+                    "type": "BOOLEAN",
+                    "description": "<OMITTED_TEXT bytes=275 sha256=1df521489bc917bfe7b9574967274e93ad3abe0884736d6aece90d4c6c57fa7c>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "WaitMsBeforeAsync": {
+                    "type": "INTEGER",
+                    "description": "<OMITTED_TEXT bytes=232 sha256=63c75ae35e615e23699fb0a532000586f4375394d9ba27f52c61a163921c9987>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "toolSummary": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=180 sha256=745cd31fc3638670a645a99e3eeb0b5bd3dbad448ae39b055a27153763effd36>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "CommandLine",
+                  "toolSummary",
+                  "WaitMsBeforeAsync"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "manage_task",
+              "description": "<OMITTED_TEXT bytes=281 sha256=f063bd077bb10104346fba08b7a96ccec82f15e5aa89959124a9aed8bb295b76>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "Action": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=88 sha256=e311cfe0266ce494e256927ad70205d763559eb1dda0f436d7d4f334814cf8e9>",
+                    "enum": [
+                      "list",
+                      "kill",
+                      "status",
+                      "send_input"
+                    ],
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Input": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=56 sha256=64be001160b853d4bd0a86e1555af5ac3c4a6a4ae649ba0183ca886a8af4c252>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "TaskId": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=86 sha256=94ca4ea75557a1653ee3950d358bfa31b0d982bd215ae81d5a2e7cd3ff5ab42b>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "Action"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "send_message",
+              "description": "<OMITTED_TEXT bytes=87 sha256=5e4628111cd7cf8f7c4bc9af0f1990f94c7ca1b59bff6158b4fac6da6935b088>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "Message": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=23 sha256=0bbd68c8465d68157476ae5de5e1e2177079eafd9ec40ed533b2e083cdbc8986>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "1",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Recipient": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=40 sha256=ad8089eceac7bfe8ba78c23e0bd1f438bbb08b00ba8b5082071d5f7b86dec83f>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "1",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "Recipient",
+                  "Message"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "schedule",
+              "description": "<OMITTED_TEXT bytes=617 sha256=5cff75ef08085ecd29605aaa35000c6c98cb0629e4a10cfa3795fa578283ade9>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "CronExpression": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=140 sha256=16a76e1b859250697049346c0ee5a8938fda3794a5d1639927975c10932c0cd4>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "DurationSeconds": {
+                    "type": "INTEGER",
+                    "description": "<OMITTED_TEXT bytes=77 sha256=9b23fd9b41ae5cce11ed16d72be563971d2b17462055b6fec9911ccd2e407843>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "ExactTiming": {
+                    "type": "BOOLEAN",
+                    "description": "<OMITTED_TEXT bytes=240 sha256=f553597f97cc94e90c44f2e888a689ba6bd8afad8a8f296306abc68f2a9ddee5>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "IsDaemon": {
+                    "type": "BOOLEAN",
+                    "description": "<OMITTED_TEXT bytes=112 sha256=2f7c86a79220a11cae0f23a4f73a381e77aae469b72c0a71af91e0775a5c3fcf>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "MaxIterations": {
+                    "type": "INTEGER",
+                    "description": "<OMITTED_TEXT bytes=87 sha256=0b217bb1daca60a4f8b18caadb0ab5dd7c1293b41934d77758d6124498512a05>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Prompt": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=94 sha256=e4b7f24b106909c9aa4c1b8043e2657ec821fd5e7e094655bde0d60f2a4ee12c>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "TimerCondition": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=174 sha256=33a49c7b2604a69aa9dbcb88ca207b8b207991acfaa3f91bed4739ff767a0fcf>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "Prompt"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "write_file",
+              "description": "<OMITTED_TEXT bytes=321 sha256=01a4d5ddf9574a7873664afffc525f2dc9128310d0265d1bad41f400ba147533>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "Append": {
+                    "type": "BOOLEAN",
+                    "description": "<OMITTED_TEXT bytes=130 sha256=753ac2c43f09b2013f9a67681da7cdf2858ee5082b73a0225d076bcbd624c0bb>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "ArtifactMetadata": {
+                    "type": "OBJECT",
+                    "description": "<OMITTED_TEXT bytes=163 sha256=009be01a6447a4183da076968141ca43205f180e16f195583419edafa096587d>",
+                    "properties": {
+                      "RequestFeedback": {
+                        "type": "BOOLEAN",
+                        "description": "<OMITTED_TEXT bytes=148 sha256=579d17426ecfde7c2abeffa78b27f8e86a8f85fd538611730c8e0805544e7ba2>",
+                        "minimum": 0,
+                        "maximum": 0,
+                        "minLength": "0",
+                        "maxLength": "0",
+                        "pattern": ""
+                      },
+                      "Summary": {
+                        "type": "STRING",
+                        "description": "<OMITTED_TEXT bytes=67 sha256=78ad4cd0f6f9c9d58e7bad46ec6d3dae8d9ccf8f75db769181b148b7becc6e84>",
+                        "minimum": 0,
+                        "maximum": 0,
+                        "minLength": "0",
+                        "maxLength": "0",
+                        "pattern": ""
+                      },
+                      "UserFacing": {
+                        "type": "BOOLEAN",
+                        "description": "<OMITTED_TEXT bytes=54 sha256=d5b9148c09e8137f2a04c62c1264cabc028b289bfd8e57116c8efedf2056bcdc>",
+                        "minimum": 0,
+                        "maximum": 0,
+                        "minLength": "0",
+                        "maxLength": "0",
+                        "pattern": ""
+                      }
+                    },
+                    "required": [
+                      "Summary",
+                      "UserFacing",
+                      "RequestFeedback"
+                    ],
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Content": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=39 sha256=466aa0b50d07f1c8f59644bc1fe467f1bde83e4ba42c75bda32ff6ec41317d5e>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Overwrite": {
+                    "type": "BOOLEAN",
+                    "description": "<OMITTED_TEXT bytes=69 sha256=23fd470a7bbc5dc8684f907cc5fbe0e9318b30095a93eb25d6276f030fbb1649>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Path": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=40 sha256=5af9943fad930082a8af94b5d1a269525031bccd5ead49345bbbe06086a58800>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "1",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "Path",
+                  "Content"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "edit_file",
+              "description": "<OMITTED_TEXT bytes=823 sha256=01a37fab73c8f4823cdedb3c6112e05bcb6d87d6933e6d8257b9d9b67cc355a3>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "ArtifactMetadata": {
+                    "type": "OBJECT",
+                    "description": "<OMITTED_TEXT bytes=180 sha256=68c47d8d2e8a8dfcf0e9e82f68facce679f3ea0b20b3cacbafc2e91c3dd26448>",
+                    "properties": {
+                      "RequestFeedback": {
+                        "type": "BOOLEAN",
+                        "description": "<OMITTED_TEXT bytes=148 sha256=579d17426ecfde7c2abeffa78b27f8e86a8f85fd538611730c8e0805544e7ba2>",
+                        "minimum": 0,
+                        "maximum": 0,
+                        "minLength": "0",
+                        "maxLength": "0",
+                        "pattern": ""
+                      },
+                      "Summary": {
+                        "type": "STRING",
+                        "description": "<OMITTED_TEXT bytes=67 sha256=78ad4cd0f6f9c9d58e7bad46ec6d3dae8d9ccf8f75db769181b148b7becc6e84>",
+                        "minimum": 0,
+                        "maximum": 0,
+                        "minLength": "0",
+                        "maxLength": "0",
+                        "pattern": ""
+                      },
+                      "UserFacing": {
+                        "type": "BOOLEAN",
+                        "description": "<OMITTED_TEXT bytes=54 sha256=d5b9148c09e8137f2a04c62c1264cabc028b289bfd8e57116c8efedf2056bcdc>",
+                        "minimum": 0,
+                        "maximum": 0,
+                        "minLength": "0",
+                        "maxLength": "0",
+                        "pattern": ""
+                      }
+                    },
+                    "required": [
+                      "Summary",
+                      "UserFacing",
+                      "RequestFeedback"
+                    ],
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Edits": {
+                    "type": "ARRAY",
+                    "description": "<OMITTED_TEXT bytes=244 sha256=98c5ccfaed1ed69b48cad5250df1c692cf8e74330b6bca76d38c59247f9373a9>",
+                    "items": {
+                      "type": "OBJECT",
+                      "properties": {
+                        "Replacement": {
+                          "type": "STRING",
+                          "description": "<OMITTED_TEXT bytes=74 sha256=9f6234cc91bc64580bf4be56b1a89e513cfd7c7d8fdf3eecbc87d40635f0b6ec>",
+                          "minimum": 0,
+                          "maximum": 0,
+                          "minLength": "0",
+                          "maxLength": "0",
+                          "pattern": ""
+                        },
+                        "Target": {
+                          "type": "STRING",
+                          "description": "<OMITTED_TEXT bytes=96 sha256=423bbf262e515c36bcc0074bc1149aae30ff632586342d3828b734dfb5ecacfb>",
+                          "minimum": 0,
+                          "maximum": 0,
+                          "minLength": "1",
+                          "maxLength": "0",
+                          "pattern": ""
+                        }
+                      },
+                      "required": [
+                        "Target",
+                        "Replacement"
+                      ],
+                      "minimum": 0,
+                      "maximum": 0,
+                      "minLength": "0",
+                      "maxLength": "0",
+                      "pattern": ""
+                    },
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Path": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=40 sha256=2df4d7cb04955882d55fa24b63102b194c80a851af7e20a744abf966408a1c9c>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "1",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Replacement": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=111 sha256=9bee8f2f2a5645cc0d3d189da3a0b9898a8f90aed38f30cfffb04b895719396c>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Target": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=156 sha256=131e4216643239ef1e35255884200f765a2f955631a15c620b6ae4c7e9c90f57>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "Path"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "generate_image",
+              "description": "<OMITTED_TEXT bytes=63 sha256=3315c4e1cabe05889e2943ce495e051bdc8ce3dda3bb6f752ed6eb7e5b13fb85>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "AspectRatio": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=16 sha256=dd7aeddf2673971afe4df28e51f90bdadcc2f96b75b18e72f5f81dc0fe48a4c6>",
+                    "enum": [
+                      "1:1",
+                      "2:3",
+                      "3:2",
+                      "3:4",
+                      "4:3",
+                      "9:16",
+                      "16:9"
+                    ],
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "ImageName": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=42 sha256=acc82419fd10c3b5fda0ee6b98306a9de23fdc18b9c1e90d16f95a07d0f58369>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "1",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "ImagePaths": {
+                    "type": "ARRAY",
+                    "description": "<OMITTED_TEXT bytes=46 sha256=69c43021ebf762924676714c79fb44a6dd2cba4e32fa5e71c68e914e9dbb9a29>",
+                    "items": {
+                      "type": "STRING",
+                      "minimum": 0,
+                      "maximum": 0,
+                      "minLength": "0",
+                      "maxLength": "0",
+                      "pattern": ""
+                    },
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": "",
+                    "maxItems": "3"
+                  },
+                  "Prompt": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=62 sha256=d5de7b04c9fac09665466465ff1d9a67d682760fd87c544466b1f8f7a187f18e>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "1",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "Prompt",
+                  "ImageName"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "search_web",
+              "description": "<OMITTED_TEXT bytes=108 sha256=e49a882cd58fb15b42a004a9af8102f716e203e08132a52c94ca49c07f733fba>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "domain": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=50 sha256=a3518ca287f051fce20869b9b377d64fc4e4a0bae5b6c7399b504babea12c342>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "query": {
+                    "type": "STRING",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "query"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "ask_question",
+              "description": "<OMITTED_TEXT bytes=175 sha256=6ef4574942f1867ea4b1acd1e262ee9de54bd2850e4c7cbf640e95c534345435>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "questions": {
+                    "type": "ARRAY",
+                    "items": {
+                      "type": "OBJECT",
+                      "properties": {
+                        "is_multi_select": {
+                          "type": "BOOLEAN",
+                          "description": "<OMITTED_TEXT bytes=44 sha256=8f677c27c752a460bd3609b3a098bc3224dfe4183b881eae724f20ccfbb381d0>",
+                          "minimum": 0,
+                          "maximum": 0,
+                          "minLength": "0",
+                          "maxLength": "0",
+                          "pattern": ""
+                        },
+                        "options": {
+                          "type": "ARRAY",
+                          "description": "<OMITTED_TEXT bytes=146 sha256=0e8beaa7ca3c87539cd03918539701bbb030de9ae3a75be2a25ad24690025402>",
+                          "items": {
+                            "type": "STRING",
+                            "minimum": 0,
+                            "maximum": 0,
+                            "minLength": "0",
+                            "maxLength": "0",
+                            "pattern": ""
+                          },
+                          "minimum": 0,
+                          "maximum": 0,
+                          "minLength": "0",
+                          "maxLength": "0",
+                          "pattern": "",
+                          "minItems": "2"
+                        },
+                        "question": {
+                          "type": "STRING",
+                          "description": "<OMITTED_TEXT bytes=75 sha256=f0c640e1002ce90df429adb03725c7b44deb3e9cbe4bb773de58d8be2e9889ab>",
+                          "minimum": 0,
+                          "maximum": 0,
+                          "minLength": "1",
+                          "maxLength": "0",
+                          "pattern": ""
+                        }
+                      },
+                      "required": [
+                        "question",
+                        "options"
+                      ],
+                      "minimum": 0,
+                      "maximum": 0,
+                      "minLength": "0",
+                      "maxLength": "0",
+                      "pattern": ""
+                    },
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": "",
+                    "minItems": "1"
+                  }
+                },
+                "required": [
+                  "questions"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            }
+          ]
+        }
+      ],
+      "labels": {
+        "cascade_id": "39402857-495f-44f6-9ec8-1fb97efd8439",
+        "last_step_index": "0",
+        "model_enum": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+        "request_id": "5845dc56-a569-4d88-ae04-478e801be53f-0",
+        "root_cascade_id": "39402857-495f-44f6-9ec8-1fb97efd8439",
+        "trajectory_id": "5845dc56-a569-4d88-ae04-478e801be53f",
+        "trajectory_source": "CORTEX_TRAJECTORY_SOURCE_CLI",
+        "used_claude": "false",
+        "used_claude_conservative": "false",
+        "used_non_gemini_model": "false"
+      },
+      "generationConfig": {
+        "maxOutputTokens": 8192,
+        "responseMimeType": "",
+        "thinkingConfig": {
+          "includeThoughts": true
+        }
+      },
+      "sessionId": "8360658518171192144",
+      "entitlement": {
+        "userTier": "standard-tier"
+      }
+    },
+    "source_body_sha256": "204bc4c7d68fa103717c1d6d32f9f436114f323161105f8f0e707f93ff513df8",
+    "sample_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16"
+  },
+  {
+    "case": "aicode-tools",
+    "route": "aicode",
+    "body": {
+      "aicode": {
+        "experience": "chat-gemini-3.1-pro-low"
+      },
+      "contents": [
+        {
+          "parts": [
+            {
+              "text": "<OMITTED_TEXT bytes=173 sha256=5db7c4cafc5223a1895ae84f65988c0125f3736e2d483e1850eaa96729cd1086>"
+            }
+          ],
+          "role": "user"
+        },
+        {
+          "parts": [
+            {
+              "text": "FIXTURE_THOUGHT",
+              "thought": true
+            },
+            {
+              "functionCall": {
+                "name": "read_file",
+                "args": {
+                  "Path": "/work/fixture.txt"
+                },
+                "id": "fixture-call-1"
+              },
+              "thoughtSignature": "Zml4dHVyZS1jYWxsLXNpZw=="
+            }
+          ],
+          "role": "model"
+        },
+        {
+          "parts": [
+            {
+              "functionResponse": {
+                "name": "read_file",
+                "response": {
+                  "output": "Showing lines 1-1 of 1\n1: FIXTURE_FILE_CONTENT"
+                },
+                "id": "fixture-call-1"
+              }
+            }
+          ],
+          "role": "model"
+        }
+      ],
+      "systemInstruction": {
+        "parts": [
+          {
+            "text": "<OMITTED_TEXT bytes=8351 sha256=5f2a1629fa6fb274f736c65ebb58795d0d729bf3fada075e1fa55cc26d8c897f>"
+          }
+        ],
+        "role": "user"
+      },
+      "tools": [
+        {
+          "functionDeclarations": [
+            {
+              "name": "read_file",
+              "description": "<OMITTED_TEXT bytes=94 sha256=ebd5e41be602a6097d027db0975a20365df5f1d004e1218a17d5eecb2a05b8c4>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "ByteOffset": {
+                    "type": "INTEGER",
+                    "description": "<OMITTED_TEXT bytes=101 sha256=982ef7929b639739599111975f8ba780e287463cd42c3b8de537c87d47d4a1b8>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "EndLine": {
+                    "type": "INTEGER",
+                    "description": "<OMITTED_TEXT bytes=97 sha256=9596ba069181bce99e864b6d8a201da1dcfdf8c5d4a62e9c4841053a1d5dbccf>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Path": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=38 sha256=5078ae648f56fd367e65abaee9bf0c5cbec61eefa7ec76171fd3e23651e45d88>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "StartLine": {
+                    "type": "INTEGER",
+                    "description": "<OMITTED_TEXT bytes=76 sha256=7d56b3a8fa805468051539b554d60e964b422c2f57def1fb37e97e6beb575b41>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "Path"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "run_command",
+              "description": "<OMITTED_TEXT bytes=400 sha256=df3ecb15c59527e66d674c3c74056ccc3000f411e1960e0aead750d6f6d7cd2c>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "CommandLine": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=41 sha256=763501b7a8eab70ca24e8c7c9d4281704374a68675fdca1340b4e4141f088747>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "IsDaemon": {
+                    "type": "BOOLEAN",
+                    "description": "<OMITTED_TEXT bytes=275 sha256=1df521489bc917bfe7b9574967274e93ad3abe0884736d6aece90d4c6c57fa7c>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "WaitMsBeforeAsync": {
+                    "type": "INTEGER",
+                    "description": "<OMITTED_TEXT bytes=232 sha256=63c75ae35e615e23699fb0a532000586f4375394d9ba27f52c61a163921c9987>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "toolSummary": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=180 sha256=745cd31fc3638670a645a99e3eeb0b5bd3dbad448ae39b055a27153763effd36>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "CommandLine",
+                  "toolSummary",
+                  "WaitMsBeforeAsync"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "manage_task",
+              "description": "<OMITTED_TEXT bytes=281 sha256=f063bd077bb10104346fba08b7a96ccec82f15e5aa89959124a9aed8bb295b76>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "Action": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=88 sha256=e311cfe0266ce494e256927ad70205d763559eb1dda0f436d7d4f334814cf8e9>",
+                    "enum": [
+                      "list",
+                      "kill",
+                      "status",
+                      "send_input"
+                    ],
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Input": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=56 sha256=64be001160b853d4bd0a86e1555af5ac3c4a6a4ae649ba0183ca886a8af4c252>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "TaskId": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=86 sha256=94ca4ea75557a1653ee3950d358bfa31b0d982bd215ae81d5a2e7cd3ff5ab42b>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "Action"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "send_message",
+              "description": "<OMITTED_TEXT bytes=87 sha256=5e4628111cd7cf8f7c4bc9af0f1990f94c7ca1b59bff6158b4fac6da6935b088>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "Message": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=23 sha256=0bbd68c8465d68157476ae5de5e1e2177079eafd9ec40ed533b2e083cdbc8986>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "1",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Recipient": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=40 sha256=ad8089eceac7bfe8ba78c23e0bd1f438bbb08b00ba8b5082071d5f7b86dec83f>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "1",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "Recipient",
+                  "Message"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "schedule",
+              "description": "<OMITTED_TEXT bytes=617 sha256=5cff75ef08085ecd29605aaa35000c6c98cb0629e4a10cfa3795fa578283ade9>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "CronExpression": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=140 sha256=16a76e1b859250697049346c0ee5a8938fda3794a5d1639927975c10932c0cd4>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "DurationSeconds": {
+                    "type": "INTEGER",
+                    "description": "<OMITTED_TEXT bytes=77 sha256=9b23fd9b41ae5cce11ed16d72be563971d2b17462055b6fec9911ccd2e407843>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "ExactTiming": {
+                    "type": "BOOLEAN",
+                    "description": "<OMITTED_TEXT bytes=240 sha256=f553597f97cc94e90c44f2e888a689ba6bd8afad8a8f296306abc68f2a9ddee5>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "IsDaemon": {
+                    "type": "BOOLEAN",
+                    "description": "<OMITTED_TEXT bytes=112 sha256=2f7c86a79220a11cae0f23a4f73a381e77aae469b72c0a71af91e0775a5c3fcf>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "MaxIterations": {
+                    "type": "INTEGER",
+                    "description": "<OMITTED_TEXT bytes=87 sha256=0b217bb1daca60a4f8b18caadb0ab5dd7c1293b41934d77758d6124498512a05>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Prompt": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=94 sha256=e4b7f24b106909c9aa4c1b8043e2657ec821fd5e7e094655bde0d60f2a4ee12c>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "TimerCondition": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=174 sha256=33a49c7b2604a69aa9dbcb88ca207b8b207991acfaa3f91bed4739ff767a0fcf>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "Prompt"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "write_file",
+              "description": "<OMITTED_TEXT bytes=321 sha256=01a4d5ddf9574a7873664afffc525f2dc9128310d0265d1bad41f400ba147533>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "Append": {
+                    "type": "BOOLEAN",
+                    "description": "<OMITTED_TEXT bytes=130 sha256=753ac2c43f09b2013f9a67681da7cdf2858ee5082b73a0225d076bcbd624c0bb>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "ArtifactMetadata": {
+                    "type": "OBJECT",
+                    "description": "<OMITTED_TEXT bytes=163 sha256=009be01a6447a4183da076968141ca43205f180e16f195583419edafa096587d>",
+                    "properties": {
+                      "RequestFeedback": {
+                        "type": "BOOLEAN",
+                        "description": "<OMITTED_TEXT bytes=148 sha256=579d17426ecfde7c2abeffa78b27f8e86a8f85fd538611730c8e0805544e7ba2>",
+                        "minimum": 0,
+                        "maximum": 0,
+                        "minLength": "0",
+                        "maxLength": "0",
+                        "pattern": ""
+                      },
+                      "Summary": {
+                        "type": "STRING",
+                        "description": "<OMITTED_TEXT bytes=67 sha256=78ad4cd0f6f9c9d58e7bad46ec6d3dae8d9ccf8f75db769181b148b7becc6e84>",
+                        "minimum": 0,
+                        "maximum": 0,
+                        "minLength": "0",
+                        "maxLength": "0",
+                        "pattern": ""
+                      },
+                      "UserFacing": {
+                        "type": "BOOLEAN",
+                        "description": "<OMITTED_TEXT bytes=54 sha256=d5b9148c09e8137f2a04c62c1264cabc028b289bfd8e57116c8efedf2056bcdc>",
+                        "minimum": 0,
+                        "maximum": 0,
+                        "minLength": "0",
+                        "maxLength": "0",
+                        "pattern": ""
+                      }
+                    },
+                    "required": [
+                      "Summary",
+                      "UserFacing",
+                      "RequestFeedback"
+                    ],
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Content": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=39 sha256=466aa0b50d07f1c8f59644bc1fe467f1bde83e4ba42c75bda32ff6ec41317d5e>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Overwrite": {
+                    "type": "BOOLEAN",
+                    "description": "<OMITTED_TEXT bytes=69 sha256=23fd470a7bbc5dc8684f907cc5fbe0e9318b30095a93eb25d6276f030fbb1649>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Path": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=40 sha256=5af9943fad930082a8af94b5d1a269525031bccd5ead49345bbbe06086a58800>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "1",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "Path",
+                  "Content"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "edit_file",
+              "description": "<OMITTED_TEXT bytes=823 sha256=01a37fab73c8f4823cdedb3c6112e05bcb6d87d6933e6d8257b9d9b67cc355a3>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "ArtifactMetadata": {
+                    "type": "OBJECT",
+                    "description": "<OMITTED_TEXT bytes=180 sha256=68c47d8d2e8a8dfcf0e9e82f68facce679f3ea0b20b3cacbafc2e91c3dd26448>",
+                    "properties": {
+                      "RequestFeedback": {
+                        "type": "BOOLEAN",
+                        "description": "<OMITTED_TEXT bytes=148 sha256=579d17426ecfde7c2abeffa78b27f8e86a8f85fd538611730c8e0805544e7ba2>",
+                        "minimum": 0,
+                        "maximum": 0,
+                        "minLength": "0",
+                        "maxLength": "0",
+                        "pattern": ""
+                      },
+                      "Summary": {
+                        "type": "STRING",
+                        "description": "<OMITTED_TEXT bytes=67 sha256=78ad4cd0f6f9c9d58e7bad46ec6d3dae8d9ccf8f75db769181b148b7becc6e84>",
+                        "minimum": 0,
+                        "maximum": 0,
+                        "minLength": "0",
+                        "maxLength": "0",
+                        "pattern": ""
+                      },
+                      "UserFacing": {
+                        "type": "BOOLEAN",
+                        "description": "<OMITTED_TEXT bytes=54 sha256=d5b9148c09e8137f2a04c62c1264cabc028b289bfd8e57116c8efedf2056bcdc>",
+                        "minimum": 0,
+                        "maximum": 0,
+                        "minLength": "0",
+                        "maxLength": "0",
+                        "pattern": ""
+                      }
+                    },
+                    "required": [
+                      "Summary",
+                      "UserFacing",
+                      "RequestFeedback"
+                    ],
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Edits": {
+                    "type": "ARRAY",
+                    "description": "<OMITTED_TEXT bytes=244 sha256=98c5ccfaed1ed69b48cad5250df1c692cf8e74330b6bca76d38c59247f9373a9>",
+                    "items": {
+                      "type": "OBJECT",
+                      "properties": {
+                        "Replacement": {
+                          "type": "STRING",
+                          "description": "<OMITTED_TEXT bytes=74 sha256=9f6234cc91bc64580bf4be56b1a89e513cfd7c7d8fdf3eecbc87d40635f0b6ec>",
+                          "minimum": 0,
+                          "maximum": 0,
+                          "minLength": "0",
+                          "maxLength": "0",
+                          "pattern": ""
+                        },
+                        "Target": {
+                          "type": "STRING",
+                          "description": "<OMITTED_TEXT bytes=96 sha256=423bbf262e515c36bcc0074bc1149aae30ff632586342d3828b734dfb5ecacfb>",
+                          "minimum": 0,
+                          "maximum": 0,
+                          "minLength": "1",
+                          "maxLength": "0",
+                          "pattern": ""
+                        }
+                      },
+                      "required": [
+                        "Target",
+                        "Replacement"
+                      ],
+                      "minimum": 0,
+                      "maximum": 0,
+                      "minLength": "0",
+                      "maxLength": "0",
+                      "pattern": ""
+                    },
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Path": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=40 sha256=2df4d7cb04955882d55fa24b63102b194c80a851af7e20a744abf966408a1c9c>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "1",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Replacement": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=111 sha256=9bee8f2f2a5645cc0d3d189da3a0b9898a8f90aed38f30cfffb04b895719396c>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "Target": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=156 sha256=131e4216643239ef1e35255884200f765a2f955631a15c620b6ae4c7e9c90f57>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "Path"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "generate_image",
+              "description": "<OMITTED_TEXT bytes=63 sha256=3315c4e1cabe05889e2943ce495e051bdc8ce3dda3bb6f752ed6eb7e5b13fb85>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "AspectRatio": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=16 sha256=dd7aeddf2673971afe4df28e51f90bdadcc2f96b75b18e72f5f81dc0fe48a4c6>",
+                    "enum": [
+                      "1:1",
+                      "2:3",
+                      "3:2",
+                      "3:4",
+                      "4:3",
+                      "9:16",
+                      "16:9"
+                    ],
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "ImageName": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=42 sha256=acc82419fd10c3b5fda0ee6b98306a9de23fdc18b9c1e90d16f95a07d0f58369>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "1",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "ImagePaths": {
+                    "type": "ARRAY",
+                    "description": "<OMITTED_TEXT bytes=46 sha256=69c43021ebf762924676714c79fb44a6dd2cba4e32fa5e71c68e914e9dbb9a29>",
+                    "items": {
+                      "type": "STRING",
+                      "minimum": 0,
+                      "maximum": 0,
+                      "minLength": "0",
+                      "maxLength": "0",
+                      "pattern": ""
+                    },
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": "",
+                    "maxItems": "3"
+                  },
+                  "Prompt": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=62 sha256=d5de7b04c9fac09665466465ff1d9a67d682760fd87c544466b1f8f7a187f18e>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "1",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "Prompt",
+                  "ImageName"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "search_web",
+              "description": "<OMITTED_TEXT bytes=108 sha256=e49a882cd58fb15b42a004a9af8102f716e203e08132a52c94ca49c07f733fba>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "domain": {
+                    "type": "STRING",
+                    "description": "<OMITTED_TEXT bytes=50 sha256=a3518ca287f051fce20869b9b377d64fc4e4a0bae5b6c7399b504babea12c342>",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  },
+                  "query": {
+                    "type": "STRING",
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": ""
+                  }
+                },
+                "required": [
+                  "query"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            },
+            {
+              "name": "ask_question",
+              "description": "<OMITTED_TEXT bytes=175 sha256=6ef4574942f1867ea4b1acd1e262ee9de54bd2850e4c7cbf640e95c534345435>",
+              "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                  "questions": {
+                    "type": "ARRAY",
+                    "items": {
+                      "type": "OBJECT",
+                      "properties": {
+                        "is_multi_select": {
+                          "type": "BOOLEAN",
+                          "description": "<OMITTED_TEXT bytes=44 sha256=8f677c27c752a460bd3609b3a098bc3224dfe4183b881eae724f20ccfbb381d0>",
+                          "minimum": 0,
+                          "maximum": 0,
+                          "minLength": "0",
+                          "maxLength": "0",
+                          "pattern": ""
+                        },
+                        "options": {
+                          "type": "ARRAY",
+                          "description": "<OMITTED_TEXT bytes=146 sha256=0e8beaa7ca3c87539cd03918539701bbb030de9ae3a75be2a25ad24690025402>",
+                          "items": {
+                            "type": "STRING",
+                            "minimum": 0,
+                            "maximum": 0,
+                            "minLength": "0",
+                            "maxLength": "0",
+                            "pattern": ""
+                          },
+                          "minimum": 0,
+                          "maximum": 0,
+                          "minLength": "0",
+                          "maxLength": "0",
+                          "pattern": "",
+                          "minItems": "2"
+                        },
+                        "question": {
+                          "type": "STRING",
+                          "description": "<OMITTED_TEXT bytes=75 sha256=f0c640e1002ce90df429adb03725c7b44deb3e9cbe4bb773de58d8be2e9889ab>",
+                          "minimum": 0,
+                          "maximum": 0,
+                          "minLength": "1",
+                          "maxLength": "0",
+                          "pattern": ""
+                        }
+                      },
+                      "required": [
+                        "question",
+                        "options"
+                      ],
+                      "minimum": 0,
+                      "maximum": 0,
+                      "minLength": "0",
+                      "maxLength": "0",
+                      "pattern": ""
+                    },
+                    "minimum": 0,
+                    "maximum": 0,
+                    "minLength": "0",
+                    "maxLength": "0",
+                    "pattern": "",
+                    "minItems": "1"
+                  }
+                },
+                "required": [
+                  "questions"
+                ],
+                "minimum": 0,
+                "maximum": 0,
+                "minLength": "0",
+                "maxLength": "0",
+                "pattern": ""
+              }
+            }
+          ]
+        }
+      ],
+      "labels": {
+        "cascade_id": "2889f782-7b62-4588-b4d3-4a1a638c75b4",
+        "last_step_index": "2",
+        "model_enum": "MODEL_GOOGLE_GEMINI_2_5_PRO",
+        "request_id": "0aa1490d-c129-42e8-ac52-df7fe27f36eb-1",
+        "root_cascade_id": "2889f782-7b62-4588-b4d3-4a1a638c75b4",
+        "trajectory_id": "0aa1490d-c129-42e8-ac52-df7fe27f36eb",
+        "trajectory_source": "CORTEX_TRAJECTORY_SOURCE_CLI",
+        "used_claude": "false",
+        "used_claude_conservative": "false",
+        "used_non_gemini_model": "false"
+      },
+      "generationConfig": {
+        "maxOutputTokens": 8192,
+        "responseMimeType": "",
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingBudget": 1024
+        }
+      },
+      "sessionId": "-3232582856558708547",
+      "entitlement": {
+        "userTier": "standard-tier"
+      }
+    },
+    "source_body_sha256": "6fe351a23aa8a5e606075e07605a22840621129212ebe14c59056647f50ef11d",
+    "sample_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16"
+  }
+]

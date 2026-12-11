@@ -1,0 +1,178 @@
+package state
+
+import (
+	"bytes"
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
+)
+
+func TestEncryptedPersistenceIndicesAndDelete(t *testing.T) {
+	dir := t.TempDir()
+	s, e := Open(dir, Options{})
+	if e != nil {
+		t.Fatal(e)
+	}
+	r := &Record{ID: "resp_test", AccountID: "one", Stored: true, Input: []protocol.Object{{"role": "user", "content": "private-prompt-fixture"}}, Response: protocol.Object{"output": []protocol.Object{{"id": "msg_one", "type": "message", "content": []any{}}}}, Calls: map[string]protocol.Object{"call_one": {"functionCall": protocol.Object{"id": "call_one", "name": "tool", "args": protocol.Object{}}, "thoughtSignature": "private-signature-fixture"}}}
+	if e = s.Save(r); e != nil {
+		t.Fatal(e)
+	}
+	if _, ok := s.LookupItem("one", "msg_one"); !ok {
+		t.Fatal("missing item")
+	}
+	if _, ok := s.LookupCall("two", "call_one"); ok {
+		t.Fatal("cross-account lookup succeeded")
+	}
+	if e = s.Close(); e != nil {
+		t.Fatal(e)
+	}
+	data, e := os.ReadFile(filepath.Join(dir, "responses.db"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, secret := range []string{"private-prompt-fixture", "private-signature-fixture"} {
+		if bytes.Contains(data, []byte(secret)) {
+			t.Fatal("plaintext in database")
+		}
+	}
+	s, e = Open(dir, Options{})
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	got, e := s.Get(r.ID)
+	if e != nil || got.Input[0]["content"] != "private-prompt-fixture" {
+		t.Fatalf("reopen: %v %#v", e, got)
+	}
+	if e = s.Delete(r.ID); e != nil {
+		t.Fatal(e)
+	}
+	if _, ok := s.LookupCall("one", "call_one"); ok {
+		t.Fatal("stale call index")
+	}
+	if _, ok := s.LookupItem("one", "msg_one"); ok {
+		t.Fatal("stale item index")
+	}
+}
+
+func TestStoreFalseRetainsOnlyBoundedToolReplayState(t *testing.T) {
+	s, e := Open(t.TempDir(), Options{})
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	r := &Record{ID: "resp_private", AccountID: "one", Stored: false, Response: protocol.Object{"output": []protocol.Object{{"id": "msg_secret"}}}, Input: []protocol.Object{{"text": "input"}}, NativeContents: []protocol.Object{{"parts": []any{}}}, SystemParts: []protocol.Object{{"text": "system"}}, Calls: map[string]protocol.Object{"call": {"functionCall": protocol.Object{"id": "call", "name": "echo", "args": protocol.Object{}}}}}
+	if e = s.Save(r); e != nil {
+		t.Fatal(e)
+	}
+	if _, e = s.Get(r.ID); !errors.Is(e, ErrNotFound) {
+		t.Fatalf("store:false response exposed: %v", e)
+	}
+	lineage, ok := s.LookupLineage("one", "call")
+	if !ok {
+		t.Fatal("lost call metadata")
+	}
+	if lineage.Response != nil || lineage.Input != nil || lineage.NativeContents != nil || lineage.SystemParts != nil {
+		t.Fatal("store:false persisted conversation")
+	}
+	if _, ok = s.LookupItem("one", "msg_secret"); ok {
+		t.Fatal("store:false exposed item")
+	}
+}
+
+func TestTTLAndCapacityPruneUpdatedRecords(t *testing.T) {
+	now := time.Unix(1000, 0)
+	s, e := Open(t.TempDir(), Options{TTL: time.Hour, MaxRecords: 2, Now: func() time.Time { return now }})
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	for _, id := range []string{"resp_a", "resp_b", "resp_b", "resp_c"} {
+		if e = s.Save(&Record{ID: id, AccountID: "one", Stored: true, Response: protocol.Object{}, Calls: map[string]protocol.Object{id: {"value": id}}}); e != nil {
+			t.Fatal(e)
+		}
+		now = now.Add(time.Second)
+	}
+	if _, e = s.Get("resp_a"); !errors.Is(e, ErrNotFound) {
+		t.Fatal("capacity did not evict oldest")
+	}
+	if _, e = s.Get("resp_b"); e != nil {
+		t.Fatal("update overcounted records", e)
+	}
+	now = now.Add(2 * time.Hour)
+	if e = s.Prune(); e != nil {
+		t.Fatal(e)
+	}
+	if _, ok := s.LookupCall("one", "resp_c"); ok {
+		t.Fatal("expired call still found")
+	}
+}
+
+func TestOpaqueEnvelopeAccountBindingAndTamper(t *testing.T) {
+	s, e := Open(t.TempDir(), Options{})
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	sealed, e := s.Seal([]byte("signed reasoning"), "account/a")
+	if e != nil {
+		t.Fatal(e)
+	}
+	plain, e := s.Unseal(sealed, "account/a")
+	if e != nil || string(plain) != "signed reasoning" {
+		t.Fatal(e)
+	}
+	if _, e = s.Unseal(sealed, "account/b"); e == nil {
+		t.Fatal("wrong account accepted")
+	}
+	mutated := []byte(sealed)
+	if mutated[12] == 'A' {
+		mutated[12] = 'B'
+	} else {
+		mutated[12] = 'A'
+	}
+	if _, e = s.Unseal(string(mutated), "account/a"); e == nil {
+		t.Fatal("modified envelope accepted")
+	}
+}
+
+func TestRestartFailsInterruptedBackgroundAndResolvesInputItems(t *testing.T) {
+	dir := t.TempDir()
+	s, e := Open(dir, Options{})
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = s.Save(&Record{ID: "resp_interrupted", AccountID: "one", Stored: true, Response: protocol.Object{"status": "in_progress"}, Input: []protocol.Object{{"role": "user", "content": "hello"}}}); e != nil {
+		t.Fatal(e)
+	}
+	r, e := s.Get("resp_interrupted")
+	if e != nil {
+		t.Fatal(e)
+	}
+	inputID, _ := r.Input[0]["id"].(string)
+	if inputID == "" {
+		t.Fatal("input item has no persistent ID")
+	}
+	if _, ok := s.LookupItem("one", inputID); !ok {
+		t.Fatal("input item reference cannot resolve")
+	}
+	if e = s.Close(); e != nil {
+		t.Fatal(e)
+	}
+	s, e = Open(dir, Options{})
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	r, e = s.Get("resp_interrupted")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if r.Response["status"] != "failed" {
+		t.Fatalf("orphaned background remained active: %#v", r.Response)
+	}
+}

@@ -1,0 +1,726 @@
+package responses
+
+import (
+	"encoding/base64"
+	"encoding/json"
+	"fmt"
+	"math"
+	"mime"
+	"net/url"
+	"path"
+	"strings"
+
+	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
+)
+
+func Convert(req Request, opts ConvertOptions) (*Converted, error) {
+	if err := validate(req); err != nil {
+		return nil, err
+	}
+	items, err := normalizeInput(req.Input)
+	if err != nil {
+		return nil, err
+	}
+	for i, item := range items {
+		if str(item["type"]) == "item_reference" {
+			id := str(item["id"])
+			if id == "" || opts.ResolveItem == nil {
+				return nil, invalid(fmt.Sprintf("input[%d]", i), "Input item reference is unavailable")
+			}
+			resolved, ok := opts.ResolveItem(id)
+			if !ok {
+				return nil, invalid(fmt.Sprintf("input[%d].id", i), "Input item reference %q was not found", id)
+			}
+			if str(resolved["type"]) == "item_reference" {
+				return nil, invalid("input", "Recursive item references are not supported")
+			}
+			items[i] = protocol.Clone(resolved)
+		}
+	}
+	contents := protocol.Clone(opts.History)
+	if contents == nil {
+		contents = []Object{}
+	}
+	calls := map[string]Object{}
+	indexCalls(contents, calls)
+	// Decode first so repeated visible items are skipped even when a caller has
+	// reordered the reasoning item relative to its accompanying function calls.
+	capsules := map[int]Capsule{}
+	skipItems := map[string]bool{}
+	skipCalls := map[string]bool{}
+	itemHashes := map[string]string{}
+	for i, item := range items {
+		if str(item["type"]) != "reasoning" {
+			continue
+		}
+		enc := str(item["encrypted_content"])
+		if enc == "" {
+			continue
+		}
+		if opts.Codec == nil {
+			return nil, invalid(fmt.Sprintf("input[%d].encrypted_content", i), "Reasoning state cannot be decoded by this gateway")
+		}
+		capsule, err := opts.Codec.Decode(enc)
+		if err != nil {
+			return nil, invalid(fmt.Sprintf("input[%d].encrypted_content", i), "Invalid or expired reasoning state")
+		}
+		if capsule.Version != 1 {
+			return nil, invalid("input", "Unsupported reasoning state version")
+		}
+		if capsule.Model != opts.Model.ID {
+			return nil, invalid("model", "Reasoning state belongs to model %q, not %q; start a new conversation when changing models", capsule.Model, opts.Model.ID)
+		}
+		capsules[i] = capsule
+		indexCalls(capsule.Contents, calls)
+		for _, id := range capsule.ItemIDs {
+			skipItems[id] = true
+		}
+		for _, id := range capsule.CallIDs {
+			skipCalls[id] = true
+		}
+		for id, hash := range capsule.ItemContentHashes {
+			itemHashes[id] = hash
+		}
+	}
+	persistentSystem := protocol.Clone(opts.SystemParts)
+	systemParts := []Object{}
+	if req.Instructions != "" {
+		systemParts = append(systemParts, Object{"text": req.Instructions})
+	}
+	systemParts = append(systemParts, persistentSystem...)
+	for i, item := range items {
+		param := fmt.Sprintf("input[%d]", i)
+		kind := str(item["type"])
+		if kind == "" {
+			kind = "message"
+		}
+		if kind != "reasoning" && (skipItems[str(item["id"])] || (kind == "function_call" && skipCalls[str(item["call_id"])])) {
+			if expected := itemHashes[str(item["id"])]; expected != "" {
+				actual, err := semanticItemHash(item)
+				if err != nil {
+					return nil, err
+				}
+				if actual != expected {
+					return nil, invalid(param, "A visible output item paired with encrypted reasoning was modified")
+				}
+			}
+			if kind == "function_call" {
+				id := str(item["call_id"])
+				part, ok := calls[id]
+				if !ok {
+					return nil, invalid(param, "A signed function call ID was modified")
+				}
+				fc, _ := asObject(part["functionCall"])
+				args, err := arguments(item["arguments"], param+".arguments")
+				if err != nil {
+					return nil, err
+				}
+				if str(fc["name"]) != str(item["name"]) || !schemasEqual(fc["args"], args) {
+					return nil, invalid(param, "A signed function call's name or arguments were modified")
+				}
+			}
+			continue
+		}
+		switch kind {
+		case "message":
+			role := str(item["role"])
+			parts, err := contentParts(item["content"], param+".content")
+			if err != nil {
+				return nil, err
+			}
+			switch role {
+			case "system", "developer":
+				for _, part := range parts {
+					if _, ok := part["text"]; !ok {
+						return nil, unsupported(param+".content", "System and developer instructions must be text")
+					}
+				}
+				systemParts = append(systemParts, parts...)
+				persistentSystem = append(persistentSystem, protocol.Clone(parts)...)
+			case "user", "assistant":
+				if role == "assistant" {
+					role = "model"
+				}
+				if len(parts) > 0 {
+					contents = append(contents, Object{"role": role, "parts": parts})
+				}
+			default:
+				return nil, invalid(param+".role", "Unsupported message role %q", role)
+			}
+		case "reasoning":
+			if capsule, ok := capsules[i]; ok {
+				for _, content := range capsule.Contents {
+					if len(contents) == 0 || !schemasEqual(contents[len(contents)-1], content) {
+						contents = append(contents, protocol.Clone(content))
+					}
+				}
+				continue
+			}
+			// Visible summaries are not signed reasoning. Preserve their text as
+			// thought parts, but never synthesize Google's signature sentinel.
+			var parts []Object
+			for _, key := range []string{"summary", "content"} {
+				if list, ok := objects(item[key]); ok {
+					for _, p := range list {
+						if text := str(p["text"]); text != "" {
+							parts = append(parts, Object{"text": text, "thought": true})
+						}
+					}
+				}
+			}
+			if len(parts) > 0 {
+				appendAssistant(&contents, parts...)
+			}
+		case "function_call":
+			id, name := str(item["call_id"]), str(item["name"])
+			if id == "" || name == "" {
+				return nil, invalid(param, "A function_call requires call_id and name")
+			}
+			args, err := arguments(item["arguments"], param+".arguments")
+			if err != nil {
+				return nil, err
+			}
+			part := Object{"functionCall": Object{"id": id, "name": name, "args": args}}
+			if opts.ResolveCall != nil {
+				if old, ok := opts.ResolveCall(id); ok {
+					fc, _ := asObject(old["functionCall"])
+					if str(fc["name"]) == name && schemasEqual(fc["args"], args) {
+						part = protocol.Clone(old)
+					} else if str(old["thoughtSignature"]) != "" {
+						return nil, invalid(param, "Signed function call %q was modified; its original arguments and name must be retained", id)
+					}
+				}
+			}
+			calls[id] = part
+			appendAssistant(&contents, part)
+		case "function_call_output":
+			id := str(item["call_id"])
+			if id == "" {
+				return nil, invalid(param+".call_id", "A function_call_output requires call_id")
+			}
+			part, ok := calls[id]
+			if !ok {
+				return nil, invalid(param+".call_id", "No matching function call for %q; return the function_call item or previous_response_id", id)
+			}
+			fc, _ := asObject(part["functionCall"])
+			name := str(fc["name"])
+			if name == "" {
+				return nil, invalid(param, "Function call %q has no name", id)
+			}
+			response, media, err := toolOutput(item["output"], param+".output")
+			if err != nil {
+				return nil, err
+			}
+			fr := Object{"id": id, "name": name, "response": response}
+			if len(media) > 0 {
+				fr["parts"] = media
+			}
+			// This is intentionally model, matching original CLI 1.5.28.
+			contents = append(contents, Object{"role": "model", "parts": []Object{{"functionResponse": fr}}})
+		default:
+			return nil, unsupported(param+".type", "Input item type %q is not implemented; use client-executed function tools", kind)
+		}
+	}
+	if len(contents) == 0 {
+		return nil, invalid("input", "Input must contain at least one user message, tool result, or prior conversation item")
+	}
+	tools, err := convertTools(req.Tools)
+	if err != nil {
+		return nil, err
+	}
+	toolConfig, err := convertToolChoice(req.ToolChoice, req.Tools, opts.Model.IsGemini)
+	if err != nil {
+		return nil, err
+	}
+	generation, err := generationConfig(req, opts.Model)
+	if err != nil {
+		return nil, err
+	}
+	native := &protocol.GenerateRequest{Model: opts.Model, Contents: contents, Tools: tools, ToolConfig: toolConfig, GenerationConfig: generation, RequestType: "agent"}
+	if len(systemParts) > 0 {
+		native.SystemInstruction = Object{"role": "user", "parts": systemParts}
+	}
+	return &Converted{Native: native, Input: items, SystemParts: persistentSystem}, nil
+}
+
+func validate(req Request) error {
+	if req.Model == "" {
+		return invalid("model", "model is required")
+	}
+	for key, raw := range req.Extra {
+		if string(raw) == "null" {
+			continue
+		}
+		return unsupported(key, "Responses parameter %q has no implemented Antigravity mapping", key)
+	}
+	if req.Conversation != nil && req.PreviousResponseID != "" {
+		return invalid("conversation", "conversation and previous_response_id cannot be used together")
+	}
+	if req.ParallelToolCalls != nil && !*req.ParallelToolCalls && len(req.Tools) > 0 {
+		return unsupported("parallel_tool_calls", "Antigravity 1.5.28 does not expose a native single-tool-call constraint; omit parallel_tool_calls or set it to true")
+	}
+	if req.Truncation != "" && req.Truncation != "disabled" {
+		return unsupported("truncation", "Automatic OpenAI context truncation is not implemented; the agent must compact its context")
+	}
+	if req.ServiceTier != "" && req.ServiceTier != "auto" && req.ServiceTier != "default" {
+		return unsupported("service_tier", "OpenAI service tier %q is not an Antigravity entitlement", req.ServiceTier)
+	}
+	if req.PromptCacheRetention != "" && req.PromptCacheRetention != "in_memory" && req.PromptCacheRetention != "24h" {
+		return invalid("prompt_cache_retention", "Unknown prompt cache retention value")
+	}
+	for _, inc := range req.Include {
+		switch inc {
+		case "reasoning.encrypted_content", "message.input_image.image_url":
+		default:
+			return unsupported("include", "Response include %q is unavailable", inc)
+		}
+	}
+	for key, val := range req.StreamOptions {
+		if key == "include_obfuscation" {
+			if _, ok := val.(bool); ok {
+				continue
+			}
+		}
+		return unsupported("stream_options."+key, "Stream option %q is unavailable", key)
+	}
+	if len(req.Metadata) > 16 {
+		return invalid("metadata", "metadata allows at most 16 entries")
+	}
+	for k, v := range req.Metadata {
+		if len(k) > 64 || len(v) > 512 {
+			return invalid("metadata", "metadata keys and values exceed their size limits")
+		}
+	}
+	return nil
+}
+
+func normalizeInput(input any) ([]Object, error) {
+	if input == nil {
+		return []Object{}, nil
+	}
+	if s, ok := input.(string); ok {
+		return []Object{{"role": "user", "type": "message", "content": []Object{{"type": "input_text", "text": s}}}}, nil
+	}
+	if raw, ok := input.(json.RawMessage); ok {
+		var value any
+		if err := json.Unmarshal(raw, &value); err != nil {
+			return nil, invalid("input", "input contains invalid JSON")
+		}
+		return normalizeInput(value)
+	}
+	if list, ok := objects(input); ok {
+		return protocol.Clone(list), nil
+	}
+	return nil, invalid("input", "input must be a string or an array of Responses items")
+}
+
+func indexCalls(contents []Object, dst map[string]Object) {
+	for _, content := range contents {
+		parts, _ := objects(content["parts"])
+		for _, part := range parts {
+			if fc, ok := asObject(part["functionCall"]); ok {
+				if id := str(fc["id"]); id != "" {
+					dst[id] = protocol.Clone(part)
+				}
+			}
+		}
+	}
+}
+
+func appendAssistant(contents *[]Object, parts ...Object) {
+	if len(*contents) > 0 {
+		last := (*contents)[len(*contents)-1]
+		if str(last["role"]) == "model" {
+			existing, _ := objects(last["parts"])
+			hasResponse := false
+			for _, p := range existing {
+				if _, ok := p["functionResponse"]; ok {
+					hasResponse = true
+					break
+				}
+			}
+			if !hasResponse {
+				last["parts"] = append(existing, parts...)
+				return
+			}
+		}
+	}
+	*contents = append(*contents, Object{"role": "model", "parts": parts})
+}
+
+func arguments(input any, param string) (Object, error) {
+	s, ok := input.(string)
+	if !ok {
+		return nil, invalid(param, "Function arguments must be a JSON object encoded as a string")
+	}
+	var args Object
+	if err := json.Unmarshal([]byte(s), &args); err != nil || args == nil {
+		return nil, invalid(param, "Function arguments must contain a valid JSON object")
+	}
+	return args, nil
+}
+
+func contentParts(content any, param string) ([]Object, error) {
+	if s, ok := content.(string); ok {
+		return []Object{{"text": s}}, nil
+	}
+	list, ok := objects(content)
+	if !ok {
+		return nil, invalid(param, "Message content must be a string or an array of content parts")
+	}
+	parts := make([]Object, 0, len(list))
+	for i, p := range list {
+		position := fmt.Sprintf("%s[%d]", param, i)
+		switch str(p["type"]) {
+		case "input_text", "output_text", "text":
+			s, ok := p["text"].(string)
+			if !ok {
+				return nil, invalid(position+".text", "Text content must be a string")
+			}
+			parts = append(parts, Object{"text": s})
+		case "refusal":
+			parts = append(parts, Object{"text": str(p["refusal"])})
+		case "input_image":
+			if str(p["file_id"]) != "" {
+				return nil, unsupported(position+".file_id", "OpenAI file IDs are not valid Antigravity media references; send image_url or a data URL")
+			}
+			part, err := mediaPart(str(p["image_url"]), "", true, position+".image_url")
+			if err != nil {
+				return nil, err
+			}
+			switch detail := str(p["detail"]); detail {
+			case "", "auto":
+			case "low":
+				part["mediaResolution"] = Object{"level": "MEDIA_RESOLUTION_LOW"}
+			case "high":
+				part["mediaResolution"] = Object{"level": "MEDIA_RESOLUTION_HIGH"}
+			case "original":
+				part["mediaResolution"] = Object{"level": "MEDIA_RESOLUTION_ULTRA_HIGH"}
+			default:
+				return nil, invalid(position+".detail", "Unknown image detail %q", detail)
+			}
+			parts = append(parts, part)
+		case "input_file":
+			if str(p["file_id"]) != "" {
+				return nil, unsupported(position+".file_id", "OpenAI file IDs are not shared with Antigravity; send file_data or file_url")
+			}
+			reference := str(p["file_data"])
+			if reference == "" {
+				reference = str(p["file_url"])
+			}
+			kind := mime.TypeByExtension(strings.ToLower(path.Ext(str(p["filename"]))))
+			if kind == "" {
+				kind = "application/octet-stream"
+			}
+			if reference != "" && !strings.HasPrefix(reference, "data:") && !strings.Contains(reference, "://") {
+				reference = "data:" + kind + ";base64," + reference
+			}
+			part, err := mediaPart(reference, kind, false, position)
+			if err != nil {
+				return nil, err
+			}
+			parts = append(parts, part)
+		case "input_audio":
+			audio, ok := asObject(p["input_audio"])
+			if !ok {
+				return nil, invalid(position, "input_audio must be an object")
+			}
+			format := str(audio["format"])
+			kind := "audio/" + format
+			if format == "mp3" {
+				kind = "audio/mpeg"
+			}
+			if format != "mp3" && format != "wav" {
+				return nil, unsupported(position, "Audio format %q is not supported", format)
+			}
+			part, err := mediaPart("data:"+kind+";base64,"+str(audio["data"]), kind, false, position)
+			if err != nil {
+				return nil, err
+			}
+			parts = append(parts, part)
+		default:
+			return nil, unsupported(position+".type", "Content type %q has no implemented native mapping", str(p["type"]))
+		}
+	}
+	return parts, nil
+}
+
+func mediaPart(reference, defaultMIME string, image bool, param string) (Object, error) {
+	if reference == "" {
+		return nil, invalid(param, "Media reference is empty")
+	}
+	if strings.HasPrefix(reference, "data:") {
+		head, data, ok := strings.Cut(strings.TrimPrefix(reference, "data:"), ",")
+		if !ok || !strings.HasSuffix(head, ";base64") {
+			return nil, invalid(param, "Media data URLs must use base64 encoding")
+		}
+		kind := strings.TrimSuffix(head, ";base64")
+		mediaType, _, err := mime.ParseMediaType(kind)
+		if err != nil {
+			return nil, invalid(param, "Media data URL has an invalid MIME type")
+		}
+		decoded, err := base64.StdEncoding.DecodeString(data)
+		if err != nil {
+			decoded, err = base64.RawStdEncoding.DecodeString(data)
+		}
+		if err != nil {
+			return nil, invalid(param, "Media data URL contains invalid base64")
+		}
+		if image && !strings.HasPrefix(mediaType, "image/") {
+			return nil, invalid(param, "Image input must use an image MIME type")
+		}
+		return Object{"inlineData": Object{"mimeType": mediaType, "data": base64.StdEncoding.EncodeToString(decoded)}}, nil
+	}
+	u, err := url.Parse(reference)
+	if err != nil || u.User != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http" && u.Scheme != "gs") {
+		return nil, invalid(param, "Media URLs must be HTTP(S) or gs:// URLs without credentials")
+	}
+	kind := defaultMIME
+	if kind == "" || kind == "application/octet-stream" {
+		if inferred := mime.TypeByExtension(strings.ToLower(path.Ext(u.Path))); inferred != "" {
+			kind = inferred
+		}
+	}
+	if kind == "" {
+		if image {
+			kind = "image/jpeg"
+		} else {
+			kind = "application/octet-stream"
+		}
+	}
+	if parsed, _, err := mime.ParseMediaType(kind); err == nil {
+		kind = parsed
+	}
+	if image && !strings.HasPrefix(kind, "image/") {
+		return nil, invalid(param, "The image URL extension does not identify an image")
+	}
+	// No network request occurs here. The provider resolves fileData according
+	// to its own URL policies, so a gateway client cannot cause local SSRF.
+	return Object{"fileData": Object{"mimeType": kind, "fileUri": reference}}, nil
+}
+
+func toolOutput(output any, param string) (Object, []Object, error) {
+	if text, ok := output.(string); ok {
+		return Object{"output": text}, nil, nil
+	}
+	if output == nil {
+		return nil, nil, invalid(param, "A function_call_output requires output")
+	}
+	parts, err := contentParts(output, param)
+	if err != nil {
+		return nil, nil, err
+	}
+	textParts := []string{}
+	media := []Object{}
+	for _, p := range parts {
+		if text, ok := p["text"].(string); ok {
+			textParts = append(textParts, text)
+		} else {
+			media = append(media, p)
+		}
+	}
+	return Object{"output": strings.Join(textParts, "\n")}, media, nil
+}
+
+func convertTools(tools []Object) ([]Object, error) {
+	if len(tools) == 0 {
+		return nil, nil
+	}
+	decls := make([]Object, 0, len(tools))
+	seen := map[string]bool{}
+	for i, t := range tools {
+		param := fmt.Sprintf("tools[%d]", i)
+		if str(t["type"]) != "function" {
+			return nil, unsupported(param+".type", "Hosted tool %q is not executed by this gateway; expose it as a function tool in OpenCode/Pi", str(t["type"]))
+		}
+		name := str(t["name"])
+		if name == "" {
+			return nil, invalid(param+".name", "Function name is required")
+		}
+		if seen[name] {
+			return nil, invalid(param+".name", "Duplicate function name %q", name)
+		}
+		seen[name] = true
+		decl := Object{"name": name}
+		if desc := str(t["description"]); desc != "" {
+			decl["description"] = desc
+		}
+		parameters := t["parameters"]
+		if parameters == nil {
+			parameters = Object{"type": "object", "properties": Object{}}
+		}
+		if native, ok := nativeSchema(parameters); ok {
+			decl["parameters"] = native
+		} else {
+			decl["parametersJsonSchema"] = protocol.Clone(parameters)
+		}
+		// strict is an OpenAI decoding policy. Schema constraints are preserved;
+		// the gateway cannot promise Google's model provides OpenAI strictness.
+		if strict, present := t["strict"]; present && strict != nil {
+			if _, ok := strict.(bool); !ok {
+				return nil, invalid(param+".strict", "strict must be a boolean")
+			}
+		}
+		for key, val := range t {
+			switch key {
+			case "type", "name", "description", "parameters", "strict":
+			default:
+				if val != nil {
+					return nil, unsupported(param+"."+key, "Function tool field %q has no native mapping", key)
+				}
+			}
+		}
+		decls = append(decls, decl)
+	}
+	return []Object{{"functionDeclarations": decls}}, nil
+}
+
+func convertToolChoice(choice any, tools []Object, gemini bool) (Object, error) {
+	if choice == nil || choice == "" {
+		return nil, nil
+	}
+	mode := ""
+	names := []string{}
+	switch c := choice.(type) {
+	case string:
+		switch c {
+		case "none":
+			mode = "NONE"
+		case "required":
+			mode = "ANY"
+		case "auto":
+			mode = "AUTO"
+			if gemini {
+				mode = "VALIDATED"
+			}
+		default:
+			return nil, unsupported("tool_choice", "Unsupported tool_choice %q", c)
+		}
+	case map[string]any:
+		if str(c["type"]) != "function" {
+			return nil, unsupported("tool_choice", "Only function tool_choice is supported")
+		}
+		name := str(c["name"])
+		if name == "" {
+			return nil, invalid("tool_choice.name", "Tool choice function name is required")
+		}
+		found := false
+		for _, t := range tools {
+			if str(t["name"]) == name {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return nil, invalid("tool_choice.name", "Selected function %q is not defined in tools", name)
+		}
+		mode = "ANY"
+		names = append(names, name)
+	default:
+		return nil, invalid("tool_choice", "tool_choice must be a string or a function selection object")
+	}
+	if len(tools) == 0 && mode != "NONE" {
+		return nil, invalid("tool_choice", "tool_choice requires at least one function tool")
+	}
+	config := Object{"mode": mode}
+	if len(names) > 0 {
+		config["allowedFunctionNames"] = names
+	}
+	return Object{"functionCallingConfig": config}, nil
+}
+
+func generationConfig(req Request, model protocol.Model) (Object, error) {
+	config := Object{}
+	maxTokens := model.MaxOutputTokens
+	if req.MaxOutputTokens != nil {
+		if *req.MaxOutputTokens <= 0 || int64(*req.MaxOutputTokens) > math.MaxInt32 {
+			return nil, invalid("max_output_tokens", "max_output_tokens must be a positive int32")
+		}
+		maxTokens = *req.MaxOutputTokens
+	}
+	if maxTokens != 0 {
+		config["maxOutputTokens"] = maxTokens
+	}
+	thinking := Object{"includeThoughts": model.SupportsThinking}
+	level := model.ThinkingLevel
+	budget := model.MinimumThinkingBudget
+	if model.SupportsThinking {
+		budget = model.ThinkingBudget
+	}
+	if effort := str(req.Reasoning["effort"]); effort != "" {
+		levels := map[string]int{"minimal": 4, "low": 1, "medium": 2, "high": 3, "extra_high": 5, "max": 6, "xhigh": 7}
+		if effort == "none" {
+			level = 0
+			budget = 0
+			thinking["includeThoughts"] = false
+		} else if override, ok := levels[effort]; ok {
+			if !model.SupportsThinking {
+				return nil, unsupported("reasoning.effort", "Selected model does not advertise thinking support")
+			}
+			level = override
+		} else {
+			return nil, invalid("reasoning.effort", "Unknown reasoning effort %q", effort)
+		}
+	}
+	for key, v := range req.Reasoning {
+		switch key {
+		case "effort":
+		case "summary":
+			if v != nil && str(v) != "auto" && str(v) != "concise" && str(v) != "detailed" {
+				return nil, invalid("reasoning.summary", "Unknown reasoning summary mode")
+			}
+		default:
+			return nil, unsupported("reasoning."+key, "Reasoning parameter %q has no native mapping", key)
+		}
+	}
+	if level != 0 {
+		thinking["thinkingLevel"] = level
+	} else {
+		thinking["thinkingBudget"] = budget
+	}
+	config["thinkingConfig"] = thinking
+	// Native defaults omit sampling controls. Explicit client values are honored
+	// as documented protocol extensions instead of inventing defaults.
+	if req.Temperature != nil {
+		if math.IsNaN(*req.Temperature) || *req.Temperature < 0 || *req.Temperature > 2 {
+			return nil, invalid("temperature", "temperature must be between 0 and 2")
+		}
+		config["temperature"] = *req.Temperature
+	}
+	if req.TopP != nil {
+		if math.IsNaN(*req.TopP) || *req.TopP < 0 || *req.TopP > 1 {
+			return nil, invalid("top_p", "top_p must be between 0 and 1")
+		}
+		config["topP"] = *req.TopP
+	}
+	if format, ok := asObject(req.Text["format"]); ok {
+		switch kind := str(format["type"]); kind {
+		case "", "text":
+		case "json_object":
+			config["responseMimeType"] = "application/json"
+		case "json_schema":
+			schema, ok := format["schema"]
+			if !ok {
+				return nil, invalid("text.format.schema", "A json_schema format requires schema")
+			}
+			config["responseMimeType"] = "application/json"
+			if converted, ok := nativeSchema(schema); ok {
+				config["responseSchema"] = converted
+			} else {
+				config["responseJsonSchema"] = protocol.Clone(schema)
+			}
+		default:
+			return nil, unsupported("text.format.type", "Unknown response text format %q", kind)
+		}
+	}
+	for key, v := range req.Text {
+		if key == "format" {
+			continue
+		}
+		if key == "verbosity" && (v == nil || str(v) == "medium") {
+			continue
+		}
+		return nil, unsupported("text."+key, "Text option %q has no equivalent native generation control", key)
+	}
+	return config, nil
+}

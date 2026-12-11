@@ -1,0 +1,608 @@
+package responses
+
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
+)
+
+type StreamOptions struct {
+	ID        string
+	CreatedAt int64
+	// Model is the canonical native model ID used to bind encrypted reasoning.
+	// If omitted Request.Model is used.
+	Model string
+	Codec Codec
+	Emit  func(Object) error
+}
+
+type outputItem struct {
+	object       Object
+	index        int
+	text         strings.Builder
+	contentAdded bool
+	contentDone  bool
+	done         bool
+	arguments    strings.Builder
+	nativeIndex  int
+	callClosed   bool
+}
+
+// Stream serially consumes native chunks. The gateway should call it from the
+// same goroutine as Backend.Generate; callbacks may propagate cancellation.
+type Stream struct {
+	req               Request
+	opts              StreamOptions
+	response          Object
+	items             []*outputItem
+	seq               int
+	started           bool
+	finished          bool
+	text              *outputItem
+	reasoning         *outputItem
+	openCall          *outputItem
+	lastKind          string
+	nativeParts       []Object
+	calls             map[string]Object
+	usage             *protocol.Usage
+	finishReason      string
+	pendingSignatures []string
+	hasSignature      bool
+}
+
+func NewStream(req Request, opts StreamOptions) *Stream {
+	if opts.ID == "" {
+		opts.ID = newID("resp_")
+	}
+	if opts.CreatedAt == 0 {
+		opts.CreatedAt = time.Now().Unix()
+	}
+	if opts.Model == "" {
+		opts.Model = req.Model
+	}
+	store := true
+	if req.Store != nil {
+		store = *req.Store
+	}
+	parallel := true
+	if req.ParallelToolCalls != nil {
+		parallel = *req.ParallelToolCalls
+	}
+	tools := req.Tools
+	if tools == nil {
+		tools = []Object{}
+	}
+	toolChoice := req.ToolChoice
+	if toolChoice == nil {
+		toolChoice = "auto"
+	}
+	metadata := req.Metadata
+	if metadata == nil {
+		metadata = map[string]string{}
+	}
+	reasoning := req.Reasoning
+	if reasoning == nil {
+		reasoning = Object{"effort": nil, "summary": nil}
+	}
+	text := req.Text
+	if text == nil {
+		text = Object{"format": Object{"type": "text"}}
+	}
+	response := Object{
+		"id": opts.ID, "object": "response", "created_at": opts.CreatedAt, "status": "in_progress", "background": req.Background,
+		"error": nil, "incomplete_details": nil, "instructions": nil, "max_output_tokens": req.MaxOutputTokens,
+		"model": req.Model, "output": []Object{}, "parallel_tool_calls": parallel, "previous_response_id": nil,
+		"reasoning": reasoning, "store": store, "temperature": req.Temperature, "text": text, "tool_choice": toolChoice,
+		"tools": tools, "top_p": req.TopP, "truncation": "disabled", "usage": nil, "metadata": metadata, "service_tier": "default",
+	}
+	if req.Instructions != "" {
+		response["instructions"] = req.Instructions
+	}
+	if req.PreviousResponseID != "" {
+		response["previous_response_id"] = req.PreviousResponseID
+	}
+	if req.User != "" {
+		response["user"] = req.User
+	}
+	if req.PromptCacheKey != "" {
+		response["prompt_cache_key"] = req.PromptCacheKey
+	}
+	if req.SafetyIdentifier != "" {
+		response["safety_identifier"] = req.SafetyIdentifier
+	}
+	return &Stream{req: req, opts: opts, response: response, calls: map[string]Object{}}
+}
+
+func (s *Stream) emit(kind string, fields Object) error {
+	if fields == nil {
+		fields = Object{}
+	}
+	fields["type"] = kind
+	fields["sequence_number"] = s.seq
+	s.seq++
+	if s.opts.Emit != nil {
+		return s.opts.Emit(protocol.Clone(fields))
+	}
+	return nil
+}
+
+func (s *Stream) Start() error {
+	if s.started {
+		return nil
+	}
+	s.started = true
+	if err := s.emit("response.created", Object{"response": s.snapshot()}); err != nil {
+		return err
+	}
+	return s.emit("response.in_progress", Object{"response": s.snapshot()})
+}
+
+func (s *Stream) Push(chunk protocol.Chunk) error {
+	if s.finished {
+		return errors.New("response stream already finished")
+	}
+	if err := s.Start(); err != nil {
+		return err
+	}
+	if chunk.Usage != nil {
+		copy := *chunk.Usage
+		s.usage = &copy
+	}
+	for _, candidate := range chunk.Candidates {
+		if candidate.Index != 0 {
+			return &protocol.Error{Status: 502, Code: "unsupported_candidate", Message: "Upstream returned multiple candidates for one Responses result"}
+		}
+		if candidate.FinishReason != "" {
+			s.finishReason = candidate.FinishReason
+		}
+		for _, part := range candidate.Parts {
+			if err := s.pushPart(protocol.Clone(part)); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func (s *Stream) pushPart(part Object) error {
+	if signature := str(part["thoughtSignature"]); signature != "" {
+		s.hasSignature = true
+		if err := s.ensureReasoning(); err != nil {
+			return err
+		}
+	}
+	if fc, ok := asObject(part["functionCall"]); ok {
+		return s.pushCall(part, fc)
+	}
+	text, hasText := part["text"].(string)
+	if hasText {
+		if err := s.closeCall(); err != nil {
+			return err
+		}
+		kind := "text"
+		if truth(part["thought"]) {
+			kind = "reasoning"
+		}
+		if kind == "reasoning" {
+			if err := s.closeText(); err != nil {
+				return err
+			}
+			if err := s.ensureReasoning(); err != nil {
+				return err
+			}
+			if !s.reasoning.contentAdded {
+				s.reasoning.contentAdded = true
+				s.reasoning.object["summary"] = []Object{{"type": "summary_text", "text": ""}}
+				if err := s.emit("response.reasoning_summary_part.added", Object{"item_id": s.reasoning.object["id"], "output_index": s.reasoning.index, "summary_index": 0, "part": Object{"type": "summary_text", "text": ""}}); err != nil {
+					return err
+				}
+			}
+			if text != "" {
+				s.reasoning.text.WriteString(text)
+				if err := s.emit("response.reasoning_summary_text.delta", Object{"item_id": s.reasoning.object["id"], "output_index": s.reasoning.index, "summary_index": 0, "delta": text}); err != nil {
+					return err
+				}
+			}
+		} else {
+			if s.text == nil || s.lastKind != "text" {
+				if err := s.ensureText(); err != nil {
+					return err
+				}
+			}
+			if text != "" {
+				s.text.text.WriteString(text)
+				if err := s.emit("response.output_text.delta", Object{"item_id": s.text.object["id"], "output_index": s.text.index, "content_index": 0, "delta": text, "logprobs": []any{}}); err != nil {
+					return err
+				}
+			}
+		}
+		s.appendNativeText(part, kind)
+		s.lastKind = kind
+		return nil
+	}
+	if signature := str(part["thoughtSignature"]); signature != "" {
+		// Standalone signatures are message-level state in the original codec.
+		// Attach at completion using its non-thought/text, call, first-part order.
+		s.pendingSignatures = append(s.pendingSignatures, signature)
+		return nil
+	}
+	if len(part) == 0 {
+		return nil
+	}
+	return &protocol.Error{Status: 502, Code: "unsupported_upstream_part", Message: "Upstream returned an output modality that cannot be represented by this text/function Responses gateway"}
+}
+
+func (s *Stream) appendNativeText(part Object, kind string) {
+	if len(s.nativeParts) > 0 && s.lastKind == kind {
+		last := s.nativeParts[len(s.nativeParts)-1]
+		if previous, ok := last["text"].(string); ok && truth(last["thought"]) == truth(part["thought"]) {
+			oldSig, newSig := str(last["thoughtSignature"]), str(part["thoughtSignature"])
+			oldMetadata, newMetadata := protocol.Clone(last), protocol.Clone(part)
+			for _, key := range []string{"text", "thought", "thoughtSignature"} {
+				delete(oldMetadata, key)
+				delete(newMetadata, key)
+			}
+			if (newSig == "" || oldSig == "" || oldSig == newSig) && schemasEqual(oldMetadata, newMetadata) {
+				last["text"] = previous + str(part["text"])
+				if newSig != "" {
+					last["thoughtSignature"] = newSig
+				}
+				return
+			}
+		}
+	}
+	s.nativeParts = append(s.nativeParts, part)
+}
+
+func (s *Stream) addItem(object Object) (*outputItem, error) {
+	i := &outputItem{object: object, index: len(s.items), nativeIndex: -1}
+	s.items = append(s.items, i)
+	if err := s.emit("response.output_item.added", Object{"output_index": i.index, "item": protocol.Clone(object)}); err != nil {
+		return nil, err
+	}
+	return i, nil
+}
+
+func (s *Stream) ensureText() error {
+	i, err := s.addItem(Object{"id": newID("msg_"), "type": "message", "status": "in_progress", "role": "assistant", "content": []Object{}})
+	if err != nil {
+		return err
+	}
+	s.text = i
+	i.contentAdded = true
+	return s.emit("response.content_part.added", Object{"item_id": i.object["id"], "output_index": i.index, "content_index": 0, "part": Object{"type": "output_text", "text": "", "annotations": []any{}, "logprobs": []any{}}})
+}
+
+func (s *Stream) ensureReasoning() error {
+	if s.reasoning != nil {
+		return nil
+	}
+	i, err := s.addItem(Object{"id": newID("rs_"), "type": "reasoning", "status": "in_progress", "summary": []Object{}})
+	if err != nil {
+		return err
+	}
+	s.reasoning = i
+	return nil
+}
+
+func (s *Stream) closeText() error {
+	if s.text == nil || s.text.contentDone {
+		return nil
+	}
+	i := s.text
+	i.contentDone = true
+	part := Object{"type": "output_text", "text": i.text.String(), "annotations": []any{}, "logprobs": []any{}}
+	i.object["content"] = []Object{part}
+	if err := s.emit("response.output_text.done", Object{"item_id": i.object["id"], "output_index": i.index, "content_index": 0, "text": i.text.String(), "logprobs": []any{}}); err != nil {
+		return err
+	}
+	return s.emit("response.content_part.done", Object{"item_id": i.object["id"], "output_index": i.index, "content_index": 0, "part": part})
+}
+
+func (s *Stream) pushCall(part, fc Object) error {
+	if partial, present := fc["partialArgs"]; present {
+		if s.openCall == nil {
+			return &protocol.Error{Status: 502, Code: "invalid_tool_delta", Message: "Partial tool arguments arrived without an open function call"}
+		}
+		_, hasArgs := fc["args"]
+		if str(fc["id"]) != "" || str(fc["name"]) != "" || hasArgs || truth(fc["willContinue"]) || str(part["thoughtSignature"]) != "" {
+			return &protocol.Error{Status: 502, Code: "unsupported_tool_delta", Message: "Unsupported native partialArgs continuation shape"}
+		}
+		fragments, ok := objects(partial)
+		if !ok {
+			return &protocol.Error{Status: 502, Code: "invalid_tool_delta", Message: "partialArgs must be an array"}
+		}
+		var delta strings.Builder
+		for _, fragment := range fragments {
+			value, ok := fragment["stringValue"].(string)
+			if !ok || str(fragment["jsonPath"]) != "" || truth(fragment["willContinue"]) {
+				return &protocol.Error{Status: 502, Code: "unsupported_tool_delta", Message: "Only native string partialArgs with an empty JSON path are supported"}
+			}
+			delta.WriteString(value)
+		}
+		if delta.Len() > 0 {
+			s.openCall.arguments.WriteString(delta.String())
+			return s.emit("response.function_call_arguments.delta", Object{"item_id": s.openCall.object["id"], "output_index": s.openCall.index, "delta": delta.String()})
+		}
+		return nil
+	}
+	if truth(fc["willContinue"]) {
+		return &protocol.Error{Status: 502, Code: "unsupported_tool_delta", Message: "Native functionCall.willContinue is unsupported by CLI 1.5.28"}
+	}
+	if err := s.closeCall(); err != nil {
+		return err
+	}
+	if err := s.closeText(); err != nil {
+		return err
+	}
+	id := str(fc["id"])
+	if id == "" {
+		id = newID("call_")
+		fc["id"] = id
+	}
+	if _, exists := s.calls[id]; exists {
+		return &protocol.Error{Status: 502, Code: "duplicate_tool_call", Message: "Upstream reused a function call ID within one response"}
+	}
+	name := str(fc["name"])
+	if name == "" {
+		return &protocol.Error{Status: 502, Code: "invalid_tool_call", Message: "Upstream function call has no name"}
+	}
+	i, err := s.addItem(Object{"id": newID("fc_"), "type": "function_call", "status": "in_progress", "call_id": id, "name": name, "arguments": ""})
+	if err != nil {
+		return err
+	}
+	i.nativeIndex = len(s.nativeParts)
+	s.nativeParts = append(s.nativeParts, part)
+	s.openCall = i
+	s.calls[id] = part
+	s.lastKind = "function_call"
+	if args, present := fc["args"]; present {
+		if _, ok := asObject(args); !ok {
+			return &protocol.Error{Status: 502, Code: "invalid_tool_arguments", Message: "Upstream function arguments are not an object"}
+		}
+		data, err := json.Marshal(args)
+		if err != nil {
+			return err
+		}
+		i.arguments.Write(data)
+		if err := s.emit("response.function_call_arguments.delta", Object{"item_id": i.object["id"], "output_index": i.index, "delta": string(data)}); err != nil {
+			return err
+		}
+		return s.closeCall()
+	}
+	return nil
+}
+
+func (s *Stream) closeCall() error {
+	if s.openCall == nil {
+		return nil
+	}
+	i := s.openCall
+	var args Object
+	if err := json.Unmarshal([]byte(i.arguments.String()), &args); err != nil || args == nil {
+		return &protocol.Error{Status: 502, Code: "invalid_tool_arguments", Message: "Upstream completed a function call with malformed JSON arguments"}
+	}
+	fc, _ := asObject(s.nativeParts[i.nativeIndex]["functionCall"])
+	fc["args"] = args
+	delete(fc, "partialArgs")
+	delete(fc, "willContinue")
+	i.object["arguments"] = i.arguments.String()
+	i.callClosed = true
+	s.openCall = nil
+	return s.emit("response.function_call_arguments.done", Object{"item_id": i.object["id"], "output_index": i.index, "arguments": i.arguments.String()})
+}
+
+func (s *Stream) applyPendingSignatures() {
+	for _, sig := range s.pendingSignatures {
+		index := -1
+		for i, part := range s.nativeParts {
+			if !truth(part["thought"]) {
+				if _, call := part["functionCall"]; !call {
+					index = i
+					break
+				}
+			}
+		}
+		if index < 0 {
+			for i, part := range s.nativeParts {
+				if _, ok := part["functionCall"]; ok {
+					index = i
+					break
+				}
+			}
+		}
+		if index < 0 && len(s.nativeParts) > 0 {
+			index = 0
+		}
+		if index < 0 {
+			s.nativeParts = append(s.nativeParts, Object{"thoughtSignature": sig})
+			continue
+		}
+		if str(s.nativeParts[index]["thoughtSignature"]) == "" {
+			s.nativeParts[index]["thoughtSignature"] = sig
+		}
+	}
+	s.pendingSignatures = nil
+}
+
+func (s *Stream) Finish(usage *protocol.Usage) (Object, error) {
+	if s.finished {
+		return s.snapshot(), nil
+	}
+	if err := s.Start(); err != nil {
+		return nil, err
+	}
+	if usage != nil {
+		copy := *usage
+		s.usage = &copy
+	}
+	if err := s.closeCall(); err != nil {
+		return nil, err
+	}
+	if err := s.closeText(); err != nil {
+		return nil, err
+	}
+	s.applyPendingSignatures()
+	status := "completed"
+	incomplete := ""
+	switch s.finishReason {
+	case "MAX_TOKENS", "2":
+		status = "incomplete"
+		incomplete = "max_output_tokens"
+	case "SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "IMAGE_SAFETY", "3", "4", "6", "7", "8":
+		status = "incomplete"
+		incomplete = "content_filter"
+	case "MALFORMED_FUNCTION_CALL", "UNEXPECTED_TOOL_CALL", "9", "10":
+		return nil, &protocol.Error{Status: 502, Code: "upstream_tool_error", Message: "Upstream rejected or malformed a tool call"}
+	case "CONTINUATION", "18":
+		return nil, &protocol.Error{Status: 502, Code: "continuation_exhausted", Message: "Native continuation ended before a final result"}
+	}
+	if s.reasoning != nil {
+		i := s.reasoning
+		if i.contentAdded {
+			part := Object{"type": "summary_text", "text": i.text.String()}
+			i.object["summary"] = []Object{part}
+			if err := s.emit("response.reasoning_summary_text.done", Object{"item_id": i.object["id"], "output_index": i.index, "summary_index": 0, "text": i.text.String()}); err != nil {
+				return nil, err
+			}
+			if err := s.emit("response.reasoning_summary_part.done", Object{"item_id": i.object["id"], "output_index": i.index, "summary_index": 0, "part": part}); err != nil {
+				return nil, err
+			}
+		}
+		if s.opts.Codec != nil {
+			capsule := Capsule{Version: 1, Model: s.opts.Model, Contents: s.NativeOutput(), ItemContentHashes: map[string]string{}}
+			for _, item := range s.items {
+				capsule.ItemIDs = append(capsule.ItemIDs, str(item.object["id"]))
+				if hash, err := semanticItemHash(item.object); err != nil {
+					return nil, err
+				} else if hash != "" {
+					capsule.ItemContentHashes[str(item.object["id"])] = hash
+				}
+				if callID := str(item.object["call_id"]); callID != "" {
+					capsule.CallIDs = append(capsule.CallIDs, callID)
+				}
+			}
+			enc, err := s.opts.Codec.Encode(capsule)
+			if err != nil {
+				return nil, fmt.Errorf("encode reasoning state: %w", err)
+			}
+			i.object["encrypted_content"] = enc
+		} else if s.hasSignature {
+			return nil, errors.New("Cannot preserve native signatures without a reasoning state codec")
+		}
+	}
+	for _, i := range s.items {
+		i.object["status"] = status
+		i.done = true
+		if err := s.emit("response.output_item.done", Object{"output_index": i.index, "item": protocol.Clone(i.object)}); err != nil {
+			return nil, err
+		}
+	}
+	s.response["status"] = status
+	s.response["completed_at"] = time.Now().Unix()
+	if incomplete != "" {
+		s.response["incomplete_details"] = Object{"reason": incomplete}
+	}
+	s.setUsage()
+	s.finished = true
+	if err := s.emit("response."+status, Object{"response": s.snapshot()}); err != nil {
+		return nil, err
+	}
+	return s.snapshot(), nil
+}
+
+func (s *Stream) Fail(cause error) (Object, error) {
+	if s.finished {
+		return s.snapshot(), nil
+	}
+	if err := s.Start(); err != nil {
+		return nil, err
+	}
+	code := "upstream_error"
+	message := "Upstream inference failed"
+	var pe *protocol.Error
+	if errors.As(cause, &pe) {
+		if pe.Code != "" {
+			code = pe.Code
+		}
+		message = pe.Message
+	} else if cause != nil {
+		message = cause.Error()
+	}
+	for _, i := range s.items {
+		if i.object["type"] == "message" && i.contentAdded {
+			i.object["content"] = []Object{{"type": "output_text", "text": i.text.String(), "annotations": []any{}, "logprobs": []any{}}}
+		}
+		if i.object["type"] == "reasoning" && i.contentAdded {
+			i.object["summary"] = []Object{{"type": "summary_text", "text": i.text.String()}}
+		}
+		i.object["status"] = "incomplete"
+	}
+	s.response["status"] = "failed"
+	s.response["error"] = Object{"code": code, "message": message}
+	s.setUsage()
+	s.finished = true
+	if err := s.emit("response.failed", Object{"response": s.snapshot()}); err != nil {
+		return nil, err
+	}
+	return s.snapshot(), nil
+}
+
+func (s *Stream) setUsage() {
+	if s.usage == nil {
+		return
+	}
+	u := *s.usage
+	if u.InputTokens < 0 {
+		u.InputTokens = 0
+	}
+	if u.CachedTokens < 0 {
+		u.CachedTokens = 0
+	}
+	if u.CachedTokens > u.InputTokens {
+		u.CachedTokens = u.InputTokens
+	}
+	if u.OutputTokens < 0 {
+		u.OutputTokens = 0
+	}
+	if u.ReasoningTokens < 0 {
+		u.ReasoningTokens = 0
+	}
+	if u.ReasoningTokens > u.OutputTokens {
+		u.ReasoningTokens = u.OutputTokens
+	}
+	s.response["usage"] = Object{"input_tokens": u.InputTokens, "input_tokens_details": Object{"cached_tokens": u.CachedTokens}, "output_tokens": u.OutputTokens, "output_tokens_details": Object{"reasoning_tokens": u.ReasoningTokens}, "total_tokens": u.InputTokens + u.OutputTokens}
+}
+
+func (s *Stream) snapshot() Object {
+	response := protocol.Clone(s.response)
+	output := make([]Object, 0, len(s.items))
+	for _, item := range s.items {
+		output = append(output, protocol.Clone(item.object))
+	}
+	response["output"] = output
+	return response
+}
+
+func (s *Stream) Response() Object { return s.snapshot() }
+func (s *Stream) NativeOutput() []Object {
+	if len(s.nativeParts) == 0 {
+		return []Object{}
+	}
+	return []Object{{"role": "model", "parts": protocol.Clone(s.nativeParts)}}
+}
+func (s *Stream) Calls() map[string]Object { return protocol.Clone(s.calls) }
+
+func newID(prefix string) string {
+	var bytes [16]byte
+	if _, err := rand.Read(bytes[:]); err != nil {
+		panic("crypto/rand unavailable")
+	}
+	return prefix + hex.EncodeToString(bytes[:])
+}

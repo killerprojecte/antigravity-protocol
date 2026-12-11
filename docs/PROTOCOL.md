@@ -1,0 +1,294 @@
+# 协议基线与兼容边界
+
+本项目把 OpenAI Responses 转换为 Antigravity CLI **1.5.28** 的原生请求。
+OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关负责 OAuth、原生传输、
+请求/响应转换以及跨轮次状态。代码中的兼容声明按这个边界理解。
+
+## 证据来源
+
+| 项目 | 固定值 |
+|---|---|
+| 原版发行包 | `agy_cli_linux_x64.tar.gz`，版本 `1.5.28` |
+| 发行包 SHA-256 | `b648a39bbab6d15c9b8516395cc59a14e39ae6c3ead23dc7f9d98cfe37371613` |
+| 可执行文件 SHA-256 | `ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16` |
+| 完整 FileDescriptorSet | 178 个文件，依赖闭包完整 |
+| Descriptor SHA-256 | `f8c8b2964c92558da18fe595005c0fa2ddc7de8cda23cf28a75b65e8612e6d67` |
+
+[原版发行包](https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.28/agy_cli_linux_x64.tar.gz)
+是静态分析对象；原版程序还在隔离网络、本地 TLS 模拟服务下运行过。
+仓库的 `internal/wire/testdata/original-wire-goldens.json` 保留五份脱敏实测请求，
+覆盖 CCPA 普通/数字枚举/工具第二轮，以及 AICode level 7/工具第二轮。
+`internal/wire/schema` 保留原始 descriptor，运行时使用 protobuf reflection 编码。
+
+公共 Go protobuf 不接受原始 descriptor 中部分 Google 内部 metadata extensions
+和未使用的 MessageSet 定义。`schema.go` 仅规范化内存中的 reflection 副本，
+原始 descriptor 文件不变，推理消息的字段号、类型、枚举和 presence 保持不变。
+
+这些证据能够验证客户端字段结构、编码和已覆盖的执行分支。它们不能证明 Google
+生产账号的 eligibility、服务端实验、所有 enterprise 路由或者模型采样结果。
+
+## OAuth
+
+### 端点与应用参数
+
+| 用途 | 端点 |
+|---|---|
+| 授权 | `https://accounts.google.com/o/oauth2/auth` |
+| token 交换/刷新 | `https://oauth2.googleapis.com/token` |
+| 用户信息 | `https://www.googleapis.com/oauth2/v2/userinfo` |
+| 本地回调 | `http://localhost:<port>/auth/callback` |
+| hosted 回调 | `https://antigravity.google/oauth-callback` |
+
+Consumer client ID：
+`1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com`
+
+Unified client ID：
+`884354919052-36trc1jjb3tguiac32ov6cod268c5blh.apps.googleusercontent.com`
+
+代码提供从公开安装包恢复的 installed-client 参数默认值，也允许配置自有
+OAuth client。它们与用户的 access/refresh token 不同；用户 token 仅存入加密账户文件。
+
+### Consumer
+
+登录 scopes 按原版顺序为：
+
+1. `https://www.googleapis.com/auth/cloud-platform`
+2. `https://www.googleapis.com/auth/userinfo.email`
+3. `https://www.googleapis.com/auth/userinfo.profile`
+4. `https://www.googleapis.com/auth/cclog`
+5. `https://www.googleapis.com/auth/experimentsandconfigs`
+6. `https://www.googleapis.com/auth/aicode`
+7. `openid`
+
+PKCE verifier 使用 32 个随机字节的无 padding base64url 编码，challenge 为 SHA-256
+后的无 padding base64url。Consumer state 使用 16 个随机字节，Unified 使用 32 个。
+授权参数包含 `access_type=offline`、`prompt=consent`、`response_type=code` 和 `S256`。
+完整 callback URL 校验 state；原版支持的 bare code 粘贴也保留。
+
+Token 请求使用 `client_secret_post`：
+
+```http
+POST /token HTTP/1.1
+User-Agent: Go-http-client/1.1
+Content-Type: application/x-www-form-urlencoded
+```
+
+授权码交换 form 包含 `client_id`、`client_secret`、`code`、`code_verifier`、
+`grant_type=authorization_code`、`redirect_uri`。Consumer refresh 只包含
+`client_id`、`client_secret`、`grant_type=refresh_token`、`refresh_token`；
+不会加入 `scope`、`redirect_uri` 或 `code_verifier`。
+
+### Unified
+
+初次登录只请求 `flexible-api`，使用 hosted 回调。代码交换后先请求 business
+五个基础 scopes；只有已恢复的特定 400/403 OAuth 错误码才转 consumer scoped refresh。
+`invalid_grant`、网络故障和任意 403 不会被当成这种分支。
+
+Unified 后续 scoped refresh 使用五个 form 字段，额外字段是 `scope`。
+Consumer track 的 scoped refresh 使用基础五项加 `aicode`，不重新加入 `openid`。
+基础 token 提前 300 秒刷新。刷新响应缺少 refresh token 时保留旧值，返回新值时原子更新。
+跨线程和跨进程刷新锁防止同一账号并发重复刷新或覆盖轮换后的 token。
+
+### 401
+
+上游返回 401 时，transport 对旧 token 做条件失效，获得一个不同的新 token 后，
+使用相同请求体重放一次。刷新失败、token 不变或上下文已取消时，不无限循环。
+OAuth 401 重放与推理层错误重试是两个独立层次。
+
+## 原生 HTTP
+
+Consumer CCPA 默认 host 为 `daily-cloudcode-pa.googleapis.com`。
+AICode 默认 host 为 `aicode.googleapis.com`。端点可以通过配置覆盖。
+
+Linux amd64 的应用 UA 基线：
+
+```text
+antigravity/cli/1.5.28 (aidev_client; os_type=linux; arch=amd64; cl=1040625269; auth_method=consumer)
+```
+
+其他构建平台使用相应的 `os_type`、`arch`。这个应用层 UA 不等于原版的完整 TLS 指纹。
+
+| 请求头 | 实现条件 |
+|---|---|
+| `Authorization: Bearer ...` | 推理与控制面请求 |
+| `User-Agent` | 原生应用 profile |
+| `Content-Type: application/json` | 原生 POST |
+| `Accept-Encoding: gzip` | Go HTTP transport 的正常行为 |
+| `X-Aicode-Account-Track` | Unified track |
+| `X-Goog-User-Project` | 显式 `quota_project` |
+| `X-Goog-Request-Reason` | 显式 `request_reason` |
+| `Content-Encoding: gzip` | 达到阈值、收益和 host/path 条件的原生推理请求 |
+
+请求不会因为发现了 body project 就自动增加 quota header。普通已观测路径没有额外
+`X-Goog-Api-Client`、子代理专属 header 或显式 `Accept: text/event-stream`。
+原生 transport 只启用 HTTP/1，关闭 HTTP/2 和 h2 ALPN，单 host 最多 100 个 idle 连接。
+
+gzip 使用 Go 默认压缩级别，只有至少节约 `max(n/16, 1)` 字节时才发送压缩体；
+OAuth/STS/userinfo 等 host 不参与。415 会对同一请求未压缩重放一次，并对该 host
+关闭后续压缩。默认阈值为零，即关闭请求压缩；响应 gzip 仍由 transport 处理。
+
+## 控制面
+
+CCPA 使用 `/v1internal:<action>`。首次 `loadCodeAssist` 的 metadata 仅含
+`ideType: ANTIGRAVITY`，已有 project 才放入 `cloudaicompanionProject`。
+返回 project 但没有 paidTier 时，执行已观测到的第二次 load。
+没有 project 时，根据显式/默认 allowed tier 执行 `onboardUser`，并轮询 typed
+long-running operation。模型目录由 `fetchAvailableModels` 获取，使用 project、
+条件 entitlement 和 location；不生成目录请求的 requestId。
+
+AICode 的原版实测路径通过 `v1alpha:fetchLicenses` 获得 userTier，并转换为内部
+cached entitlement。它不会先额外调用 CCPA `loadCodeAssist`。
+显式刷新模型目录也重新执行 eligibility/load，避免账户计划更新后一直使用旧 tier。
+
+模型名、模型枚举、thinking 能力和预算、输出上限、deprecated alias 来自真实目录。
+显式模型覆盖用于修正元数据，不能替代服务端账号授权。
+
+## CCPA 推理
+
+```http
+POST /v1internal:streamGenerateContent?alt=sse
+```
+
+结构示意：
+
+```json
+{
+  "project": "ACCOUNT_PROJECT",
+  "requestId": "agent/CONVERSATION/MILLIS/TRAJECTORY/STEP",
+  "request": {
+    "contents": [],
+    "systemInstruction": {"role":"user","parts":[{"text":"CALLER_INSTRUCTIONS"}]},
+    "tools": [{"functionDeclarations":[]}],
+    "generationConfig": {"thinkingConfig":{"includeThoughts":true,"thinkingLevel":"HIGH"}},
+    "labels": {},
+    "sessionId": "SIGNED_FNV1A64_DECIMAL"
+  },
+  "model": "CATALOG_MODEL_ID",
+  "userAgent": "antigravity",
+  "requestType": "agent"
+}
+```
+
+实际字段由 protobuf presence 决定，示例中的空数组不是要求全部输出。
+`userPromptId`、`serviceAccount` 不由普通 caller 加入。Credits 只在显式启用时加入。
+
+### ID 与 labels
+
+`sessionId` 是原始 conversation ID UTF-8 的 FNV-1a 64 位结果，转换为有符号
+int64 十进制字符串；不能用语言默认 hash，也不能先规范化 UUID。
+例如 `abc` → `-1792535898324117685`。
+
+外层 requestId 与 `labels.request_id` 不同。后者使用 trajectory ID 加本次模型调用
+序号，前者包含请求类型、时间、trajectory 和 step。Gateway 保持 conversation/trajectory
+关联，但本地 step 按转换后的内容序列计算。外部 agent 的 compaction、工具事件和子代理
+调度与原版不同，因此 step 计数并不代表完整复刻了原版内部 agent 事件日志。
+
+常用 labels 包括 `cascade_id`、`root_cascade_id`、`trajectory_id`、`last_step_index`、
+`request_id`、`trajectory_source`、`model_enum`、模型族标记；子代理的 parent/root/type
+可以通过下面的 metadata 显式提供。所有 label 值是字符串。
+
+### Thinking 和 Schema
+
+原版基本 builder 根据目录生成 `includeThoughts` 和 thinking level/budget。
+optional `false`、`0` 的存在性被保留。CCPA thinking level 大于 4 时，整条消息切换为
+数字枚举输出，包含工具 Schema 的 `type`，不能只转换 thinkingLevel 一个字段。
+
+| Native level | 数值 |
+|---|---:|
+| LOW | 1 |
+| MEDIUM | 2 |
+| HIGH | 3 |
+| MINIMAL | 4 |
+| EXTRA_HIGH | 5 |
+| MAX | 6 |
+| XHIGH | 7 |
+
+未显式指定 temperature/top_p/JSON 输出格式时，网关保留原版默认省略。
+调用方显式传入这些配置时，使用原生 schema 支持的字段表达它们；这是协议可表达的
+兼容扩展，并非声称原版 agent 默认会发送这些参数。
+
+## AICode 推理
+
+```http
+POST /v1alpha:streamGenerateContent?alt=sse
+```
+
+它是独立的平铺 schema，不能把 CCPA 请求直接换 URL：
+
+```json
+{
+  "aicode": {"experience":"chat-gemini-3.1-pro-low"},
+  "contents": [],
+  "systemInstruction": {"role":"user","parts":[]},
+  "tools": [],
+  "labels": {},
+  "generationConfig": {"responseMimeType":"","thinkingConfig":{"includeThoughts":true}},
+  "sessionId": "SIGNED_FNV1A64_DECIMAL",
+  "entitlement": {"userTier":"ACCOUNT_TIER"}
+}
+```
+
+`experience` 是已恢复的 1.5.28 普通调用路径固定值，不能凭模型目录名称推测或改写。
+这条路由的模型选择由该 experience 和服务端 entitlement/配置决定；不能把 Responses
+的任意 model 名称当成 AICode 平铺请求中的 model 字段。
+
+AICode 使用默认字符串枚举，丢弃不支持的 thinking level，按原版转换补齐
+`responseMimeType: ""` 以及 Schema 部分 optional 零值。其 functionCall 没有 CCPA
+的 partialArgs/willContinue，finish reason 也没有 CCPA 的 CONTINUATION。
+响应是平铺 `candidates`/`usageMetadata`，没有 CCPA 的外层 `response`。
+
+## 流、工具与签名
+
+CCPA SSE data 是 `{response:{candidates,usageMetadata,...},...}`，AICode 是平铺响应。
+解析支持 CRLF、多行 data、未知 protobuf 字段和 normal EOF；原版 `[DONE]` 不是合法
+protobuf JSON，因此不会把它当作上游成功结束标记。
+
+工具历史保留以下原生形态：
+
+1. `user` 内容。
+2. `model` 的 thought/text/functionCall parts。
+3. `model` role 的 functionResponse，保留相同 function ID。
+
+Google thoughtSignature 按 opaque base64 保存，不解析、重签或伪造。
+Responses 下游通过 `reasoning.encrypted_content` 保存完整 native assistant turn，
+同时绑定账户、模型、item/call IDs 和可见内容 hash，防止重复回放或者把修改后的工具参数
+悄悄替换回旧的签名内容。丢弃 reasoning 的客户端可以在限定保留期内按相同 call ID、
+name、args 找回原始签名，但跨账号或跨模型不能复用。
+
+`partialArgs` 只支持原版已验证的字符串参数片段拼接，不把任意 JSON-path patch 当成
+完整参数。参数必须组成有效对象，才会成功结束调用。
+
+Usage 是每个流阶段的累计快照。OpenAI `input_tokens` 含缓存子集，`output_tokens`
+含 reasoning 子集；不能逐条累加 SSE 的 usage。Continuation 保留初次输入账目，
+输出和 reasoning 按已提交阶段累计。
+
+CCPA 保留 continuation token、原有 contents/system/tools/config，重新生成 requestId。
+只有已提交 checkpoint 的中断可恢复，避免重复输出或重复执行工具；没有 checkpoint 的
+已输出内容不会被当成可安全重试。AICode 没有套用这套 CCPA continuation orchestration。
+
+## 会话、子代理和编排边界
+
+网关按以下信息维护会话：`previous_response_id`、原始输出 item/call ID、加密 reasoning
+envelope、`prompt_cache_key`，以及 `Session-ID`/`X-Session-ID`/`X-Agp-Session-ID`。
+完全不带关联信息的两次请求无法可靠判断是否属于同一会话，会各自建立会话。
+
+需要显式标注子代理关系时，可发送：
+
+```json
+{
+  "metadata": {
+    "agp_session_id": "CHILD_CONVERSATION_ID",
+    "agp_parent_cascade_id": "PARENT_CONVERSATION_ID",
+    "agp_root_cascade_id": "ROOT_CONVERSATION_ID",
+    "agp_subagent_type": "research"
+  }
+}
+```
+
+每个子代理使用独立 session；父代理通过自己的工具机制启动、等待和收集结果。
+网关只把显式 parent/root/type 关系转换成原生 labels。它不会推测隐藏子代理关系，也
+不会注入原版 `invoke_subagent` 工具、系统提示词、Swarmboard 或内部调度事件。
+
+因此可实现的是 **原生传输及消息特征的兼容**。使用不同 agent、不同提示词和不同
+工具编排时，不能承诺与 Google 原版 agent 的完整推理行为、采样输出和服务器侧
+不可见状态达到 100% 相同。

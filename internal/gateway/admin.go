@@ -1,0 +1,170 @@
+package gateway
+
+import (
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/killerprojecte/antigravity-protocol/internal/auth"
+	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
+)
+
+func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
+	path := strings.TrimPrefix(r.URL.Path, "/admin/")
+	switch {
+	case path == "status" && r.Method == http.MethodGet:
+		s.mu.Lock()
+		active := len(s.tasks)
+		s.mu.Unlock()
+		id, _ := s.accounts.DefaultID()
+		writeJSON(w, 200, protocol.Object{"protocol_version": NativeVersion, "route": s.cfg.Route, "active_responses": active, "default_account": id, "max_concurrency": s.cfg.MaxConcurrency, "response_retention_hours": s.cfg.ResponseTTLHours})
+	case path == "accounts" && r.Method == http.MethodGet:
+		accounts, err := s.accounts.List()
+		if err != nil {
+			respondError(w, err)
+			return
+		}
+		writeJSON(w, 200, protocol.Object{"accounts": accounts})
+	case path == "login" && r.Method == http.MethodPost:
+		var body struct {
+			Unified     bool `json:"unified"`
+			MakeDefault bool `json:"make_default"`
+		}
+		if err := decodeBody(w, r, 4096, &body); err != nil {
+			writeError(w, 400, "invalid_json", err.Error(), "")
+			return
+		}
+		s.mu.Lock()
+		for id, session := range s.logins {
+			if session.ExpiresAt.Before(time.Now()) {
+				_ = session.Close()
+				delete(s.logins, id)
+			}
+		}
+		full := len(s.logins) >= 8
+		s.mu.Unlock()
+		if full {
+			writeError(w, 429, "too_many_logins", "Finish or cancel an existing login before starting another.", "")
+			return
+		}
+		// The dashboard works on local and remote servers through the native
+		// hosted redirect and paste flow. The CLI also offers a loopback listener.
+		session, err := s.accounts.BeginLogin(s.ctx, auth.LoginOptions{Unified: body.Unified, NoBrowser: true, MakeDefault: body.MakeDefault})
+		if err != nil {
+			respondError(w, err)
+			return
+		}
+		s.mu.Lock()
+		s.logins[session.ID] = session
+		s.mu.Unlock()
+		writeJSON(w, 200, protocol.Object{"login_id": session.ID, "authorization_url": session.AuthURL, "redirect_uri": session.RedirectURI, "expires_at": session.ExpiresAt})
+	case strings.HasPrefix(path, "login/"):
+		parts := strings.Split(path, "/")
+		if len(parts) < 2 {
+			writeError(w, 404, "not_found", "Login not found.", "")
+			return
+		}
+		s.mu.Lock()
+		session := s.logins[parts[1]]
+		s.mu.Unlock()
+		if session == nil {
+			writeError(w, 404, "login_not_found", "Login session expired or was not found.", "")
+			return
+		}
+		if r.Method == http.MethodDelete && len(parts) == 2 {
+			_ = session.Close()
+			s.mu.Lock()
+			delete(s.logins, session.ID)
+			s.mu.Unlock()
+			writeJSON(w, 200, protocol.Object{"cancelled": true})
+			return
+		}
+		if r.Method != http.MethodPost || len(parts) != 3 || parts[2] != "complete" {
+			writeError(w, 405, "method_not_allowed", "Use POST /admin/login/{id}/complete or DELETE /admin/login/{id}.", "")
+			return
+		}
+		var body struct {
+			Callback string `json:"callback"`
+		}
+		if err := decodeBody(w, r, 64<<10, &body); err != nil {
+			writeError(w, 400, "invalid_json", err.Error(), "")
+			return
+		}
+		account, err := s.accounts.CompleteLogin(r.Context(), session, strings.TrimSpace(body.Callback))
+		if err != nil {
+			writeError(w, 400, "login_failed", err.Error(), "")
+			return
+		}
+		_ = session.Close()
+		s.mu.Lock()
+		delete(s.logins, session.ID)
+		s.mu.Unlock()
+		writeJSON(w, 200, protocol.Object{"account": account})
+	case strings.HasPrefix(path, "accounts/"):
+		parts := strings.Split(path, "/")
+		if len(parts) < 2 || parts[1] == "" {
+			writeError(w, 404, "account_not_found", "Account not found.", "")
+			return
+		}
+		id := parts[1]
+		if r.Method == http.MethodPost && len(parts) == 3 && parts[2] == "default" {
+			if err := s.accounts.SetDefault(id); err != nil {
+				writeError(w, 400, "account_not_found", err.Error(), "")
+				return
+			}
+			writeJSON(w, 200, protocol.Object{"default_account": id})
+			return
+		}
+		if r.Method == http.MethodDelete && len(parts) == 2 {
+			if err := s.accounts.Remove(id); err != nil {
+				writeError(w, 404, "account_not_found", err.Error(), "")
+				return
+			}
+			s.mu.Lock()
+			for key := range s.backends {
+				if strings.HasPrefix(key, id+"/") {
+					delete(s.backends, key)
+				}
+			}
+			for _, t := range s.tasks {
+				if t.account == id {
+					t.cancel()
+				}
+			}
+			s.mu.Unlock()
+			writeJSON(w, 200, protocol.Object{"deleted": true})
+			return
+		}
+		writeError(w, 405, "method_not_allowed", "Method not allowed.", "")
+	case path == "models" && r.Method == http.MethodGet:
+		c, err := s.credentials(r, "")
+		if err != nil {
+			respondError(w, err)
+			return
+		}
+		models, err := s.backend(c).Models(r.Context())
+		if err != nil {
+			respondError(w, err)
+			return
+		}
+		writeJSON(w, 200, protocol.Object{"models": models})
+	case path == "models/refresh" && r.Method == http.MethodPost:
+		c, err := s.credentials(r, "")
+		if err != nil {
+			respondError(w, err)
+			return
+		}
+		b := s.backend(c)
+		if refresher, ok := b.(interface{ RefreshModels() }); ok {
+			refresher.RefreshModels()
+		}
+		models, err := b.Models(r.Context())
+		if err != nil {
+			respondError(w, err)
+			return
+		}
+		writeJSON(w, 200, protocol.Object{"models": models})
+	default:
+		writeError(w, 404, "not_found", "Unknown administration endpoint.", "")
+	}
+}

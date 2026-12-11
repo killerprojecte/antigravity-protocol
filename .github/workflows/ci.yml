@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+          cache: true
+      - name: Verify formatting
+        shell: bash
+        run: test -z "$(gofmt -l cmd internal)"
+      - name: Unit, protocol golden, integration and race tests
+        run: go test -race -count=1 -coverprofile=coverage.out ./...
+      - name: Vet
+        run: go vet ./...
+      - name: Build Linux, macOS and Windows
+        shell: bash
+        run: |
+          mkdir -p dist
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
+            os=${target%/*}
+            arch=${target#*/}
+            ext=""
+            if [ "$os" = windows ]; then ext=".exe"; fi
+            CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags="-s -w -X main.version=main -X main.commit=${GITHUB_SHA}" -o "dist/antigravity-protocol-${os}-${arch}${ext}" ./cmd/antigravity-protocol
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binaries
+          path: dist/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.out
+          retention-days: 14
+
+  sdk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Published OpenAI, Pi and OpenCode provider round trips
+        run: ./scripts/test-sdks.sh
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and smoke-test non-root container
+        shell: bash
+        run: |
+          docker build -t antigravity-protocol:test .
+          docker run -d --name agp-test -p 127.0.0.1:8787:8787 -e AGP_API_KEY=container-smoke-fixture-key antigravity-protocol:test
+          trap 'docker logs agp-test; docker rm -f agp-test' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8787/healthz; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:8787/admin/accounts -H 'Authorization: Bearer container-smoke-fixture-key'
+          docker exec agp-test /antigravity-protocol version

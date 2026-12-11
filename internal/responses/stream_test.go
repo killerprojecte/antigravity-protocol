@@ -1,0 +1,214 @@
+package responses
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
+)
+
+func push(t *testing.T, s *Stream, parts ...Object) {
+	t.Helper()
+	if e := s.Push(protocol.Chunk{Candidates: []protocol.Candidate{{Parts: parts}}}); e != nil {
+		t.Fatal(e)
+	}
+}
+func eventKinds(events []Object) map[string]int {
+	m := map[string]int{}
+	for _, event := range events {
+		m[str(event["type"])]++
+	}
+	return m
+}
+
+func TestTextLifecycleAndCumulativeUsage(t *testing.T) {
+	var events []Object
+	s := NewStream(testRequest(), StreamOptions{ID: "resp_test", CreatedAt: 123, Emit: func(e Object) error { events = append(events, e); return nil }})
+	push(t, s, Object{"text": "hello "})
+	if e := s.Push(protocol.Chunk{Candidates: []protocol.Candidate{{Parts: []Object{{"text": "world"}}, FinishReason: "STOP"}}, Usage: &protocol.Usage{InputTokens: 10, OutputTokens: 2, CachedTokens: 3}}); e != nil {
+		t.Fatal(e)
+	}
+	response, e := s.Finish(&protocol.Usage{InputTokens: 10, OutputTokens: 4, CachedTokens: 3, ReasoningTokens: 2})
+	if e != nil {
+		t.Fatal(e)
+	}
+	if response["status"] != "completed" || response["id"] != "resp_test" {
+		t.Fatal(response)
+	}
+	items, _ := objects(response["output"])
+	content, _ := objects(items[0]["content"])
+	if content[0]["text"] != "hello world" {
+		t.Fatal(content)
+	}
+	usage, _ := asObject(response["usage"])
+	if usage["total_tokens"] != float64(14) {
+		t.Fatalf("usage snapshots were added: %#v", usage)
+	}
+	for i, event := range events {
+		if event["sequence_number"] != float64(i) {
+			t.Fatalf("sequence %d: %#v", i, event)
+		}
+	}
+	kinds := eventKinds(events)
+	for _, kind := range []string{"response.created", "response.in_progress", "response.output_item.added", "response.content_part.added", "response.output_text.done", "response.content_part.done", "response.output_item.done", "response.completed"} {
+		if kinds[kind] != 1 {
+			t.Fatalf("%s count %d", kind, kinds[kind])
+		}
+	}
+	if kinds["response.output_text.delta"] != 2 {
+		t.Fatal(kinds)
+	}
+}
+
+func TestOpaqueReasoningRoundTripPreservesSignedNativeTurn(t *testing.T) {
+	s := NewStream(testRequest(), StreamOptions{Codec: testCodec{}, Model: testModel().ID})
+	push(t, s, Object{"text": "consider ", "thought": true}, Object{"text": "the file", "thought": true}, Object{"functionCall": Object{"id": "original-id", "name": "read_file", "args": Object{"Path": "x"}}, "thoughtSignature": "AQIDBA=="})
+	out, e := s.Finish(nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	output, _ := objects(out["output"])
+	if len(output) != 2 || output[0]["type"] != "reasoning" || output[0]["encrypted_content"] == nil {
+		t.Fatal(output)
+	}
+	items := []Object{{"type": "message", "role": "user", "content": "hello"}}
+	items = append(items, output...)
+	items = append(items, Object{"type": "function_call_output", "call_id": "original-id", "output": "contents"})
+	r := Request{Model: testModel().ID, Input: items}
+	c, e := Convert(r, ConvertOptions{Model: testModel(), Codec: testCodec{}})
+	if e != nil {
+		t.Fatal(e)
+	}
+	if len(c.Native.Contents) != 3 {
+		t.Fatalf("capsule + visible call duplicated native contents: %#v", c.Native.Contents)
+	}
+	if !schemasEqual(c.Native.Contents[1], s.NativeOutput()[0]) {
+		t.Fatalf("signed turn changed: got %#v want %#v", c.Native.Contents[1], s.NativeOutput()[0])
+	}
+	parts, _ := objects(c.Native.Contents[1]["parts"])
+	if len(parts) != 2 || parts[1]["thoughtSignature"] != "AQIDBA==" {
+		t.Fatal(parts)
+	}
+	wrong := testModel()
+	wrong.ID = "another-model"
+	if _, e := Convert(r, ConvertOptions{Model: wrong, Codec: testCodec{}}); e == nil {
+		t.Fatal("cross-model capsule accepted")
+	}
+}
+
+func TestPartialArgumentsAndNativeIDAreStable(t *testing.T) {
+	var events []Object
+	s := NewStream(testRequest(), StreamOptions{Emit: func(e Object) error { events = append(events, e); return nil }})
+	push(t, s, Object{"functionCall": Object{"id": "native-id", "name": "search"}})
+	push(t, s, Object{"functionCall": Object{"partialArgs": []Object{{"stringValue": "{\"query\":"}}}})
+	push(t, s, Object{"functionCall": Object{"partialArgs": []Object{{"stringValue": "\"needle\"}"}}}})
+	out, e := s.Finish(nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	items, _ := objects(out["output"])
+	if items[0]["call_id"] != "native-id" || items[0]["arguments"] != `{"query":"needle"}` {
+		t.Fatal(items)
+	}
+	if eventKinds(events)["response.function_call_arguments.delta"] != 2 || eventKinds(events)["response.function_call_arguments.done"] != 1 {
+		t.Fatal(events)
+	}
+	fc, _ := asObject(s.Calls()["native-id"]["functionCall"])
+	if !schemasEqual(fc["args"], Object{"query": "needle"}) {
+		t.Fatal(fc)
+	}
+}
+
+func TestUnsupportedPartialArgsCannotBecomeExecutableTool(t *testing.T) {
+	cases := []Object{
+		{"functionCall": Object{"partialArgs": []Object{{"stringValue": "{}", "jsonPath": "$.x"}}}},
+		{"functionCall": Object{"partialArgs": []Object{{"numberValue": 1}}}},
+		{"functionCall": Object{"partialArgs": []Object{{"stringValue": "{}"}}}, "thoughtSignature": "AQ=="},
+	}
+	for _, part := range cases {
+		s := NewStream(testRequest(), StreamOptions{})
+		push(t, s, Object{"functionCall": Object{"id": "call", "name": "f"}})
+		e := s.Push(protocol.Chunk{Candidates: []protocol.Candidate{{Parts: []Object{part}}}})
+		if e == nil {
+			t.Fatal("unsupported native delta accepted", part)
+		}
+	}
+	s := NewStream(testRequest(), StreamOptions{})
+	push(t, s, Object{"functionCall": Object{"name": "f"}})
+	if _, e := s.Finish(nil); e == nil {
+		t.Fatal("unfinished arguments completed")
+	}
+}
+
+func TestStandaloneSignatureAttachmentMatchesOriginalPriority(t *testing.T) {
+	s := NewStream(testRequest(), StreamOptions{Codec: testCodec{}})
+	push(t, s, Object{"text": "thought", "thought": true}, Object{"functionCall": Object{"id": "id", "name": "f", "args": Object{}}}, Object{"text": "visible"}, Object{"thoughtSignature": "AAECAw=="})
+	if _, e := s.Finish(nil); e != nil {
+		t.Fatal(e)
+	}
+	parts, _ := objects(s.NativeOutput()[0]["parts"])
+	if parts[2]["thoughtSignature"] != "AAECAw==" {
+		t.Fatal(parts)
+	}
+	if _, ok := parts[1]["thoughtSignature"]; ok {
+		t.Fatal("signature wrongly preferred function call over visible text")
+	}
+}
+
+func TestIncompleteAndFailureEvents(t *testing.T) {
+	var events []Object
+	s := NewStream(testRequest(), StreamOptions{Emit: func(e Object) error { events = append(events, e); return nil }})
+	if e := s.Push(protocol.Chunk{Candidates: []protocol.Candidate{{Parts: []Object{{"text": "partial"}}, FinishReason: "MAX_TOKENS"}}}); e != nil {
+		t.Fatal(e)
+	}
+	r, e := s.Finish(nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if r["status"] != "incomplete" || eventKinds(events)["response.incomplete"] != 1 {
+		t.Fatal(r, events)
+	}
+	s = NewStream(testRequest(), StreamOptions{})
+	push(t, s, Object{"text": "partial"})
+	r, e = s.Fail(errors.New("socket closed"))
+	if e != nil || r["status"] != "failed" {
+		t.Fatal(r, e)
+	}
+}
+
+func TestStreamPropagatesConsumerCancellation(t *testing.T) {
+	want := errors.New("client disconnected")
+	s := NewStream(testRequest(), StreamOptions{Emit: func(e Object) error {
+		if e["type"] == "response.output_text.delta" {
+			return want
+		}
+		return nil
+	}})
+	e := s.Push(protocol.Chunk{Candidates: []protocol.Candidate{{Parts: []Object{{"text": "hello"}}}}})
+	if !errors.Is(e, want) {
+		t.Fatal(e)
+	}
+}
+
+func TestEncryptedReplayRejectsEditedVisibleItems(t *testing.T) {
+	s := NewStream(testRequest(), StreamOptions{Codec: testCodec{}})
+	push(t, s, Object{"text": "analysis", "thought": true}, Object{"text": "original"}, Object{"functionCall": Object{"id": "stable", "name": "f", "args": Object{"x": 1}}, "thoughtSignature": "AQID"})
+	result, err := s.Finish(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, _ := objects(result["output"])
+	input := append([]Object{{"role": "user", "content": "hello"}}, protocol.Clone(items)...)
+	input[2]["content"] = []Object{{"type": "output_text", "text": "edited"}}
+	_, err = Convert(Request{Model: testModel().ID, Input: input}, ConvertOptions{Model: testModel(), Codec: testCodec{}})
+	if err == nil {
+		t.Fatal("edited signed history was silently replaced")
+	}
+	input = append([]Object{{"role": "user", "content": "hello"}}, protocol.Clone(items)...)
+	delete(input[3], "id")
+	input[3]["arguments"] = `{"x":2}`
+	_, err = Convert(Request{Model: testModel().ID, Input: input}, ConvertOptions{Model: testModel(), Codec: testCodec{}})
+	if err == nil {
+		t.Fatal("edited signed call without item id was silently replaced")
+	}
+}

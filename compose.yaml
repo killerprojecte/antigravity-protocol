@@ -1,0 +1,17 @@
+services:
+  antigravity-protocol:
+    build: .
+    image: antigravity-protocol:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      AGP_API_KEY: ${AGP_API_KEY:?Set a gateway API key of at least 16 characters}
+      AGP_LISTEN: 0.0.0.0:8787
+      AGP_STATE_DIR: /data
+    volumes:
+      - antigravity-state:/data
+    stop_grace_period: 20s
+
+volumes:
+  antigravity-state:

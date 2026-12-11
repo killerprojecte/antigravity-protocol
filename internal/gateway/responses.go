@@ -1,0 +1,811 @@
+package gateway
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
+	"github.com/killerprojecte/antigravity-protocol/internal/responses"
+	"github.com/killerprojecte/antigravity-protocol/internal/state"
+)
+
+type sessionHint struct {
+	ConversationID  string `json:"conversation_id"`
+	TrajectoryID    string `json:"trajectory_id"`
+	RootCascadeID   string `json:"root_cascade_id"`
+	ParentCascadeID string `json:"parent_cascade_id,omitempty"`
+	SubagentType    string `json:"subagent_type,omitempty"`
+	Invocation      int32  `json:"invocation"`
+}
+type sessionState struct {
+	Hint      sessionHint
+	Next      int32
+	UpdatedAt time.Time
+}
+type capsuleCodec struct {
+	store   *state.Store
+	account string
+	hint    sessionHint
+}
+type envelope struct {
+	Capsule responses.Capsule `json:"capsule"`
+	Session sessionHint       `json:"session"`
+}
+
+func (c *capsuleCodec) Encode(v responses.Capsule) (string, error) {
+	b, e := json.Marshal(envelope{Capsule: v, Session: c.hint})
+	if e != nil {
+		return "", e
+	}
+	return c.store.Seal(b, "reasoning/v1/"+c.account)
+}
+func (c *capsuleCodec) Decode(v string) (responses.Capsule, error) {
+	b, e := c.store.Unseal(v, "reasoning/v1/"+c.account)
+	if e != nil {
+		return responses.Capsule{}, e
+	}
+	var env envelope
+	if e = json.Unmarshal(b, &env); e != nil {
+		return responses.Capsule{}, e
+	}
+	if env.Capsule.Version != 1 {
+		return responses.Capsule{}, errors.New("unsupported reasoning capsule version")
+	}
+	c.hint = env.Session
+	return env.Capsule, nil
+}
+func hintFrom(r *state.Record) sessionHint {
+	return sessionHint{ConversationID: r.ConversationID, TrajectoryID: r.TrajectoryID, RootCascadeID: r.RootCascadeID, ParentCascadeID: r.ParentCascadeID, SubagentType: r.SubagentType, Invocation: r.Invocation}
+}
+
+type task struct {
+	mu             sync.Mutex
+	id             string
+	account        string
+	background     bool
+	cancel         context.CancelFunc
+	done           chan struct{}
+	changed        chan struct{}
+	events         []protocol.Object
+	eventBytes     int
+	response       protocol.Object
+	err            error
+	finished       bool
+	explicitCancel bool
+}
+
+func (t *task) emit(event protocol.Object) error {
+	copy := protocol.Clone(event)
+	encoded, e := json.Marshal(copy)
+	if e != nil {
+		return e
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	limit := 63 << 20
+	if isTerminalEvent(copy) {
+		limit = 64 << 20
+	}
+	if t.eventBytes+len(encoded) > limit {
+		return errors.New("stream event history exceeded 64 MiB")
+	}
+	t.eventBytes += len(encoded)
+	t.events = append(t.events, copy)
+	if r, ok := copy["response"].(map[string]any); ok {
+		t.response = r
+	}
+	close(t.changed)
+	t.changed = make(chan struct{})
+	return nil
+}
+
+func isTerminalEvent(event protocol.Object) bool {
+	kind, _ := event["type"].(string)
+	return kind == "response.completed" || kind == "response.incomplete" || kind == "response.failed"
+}
+func (t *task) snapshot() protocol.Object {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return protocol.Clone(t.response)
+}
+
+func (s *Server) create(w http.ResponseWriter, r *http.Request) {
+	select {
+	case <-s.ctx.Done():
+		writeError(w, 503, "gateway_stopping", "The gateway is shutting down.", "")
+		return
+	default:
+	}
+	select {
+	case s.admission <- struct{}{}:
+	default:
+		w.Header().Set("Retry-After", "1")
+		writeError(w, 429, "gateway_busy", "The gateway request queue is full.", "")
+		return
+	}
+	handedOff := false
+	defer func() {
+		if !handedOff {
+			<-s.admission
+		}
+	}()
+	var req responses.Request
+	if err := decodeBody(w, r, s.cfg.MaxRequestBytes, &req); err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			respondError(w, err)
+		} else {
+			writeError(w, 400, "invalid_json", err.Error(), "")
+		}
+		return
+	}
+	if req.Model == "" {
+		writeError(w, 400, "missing_model", "model is required.", "model")
+		return
+	}
+	if req.Background && req.Store != nil && !*req.Store {
+		writeError(w, 400, "invalid_request_error", "Background responses require store: true.", "store")
+		return
+	}
+	var prior *state.Record
+	if req.PreviousResponseID != "" {
+		var err error
+		prior, err = s.store.Get(req.PreviousResponseID)
+		if err != nil {
+			respondError(w, err)
+			return
+		}
+		status, _ := prior.Response["status"].(string)
+		if status != "completed" && status != "incomplete" {
+			writeError(w, 409, "response_not_complete", "The previous response has not completed successfully.", "previous_response_id")
+			return
+		}
+	}
+	preferred := ""
+	if prior != nil {
+		preferred = prior.AccountID
+	}
+	credentials, err := s.credentials(r, preferred)
+	if err != nil {
+		respondError(w, err)
+		return
+	}
+	identity := credentials.Identity()
+	backend := s.backend(credentials)
+	models, err := backend.Models(r.Context())
+	if err != nil {
+		respondError(w, err)
+		return
+	}
+	var model protocol.Model
+	for _, m := range models {
+		if m.ID == req.Model {
+			model = m
+			break
+		}
+		for _, alias := range m.Aliases {
+			if alias == req.Model {
+				model = m
+				break
+			}
+		}
+		if model.ID != "" {
+			break
+		}
+	}
+	if model.ID == "" {
+		writeError(w, 400, "model_not_found", "Requested model is not in this account's catalog; check GET /v1/models.", "model")
+		return
+	}
+	if prior != nil && prior.ModelID != model.ID {
+		writeError(w, 400, "model_mismatch", "A response chain must retain its model so native reasoning signatures remain valid.", "model")
+		return
+	}
+	codec := &capsuleCodec{store: s.store, account: identity.ID}
+	var history []protocol.Object
+	if prior != nil {
+		history = protocol.Clone(prior.NativeContents)
+		codec.hint = hintFrom(prior)
+	}
+	// Plain assistant messages retain their Responses item IDs even when the
+	// upstream model did not produce a thought signature or reasoning capsule.
+	if list, ok := req.Input.([]any); ok {
+		for _, v := range list {
+			if item, ok := v.(map[string]any); ok {
+				if itemID, _ := item["id"].(string); itemID != "" {
+					if prev, found := s.store.LookupLineage(identity.ID, itemID); found {
+						codec.hint = hintFrom(prev)
+					}
+				}
+			}
+		}
+	}
+	var replayModelMismatch bool
+	convertOpts := responses.ConvertOptions{Model: model, History: history, Codec: codec,
+		ResolveItem: func(id string) (protocol.Object, bool) {
+			if prev, ok := s.store.LookupLineage(identity.ID, id); ok {
+				codec.hint = hintFrom(prev)
+				if prev.ModelID != model.ID {
+					replayModelMismatch = true
+					return nil, false
+				}
+			}
+			return s.store.LookupItem(identity.ID, id)
+		},
+		ResolveCall: func(id string) (protocol.Object, bool) {
+			if prev, ok := s.store.LookupLineage(identity.ID, id); ok {
+				codec.hint = hintFrom(prev)
+				if prev.ModelID != model.ID {
+					replayModelMismatch = true
+					return nil, false
+				}
+			}
+			return s.store.LookupCall(identity.ID, id)
+		},
+	}
+	if prior != nil {
+		convertOpts.SystemParts = protocol.Clone(prior.SystemParts)
+	}
+	converted, err := responses.Convert(req, convertOpts)
+	if replayModelMismatch {
+		writeError(w, 400, "model_mismatch", "Saved native tool and reasoning signatures belong to another model. Start a new model context.", "model")
+		return
+	}
+	if err != nil {
+		respondError(w, err)
+		return
+	}
+	hint, err := s.sessionIdentity(r, req, identity.ID, codec.hint, prior)
+	if err != nil {
+		respondError(w, err)
+		return
+	}
+	codec.hint = hint
+	native := converted.Native
+	assembled, err := json.Marshal(native)
+	if err != nil {
+		respondError(w, err)
+		return
+	}
+	if int64(len(assembled)) > s.cfg.MaxRequestBytes {
+		writeError(w, 413, "context_too_large", "The assembled native conversation exceeds max_request_bytes. Compact the client conversation before continuing.", "input")
+		return
+	}
+	native.ConversationID = hint.ConversationID
+	native.TrajectoryID = hint.TrajectoryID
+	native.RootCascadeID = hint.RootCascadeID
+	native.ParentCascadeID = hint.ParentCascadeID
+	native.SubagentType = hint.SubagentType
+	native.Invocation = hint.Invocation
+	native.Step = int32(max(len(native.Contents), 1))
+	native.RequestType = "agent"
+	native.EnableCredits = s.cfg.EnableCredits
+	id := newID("resp_")
+	now := time.Now().Unix()
+	stored := req.Store == nil || *req.Store
+	input := converted.Input
+	if prior != nil {
+		input = append(protocol.Clone(prior.Input), responseItems(prior.Response)...)
+		input = append(input, converted.Input...)
+	}
+	assembledInput, err := json.Marshal(input)
+	if err != nil {
+		respondError(w, err)
+		return
+	}
+	if int64(len(assembledInput)) > s.cfg.MaxRequestBytes {
+		writeError(w, 413, "context_too_large", "The assembled Responses history exceeds max_request_bytes. Compact the client conversation before continuing.", "input")
+		return
+	}
+	record := &state.Record{ID: id, AccountID: identity.ID, ModelID: model.ID, CreatedAt: now, Stored: stored, Input: input, SystemParts: converted.SystemParts, ConversationID: hint.ConversationID, TrajectoryID: hint.TrajectoryID, RootCascadeID: hint.RootCascadeID, ParentCascadeID: hint.ParentCascadeID, SubagentType: hint.SubagentType, Invocation: hint.Invocation, Step: native.Step}
+	ctx, cancel := context.WithTimeout(s.ctx, time.Duration(s.cfg.RequestTimeoutSeconds)*time.Second)
+	t := &task{id: id, account: identity.ID, background: req.Background, cancel: cancel, done: make(chan struct{}), changed: make(chan struct{}), response: protocol.Object{"id": id, "object": "response", "created_at": now, "model": req.Model, "status": "queued", "background": req.Background, "output": []any{}, "error": nil, "incomplete_details": nil, "usage": nil, "metadata": req.Metadata, "store": stored}}
+	s.mu.Lock()
+	if s.closed {
+		s.mu.Unlock()
+		cancel()
+		writeError(w, 503, "gateway_stopping", "The gateway is shutting down.", "")
+		return
+	}
+	if len(s.tasks) >= s.cfg.MaxConcurrency*8 {
+		s.mu.Unlock()
+		cancel()
+		w.Header().Set("Retry-After", "1")
+		writeError(w, 429, "gateway_busy", "The gateway queue is full.", "")
+		return
+	}
+	s.tasks[id] = t
+	s.wg.Add(1)
+	s.mu.Unlock()
+	if req.Background {
+		record.Response = t.snapshot()
+		if err = s.store.Save(record); err != nil {
+			s.mu.Lock()
+			delete(s.tasks, id)
+			s.mu.Unlock()
+			s.wg.Done()
+			cancel()
+			respondError(w, err)
+			return
+		}
+	}
+	stop := func() bool { return false }
+	if !req.Background {
+		stop = context.AfterFunc(r.Context(), cancel)
+	}
+	handedOff = true
+	go s.run(ctx, t, req, codec, model.ID, backend, native, record, stop)
+	w.Header().Set("X-Request-ID", id)
+	if req.Stream {
+		s.follow(w, r, t, -1)
+		if !req.Background {
+			cancel()
+		}
+		return
+	}
+	if req.Background {
+		writeJSON(w, 200, t.snapshot())
+		return
+	}
+	select {
+	case <-t.done:
+		t.mu.Lock()
+		err := t.err
+		result := protocol.Clone(t.response)
+		t.mu.Unlock()
+		if err != nil {
+			respondError(w, err)
+			return
+		}
+		writeJSON(w, 200, result)
+	case <-r.Context().Done():
+		cancel()
+	}
+}
+
+func responseItems(r protocol.Object) []protocol.Object {
+	var out []protocol.Object
+	switch items := r["output"].(type) {
+	case []any:
+		for _, v := range items {
+			if m, ok := v.(map[string]any); ok {
+				out = append(out, m)
+			}
+		}
+	case []protocol.Object:
+		out = items
+	}
+	return out
+}
+
+func (s *Server) sessionIdentity(r *http.Request, req responses.Request, account string, hint sessionHint, prior *state.Record) (sessionHint, error) {
+	explicit := req.Metadata["agp_session_id"]
+	for _, v := range []string{r.Header.Get("X-Agp-Session-ID"), r.Header.Get("Session-ID"), r.Header.Get("X-Session-ID"), req.PromptCacheKey} {
+		if explicit == "" {
+			explicit = v
+		}
+	}
+	if len(explicit) > 512 {
+		return hint, &responses.Error{Param: "prompt_cache_key", Code: "invalid_request_error", Message: "Session identifiers cannot exceed 512 bytes."}
+	}
+	if prior != nil {
+		hint = hintFrom(prior)
+		if explicit != "" && explicit != hint.ConversationID {
+			return hint, &responses.Error{Param: "previous_response_id", Code: "session_mismatch", Message: "Explicit session identity differs from the previous response."}
+		}
+	}
+	hadHistory := hint.ConversationID != ""
+	if explicit != "" && explicit != hint.ConversationID {
+		hint = sessionHint{ConversationID: explicit}
+		hadHistory = false
+	}
+	if hint.ConversationID == "" {
+		hint.ConversationID = newID("")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	key := account + "\x00" + hint.ConversationID
+	invocation := int32(0)
+	if hadHistory {
+		invocation = hint.Invocation + 1
+	}
+	if existing, ok := s.sessions[key]; ok {
+		if hint.TrajectoryID == "" {
+			hint = existing.Hint
+		}
+		invocation = max(invocation, existing.Next)
+	}
+	if hint.TrajectoryID == "" {
+		hint.TrajectoryID = newID("")
+	}
+	if hint.RootCascadeID == "" {
+		hint.RootCascadeID = hint.ConversationID
+	}
+	for key, value := range req.Metadata {
+		switch key {
+		case "agp_parent_cascade_id":
+			hint.ParentCascadeID = value
+		case "agp_root_cascade_id":
+			hint.RootCascadeID = value
+		case "agp_subagent_type":
+			hint.SubagentType = value
+		}
+	}
+	hint.Invocation = invocation
+	if len(s.sessions) >= s.cfg.MaxResponseRecords {
+		oldest := ""
+		var at time.Time
+		for k, v := range s.sessions {
+			if oldest == "" || v.UpdatedAt.Before(at) {
+				oldest = k
+				at = v.UpdatedAt
+			}
+		}
+		delete(s.sessions, oldest)
+	}
+	s.sessions[key] = sessionState{Hint: hint, Next: invocation + 1, UpdatedAt: time.Now()}
+	return hint, nil
+}
+
+func (s *Server) run(ctx context.Context, t *task, req responses.Request, codec *capsuleCodec, model string, backend protocol.Backend, native *protocol.GenerateRequest, record *state.Record, stop func() bool) {
+	defer func() { <-s.admission }()
+	defer s.wg.Done()
+	defer t.cancel()
+	defer stop()
+	var terminal protocol.Object
+	emit := func(event protocol.Object) error {
+		kind, _ := event["type"].(string)
+		if kind == "response.completed" || kind == "response.incomplete" || kind == "response.failed" {
+			terminal = protocol.Clone(event)
+			return nil
+		}
+		return t.emit(event)
+	}
+	stream := responses.NewStream(req, responses.StreamOptions{ID: t.id, CreatedAt: record.CreatedAt, Model: model, Codec: codec, Emit: emit})
+	var result protocol.Object
+	var usage *protocol.Usage
+	var err error
+	select {
+	case s.semaphore <- struct{}{}:
+		defer func() { <-s.semaphore }()
+	case <-ctx.Done():
+		err = ctx.Err()
+	}
+	if err == nil {
+		err = stream.Start()
+	}
+	if err == nil {
+		usage, err = backend.Generate(ctx, native, stream.Push)
+	}
+	if err == nil {
+		result, err = stream.Finish(usage)
+	}
+	if err != nil {
+		failed, e := stream.Fail(err)
+		if failed != nil {
+			result = failed
+		}
+		if e != nil {
+			s.logger.Error("could not emit failure", "response_id", t.id)
+		}
+	}
+	if result == nil {
+		result = t.snapshot()
+		result["status"] = "failed"
+	}
+	t.mu.Lock()
+	cancelled := t.explicitCancel
+	t.mu.Unlock()
+	if cancelled {
+		result["status"] = "cancelled"
+		result["error"] = nil
+	}
+	result["background"] = req.Background
+	result["store"] = record.Stored
+	if terminal != nil {
+		terminal["response"] = protocol.Clone(result)
+		encoded, encodeErr := json.Marshal(terminal)
+		t.mu.Lock()
+		fits := t.eventBytes+len(encoded) <= 64<<20
+		t.mu.Unlock()
+		if encodeErr != nil || !fits {
+			err = &protocol.Error{Status: 502, Code: "output_too_large", Message: "The output exceeded the 64 MiB event history limit."}
+			result = protocol.Object{"id": t.id, "object": "response", "created_at": record.CreatedAt, "model": req.Model, "status": "failed", "background": req.Background, "store": record.Stored, "output": []any{}, "usage": nil, "error": protocol.Object{"code": "server_error", "message": err.Error()}}
+			terminal["response"] = protocol.Clone(result)
+			terminal["type"] = "response.failed"
+		}
+	}
+	record.Response = protocol.Clone(result)
+	record.NativeContents = append(protocol.Clone(native.Contents), stream.NativeOutput()...)
+	record.Calls = stream.Calls()
+	if record.Stored && req.Background {
+		t.mu.Lock()
+		record.Events = protocol.Clone(t.events)
+		t.mu.Unlock()
+		if terminal != nil {
+			record.Events = append(record.Events, protocol.Clone(terminal))
+		}
+	}
+	if saveErr := s.store.Save(record); saveErr != nil {
+		s.logger.Error("could not persist response", "response_id", t.id, "error", saveErr)
+		if err == nil {
+			err = fmt.Errorf("could not persist response: %w", saveErr)
+			result["status"] = "failed"
+			result["error"] = protocol.Object{"code": "state_write_failed", "message": "Could not persist the response."}
+		}
+	}
+	if terminal != nil {
+		terminal["response"] = protocol.Clone(result)
+		if result["status"] == "failed" {
+			terminal["type"] = "response.failed"
+		}
+		encoded, _ := json.Marshal(terminal)
+		t.mu.Lock()
+		fits := t.eventBytes+len(encoded) <= 64<<20
+		t.mu.Unlock()
+		if !fits {
+			result = protocol.Object{"id": t.id, "object": "response", "created_at": record.CreatedAt, "model": req.Model, "status": "failed", "background": req.Background, "store": record.Stored, "output": []any{}, "error": protocol.Object{"code": "server_error", "message": "Output or persistence exceeded the gateway's response limits."}}
+			terminal["response"] = protocol.Clone(result)
+			terminal["type"] = "response.failed"
+			if err == nil {
+				err = &protocol.Error{Status: 502, Code: "output_too_large", Message: "Output exceeded the gateway's response limits."}
+			}
+		}
+		if e := t.emit(terminal); e != nil && err == nil {
+			err = e
+		}
+	}
+	t.mu.Lock()
+	t.response = protocol.Clone(result)
+	t.err = err
+	t.finished = true
+	close(t.changed)
+	close(t.done)
+	t.mu.Unlock()
+	s.mu.Lock()
+	delete(s.tasks, t.id)
+	s.mu.Unlock()
+	status, _ := result["status"].(string)
+	s.logger.Info("response finished", "response_id", t.id, "model", model, "status", status)
+}
+
+func (s *Server) follow(w http.ResponseWriter, r *http.Request, t *task, after int) {
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Connection", "keep-alive")
+	w.Header().Set("X-Accel-Buffering", "no")
+	w.WriteHeader(200)
+	controller := http.NewResponseController(w)
+	_ = controller.Flush()
+	index := 0
+	heartbeat := time.NewTicker(15 * time.Second)
+	defer heartbeat.Stop()
+	for {
+		t.mu.Lock()
+		available := len(t.events)
+		var batch []protocol.Object
+		if index < available {
+			batch = append(batch, t.events[index:]...)
+		}
+		done, changed := t.finished, t.changed
+		t.mu.Unlock()
+		for _, event := range batch {
+			if sequenceNumber(event) > int64(after) {
+				if err := writeSSE(w, event); err != nil {
+					return
+				}
+			}
+			index++
+		}
+		if len(batch) > 0 {
+			if err := controller.Flush(); err != nil {
+				return
+			}
+		}
+		if done {
+			return
+		}
+		select {
+		case <-changed:
+		case <-r.Context().Done():
+			return
+		case <-heartbeat.C:
+			if _, err := fmt.Fprint(w, ": keep-alive\n\n"); err != nil {
+				return
+			}
+			if err := controller.Flush(); err != nil {
+				return
+			}
+		}
+	}
+}
+
+func sequenceNumber(event protocol.Object) int64 {
+	switch v := event["sequence_number"].(type) {
+	case int:
+		return int64(v)
+	case int64:
+		return v
+	case float64:
+		return int64(v)
+	case json.Number:
+		n, _ := v.Int64()
+		return n
+	}
+	return -1
+}
+func writeSSE(w http.ResponseWriter, event protocol.Object) error {
+	b, e := json.Marshal(event)
+	if e != nil {
+		return e
+	}
+	_, e = fmt.Fprintf(w, "event: %s\ndata: %s\n\n", event["type"], b)
+	return e
+}
+
+func (s *Server) responseResource(w http.ResponseWriter, r *http.Request) {
+	path := strings.TrimPrefix(r.URL.Path, "/v1/responses/")
+	parts := strings.Split(path, "/")
+	id := parts[0]
+	if !strings.HasPrefix(id, "resp_") || len(id) > 128 {
+		writeError(w, 404, "response_not_found", "Response not found.", "")
+		return
+	}
+	s.mu.Lock()
+	t := s.tasks[id]
+	s.mu.Unlock()
+	if len(parts) == 2 && parts[1] == "cancel" && r.Method == http.MethodPost {
+		if t == nil {
+			record, err := s.store.Get(id)
+			if err != nil {
+				respondError(w, err)
+				return
+			}
+			writeJSON(w, 200, record.Response)
+			return
+		}
+		if !t.background {
+			writeError(w, 400, "invalid_request_error", "Only background responses can be cancelled through this endpoint; disconnect foreground requests to cancel.", "")
+			return
+		}
+		t.mu.Lock()
+		t.explicitCancel = true
+		t.mu.Unlock()
+		t.cancel()
+		select {
+		case <-t.done:
+			writeJSON(w, 200, t.snapshot())
+		case <-r.Context().Done():
+		}
+		return
+	}
+	if len(parts) == 1 && r.Method == http.MethodDelete {
+		if t != nil {
+			writeError(w, 409, "response_in_progress", "Cancel the running response before deleting it.", "")
+			return
+		}
+		if err := s.store.Delete(id); err != nil {
+			respondError(w, err)
+			return
+		}
+		writeJSON(w, 200, protocol.Object{"id": id, "object": "response.deleted", "deleted": true})
+		return
+	}
+	if r.Method != http.MethodGet {
+		writeError(w, 405, "method_not_allowed", "Method not allowed.", "")
+		return
+	}
+	stream := r.URL.Query().Get("stream") == "true"
+	after := -1
+	if value := r.URL.Query().Get("starting_after"); value != "" {
+		var err error
+		after, err = strconv.Atoi(value)
+		if err != nil || after < 0 {
+			writeError(w, 400, "invalid_request_error", "starting_after must be a nonnegative sequence number.", "starting_after")
+			return
+		}
+	}
+	if len(parts) == 1 && t != nil {
+		if !t.background {
+			writeError(w, 409, "response_in_progress", "Foreground response is still running.", "")
+			return
+		}
+		if stream {
+			s.follow(w, r, t, after)
+		} else {
+			writeJSON(w, 200, t.snapshot())
+		}
+		return
+	}
+	record, err := s.store.Get(id)
+	if err != nil {
+		respondError(w, err)
+		return
+	}
+	if len(parts) == 2 && parts[1] == "input_items" {
+		s.inputItems(w, r, record)
+		return
+	}
+	if len(parts) != 1 {
+		writeError(w, 404, "not_found", "Unknown response endpoint.", "")
+		return
+	}
+	if stream {
+		if len(record.Events) == 0 {
+			writeError(w, 400, "events_not_stored", "Stream retrieval is supported for background responses.", "stream")
+			return
+		}
+		w.Header().Set("Content-Type", "text/event-stream")
+		w.WriteHeader(200)
+		for _, event := range record.Events {
+			if sequenceNumber(event) > int64(after) {
+				if err = writeSSE(w, event); err != nil {
+					return
+				}
+			}
+		}
+		_ = http.NewResponseController(w).Flush()
+		return
+	}
+	writeJSON(w, 200, record.Response)
+}
+
+func (s *Server) inputItems(w http.ResponseWriter, r *http.Request, record *state.Record) {
+	input := protocol.Clone(record.Input)
+	for i, item := range input {
+		if id, _ := item["id"].(string); id == "" {
+			item["id"] = fmt.Sprintf("item_%s_%d", strings.TrimPrefix(record.ID, "resp_"), i)
+		}
+	}
+	order := r.URL.Query().Get("order")
+	if order != "asc" && order != "desc" && order != "" {
+		writeError(w, 400, "invalid_request_error", "order must be asc or desc.", "order")
+		return
+	}
+	if order != "asc" {
+		for i, j := 0, len(input)-1; i < j; i, j = i+1, j-1 {
+			input[i], input[j] = input[j], input[i]
+		}
+	}
+	if cursor := r.URL.Query().Get("after"); cursor != "" {
+		found := -1
+		for i, item := range input {
+			if item["id"] == cursor {
+				found = i
+				break
+			}
+		}
+		if found < 0 {
+			writeError(w, 400, "invalid_request_error", "Input item cursor was not found.", "after")
+			return
+		}
+		input = input[found+1:]
+	}
+	limit := 20
+	if value := r.URL.Query().Get("limit"); value != "" {
+		var err error
+		limit, err = strconv.Atoi(value)
+		if err != nil || limit < 1 || limit > 100 {
+			writeError(w, 400, "invalid_request_error", "limit must be 1..100.", "limit")
+			return
+		}
+	}
+	more := len(input) > limit
+	if more {
+		input = input[:limit]
+	}
+	var first, last any
+	if len(input) > 0 {
+		first = input[0]["id"]
+		last = input[len(input)-1]["id"]
+	} else {
+		input = []protocol.Object{}
+	}
+	writeJSON(w, 200, protocol.Object{"object": "list", "data": input, "first_id": first, "last_id": last, "has_more": more})
+}

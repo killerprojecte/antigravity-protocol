@@ -1,0 +1,12 @@
+/antigravity-protocol
+/dist/
+/data/
+/config.json
+/client-configs/
+*.test
+*.out
+*.db
+*.key
+node_modules/
+.env
+coverage.txt
