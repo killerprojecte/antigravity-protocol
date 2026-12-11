@@ -198,8 +198,20 @@ func responseError(resp *http.Response) error {
 	if msg == "" {
 		msg = "upstream returned HTTP " + strconv.Itoa(resp.StatusCode)
 	}
-	if len(msg) > 4096 {
-		msg = msg[:4096]
+	// Preserve Google's structured BadRequest diagnostics. The previous
+	// implementation discarded error.details, hiding fieldViolations and
+	// making account/model discovery failures impossible to localize.
+	if details := array(errBody["details"]); len(details) > 0 {
+		if encoded, err := json.Marshal(details); err == nil {
+			const maxDetails = 4096
+			if len(encoded) > maxDetails {
+				encoded = encoded[:maxDetails]
+			}
+			msg += " (details: " + string(encoded) + ")"
+		}
+	}
+	if len(msg) > 8192 {
+		msg = msg[:8192]
 	}
 	return &protocol.Error{Status: resp.StatusCode, Code: str(errBody["status"]), Message: msg, RetryAfter: resp.Header.Get("Retry-After")}
 }
