@@ -373,7 +373,7 @@ func (c *Client) Models(ctx context.Context) ([]protocol.Model, error) {
 	// on this native request. Do not infer wire presence from schema fields.
 	body := protocol.Object{"project": c.project}
 	if c.opts.Debugf != nil {
-		c.opts.Debugf("model catalog context: track=%s endpoint=%s project_present=%t tier_source=%s tier_present=%t region_present=%t", c.credentials.Identity().Track, c.base, c.project != "", c.tierSource, c.tier != "", c.credentials.Identity().Region != "")
+		c.opts.Debugf("model catalog context: track=%s endpoint=%s project_present=%t tier_source=%s tier_present=%t region_present=%t request_fields=[project] entitlement_sent=false location_sent=false", c.credentials.Identity().Track, c.base, c.project != "", c.tierSource, c.tier != "", c.credentials.Identity().Region != "")
 	}
 	resp, err := c.action(ctx, "fetchAvailableModels", "FetchAvailableModelsRequest", controlPrefix+"FetchAvailableModelsResponse", body)
 	if err != nil {
