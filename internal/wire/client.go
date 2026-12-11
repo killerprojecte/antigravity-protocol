@@ -17,26 +17,26 @@ import (
 )
 
 type Options struct {
-	BaseURL          string
-	AICodeURL        string
-	LicenseURL       string
-	Route            string // ccpa (default) or aicode; never silently changes models/routes.
-	RequestReason    string
-	ProxyURL         string
-	UserAgent        string
-	QuotaProject     string // Independent of the discovered body project.
-	OnboardTier          string
-	EntitlementUserTier  string
-	HTTPClient       *http.Client
-	Models           []protocol.Model // Explicit metadata overrides/additions after discovery.
-	ModelCacheTTL    time.Duration
-	IdleTimeout      time.Duration
-	MaxRetries       int
+	BaseURL string
+	AICodeURL string
+	LicenseURL string
+	Route string // ccpa (default) or aicode; never silently changes models/routes.
+	RequestReason string
+	ProxyURL string
+	UserAgent string
+	QuotaProject string // Independent of the discovered body project.
+	OnboardTier string
+	EntitlementUserTier string
+	HTTPClient *http.Client
+	Models []protocol.Model // Explicit metadata overrides/additions after discovery.
+	ModelCacheTTL time.Duration
+	IdleTimeout time.Duration
+	MaxRetries int
 	MaxContinuations int
-	GzipMinBytes     int64
-	EnableCredits    bool
-	SkipDiscovery    bool // Explicit offline/static mode; requires a project and models.
-	Debugf           func(string, ...any) // Sanitized control-plane diagnostics; never logs credentials or project values.
+	GzipMinBytes int64
+	EnableCredits bool
+	SkipDiscovery bool // Explicit offline/static mode; requires a project and models.
+	Debugf func(string, ...any) // Sanitized control-plane diagnostics; never logs credentials or project values.
 }
 
 type Client struct {
