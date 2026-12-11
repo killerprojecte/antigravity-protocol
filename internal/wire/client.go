@@ -26,6 +26,7 @@ type Options struct {
 	UserAgent        string
 	QuotaProject     string // Independent of the discovered body project.
 	OnboardTier      string
+	EntitlementUserTier string
 	HTTPClient       *http.Client
 	Models           []protocol.Model // Explicit metadata overrides/additions after discovery.
 	ModelCacheTTL    time.Duration
@@ -374,12 +375,27 @@ func (c *Client) Models(ctx context.Context) ([]protocol.Model, error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	// The audited agy CLI 1.5.28 model-catalog call sends only the project.
-	// Entitlement and location exist in the protobuf schema, but are not set
-	// on this native request. Do not infer wire presence from schema fields.
+	// Native CLI GetEntitlement is independent from LoadCodeAssist's
+	// paidTier/currentTier. BAICODE_USER_TIER wins; otherwise use an explicitly
+	// supplied provider entitlement. If neither exists, omit entitlement.
+	identity := c.credentials.Identity()
+	entitlementTier := strings.TrimSpace(c.opts.EntitlementUserTier)
+	entitlementSource := "BAICODE_USER_TIER"
+	if entitlementTier == "" {
+		entitlementTier = strings.TrimSpace(identity.EntitlementUserTier)
+		entitlementSource = "provider.userTier"
+	}
 	body := protocol.Object{"project": c.project}
+	if entitlementTier != "" {
+		body["entitlement"] = protocol.Object{"userTier": entitlementTier}
+		if location := strings.TrimSpace(identity.Region); location != "" {
+			body["location"] = location
+		}
+	} else {
+		entitlementSource = "none"
+	}
 	if c.opts.Debugf != nil {
-		c.opts.Debugf("model catalog context: track=%s endpoint=%s project_present=%t tier_source=%s tier_present=%t region_present=%t request_fields=[project] entitlement_sent=false location_sent=false", c.credentials.Identity().Track, c.base, c.project != "", c.tierSource, c.tier != "", c.credentials.Identity().Region != "")
+		c.opts.Debugf("model catalog context: track=%s endpoint=%s project_present=%t load_tier_source=%s load_tier_present=%t entitlement_source=%s entitlement_sent=%t location_sent=%t request_fields=[project%s%s]", identity.Track, c.base, c.project != "", c.tierSource, c.tier != "", entitlementSource, entitlementTier != "", body["location"] != nil, map[bool]string{true: ",entitlement", false: ""}[entitlementTier != ""], map[bool]string{true: ",location", false: ""}[body["location"] != nil])
 	}
 	resp, err := c.action(ctx, "fetchAvailableModels", "FetchAvailableModelsRequest", controlPrefix+"FetchAvailableModelsResponse", body)
 	if err != nil {
