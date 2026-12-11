@@ -97,7 +97,7 @@ func WireOptions(c config.Config) wire.Options {
 	if continuations == 0 {
 		continuations = -1
 	}
-	return wire.Options{BaseURL: c.CloudCodeURL, AICodeURL: c.AICodeURL, LicenseURL: c.LicenseURL, Route: c.Route, ProxyURL: c.ProxyURL, QuotaProject: c.QuotaProject, OnboardTier: c.OnboardTier, RequestReason: c.RequestReason, GzipMinBytes: c.GzipMinBytes, MaxRetries: retries, MaxContinuations: continuations, EnableCredits: c.EnableCredits, Models: c.Models, ModelCacheTTL: time.Duration(c.ModelCacheSeconds) * time.Second, IdleTimeout: time.Duration(c.StreamIdleTimeoutSeconds) * time.Second}
+	return wire.Options{BaseURL: c.CloudCodeURL, AICodeURL: c.AICodeURL, LicenseURL: c.LicenseURL, Route: c.Route, ProxyURL: c.ProxyURL, QuotaProject: c.QuotaProject, OnboardTier: c.OnboardTier, EntitlementUserTier: c.EntitlementUserTier, RequestReason: c.RequestReason, GzipMinBytes: c.GzipMinBytes, MaxRetries: retries, MaxContinuations: continuations, EnableCredits: c.EnableCredits, Models: c.Models, ModelCacheTTL: time.Duration(c.ModelCacheSeconds) * time.Second, IdleTimeout: time.Duration(c.StreamIdleTimeoutSeconds) * time.Second}
 }
 
 func (s *Server) Shutdown(ctx context.Context) error {
