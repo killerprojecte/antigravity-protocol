@@ -47,15 +47,15 @@ func collapseHydrogenVariants(models []protocol.Model) []protocol.Model {
 				continue
 			}
 				variants[effort] = protocol.Object{
-				"id":                     model.ID,
-				"model_enum":             model.ModelEnum,
-				"supports_thinking":      model.SupportsThinking,
-				"thinking_level":         model.ThinkingLevel,
-				"thinking_budget":        model.ThinkingBudget,
+				"id":                      model.ID,
+				"model_enum":              model.ModelEnum,
+				"supports_thinking":       model.SupportsThinking,
+				"thinking_level":          model.ThinkingLevel,
+				"thinking_budget":         model.ThinkingBudget,
 				"minimum_thinking_budget": model.MinimumThinkingBudget,
-				"max_output_tokens":      model.MaxOutputTokens,
-				"max_input_tokens":       model.MaxInputTokens,
-				"raw":                    protocol.Clone(model.Raw),
+				"max_output_tokens":       model.MaxOutputTokens,
+				"max_input_tokens":        model.MaxInputTokens,
+				"raw":                     protocol.Clone(model.Raw),
 			}
 			consumed[id] = true
 		}
