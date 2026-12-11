@@ -22,8 +22,9 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const client = AI.make();
 try {
   const selected = model('gemini-native', { baseURL: `http://127.0.0.1:${server.address().port}/v1`, apiKey: 'fixture' });
+  const system = 'Use the supplied tools.\nAGENTS.md: keep project rules and local tool permissions.';
   const tools = [tool({ name: 'read_file', description: 'Read a file', input: { type: 'object', properties: { Path: { type: 'string' } }, required: ['Path'] } })];
-  const first = await client.generate({ model: selected, prompt: 'Inspect README.md', tools });
+  const first = await client.generate({ model: selected, system, prompt: 'Inspect README.md', tools });
   assert.equal(first.finish.reason, 'tool-calls');
   assert.equal(Message.text(first.message), 'I will inspect it.');
   assert.equal(Message.reasoning(first.message), 'Inspect the file.');
@@ -33,7 +34,7 @@ try {
   assert.equal(first.usage.nonCachedInputTokens, 15);
   assert.equal(first.usage.cacheReadInputTokens, 5);
   assert.equal(first.usage.totalTokens, 29);
-  const second = await client.generate({ model: selected, tools, messages: [
+  const second = await client.generate({ model: selected, system, tools, messages: [
     Message.user('Inspect README.md'), first.message,
     Message.tool({ id: call.id, name: call.name, result: { type: 'text', value: 'file contents' } }),
   ] });

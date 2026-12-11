@@ -155,7 +155,7 @@ func TestModelUsageAdvancesOnlyWhenHTTPRequestsReachBackend(t *testing.T) {
 			if value["type"] != "reasoning" {
 				continue
 			}
-			codec := &capsuleCodec{store: g.store, account: g.account}
+			codec := &capsuleCodec{store: g.store, account: g.account, promptBinding: g.server.promptBridgeBinding()}
 			if _, err = codec.Decode(value["encrypted_content"].(string)); err != nil {
 				t.Fatal(err)
 			}

@@ -1,0 +1,2265 @@
+{
+  "format": 1,
+  "audit_date": "2026-12-11",
+  "reference": {
+    "cli_version": "1.5.28",
+    "platform": "linux/amd64",
+    "binary_sha256": "ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16"
+  },
+  "scope": {
+    "contains_original_prompt_text": false,
+    "contains_user_text": false,
+    "contains_credentials": false,
+    "contains_runtime_paths_or_ids": false,
+    "captures_are_synthetic": true,
+    "server_added_instructions_known": false
+  },
+  "field_notes": {
+    "section_hash": "SHA-256 of exact UTF-8 text between matching section tags, including whitespace.",
+    "prompt_hash": "SHA-256 of concatenated system text parts, without normalization.",
+    "source_locations": "Recovered Go function metadata in the executable; no access to Google source was needed.",
+    "timestamp_retention": "Compared exact first-user-message hashes within each captured conversation; null means no subsequent observation.",
+    "model_scope": "Synthetic provider/name changes establish only these observed variants."
+  },
+  "cases": [
+    {
+      "relative_capture_path": "agy-analysis/work/v2/root/mock-print3/requests-raw.json",
+      "capture_file_sha256": "aa294b72394e6156f11f45db7d29e54f04a57b12965f9ca99046347fe485ac30",
+      "capture_kind": "original binary with synthetic loopback service fixtures",
+      "observations": [
+        {
+          "trace_record_index": 15,
+          "inference_index": 0,
+          "mode": "basic_cli",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 8351,
+          "prompt_sha256": "fd78528b5c860d64e559d627d9115e9e9770a6dca488b83fa38fc18edc1be330",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 797,
+              "content_sha256": "57badcbfcc101b10a6cd7a0b32554ea88f293d82fe4883a91d4ee679b2936152",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "5c4d4bf881ec9a77622438fce96da2f4912542ae730d40484600f3e1fcea81df",
+              "same_as_basic_case": true
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 166,
+            "sha256": "d0420300e1ba82174ed55625718f3df38c7a620c34ccf17d94298c4527473058"
+          }
+        }
+      ],
+      "history_checks": [
+        {
+          "conversation_ordinal": 0,
+          "inference_count": 1,
+          "same_first_user_message_bytes_across_inferences": null,
+          "same_system_instruction_across_inferences": null,
+          "timestamp_preserved_with_first_message": null
+        }
+      ]
+    },
+    {
+      "relative_capture_path": "agy-analysis/work/v2/root/mock-tools/requests-raw.json",
+      "capture_file_sha256": "e336b79fbf660f9cfe362c509f327028fe6d6950082e714862fa5f89df0e8f29",
+      "capture_kind": "original binary with synthetic loopback service fixtures",
+      "observations": [
+        {
+          "trace_record_index": 15,
+          "inference_index": 0,
+          "mode": "basic_cli_tool_roundtrip",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 8351,
+          "prompt_sha256": "99d716d00d40d0fa695f661c221a32207e69333c5b2be4d336684b39b30ebb25",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 797,
+              "content_sha256": "57badcbfcc101b10a6cd7a0b32554ea88f293d82fe4883a91d4ee679b2936152",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "4792ab883031e5b049cadf62103c087ec5dac223daa1cdd012ea3fb346190b44",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 166,
+            "sha256": "46848d6964afefeaa4d101760eb32b20a4972be5e849e5dcd8c117c73c30f2f4"
+          }
+        },
+        {
+          "trace_record_index": 16,
+          "inference_index": 1,
+          "mode": "basic_cli_tool_roundtrip",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 8351,
+          "prompt_sha256": "99d716d00d40d0fa695f661c221a32207e69333c5b2be4d336684b39b30ebb25",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 797,
+              "content_sha256": "57badcbfcc101b10a6cd7a0b32554ea88f293d82fe4883a91d4ee679b2936152",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "4792ab883031e5b049cadf62103c087ec5dac223daa1cdd012ea3fb346190b44",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 166,
+            "sha256": "46848d6964afefeaa4d101760eb32b20a4972be5e849e5dcd8c117c73c30f2f4"
+          }
+        }
+      ],
+      "history_checks": [
+        {
+          "conversation_ordinal": 0,
+          "inference_count": 2,
+          "same_first_user_message_bytes_across_inferences": true,
+          "same_system_instruction_across_inferences": true,
+          "timestamp_preserved_with_first_message": true
+        }
+      ]
+    },
+    {
+      "relative_capture_path": "agy-analysis/work/v2/root/mock-child/requests-raw.json",
+      "capture_file_sha256": "4a78bb912c44df4cdab7e7c6e417239b4522c2d011f3ae14db60a1d07100fe01",
+      "capture_kind": "original binary with synthetic loopback service fixtures",
+      "observations": [
+        {
+          "trace_record_index": 15,
+          "inference_index": 0,
+          "mode": "subagent_separate_parent",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 10105,
+          "prompt_sha256": "8958e9fafa1aee282f387ee3c38a008f84836d089f5020d07318d81a228fb242",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 855,
+              "content_sha256": "0835acfcb558c221268d56f72c46cf9d6ba30c7e601c5b4ec001d990d9d86cd6",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "subagents",
+              "content_utf8_bytes": 1672,
+              "content_sha256": "5d073d5a699c0c5486d58fa4d572a44e3e5fad45fb8d89b3d35d489f00e68a5b",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "b610a50834f52b53169a30779ca5341a92241ecf064931025cd2b479491552ac",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 160,
+            "sha256": "ba0ddeac0d72e893388ac55eaa86e74538ff5f8066c663e90fa2f44eb2399d33"
+          }
+        },
+        {
+          "trace_record_index": 17,
+          "inference_index": 1,
+          "mode": "subagent_separate_parent",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 10105,
+          "prompt_sha256": "8958e9fafa1aee282f387ee3c38a008f84836d089f5020d07318d81a228fb242",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 855,
+              "content_sha256": "0835acfcb558c221268d56f72c46cf9d6ba30c7e601c5b4ec001d990d9d86cd6",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "subagents",
+              "content_utf8_bytes": 1672,
+              "content_sha256": "5d073d5a699c0c5486d58fa4d572a44e3e5fad45fb8d89b3d35d489f00e68a5b",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "b610a50834f52b53169a30779ca5341a92241ecf064931025cd2b479491552ac",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 160,
+            "sha256": "ba0ddeac0d72e893388ac55eaa86e74538ff5f8066c663e90fa2f44eb2399d33"
+          }
+        },
+        {
+          "trace_record_index": 18,
+          "inference_index": 2,
+          "mode": "subagent_separate_child",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 10856,
+          "prompt_sha256": "b8b7d4278c94040bd292af35dd024a6bbf42bee07cd501c28ce23be76e7d6036",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 855,
+              "content_sha256": "0835acfcb558c221268d56f72c46cf9d6ba30c7e601c5b4ec001d990d9d86cd6",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "subagents",
+              "content_utf8_bytes": 1672,
+              "content_sha256": "5d073d5a699c0c5486d58fa4d572a44e3e5fad45fb8d89b3d35d489f00e68a5b",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "1708eb5e80d3e23cb9f666ac947de0754c9eba9cc16fd258dd3c84517042119a",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "subagent_reminder",
+              "content_utf8_bytes": 711,
+              "content_sha256": "1dfa47c75ba1dc5a0099125d2e469930823c801352728094b2e18963e83c4748",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ],
+            "subagent_reminder": [
+              "parent_conversation_id",
+              "subagent_context"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "SYSTEM_MESSAGE"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 333,
+            "sha256": "e1be296d689a546ddb55d7bc1467b214a3ac27322fd4e044d39bb209ca26fe84"
+          }
+        },
+        {
+          "trace_record_index": 19,
+          "inference_index": 3,
+          "mode": "subagent_separate_parent",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 10105,
+          "prompt_sha256": "8958e9fafa1aee282f387ee3c38a008f84836d089f5020d07318d81a228fb242",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 855,
+              "content_sha256": "0835acfcb558c221268d56f72c46cf9d6ba30c7e601c5b4ec001d990d9d86cd6",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "subagents",
+              "content_utf8_bytes": 1672,
+              "content_sha256": "5d073d5a699c0c5486d58fa4d572a44e3e5fad45fb8d89b3d35d489f00e68a5b",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "b610a50834f52b53169a30779ca5341a92241ecf064931025cd2b479491552ac",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 160,
+            "sha256": "ba0ddeac0d72e893388ac55eaa86e74538ff5f8066c663e90fa2f44eb2399d33"
+          }
+        }
+      ],
+      "history_checks": [
+        {
+          "conversation_ordinal": 0,
+          "inference_count": 3,
+          "same_first_user_message_bytes_across_inferences": true,
+          "same_system_instruction_across_inferences": true,
+          "timestamp_preserved_with_first_message": true
+        },
+        {
+          "conversation_ordinal": 1,
+          "inference_count": 1,
+          "same_first_user_message_bytes_across_inferences": null,
+          "same_system_instruction_across_inferences": null,
+          "timestamp_preserved_with_first_message": null
+        }
+      ],
+      "child_first_user_message_equal_to_parent": false
+    },
+    {
+      "relative_capture_path": "agy-analysis/work/v2/root/mock-fork/requests-raw.json",
+      "capture_file_sha256": "329d1780d229e2023a93588947bf9f0cde62d30af72d1826c1482c45f92bd020",
+      "capture_kind": "original binary with synthetic loopback service fixtures",
+      "observations": [
+        {
+          "trace_record_index": 15,
+          "inference_index": 0,
+          "mode": "subagent_fork_parent",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 10105,
+          "prompt_sha256": "0cadb1d7dcef6e7f854dda884c86d4cef79d4fc57ce2f57f00a7343fab1a77a0",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 855,
+              "content_sha256": "0835acfcb558c221268d56f72c46cf9d6ba30c7e601c5b4ec001d990d9d86cd6",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "subagents",
+              "content_utf8_bytes": 1672,
+              "content_sha256": "5d073d5a699c0c5486d58fa4d572a44e3e5fad45fb8d89b3d35d489f00e68a5b",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "663427f80424661b721e1d1007df9d8f7cef18a3afdcd6a7ac5a975c4b89ee75",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 142,
+            "sha256": "784f46499029ceb241e749ba94082be618b769cd26ef7ac1dff6270353cb8228"
+          }
+        },
+        {
+          "trace_record_index": 17,
+          "inference_index": 1,
+          "mode": "subagent_fork_parent",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 10105,
+          "prompt_sha256": "0cadb1d7dcef6e7f854dda884c86d4cef79d4fc57ce2f57f00a7343fab1a77a0",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 855,
+              "content_sha256": "0835acfcb558c221268d56f72c46cf9d6ba30c7e601c5b4ec001d990d9d86cd6",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "subagents",
+              "content_utf8_bytes": 1672,
+              "content_sha256": "5d073d5a699c0c5486d58fa4d572a44e3e5fad45fb8d89b3d35d489f00e68a5b",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "663427f80424661b721e1d1007df9d8f7cef18a3afdcd6a7ac5a975c4b89ee75",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 142,
+            "sha256": "784f46499029ceb241e749ba94082be618b769cd26ef7ac1dff6270353cb8228"
+          }
+        },
+        {
+          "trace_record_index": 18,
+          "inference_index": 2,
+          "mode": "subagent_fork_child",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 10856,
+          "prompt_sha256": "d88bf3cafdb02645902538d198d99f1297c4a50767c321e9de217ac77764686c",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 855,
+              "content_sha256": "0835acfcb558c221268d56f72c46cf9d6ba30c7e601c5b4ec001d990d9d86cd6",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "subagents",
+              "content_utf8_bytes": 1672,
+              "content_sha256": "5d073d5a699c0c5486d58fa4d572a44e3e5fad45fb8d89b3d35d489f00e68a5b",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "ee8b6521db2af7f838b425272890b80efefa2f64f4e45697ba92685203653ef9",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "subagent_reminder",
+              "content_utf8_bytes": 711,
+              "content_sha256": "87bdc642f62d1c393230afa800dfed820e68f3b240f83e48d9dbff5eed4521d8",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ],
+            "subagent_reminder": [
+              "parent_conversation_id",
+              "subagent_context"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 142,
+            "sha256": "784f46499029ceb241e749ba94082be618b769cd26ef7ac1dff6270353cb8228"
+          }
+        },
+        {
+          "trace_record_index": 19,
+          "inference_index": 3,
+          "mode": "subagent_fork_parent",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 10105,
+          "prompt_sha256": "0cadb1d7dcef6e7f854dda884c86d4cef79d4fc57ce2f57f00a7343fab1a77a0",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 855,
+              "content_sha256": "0835acfcb558c221268d56f72c46cf9d6ba30c7e601c5b4ec001d990d9d86cd6",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "subagents",
+              "content_utf8_bytes": 1672,
+              "content_sha256": "5d073d5a699c0c5486d58fa4d572a44e3e5fad45fb8d89b3d35d489f00e68a5b",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "663427f80424661b721e1d1007df9d8f7cef18a3afdcd6a7ac5a975c4b89ee75",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "invoke_subagent",
+            "define_subagent",
+            "manage_subagents",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 142,
+            "sha256": "784f46499029ceb241e749ba94082be618b769cd26ef7ac1dff6270353cb8228"
+          }
+        }
+      ],
+      "history_checks": [
+        {
+          "conversation_ordinal": 0,
+          "inference_count": 3,
+          "same_first_user_message_bytes_across_inferences": true,
+          "same_system_instruction_across_inferences": true,
+          "timestamp_preserved_with_first_message": true
+        },
+        {
+          "conversation_ordinal": 1,
+          "inference_count": 1,
+          "same_first_user_message_bytes_across_inferences": null,
+          "same_system_instruction_across_inferences": null,
+          "timestamp_preserved_with_first_message": null
+        }
+      ],
+      "child_first_user_message_equal_to_parent": true
+    },
+    {
+      "relative_capture_path": "agy-analysis/work/v2/root/mock-orchestrator/requests-raw.json",
+      "capture_file_sha256": "fe554c4719f7fcfafc2fd59ddc504885ac37ff68383443062bb451d84d170edd",
+      "capture_kind": "original binary with synthetic loopback service fixtures",
+      "observations": [
+        {
+          "trace_record_index": 15,
+          "inference_index": 0,
+          "mode": "planning",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 11971,
+          "prompt_sha256": "a4690a24eb56ae154e9891c92423389877a64aabefc75bb467af6f007fcb391e",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 797,
+              "content_sha256": "57badcbfcc101b10a6cd7a0b32554ea88f293d82fe4883a91d4ee679b2936152",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "plan_execute_protocol",
+              "content_utf8_bytes": 3572,
+              "content_sha256": "3698d6102c4fa6ae47c6045646f17d481061bfbcfaed5ea309249fa42a3bd7a6",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "24d1672d542eaf5f66cad1d3874930a51e81571f416c6d56b967a9d0c4b1e877",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question",
+            "exit_plan_mode"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 157,
+            "sha256": "dd299c862e934c6a8d81a12be340ce4f99378007c2d6e548315f6dc200d5a073"
+          }
+        },
+        {
+          "trace_record_index": 16,
+          "inference_index": 1,
+          "mode": "execution",
+          "model_wire_name": "gemini-2.5-flash",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 10690,
+          "prompt_sha256": "28f74cee61ba5df44e1f5fc6ec2fd7aaf6c67264faa55ee7814fb6a2457816f1",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 797,
+              "content_sha256": "57badcbfcc101b10a6cd7a0b32554ea88f293d82fe4883a91d4ee679b2936152",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "plan_execute_protocol",
+              "content_utf8_bytes": 2291,
+              "content_sha256": "821bd0d7db86ac06ce9b71e97d4a1fce662e8ff03897bf8b3c6d5667cf3fe314",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "24d1672d542eaf5f66cad1d3874930a51e81571f416c6d56b967a9d0c4b1e877",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question",
+            "enter_plan_mode"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 157,
+            "sha256": "dd299c862e934c6a8d81a12be340ce4f99378007c2d6e548315f6dc200d5a073"
+          }
+        },
+        {
+          "trace_record_index": 17,
+          "inference_index": 2,
+          "mode": "planning",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 11971,
+          "prompt_sha256": "a4690a24eb56ae154e9891c92423389877a64aabefc75bb467af6f007fcb391e",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 797,
+              "content_sha256": "57badcbfcc101b10a6cd7a0b32554ea88f293d82fe4883a91d4ee679b2936152",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "plan_execute_protocol",
+              "content_utf8_bytes": 3572,
+              "content_sha256": "3698d6102c4fa6ae47c6045646f17d481061bfbcfaed5ea309249fa42a3bd7a6",
+              "same_as_basic_case": false
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "24d1672d542eaf5f66cad1d3874930a51e81571f416c6d56b967a9d0c4b1e877",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question",
+            "exit_plan_mode"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 157,
+            "sha256": "dd299c862e934c6a8d81a12be340ce4f99378007c2d6e548315f6dc200d5a073"
+          }
+        }
+      ],
+      "history_checks": [
+        {
+          "conversation_ordinal": 0,
+          "inference_count": 3,
+          "same_first_user_message_bytes_across_inferences": true,
+          "same_system_instruction_across_inferences": false,
+          "timestamp_preserved_with_first_message": true
+        }
+      ]
+    },
+    {
+      "relative_capture_path": "agy-parity/payload/provider_unspecified/requests-raw.json",
+      "capture_file_sha256": "327627c4d9648f67583b81e8e99aabed081c2725de688ca4b6c5ee91bd7920ad",
+      "capture_kind": "original binary with synthetic loopback service fixtures",
+      "observations": [
+        {
+          "trace_record_index": 15,
+          "inference_index": 0,
+          "mode": "provider_fixture_unspecified",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 8351,
+          "prompt_sha256": "b8d479e475f6ea2c10d32fd40c0721d8f9ad99622d7dcfd012a0b056127c97d4",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 797,
+              "content_sha256": "57badcbfcc101b10a6cd7a0b32554ea88f293d82fe4883a91d4ee679b2936152",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "862f723e2d6268b5303082d9f00c6a4de29edb9eccb211c0e29a9cbb626fdba4",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 141,
+            "sha256": "17f1e81e07e2cd2c46356e8a91861c30d7a55e1f23f759e9e389c068c789f083"
+          }
+        }
+      ],
+      "history_checks": [
+        {
+          "conversation_ordinal": 0,
+          "inference_count": 1,
+          "same_first_user_message_bytes_across_inferences": null,
+          "same_system_instruction_across_inferences": null,
+          "timestamp_preserved_with_first_message": null
+        }
+      ]
+    },
+    {
+      "relative_capture_path": "agy-parity/payload/provider_anthropic/requests-raw.json",
+      "capture_file_sha256": "b5785b4b19ef7ab0aaea7bc4716f52fdfc5f0850aff9d87cc71985a49cc4802d",
+      "capture_kind": "original binary with synthetic loopback service fixtures",
+      "observations": [
+        {
+          "trace_record_index": 15,
+          "inference_index": 0,
+          "mode": "provider_fixture_anthropic",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 8351,
+          "prompt_sha256": "585915f5bf52964ccf77ca4dee657f6ec7127c703f7b2682a3e486654c712506",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 797,
+              "content_sha256": "57badcbfcc101b10a6cd7a0b32554ea88f293d82fe4883a91d4ee679b2936152",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "e9fedeb315a6120dbbc736988b2b47e306378d1ffaf01a28c5f03e666c422bec",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 141,
+            "sha256": "b4eac4c8b287c26e8b55d9a981e7bb6b13fdf61ace43da4d7a88d594f729d933"
+          }
+        }
+      ],
+      "history_checks": [
+        {
+          "conversation_ordinal": 0,
+          "inference_count": 1,
+          "same_first_user_message_bytes_across_inferences": null,
+          "same_system_instruction_across_inferences": null,
+          "timestamp_preserved_with_first_message": null
+        }
+      ]
+    },
+    {
+      "relative_capture_path": "agy-parity/payload/provider_openai/requests-raw.json",
+      "capture_file_sha256": "68d69080f52a5ea185ef06e0fdf545318ddcff4b6115a820b235ff34308ccfef",
+      "capture_kind": "original binary with synthetic loopback service fixtures",
+      "observations": [
+        {
+          "trace_record_index": 15,
+          "inference_index": 0,
+          "mode": "provider_fixture_openai",
+          "model_wire_name": "gemini-3-pro-high",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 8351,
+          "prompt_sha256": "1a61b1fa267035be6815accefa622957cac8a6a7375e77c0feed202b3ddc5191",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 797,
+              "content_sha256": "57badcbfcc101b10a6cd7a0b32554ea88f293d82fe4883a91d4ee679b2936152",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "18f79adf735675d42a6b4b8ebd430d19d83340879fa80abd11cf95b5d133d6ec",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 141,
+            "sha256": "b4eac4c8b287c26e8b55d9a981e7bb6b13fdf61ace43da4d7a88d594f729d933"
+          }
+        }
+      ],
+      "history_checks": [
+        {
+          "conversation_ordinal": 0,
+          "inference_count": 1,
+          "same_first_user_message_bytes_across_inferences": null,
+          "same_system_instruction_across_inferences": null,
+          "timestamp_preserved_with_first_message": null
+        }
+      ]
+    },
+    {
+      "relative_capture_path": "agy-parity/payload/name_claude_internal/requests-raw.json",
+      "capture_file_sha256": "8276c79950e332ca0e1f5d196b957ccd1ffb1354d5c1fbee84a454fa2db88378",
+      "capture_kind": "original binary with synthetic loopback service fixtures",
+      "observations": [
+        {
+          "trace_record_index": 15,
+          "inference_index": 0,
+          "mode": "model_name_fixture_claude",
+          "model_wire_name": "claude-test",
+          "system_instruction_role": "user",
+          "system_part_count": 1,
+          "prompt_utf8_bytes": 8351,
+          "prompt_sha256": "3159b73fe2b43b1882299c94fda22660e48012a55a61bb401bd5d05074e1f4a3",
+          "sections": [
+            {
+              "name": "identity",
+              "content_utf8_bytes": 455,
+              "content_sha256": "0c104e2b671a3b55665a4082e109242f811e10ecc2cf8b461a3a8032ff4c4af5",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "artifacts",
+              "content_utf8_bytes": 3540,
+              "content_sha256": "67e01f9835ee34455268c5eaf7fb53183500ff2d12e73eb8cdc87dd9706017e3",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "guidelines",
+              "content_utf8_bytes": 1229,
+              "content_sha256": "33372043f064e4b2cce5eb56c9a81565a4144dbe19742d7b5dddf3d2b83357af",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "communication_style",
+              "content_utf8_bytes": 430,
+              "content_sha256": "900134a51b51538fe0c861ddd7f292eff1fd50f1a53b43085c3172364e114040",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "slash_commands",
+              "content_utf8_bytes": 795,
+              "content_sha256": "39d042d13110099305acd8347f9d324a13fa14cecece2f755727b8553c3bfcc1",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "messaging",
+              "content_utf8_bytes": 797,
+              "content_sha256": "57badcbfcc101b10a6cd7a0b32554ea88f293d82fe4883a91d4ee679b2936152",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "cli_overrides",
+              "content_utf8_bytes": 340,
+              "content_sha256": "fa562f86161fd56cf360aff1a9507866a718a7160e3532d6bbbbc01f2c34b138",
+              "same_as_basic_case": true
+            },
+            {
+              "name": "user_information",
+              "content_utf8_bytes": 522,
+              "content_sha256": "3ae1c51e93d9f41e639205220da3c3a8574d9f45a6907b48248ac7b81bc9f51a",
+              "same_as_basic_case": false
+            }
+          ],
+          "tool_names": [
+            "read_file",
+            "run_command",
+            "manage_task",
+            "send_message",
+            "schedule",
+            "write_file",
+            "edit_file",
+            "generate_image",
+            "search_web",
+            "ask_question"
+          ],
+          "dynamic_field_categories": {
+            "user_information": [
+              "client_os",
+              "workspace_roots",
+              "working_directory",
+              "application_data_directory",
+              "conversation_id",
+              "artifact_directory"
+            ]
+          },
+          "first_user_message": {
+            "top_level_tags": [
+              "USER_REQUEST",
+              "ADDITIONAL_METADATA"
+            ],
+            "timestamp_present": true,
+            "timestamp_format": "RFC3339",
+            "utf8_bytes": 141,
+            "sha256": "17f1e81e07e2cd2c46356e8a91861c30d7a55e1f23f759e9e389c068c789f083"
+          }
+        }
+      ],
+      "history_checks": [
+        {
+          "conversation_ordinal": 0,
+          "inference_count": 1,
+          "same_first_user_message_bytes_across_inferences": null,
+          "same_system_instruction_across_inferences": null,
+          "timestamp_preserved_with_first_message": null
+        }
+      ]
+    }
+  ],
+  "static_evidence": {
+    "function_metadata_relative_path": "agy-analysis/work/functions.tsv",
+    "function_metadata_sha256": "c545e9140d50b8068602eaa2201ca1e33f121b90495b5639a0ea991a19b140f8",
+    "prompt_construction_symbols": [
+      {
+        "symbol": "google3/third_party/jetski/prompt/template_provider/templateprovider.(*TemplateProvider).loadEmbeddedTemplate",
+        "address": "0xa686f40",
+        "source_file": "third_party/jetski/prompt/template_provider/template_provider.go",
+        "source_line": 272
+      },
+      {
+        "symbol": "google3/third_party/jetski/prompt/template_provider/templateprovider.(*TemplateProvider).GetSystemPromptStringWithData",
+        "address": "0xa6879e0",
+        "source_file": "third_party/jetski/prompt/template_provider/template_provider.go",
+        "source_line": 378
+      },
+      {
+        "symbol": "google3/third_party/jetski/prompt/template_provider/templateprovider.(*TemplateProvider).ExecuteSystemPromptOverride",
+        "address": "0xa687b20",
+        "source_file": "third_party/jetski/prompt/template_provider/template_provider.go",
+        "source_line": 396
+      },
+      {
+        "symbol": "google3/third_party/oneharness/internal/core/core.RenderSystemPrompt",
+        "address": "0xa879d40",
+        "source_file": "third_party/oneharness/internal/core/serializer.go",
+        "source_line": 46
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/shared/providers/providers.ResolvePromptSections",
+        "address": "0xaa82ba0",
+        "source_file": "third_party/jetski/cortex/shared/providers/resolve.go",
+        "source_line": 373
+      },
+      {
+        "symbol": "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.systemPromptParts",
+        "address": "0xb3c8de0",
+        "source_file": "third_party/jetski/language_server/code_assist_client/generate_stream.go",
+        "source_line": 53
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.(*CascadeConversationalMixin).GetSystemPrompt",
+        "address": "0xba34d40",
+        "source_file": "third_party/jetski/cortex/mixins/cascade_conversational_mixin.go",
+        "source_line": 56
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.(*UserInformationSection).Content",
+        "address": "0xba3eb80",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 1045
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/core/components/config/config.ApplySystemPromptTemplateOverrides",
+        "address": "0xba6b2e0",
+        "source_file": "third_party/jetski/cortex/core/components/config/prompt_template_overrides.go",
+        "source_line": 22
+      }
+    ],
+    "section_constructor_symbols": [
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewIdentitySection",
+        "address": "0xba37d40",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 41
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewMcpServersSection",
+        "address": "0xba37dc0",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 87
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewCommunicationSection",
+        "address": "0xba38a20",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 192
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewGuidelinesSection",
+        "address": "0xba38aa0",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 215
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewCLIOverridesSection",
+        "address": "0xba38b20",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 242
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewWorkEfficientlySection",
+        "address": "0xba38de0",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 291
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewCustomizationsSection",
+        "address": "0xba38e60",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 330
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewUserRulesSection",
+        "address": "0xba391a0",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 425
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewPersistentContextSection",
+        "address": "0xba3aa80",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 540
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewKnowledgeItemsSection",
+        "address": "0xba3ab60",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 563
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewConversationTranscriptSection",
+        "address": "0xba3abe0",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 583
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewWorkflowsSection",
+        "address": "0xba3ac60",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 606
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewSkillsSection",
+        "address": "0xba3c640",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 769
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewSubagentsSection",
+        "address": "0xba3cfa0",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 847
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewSubagentReminderSection",
+        "address": "0xba3e080",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 911
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewMessagingSection",
+        "address": "0xba3e200",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 943
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewUserInformationSection",
+        "address": "0xba3e820",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 1008
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewEphemeralMessageSection",
+        "address": "0xba3f440",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 1104
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewArtifactsSection",
+        "address": "0xba3f4c0",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 1132
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewPlanningModeArtifactsSection",
+        "address": "0xba3f860",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 1195
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewPlanningModeSection",
+        "address": "0xba3f8e0",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 1222
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewAgentApiSection",
+        "address": "0xba3f960",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 1248
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewSidecarsSection",
+        "address": "0xba40000",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 1314
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewTerminalSandboxSection",
+        "address": "0xba40180",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 1435
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewNonInteractiveModeSection",
+        "address": "0xba40360",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 1489
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.NewSlashCommandsSection",
+        "address": "0xba403e0",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 1513
+      }
+    ],
+    "verified_should_include_methods": [
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.(*IdentitySection).ShouldInclude",
+        "address": "0xba37d80",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 49,
+        "machine_code_hex": "b801000000c3",
+        "observed_return_value": true,
+        "scope": "Method only; caller selection and customization can still omit or replace sections."
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.(*CommunicationSection).ShouldInclude",
+        "address": "0xba38a60",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 200,
+        "machine_code_hex": "b801000000c3",
+        "observed_return_value": true,
+        "scope": "Method only; caller selection and customization can still omit or replace sections."
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.(*GuidelinesSection).ShouldInclude",
+        "address": "0xba38ae0",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 223,
+        "machine_code_hex": "b801000000c3",
+        "observed_return_value": true,
+        "scope": "Method only; caller selection and customization can still omit or replace sections."
+      },
+      {
+        "symbol": "google3/third_party/jetski/cortex/mixins/mixins.(*UserInformationSection).ShouldInclude",
+        "address": "0xba3eb60",
+        "source_file": "third_party/jetski/cortex/mixins/conversational_prompt_sections.go",
+        "source_line": 1041,
+        "machine_code_hex": "b801000000c3",
+        "observed_return_value": true,
+        "scope": "Method only; caller selection and customization can still omit or replace sections."
+      }
+    ],
+    "embedded_templates": [
+      {
+        "logical_file": "google3/third_party/jetski/prompt/template_provider/templates/system_prompts/identity.tmpl",
+        "file_offset": "0x83b14d9",
+        "utf8_bytes": 1133,
+        "sha256": "bd8957e589c97f9fa5d5fe3077b01c49b0329f0987bd58cf73bab123ea0a199b",
+        "go_embed_entry_virtual_address": "0xe698908",
+        "go_embed_content_hash16_verified": true,
+        "template_rendering_verified_in_this_audit": false
+      },
+      {
+        "logical_file": "google3/third_party/jetski/prompt/template_provider/templates/system_prompts/communication_style.tmpl",
+        "file_offset": "0x841b1a4",
+        "utf8_bytes": 2443,
+        "sha256": "8f2b92552fcf3a12fbc3801c75e9d170df1c48cb66abfdb0aa502eb7f1548720",
+        "go_embed_entry_virtual_address": "0xe6987e8",
+        "go_embed_content_hash16_verified": true,
+        "template_rendering_verified_in_this_audit": false
+      },
+      {
+        "logical_file": "google3/third_party/jetski/prompt/template_provider/templates/system_prompts/guidelines.tmpl",
+        "file_offset": "0x83fd8c0",
+        "utf8_bytes": 2079,
+        "sha256": "f4ede326caaa79f7454af6dac251cf0436ab8375c1b06eade975bcaf85a7c439",
+        "go_embed_entry_virtual_address": "0xe6988a8",
+        "go_embed_content_hash16_verified": true,
+        "template_rendering_verified_in_this_audit": false
+      }
+    ]
+  },
+  "selection_review": {
+    "identity": "The default first sentence has no tool names or USER_REQUEST contract; later identity text carries the wrapper contract.",
+    "communication_style": [
+      "Concise answers.",
+      "Clarification when intent is unclear.",
+      "Specific file/symbol link conventions; delegate to the caller harness for a minimal bridge."
+    ],
+    "guidelines": [
+      "Preserve existing unrelated comments and documentation.",
+      "Respect permission, sandbox, credential, host, and test boundaries.",
+      "Do not bypass human-verification or anti-bot challenges."
+    ],
+    "minimal_bridge_exclusions": [
+      "artifacts",
+      "slash_commands",
+      "messaging",
+      "subagents",
+      "subagent_reminder",
+      "plan_execute_protocol",
+      "cli_overrides",
+      "user_information",
+      "USER_REQUEST-specific identity paragraphs",
+      "native-specific file and symbol link conventions"
+    ],
+    "implementation_status": "Evidence inventory and selection guidance only; this file asserts no bridge implementation."
+  }
+}

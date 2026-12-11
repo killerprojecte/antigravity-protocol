@@ -3,10 +3,13 @@ package responses
 import (
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 )
+
+const sdkHarnessInstructions = "Use the supplied tools.\nAGENTS.md: keep project rules and local tool permissions."
 
 // Export a fixture emitted by the real adapter for external SDK conformance
 // checks. Set AGY_RESPONSES_SDK_FIXTURE to an output path; no network is used.
@@ -63,39 +66,25 @@ func TestSDKFixtureExport(t *testing.T) {
 // Verify the actual Pi-generated second-turn payload against the same adapter
 // and state codec used to produce the first-turn SDK fixture.
 func TestPiSDKReplayImport(t *testing.T) {
-	path := os.Getenv("AGY_PI_REPLAY_FIXTURE")
-	if path == "" {
-		t.Skip("optional external Pi SDK replay import")
-	}
-	data, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var request Request
-	if err := json.Unmarshal(data, &request); err != nil {
-		t.Fatal(err)
-	}
-	converted, err := Convert(request, ConvertOptions{Model: testModel(), Codec: testCodec{}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(converted.Native.Contents) != 3 {
-		t.Fatalf("duplicate or missing signed history: %#v", converted.Native.Contents)
-	}
-	if !schemasEqual(converted.Native.Contents[1], sdkExpectedNativeContent(sdkFixtureInterleaved(t))) {
-		t.Fatalf("Pi replay changed the complete native turn: %#v", converted.Native.Contents[1])
-	}
-	resultParts, _ := objects(converted.Native.Contents[2]["parts"])
-	result, _ := asObject(resultParts[0]["functionResponse"])
-	if str(converted.Native.Contents[2]["role"]) != "model" || str(result["id"]) != "native-sdk-call" {
-		t.Fatal(converted.Native.Contents[2])
-	}
+	sdkReplayImport(t, "Pi", "AGY_PI_REPLAY_FIXTURE")
 }
 
 func TestOpenCodeSDKReplayImport(t *testing.T) {
-	path := os.Getenv("AGY_OPENCODE_REPLAY_FIXTURE")
+	sdkReplayImport(t, "OpenCode", "AGY_OPENCODE_REPLAY_FIXTURE")
+}
+
+func TestOpenAISDKReplayImport(t *testing.T) {
+	sdkReplayImport(t, "OpenAI", "AGY_OPENAI_REPLAY_FIXTURE")
+}
+
+// Run each real SDK's second request through both prompt modes. The bridge is
+// request-side only: changing it must not alter the decoded signed turn, tool
+// declarations, tool result, or original Responses input.
+func sdkReplayImport(t *testing.T, client, env string) {
+	t.Helper()
+	path := os.Getenv(env)
 	if path == "" {
-		t.Skip("optional external OpenCode SDK replay import")
+		t.Skipf("optional external %s SDK replay import", client)
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -105,20 +94,74 @@ func TestOpenCodeSDKReplayImport(t *testing.T) {
 	if err := json.Unmarshal(data, &request); err != nil {
 		t.Fatal(err)
 	}
-	converted, err := Convert(request, ConvertOptions{Model: testModel(), Codec: testCodec{}})
+	preserved, err := Convert(request, ConvertOptions{Model: testModel(), Codec: testCodec{}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(converted.Native.Contents) != 3 {
-		t.Fatalf("duplicate or missing signed history: %#v", converted.Native.Contents)
+	callerParts, ok := objects(preserved.Native.SystemInstruction["parts"])
+	if !ok {
+		t.Fatalf("%s SDK did not send its system prompt: %#v", client, preserved.Native.SystemInstruction)
 	}
-	if !schemasEqual(converted.Native.Contents[1], sdkExpectedNativeContent(sdkFixtureInterleaved(t))) {
-		t.Fatalf("OpenCode replay changed the complete native turn: %#v", converted.Native.Contents[1])
+	var callerText strings.Builder
+	for _, part := range callerParts {
+		callerText.WriteString(str(part["text"]))
 	}
-	resultParts, _ := objects(converted.Native.Contents[2]["parts"])
-	result, _ := asObject(resultParts[0]["functionResponse"])
-	if str(converted.Native.Contents[2]["role"]) != "model" || str(result["id"]) != "native-sdk-call" {
-		t.Fatal(converted.Native.Contents[2])
+	if !strings.Contains(callerText.String(), sdkHarnessInstructions) {
+		t.Fatalf("%s SDK changed or omitted its harness instructions: %q", client, callerText.String())
+	}
+	interleaved := sdkFixtureInterleaved(t)
+	for _, mode := range []string{"preserve", "native-base"} {
+		t.Run(mode, func(t *testing.T) {
+			converted := preserved
+			offset := 0
+			if mode == "native-base" {
+				baseParts := []Object{{"text": "fixture native base"}}
+				converted, err = Convert(request, ConvertOptions{
+					Model: testModel(), Codec: testCodec{},
+					PromptBridge: &PromptBridgeOptions{SystemParts: baseParts, Binding: "sdk-fixture-native-base"},
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !schemasEqual(converted.Native.SystemInstruction, Object{"role": "user", "parts": baseParts}) {
+					t.Fatalf("native base is not the only system instruction: %#v", converted.Native.SystemInstruction)
+				}
+				wantPrefixParts := []Object{{"text": "<CALLER_HARNESS_INSTRUCTIONS>\n"}}
+				wantPrefixParts = append(wantPrefixParts, callerParts...)
+				wantPrefixParts = append(wantPrefixParts, Object{"text": "\n</CALLER_HARNESS_INSTRUCTIONS>"})
+				if len(converted.Native.Contents) == 0 || !schemasEqual(converted.Native.Contents[0], Object{"role": "user", "parts": wantPrefixParts}) {
+					t.Fatalf("caller instructions were not preserved in one leading user content: %#v", converted.Native.Contents)
+				}
+				if converted.PromptBridgePrefix == nil || converted.PromptBridgePrefix.Binding != "sdk-fixture-native-base" || converted.PromptBridgePrefix.SHA256 == "" {
+					t.Fatalf("missing trusted prompt prefix metadata: %#v", converted.PromptBridgePrefix)
+				}
+				if !schemasEqual(converted.Native.Contents[1:], preserved.Native.Contents) ||
+					!schemasEqual(converted.Native.Tools, preserved.Native.Tools) ||
+					!schemasEqual(converted.Input, preserved.Input) ||
+					!schemasEqual(converted.SystemParts, preserved.SystemParts) {
+					t.Fatal("prompt bridge changed conversation content, tools, original input, or persistent instructions")
+				}
+				offset = 1
+			} else if converted.PromptBridgePrefix != nil {
+				t.Fatalf("preserve mode created prompt bridge state: %#v", converted.PromptBridgePrefix)
+			}
+			if len(converted.Native.Contents) != 3+offset {
+				t.Fatalf("duplicate or missing signed history: %#v", converted.Native.Contents)
+			}
+			if !schemasEqual(converted.Native.Contents[1+offset], sdkExpectedNativeContent(interleaved)) {
+				t.Fatalf("%s replay changed the complete native turn: %#v", client, converted.Native.Contents[1+offset])
+			}
+			resultParts, _ := objects(converted.Native.Contents[2+offset]["parts"])
+			if len(resultParts) != 1 {
+				t.Fatalf("unexpected tool result parts: %#v", resultParts)
+			}
+			result, _ := asObject(resultParts[0]["functionResponse"])
+			if str(converted.Native.Contents[2+offset]["role"]) != "model" ||
+				str(result["id"]) != "native-sdk-call" || str(result["name"]) != "read_file" ||
+				!schemasEqual(result["response"], Object{"output": "file contents"}) {
+				t.Fatal(converted.Native.Contents[2+offset])
+			}
+		})
 	}
 }
 

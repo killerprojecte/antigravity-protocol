@@ -28,7 +28,7 @@ try {
       supportsAdditionalTools: false, supportsToolSearch: false, supportsOpenAIGrammarTools: false, supportsMidConvoEffort: false },
   };
   const context = {
-    systemPrompt: 'Use the supplied tools.',
+    systemPrompt: 'Use the supplied tools.\nAGENTS.md: keep project rules and local tool permissions.',
     tools: [{ name: 'read_file', description: 'Read a file', parameters: { type: 'object', properties: { Path: { type: 'string' } }, required: ['Path'] } }],
     messages: [{ role: 'user', content: 'Inspect README.md', timestamp: 123 }],
   };

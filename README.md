@@ -179,6 +179,7 @@ Useful settings:
 | `cloud_code_url` / `CLOUD_CODE_URL` | native consumer endpoint | CCPA base URL |
 | `aicode_url` / `AICODE_ENDPOINT_URL` | native AICode endpoint | AICode base URL |
 | `proxy_url` / `AGP_PROXY_URL` | transport environment | Outbound proxy for login and inference |
+| `prompt_bridge.enabled` / `AGP_PROMPT_BRIDGE` | `true` | Native base system prompt with caller instructions in a leading message; set `false` for legacy passthrough |
 | `quota_project` | empty | Override the quota header; otherwise use the imported native token's project snapshot |
 | `gzip_min_bytes` / `AGY_GZIP_REQUEST_MIN_BYTES` | `0` | Native conditional request compression |
 | `max_concurrency` | `8` | Active inference limit; admission queue is 8 times this |
@@ -196,11 +197,71 @@ different model. The `oauth` configuration and `AGP_OAUTH_CLIENT_*` /
 `AGP_UNIFIED_CLIENT_*` environment variables support separately registered
 installed-app clients.
 
+## Native base prompt and legacy passthrough
+
+The default `native-base` mode uses a small Antigravity-inspired system base
+and moves the caller's complete `instructions` and system/developer text
+into one leading user message. Tools, arguments, results, signed reasoning and
+the Responses output format retain their existing behavior. The previous
+`passthrough` mode remains available through an explicit setting:
+
+```sh
+./antigravity-protocol serve --prompt-bridge=false
+
+# Equivalent environment setting:
+AGP_PROMPT_BRIDGE=false ./antigravity-protocol serve
+```
+
+The default JSON configuration is:
+
+```json
+{
+  "prompt_bridge": {
+    "enabled": true,
+    "system_guardrails": []
+  }
+}
+```
+
+The base retains the reference's short identity sentence, restates basic
+communication preferences, and delegates actual tools/workspace/output rules to
+the caller. It does not install the original CLI's artifact, planning, subagent,
+background-task or UI rules. It is an adapted subset, not the original full
+prompt. The caller's own text is not trimmed, rewritten or automatically filtered.
+
+Moving system/developer text into a user message changes its instruction
+priority. `system_guardrails` optionally holds a small set of operator-selected
+critical constraints that must stay in the system field. There is no automatic
+classifier deciding which caller instructions are critical. This mode has
+protocol and SDK tests, but no production-model A/B result establishing that it
+improves task quality.
+
+Changes to this mode, the base version or its guardrails require a new
+conversation. Stored response chains and encrypted reasoning are bound to their
+profile; incompatible reuse returns `prompt_profile_mismatch`. In a normal
+`previous_response_id` chain the previous generated prefix is replaced exactly
+once, and per-request `instructions` do not leak into later turns.
+
+After upgrading from a version without this feature, start a new conversation
+to use the new default, or explicitly select legacy passthrough to continue an
+existing conversation with its previous prompt layout.
+
+Check `GET /admin/status` for `prompt_mode` and `prompt_profile`. Set
+`--prompt-bridge` or `AGP_PROMPT_BRIDGE=true` to explicitly restore the new mode
+when another configuration source disables it. See
+[prompt selection, semantics and evidence](docs/PROMPT_COMPATIBILITY.md).
+
 ## Docker
 
 ```sh
 export AGP_API_KEY='replace-with-a-long-random-gateway-key'
 docker compose up --build -d
+```
+
+To select the legacy passthrough mode for this container:
+
+```sh
+AGP_PROMPT_BRIDGE=false docker compose up --build -d
 ```
 
 The compose file publishes port 8787 on host loopback and persists the state

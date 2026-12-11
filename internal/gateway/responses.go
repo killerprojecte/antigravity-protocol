@@ -40,17 +40,20 @@ type sessionSeed struct {
 	HadHistory bool
 }
 type capsuleCodec struct {
-	store   *state.Store
-	account string
-	hint    sessionHint
+	store          *state.Store
+	account        string
+	hint           sessionHint
+	promptBinding  string
+	promptMismatch bool
 }
 type envelope struct {
-	Capsule responses.Capsule `json:"capsule"`
-	Session sessionHint       `json:"session"`
+	Capsule             responses.Capsule `json:"capsule"`
+	Session             sessionHint       `json:"session"`
+	PromptBridgeBinding string            `json:"prompt_bridge_binding,omitempty"`
 }
 
 func (c *capsuleCodec) Encode(v responses.Capsule) (string, error) {
-	b, e := json.Marshal(envelope{Capsule: v, Session: c.hint})
+	b, e := json.Marshal(envelope{Capsule: v, Session: c.hint, PromptBridgeBinding: c.promptBinding})
 	if e != nil {
 		return "", e
 	}
@@ -67,6 +70,10 @@ func (c *capsuleCodec) Decode(v string) (responses.Capsule, error) {
 	}
 	if env.Capsule.Version != 1 {
 		return responses.Capsule{}, errors.New("unsupported reasoning capsule version")
+	}
+	if env.PromptBridgeBinding != c.promptBinding {
+		c.promptMismatch = true
+		return responses.Capsule{}, errors.New("reasoning state belongs to another prompt profile")
 	}
 	c.hint = env.Session
 	return env.Capsule, nil
@@ -218,7 +225,12 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, "model_mismatch", "A response chain must retain its model so native reasoning signatures remain valid.", "model")
 		return
 	}
-	codec := &capsuleCodec{store: s.store, account: identity.ID}
+	promptBinding := s.promptBridgeBinding()
+	if prior != nil && prior.PromptBridgeBinding != promptBinding {
+		writeError(w, 400, "prompt_profile_mismatch", "This response chain uses a different prompt mode or system guardrails. Start a new conversation after changing the profile.", "previous_response_id")
+		return
+	}
+	codec := &capsuleCodec{store: s.store, account: identity.ID, promptBinding: promptBinding}
 	var history []protocol.Object
 	if prior != nil {
 		history = protocol.Clone(prior.NativeContents)
@@ -231,6 +243,10 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 			if item, ok := v.(map[string]any); ok {
 				if itemID, _ := item["id"].(string); itemID != "" {
 					if prev, found := s.store.LookupLineage(identity.ID, itemID); found {
+						if prev.PromptBridgeBinding != promptBinding {
+							writeError(w, 400, "prompt_profile_mismatch", "Saved output uses another prompt profile. Start a new conversation after changing the profile.", "input")
+							return
+						}
 						codec.hint = hintFrom(prev)
 					}
 				}
@@ -238,9 +254,14 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	var replayModelMismatch bool
-	convertOpts := responses.ConvertOptions{Model: model, History: history, Codec: codec,
+	var replayPromptMismatch bool
+	convertOpts := responses.ConvertOptions{Model: model, History: history, Codec: codec, PromptBridge: s.promptBridge,
 		ResolveItem: func(id string) (protocol.Object, bool) {
 			if prev, ok := s.store.LookupLineage(identity.ID, id); ok {
+				if prev.PromptBridgeBinding != promptBinding {
+					replayPromptMismatch = true
+					return nil, false
+				}
 				codec.hint = hintFrom(prev)
 				if prev.ModelID != model.ID {
 					replayModelMismatch = true
@@ -251,6 +272,10 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		},
 		ResolveCall: func(id string) (protocol.Object, bool) {
 			if prev, ok := s.store.LookupLineage(identity.ID, id); ok {
+				if prev.PromptBridgeBinding != promptBinding {
+					replayPromptMismatch = true
+					return nil, false
+				}
 				codec.hint = hintFrom(prev)
 				if prev.ModelID != model.ID {
 					replayModelMismatch = true
@@ -262,8 +287,15 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	}
 	if prior != nil {
 		convertOpts.SystemParts = protocol.Clone(prior.SystemParts)
+		if prior.PromptBridgePrefixSHA256 != "" {
+			convertOpts.PromptBridgeHistory = &responses.PromptBridgePrefix{Binding: prior.PromptBridgeBinding, SHA256: prior.PromptBridgePrefixSHA256}
+		}
 	}
 	converted, err := responses.Convert(req, convertOpts)
+	if replayPromptMismatch || codec.promptMismatch {
+		writeError(w, 400, "prompt_profile_mismatch", "Saved reasoning or tools use another prompt mode or system guardrails. Start a new conversation after changing the profile.", "input")
+		return
+	}
 	if replayModelMismatch {
 		writeError(w, 400, "model_mismatch", "Saved native tool and reasoning signatures belong to another model. Start a new model context.", "model")
 		return
@@ -296,7 +328,14 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	native.SubagentType = hint.SubagentType
 	native.Invocation = hint.Invocation
 	native.Labels = protocol.Clone(hint.ModelUsage)
-	native.Step = int32(max(len(native.Contents), 1))
+	stepContents := len(native.Contents)
+	if converted.PromptBridgePrefix != nil {
+		// The harness prefix projects instructions, not an additional agent
+		// event. Exclude it from this compatibility counter; it still is not a
+		// reconstruction of the reference CLI's internal trajectory event log.
+		stepContents--
+	}
+	native.Step = int32(max(stepContents, 1))
 	native.RequestType = "agent"
 	native.EnableCredits = s.cfg.EnableCredits
 	id := newID("resp_")
@@ -317,6 +356,10 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	record := &state.Record{ID: id, AccountID: identity.ID, ModelID: model.ID, CreatedAt: now, Stored: stored, Input: input, SystemParts: converted.SystemParts, ConversationID: hint.ConversationID, TrajectoryID: hint.TrajectoryID, RootCascadeID: hint.RootCascadeID, ParentCascadeID: hint.ParentCascadeID, SubagentType: hint.SubagentType, Invocation: hint.Invocation, Step: native.Step, ModelUsage: protocol.Clone(hint.ModelUsage)}
+	record.PromptBridgeBinding = promptBinding
+	if converted.PromptBridgePrefix != nil {
+		record.PromptBridgePrefixSHA256 = converted.PromptBridgePrefix.SHA256
+	}
 	ctx, cancel := context.WithTimeout(s.ctx, time.Duration(s.cfg.RequestTimeoutSeconds)*time.Second)
 	t := &task{id: id, account: identity.ID, background: req.Background, cancel: cancel, done: make(chan struct{}), changed: make(chan struct{}), response: protocol.Object{"id": id, "object": "response", "created_at": now, "model": req.Model, "status": "queued", "background": req.Background, "output": []any{}, "error": nil, "incomplete_details": nil, "usage": nil, "metadata": req.Metadata, "store": stored}}
 	s.mu.Lock()

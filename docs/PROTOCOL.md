@@ -4,6 +4,11 @@
 OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关负责 OAuth、原生传输、
 请求/响应转换以及跨轮次状态。代码中的兼容声明按这个边界理解。
 
+默认 `prompt_bridge` 使用精简基础 system，并把调用方指令原文放进一条前置 user
+消息；它改变指令层级，不是完整原版 harness。旧版 passthrough 继续将调用方指令
+放在 system 字段，需手动选择。选择范围和切换方式见
+[PROMPT_COMPATIBILITY.md](PROMPT_COMPATIBILITY.md)。
+
 ## 证据来源
 
 | 项目 | 固定值 |

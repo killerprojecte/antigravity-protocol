@@ -11,3 +11,7 @@ MIT license does not relicense third-party descriptor definitions or fixtures.
 Google, Antigravity, OpenAI, OpenCode, and Pi names identify the protocols and
 clients used for interoperability. Project implementation and maintenance are
 independent of those products.
+
+internal/promptprofile quotes one short identity sentence from the reference
+CLI. Its remaining lightweight base prompt and compatibility guidance are
+original project text; it does not redistribute the full native system prompt.

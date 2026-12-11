@@ -1,6 +1,7 @@
 package responses
 
 import (
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -37,9 +38,9 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 			items[i] = protocol.Clone(resolved)
 		}
 	}
-	contents := protocol.Clone(opts.History)
-	if contents == nil {
-		contents = []Object{}
+	contents, err := promptBridgeContents(opts)
+	if err != nil {
+		return nil, err
 	}
 	calls := map[string]Object{}
 	indexCalls(contents, calls)
@@ -240,7 +241,92 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 	if len(systemParts) > 0 {
 		native.SystemInstruction = Object{"role": "user", "parts": systemParts}
 	}
-	return &Converted{Native: native, Input: items, SystemParts: persistentSystem}, nil
+	converted := &Converted{Native: native, Input: items, SystemParts: persistentSystem}
+	if opts.PromptBridge != nil {
+		native.SystemInstruction = Object{"role": "user", "parts": protocol.Clone(opts.PromptBridge.SystemParts)}
+		if len(systemParts) > 0 {
+			if err := promptBridgeTextParts(systemParts, "instructions"); err != nil {
+				return nil, err
+			}
+			parts := []Object{{"text": promptBridgeStart}}
+			parts = append(parts, protocol.Clone(systemParts)...)
+			parts = append(parts, Object{"text": promptBridgeEnd})
+			prefix := Object{"role": "user", "parts": parts}
+			hash, err := promptBridgeHash(prefix)
+			if err != nil {
+				return nil, err
+			}
+			native.Contents = append([]Object{prefix}, native.Contents...)
+			converted.PromptBridgePrefix = &PromptBridgePrefix{Binding: opts.PromptBridge.Binding, SHA256: hash}
+		}
+	}
+	return converted, nil
+}
+
+const (
+	promptBridgeStart = "<CALLER_HARNESS_INSTRUCTIONS>\n"
+	promptBridgeEnd   = "\n</CALLER_HARNESS_INSTRUCTIONS>"
+)
+
+func promptBridgeTextParts(parts []Object, param string) error {
+	for i, part := range parts {
+		if _, ok := part["text"].(string); !ok || len(part) != 1 {
+			return invalid(param, "Prompt bridge part %d must contain only text; tool results and signed parts cannot become caller instructions", i)
+		}
+	}
+	return nil
+}
+
+func promptBridgeHash(content Object) (string, error) {
+	data, err := json.Marshal(content)
+	if err != nil {
+		return "", invalid("previous_response_id", "Prompt bridge history cannot be encoded")
+	}
+	digest := sha256.Sum256(data)
+	return fmt.Sprintf("%x", digest), nil
+}
+
+func promptBridgeContents(opts ConvertOptions) ([]Object, error) {
+	contents := protocol.Clone(opts.History)
+	if contents == nil {
+		contents = []Object{}
+	}
+	if opts.PromptBridge == nil {
+		return contents, nil
+	}
+	if opts.PromptBridge.Binding == "" || len(opts.PromptBridge.SystemParts) == 0 {
+		return nil, invalid("prompt_bridge", "Prompt bridge requires a nonempty binding and a base system prompt")
+	}
+	if err := promptBridgeTextParts(opts.PromptBridge.SystemParts, "prompt_bridge"); err != nil {
+		return nil, err
+	}
+	prior := opts.PromptBridgeHistory
+	if prior == nil {
+		// A user may quote the same textual marker. Without trusted metadata it
+		// remains ordinary history and must never be stripped heuristically.
+		return contents, nil
+	}
+	if prior.Binding == "" || prior.Binding != opts.PromptBridge.Binding || len(prior.SHA256) != 64 {
+		return nil, invalid("previous_response_id", "Prompt bridge history belongs to another profile or has no valid prefix identity; start a new conversation")
+	}
+	if len(contents) == 0 || str(contents[0]["role"]) != "user" || len(contents[0]) != 2 {
+		return nil, invalid("previous_response_id", "Prompt bridge history has no matching gateway-created user prefix")
+	}
+	parts, ok := objects(contents[0]["parts"])
+	if !ok || len(parts) < 3 || str(parts[0]["text"]) != promptBridgeStart || str(parts[len(parts)-1]["text"]) != promptBridgeEnd {
+		return nil, invalid("previous_response_id", "Prompt bridge history has an unknown prefix format")
+	}
+	if err := promptBridgeTextParts(parts, "previous_response_id"); err != nil {
+		return nil, err
+	}
+	hash, err := promptBridgeHash(contents[0])
+	if err != nil {
+		return nil, err
+	}
+	if hash != prior.SHA256 {
+		return nil, invalid("previous_response_id", "Prompt bridge history prefix differs from its authenticated metadata")
+	}
+	return contents[1:], nil
 }
 
 func validate(req Request) error {

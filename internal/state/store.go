@@ -36,27 +36,29 @@ type Options struct {
 // Record is immutable once returned. Stored=false keeps only encrypted tool
 // replay metadata, never the full input, response, or native conversation.
 type Record struct {
-	ID              string                     `json:"id"`
-	AccountID       string                     `json:"account_id"`
-	ModelID         string                     `json:"model_id"`
-	CreatedAt       int64                      `json:"created_at"`
-	ExpiresAt       int64                      `json:"expires_at"`
-	Stored          bool                       `json:"stored"`
-	Response        protocol.Object            `json:"response,omitempty"`
-	Input           []protocol.Object          `json:"input,omitempty"`
-	NativeContents  []protocol.Object          `json:"native_contents,omitempty"`
-	SystemParts     []protocol.Object          `json:"system_parts,omitempty"`
-	Calls           map[string]protocol.Object `json:"calls,omitempty"`
-	ConversationID  string                     `json:"conversation_id"`
-	TrajectoryID    string                     `json:"trajectory_id"`
-	RootCascadeID   string                     `json:"root_cascade_id"`
-	ParentCascadeID string                     `json:"parent_cascade_id,omitempty"`
-	SubagentType    string                     `json:"subagent_type,omitempty"`
-	Step            int32                      `json:"step"`
-	Invocation      int32                      `json:"invocation"`
-	ModelUsage      map[string]string          `json:"model_usage,omitempty"`
-	ItemIDs         []string                   `json:"item_ids,omitempty"`
-	Events          []protocol.Object          `json:"events,omitempty"`
+	ID                       string                     `json:"id"`
+	AccountID                string                     `json:"account_id"`
+	ModelID                  string                     `json:"model_id"`
+	CreatedAt                int64                      `json:"created_at"`
+	ExpiresAt                int64                      `json:"expires_at"`
+	Stored                   bool                       `json:"stored"`
+	Response                 protocol.Object            `json:"response,omitempty"`
+	Input                    []protocol.Object          `json:"input,omitempty"`
+	NativeContents           []protocol.Object          `json:"native_contents,omitempty"`
+	SystemParts              []protocol.Object          `json:"system_parts,omitempty"`
+	Calls                    map[string]protocol.Object `json:"calls,omitempty"`
+	ConversationID           string                     `json:"conversation_id"`
+	TrajectoryID             string                     `json:"trajectory_id"`
+	RootCascadeID            string                     `json:"root_cascade_id"`
+	ParentCascadeID          string                     `json:"parent_cascade_id,omitempty"`
+	SubagentType             string                     `json:"subagent_type,omitempty"`
+	Step                     int32                      `json:"step"`
+	Invocation               int32                      `json:"invocation"`
+	ModelUsage               map[string]string          `json:"model_usage,omitempty"`
+	PromptBridgeBinding      string                     `json:"prompt_bridge_binding,omitempty"`
+	PromptBridgePrefixSHA256 string                     `json:"prompt_bridge_prefix_sha256,omitempty"`
+	ItemIDs                  []string                   `json:"item_ids,omitempty"`
+	Events                   []protocol.Object          `json:"events,omitempty"`
 }
 
 type Store struct {
@@ -229,6 +231,7 @@ func (s *Store) Save(r *Record) error {
 		copy.Input = nil
 		copy.NativeContents = nil
 		copy.SystemParts = nil
+		copy.PromptBridgePrefixSHA256 = ""
 		copy.Events = nil
 	} else {
 		seen := map[string]bool{}

@@ -57,6 +57,10 @@ func TestExamplesNeverPrintRuntimeSecrets(t *testing.T) {
 	if err = json.Unmarshal([]byte(out), &cfg); err != nil {
 		t.Fatal(err)
 	}
+	bridge, ok := cfg["prompt_bridge"].(map[string]any)
+	if !ok || bridge["enabled"] != true {
+		t.Fatal("generated configuration did not select the native-base default")
+	}
 	path := filepath.Join(t.TempDir(), "config.json")
 	if _, _, err = invoke(t, []string{"config", "init", "--output", path}, ""); err != nil {
 		t.Fatal(err)
@@ -158,13 +162,66 @@ func (w *serverOutput) Write(b []byte) (int, error) {
 }
 
 func TestServeHealthAndGracefulShutdown(t *testing.T) {
+	unsetPromptBridgeEnv(t)
+	testServePromptMode(t, nil, "native-base")
+}
+
+func TestServePromptBridgeFlagPrecedence(t *testing.T) {
+	unsetPromptBridgeEnv(t)
+	for _, tc := range []struct {
+		name, body, env, flag, mode string
+	}{
+		{name: "legacy_config_without_flag", body: `{"prompt_bridge":{"enabled":false}}`, mode: "passthrough"},
+		{name: "explicit_false_overrides_env", env: "true", flag: "--prompt-bridge=false", mode: "passthrough"},
+		{name: "explicit_true_overrides_env", env: "false", flag: "--prompt-bridge", mode: "native-base"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var args []string
+			if tc.body != "" {
+				path := filepath.Join(t.TempDir(), "config.json")
+				if err := os.WriteFile(path, []byte(tc.body), 0600); err != nil {
+					t.Fatal(err)
+				}
+				args = append(args, "--config", path)
+			}
+			if tc.env != "" {
+				t.Setenv("AGP_PROMPT_BRIDGE", tc.env)
+			}
+			if tc.flag != "" {
+				args = append(args, tc.flag)
+			}
+			testServePromptMode(t, args, tc.mode)
+		})
+	}
+}
+
+func unsetPromptBridgeEnv(t *testing.T) {
+	t.Helper()
+	previous, wasSet := os.LookupEnv("AGP_PROMPT_BRIDGE")
+	if err := os.Unsetenv("AGP_PROMPT_BRIDGE"); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if wasSet {
+			_ = os.Setenv("AGP_PROMPT_BRIDGE", previous)
+		} else {
+			_ = os.Unsetenv("AGP_PROMPT_BRIDGE")
+		}
+	})
+}
+
+// Start only the local HTTP server; no account login or upstream call is needed
+// to observe the mode that the complete CLI/configuration path selected.
+func testServePromptMode(t *testing.T, extraArgs []string, wantMode string) {
+	t.Helper()
 	t.Setenv("AGP_API_KEY", "")
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	stderr := &serverOutput{listening: make(chan string, 1)}
 	done := make(chan error, 1)
+	args := append([]string{"serve", "--state-dir", t.TempDir(), "--listen", "127.0.0.1:0"}, extraArgs...)
 	go func() {
-		done <- run(ctx, []string{"serve", "--state-dir", t.TempDir(), "--listen", "127.0.0.1:0"}, strings.NewReader(""), io.Discard, stderr)
+		done <- run(ctx, args, strings.NewReader(""), io.Discard, stderr)
 	}()
 	var address string
 	select {
@@ -185,6 +242,24 @@ func TestServeHealthAndGracefulShutdown(t *testing.T) {
 	var health map[string]any
 	if err = json.NewDecoder(response.Body).Decode(&health); err != nil || health["status"] != "ok" {
 		t.Fatalf("health: %v %v", health, err)
+	}
+	statusRequest, err := http.NewRequest(http.MethodGet, "http://"+address+"/admin/status", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	statusRequest.Header.Set("X-Agp-Admin", "1")
+	statusResponse, err := http.DefaultClient.Do(statusRequest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer statusResponse.Body.Close()
+	var status map[string]any
+	if err := json.NewDecoder(statusResponse.Body).Decode(&status); err != nil || statusResponse.StatusCode != http.StatusOK || status["prompt_mode"] != wantMode {
+		t.Fatalf("selected prompt mode: status=%d body=%v error=%v", statusResponse.StatusCode, status, err)
+	}
+	binding, _ := status["prompt_profile"].(string)
+	if (binding != "") != (wantMode == "native-base") {
+		t.Fatalf("mode %s has unexpected profile binding %q", wantMode, binding)
 	}
 	cancel()
 	select {

@@ -38,3 +38,22 @@ go test ./internal/responses -run 'TestOriginal(SignatureReplayMatrix|SignedThou
 These fixtures establish the covered client transformations. They do not
 establish server acceptance, production account eligibility, complete agent
 orchestration equivalence, or server-side indistinguishability.
+
+## Actual SDK replay checks
+
+`scripts/test-sdks.sh` also exports `basic` and `interleaved` Responses streams
+and consumes each with the pinned OpenAI, Pi, and OpenCode SDKs. Every SDK sends
+a second request containing its real parsed assistant output and a tool result.
+The OpenAI fixture includes `instructions` and input `system`/`developer`
+messages; Pi and OpenCode use their system-prompt APIs.
+
+The Go import checks run each captured request through both the legacy
+`preserve` layout and the default `native-base` layout, using a synthetic base
+prompt. They check that caller instruction parts remain verbatim in one leading
+user message, the base occupies `SystemInstruction`, and tools, signed native
+history, tool output, and persistent instruction state remain unchanged.
+The interleaved case also checks byte-wise assembly of signature fragments on
+thought, visible text, and a signature-only tail around a function call.
+
+These are local provider-SDK and adapter checks. They do not launch the complete
+Pi/OpenCode CLI, execute client tools, or call a Google production endpoint.

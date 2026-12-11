@@ -31,7 +31,7 @@ import (
 const usage = `antigravity-protocol — OpenAI Responses gateway for Antigravity CLI 1.5.28
 
 Usage:
-  antigravity-protocol serve [--config FILE] [--state-dir DIR] [--listen HOST:PORT]
+  antigravity-protocol serve [--config FILE] [--state-dir DIR] [--listen HOST:PORT] [--prompt-bridge=false]
   antigravity-protocol login [--no-browser] [--unified] [--default]
   antigravity-protocol accounts list [--json]
   antigravity-protocol accounts default ACCOUNT_ID
@@ -189,6 +189,7 @@ func serveCommand(ctx context.Context, args []string, out, errOut io.Writer) err
 	listen := f.String("listen", "", "HTTP listen address (default 127.0.0.1:8787)")
 	apiKey := f.String("api-key", "", "gateway API key; prefer AGP_API_KEY to keep it out of shell history")
 	route := f.String("route", "", "native route: ccpa or aicode")
+	promptBridge := f.Bool("prompt-bridge", true, "use the native base system prompt; false selects legacy passthrough")
 	if err := f.Parse(args); err != nil {
 		return err
 	}
@@ -207,6 +208,9 @@ func serveCommand(ctx context.Context, args []string, out, errOut io.Writer) err
 	}
 	if setFlag(f, "route") {
 		c.Route = *route
+	}
+	if setFlag(f, "prompt-bridge") {
+		c.PromptBridge.Enabled = *promptBridge
 	}
 	if err = c.Validate(); err != nil {
 		return err

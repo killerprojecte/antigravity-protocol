@@ -1,5 +1,12 @@
 # Responses compatibility
 
+The default `prompt_bridge` uses a lightweight base in `systemInstruction` and
+moves caller instructions into one leading native user content. Explicitly
+select legacy passthrough with `--prompt-bridge=false` to keep caller instructions
+in `systemInstruction`. Both modes preserve Responses inputs/outputs, function
+tools and opaque reasoning; see
+[prompt compatibility](PROMPT_COMPATIBILITY.md) for priority and history rules.
+
 The gateway's input is the OpenAI Responses API. OpenAI Chat Completions and
 WebSocket endpoints are not exposed. Select an actual Responses provider in your
 client; generated Pi/OpenCode configurations do this explicitly.
@@ -11,8 +18,8 @@ client; generated Pi/OpenCode configurations do this explicitly.
 | `model` | Account catalog ID or a deprecated alias; resolves canonical model metadata |
 | string `input` | One user text content |
 | message `input` | user/assistant contents; assistant becomes native `model` |
-| system/developer input | Native `systemInstruction`, role `user`; persisted in response chains |
-| top-level `instructions` | Current request's native instructions; not inherited by `previous_response_id` |
+| system/developer input | Default: leading caller-instructions content; legacy passthrough: `systemInstruction`; persisted in response chains |
+| top-level `instructions` | Prepended to current caller instructions in the selected layout; not inherited by `previous_response_id` |
 | `function_call` | Native functionCall, original ID/name/JSON arguments |
 | `function_call_output` | Native functionResponse under role `model`; requires matching call history |
 | reasoning `encrypted_content` | Account/model-bound native turn restoration and deduplication |

@@ -21,14 +21,15 @@ for AGP_TEST_SCENARIO in basic interleaved; do
     "$AGP_GO" test ./internal/responses -run TestSDKFixtureExport -count=1
 
   "$AGP_NODE" internal/responses/testdata/check-openai-sdk.mjs \
-    "$AGP_TEST_FIXTURES/events.json" "$AGP_TEST_PACKAGES/node_modules/openai/index.mjs"
+    "$AGP_TEST_FIXTURES/events.json" "$AGP_TEST_PACKAGES/node_modules/openai/index.mjs" "$AGP_TEST_FIXTURES/openai-replay.json"
   "$AGP_NODE" internal/responses/testdata/check-pi-sdk.mjs \
     "$AGP_TEST_FIXTURES/events.json" "$AGP_TEST_PACKAGES/node_modules/@earendil-works/pi-ai" "$AGP_TEST_FIXTURES/pi-replay.json"
   "$AGP_NODE" internal/responses/testdata/check-opencode-sdk.mjs \
     "$AGP_TEST_FIXTURES/events.json" "$AGP_TEST_PACKAGES/node_modules/@opencode/ai" "$AGP_TEST_FIXTURES/opencode-replay.json"
 
   AGY_RESPONSES_SDK_SCENARIO="$AGP_TEST_SCENARIO" \
+  AGY_OPENAI_REPLAY_FIXTURE="$AGP_TEST_FIXTURES/openai-replay.json" \
   AGY_PI_REPLAY_FIXTURE="$AGP_TEST_FIXTURES/pi-replay.json" \
   AGY_OPENCODE_REPLAY_FIXTURE="$AGP_TEST_FIXTURES/opencode-replay.json" \
-    "$AGP_GO" test ./internal/responses -run 'Test(Pi|OpenCode)SDKReplayImport' -count=1
+    "$AGP_GO" test ./internal/responses -run 'Test(Pi|OpenCode|OpenAI)SDKReplayImport' -count=1 -v
 done

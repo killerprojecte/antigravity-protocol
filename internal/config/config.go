@@ -42,6 +42,15 @@ type Config struct {
 	StreamIdleTimeoutSeconds int              `json:"stream_idle_timeout_seconds"`
 	CORSOrigins              []string         `json:"cors_origins,omitempty"`
 	OAuth                    OAuth            `json:"oauth,omitempty"`
+	PromptBridge             PromptBridge     `json:"prompt_bridge"`
+}
+
+// PromptBridge is enabled by default; setting Enabled=false selects the legacy
+// passthrough layout. SystemGuardrails remain in the upstream system field
+// instead of the caller-instruction message prefix.
+type PromptBridge struct {
+	Enabled          bool     `json:"enabled"`
+	SystemGuardrails []string `json:"system_guardrails,omitempty"`
 }
 
 type OAuth struct {
@@ -56,7 +65,7 @@ func Defaults() Config {
 	if e != nil {
 		dir = "."
 	}
-	return Config{Listen: "127.0.0.1:8787", StateDir: filepath.Join(dir, "antigravity-protocol"), Route: "ccpa", MaxRetries: 3, MaxContinuations: 32, ModelCacheSeconds: 300, ResponseTTLHours: 24, MaxResponseRecords: 10000, MaxRequestBytes: 32 << 20, MaxConcurrency: 8, RequestTimeoutSeconds: 1800, StreamIdleTimeoutSeconds: 300}
+	return Config{Listen: "127.0.0.1:8787", StateDir: filepath.Join(dir, "antigravity-protocol"), Route: "ccpa", MaxRetries: 3, MaxContinuations: 32, ModelCacheSeconds: 300, ResponseTTLHours: 24, MaxResponseRecords: 10000, MaxRequestBytes: 32 << 20, MaxConcurrency: 8, RequestTimeoutSeconds: 1800, StreamIdleTimeoutSeconds: 300, PromptBridge: PromptBridge{Enabled: true}}
 }
 
 func Load(path string) (Config, error) {
@@ -86,6 +95,13 @@ func Load(path string) (Config, error) {
 		if n, e := strconv.ParseInt(strings.TrimSpace(v), 10, 64); e == nil {
 			c.GzipMinBytes = max(n, 0)
 		}
+	}
+	if v, ok := os.LookupEnv("AGP_PROMPT_BRIDGE"); ok {
+		enabled, err := strconv.ParseBool(strings.TrimSpace(v))
+		if err != nil {
+			return c, errors.New("AGP_PROMPT_BRIDGE must be a boolean")
+		}
+		c.PromptBridge.Enabled = enabled
 	}
 	if strings.HasPrefix(c.StateDir, "~/") {
 		home, e := os.UserHomeDir()

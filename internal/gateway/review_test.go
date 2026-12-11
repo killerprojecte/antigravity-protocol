@@ -67,6 +67,9 @@ func TestReviewPreviousResponseCannotBypassContextByteLimit(t *testing.T) {
 		return nil, emit(protocol.Chunk{Candidates: []protocol.Candidate{{Parts: []protocol.Object{{"text": "ok"}}, FinishReason: "STOP"}}})
 	}}
 	cfg := config.Defaults()
+	// This tight budget is the legacy passthrough boundary: one caller message
+	// fits, but composing it with the previous turn must exceed the limit.
+	cfg.PromptBridge.Enabled = false
 	cfg.MaxRequestBytes = 4096
 	g := newTestServer(t, b, cfg, nil)
 	message := strings.Repeat("x", 2400)

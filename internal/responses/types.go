@@ -80,6 +80,23 @@ type Codec interface {
 	Decode(string) (Capsule, error)
 }
 
+// PromptBridgeOptions explicitly selects a different upstream prompt layout.
+// SystemParts is the trusted base prompt. Caller instructions are preserved in
+// one leading user message instead of retaining the upstream system role.
+// It does not alter the client's tools, execution capabilities or signed turns.
+type PromptBridgeOptions struct {
+	SystemParts []Object
+	Binding     string
+}
+
+// PromptBridgePrefix identifies exactly one leading user message created by
+// this gateway. This metadata must come from authenticated server-side state,
+// never a marker found in user text or a caller-supplied metadata field.
+type PromptBridgePrefix struct {
+	Binding string `json:"binding"`
+	SHA256  string `json:"sha256"`
+}
+
 type ConvertOptions struct {
 	Model   protocol.Model
 	History []Object
@@ -87,6 +104,11 @@ type ConvertOptions struct {
 	// Request.Instructions is deliberately not carried into subsequent turns.
 	SystemParts []Object
 	Codec       Codec
+	// A nil PromptBridge preserves the ordinary Responses conversion exactly.
+	PromptBridge *PromptBridgeOptions
+	// PromptBridgeHistory describes only the prefix of History. Do not populate
+	// it merely because a stateless replay contains a reasoning capsule.
+	PromptBridgeHistory *PromptBridgePrefix
 	// ResolveItem resolves a Responses item_reference to its original item.
 	ResolveItem func(string) (Object, bool)
 	// ResolveCall resolves a call_id to a native PART including functionCall and
@@ -95,9 +117,10 @@ type ConvertOptions struct {
 }
 
 type Converted struct {
-	Native      *protocol.GenerateRequest
-	Input       []Object
-	SystemParts []Object
+	Native             *protocol.GenerateRequest
+	Input              []Object
+	SystemParts        []Object
+	PromptBridgePrefix *PromptBridgePrefix
 }
 
 type Error struct{ Param, Code, Message string }

@@ -17,7 +17,7 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 		active := len(s.tasks)
 		s.mu.Unlock()
 		id, _ := s.accounts.DefaultID()
-		writeJSON(w, 200, protocol.Object{"protocol_version": NativeVersion, "route": s.cfg.Route, "active_responses": active, "default_account": id, "max_concurrency": s.cfg.MaxConcurrency, "response_retention_hours": s.cfg.ResponseTTLHours})
+		writeJSON(w, 200, protocol.Object{"protocol_version": NativeVersion, "route": s.cfg.Route, "active_responses": active, "default_account": id, "max_concurrency": s.cfg.MaxConcurrency, "response_retention_hours": s.cfg.ResponseTTLHours, "prompt_mode": s.promptMode(), "prompt_profile": s.promptBridgeBinding()})
 	case path == "accounts" && r.Method == http.MethodGet:
 		accounts, err := s.accounts.List()
 		if err != nil {

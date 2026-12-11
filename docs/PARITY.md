@@ -10,6 +10,12 @@
 
 ## 已验证的范围
 
+后续增加了默认启用的 `native-base` 提示模式，旧版 passthrough 需手动选择：
+保留原版短身份句及精简表达偏好，
+第三方 harness 指令原文进入前置消息，工具和签名不改。它是适配后的基础提示，
+不改变本页关于完整原版行为尚不相同的结论。详见
+[PROMPT_COMPATIBILITY.md](PROMPT_COMPATIBILITY.md)。
+
 | 层次 | 当前实现与结果 | 证据及限制 |
 |---|---|---|
 | 登录 | Consumer/Unified，PKCE、state、授权码交换、scoped refresh、token 轮换、提前刷新 | 原版静态/本地运行分析及本地 HTTP 测试；没有使用真实账号完成 Google 生产登录 |

@@ -20,6 +20,7 @@ import (
 
 	"github.com/killerprojecte/antigravity-protocol/internal/auth"
 	"github.com/killerprojecte/antigravity-protocol/internal/config"
+	"github.com/killerprojecte/antigravity-protocol/internal/promptprofile"
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 	"github.com/killerprojecte/antigravity-protocol/internal/responses"
 	"github.com/killerprojecte/antigravity-protocol/internal/state"
@@ -34,22 +35,23 @@ type Options struct {
 }
 
 type Server struct {
-	cfg       config.Config
-	accounts  *auth.Manager
-	store     *state.Store
-	factory   func(protocol.Credentials) protocol.Backend
-	logger    *slog.Logger
-	ctx       context.Context
-	cancel    context.CancelFunc
-	mu        sync.Mutex
-	backends  map[string]protocol.Backend
-	tasks     map[string]*task
-	logins    map[string]*auth.LoginSession
-	sessions  map[string]sessionState
-	semaphore chan struct{}
-	admission chan struct{}
-	wg        sync.WaitGroup
-	closed    bool
+	cfg          config.Config
+	accounts     *auth.Manager
+	store        *state.Store
+	factory      func(protocol.Credentials) protocol.Backend
+	logger       *slog.Logger
+	ctx          context.Context
+	cancel       context.CancelFunc
+	mu           sync.Mutex
+	backends     map[string]protocol.Backend
+	tasks        map[string]*task
+	logins       map[string]*auth.LoginSession
+	sessions     map[string]sessionState
+	semaphore    chan struct{}
+	admission    chan struct{}
+	wg           sync.WaitGroup
+	closed       bool
+	promptBridge *responses.PromptBridgeOptions
 }
 
 func New(cfg config.Config, accounts *auth.Manager, store *state.Store, opts Options) (*Server, error) {
@@ -64,10 +66,27 @@ func New(cfg config.Config, accounts *auth.Manager, store *state.Store, opts Opt
 	if s.logger == nil {
 		s.logger = slog.Default()
 	}
+	if cfg.PromptBridge.Enabled {
+		s.promptBridge = promptprofile.Build(cfg.PromptBridge.SystemGuardrails)
+	}
 	if s.factory == nil {
 		s.factory = func(c protocol.Credentials) protocol.Backend { return wire.NewClient(c, WireOptions(cfg)) }
 	}
 	return s, nil
+}
+
+func (s *Server) promptBridgeBinding() string {
+	if s.promptBridge == nil {
+		return ""
+	}
+	return s.promptBridge.Binding
+}
+
+func (s *Server) promptMode() string {
+	if s.promptBridge == nil {
+		return "passthrough"
+	}
+	return "native-base"
 }
 
 func WireOptions(c config.Config) wire.Options {
