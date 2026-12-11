@@ -368,13 +368,10 @@ func (c *Client) Models(ctx context.Context) ([]protocol.Model, error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
+	// The audited agy CLI 1.5.28 model-catalog call sends only the project.
+	// Entitlement and location exist in the protobuf schema, but are not set
+	// on this native request. Do not infer wire presence from schema fields.
 	body := protocol.Object{"project": c.project}
-	if c.tier != "" {
-		body["entitlement"] = protocol.Object{"userTier": c.tier}
-		if location := c.credentials.Identity().Region; location != "" {
-			body["location"] = location
-		}
-	}
 	if c.opts.Debugf != nil {
 		c.opts.Debugf("model catalog context: track=%s endpoint=%s project_present=%t tier_source=%s tier_present=%t region_present=%t", c.credentials.Identity().Track, c.base, c.project != "", c.tierSource, c.tier != "", c.credentials.Identity().Region != "")
 	}
