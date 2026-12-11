@@ -225,6 +225,9 @@ func (c *Client) buildRequest(req *protocol.GenerateRequest, continuation string
 		return buildAICode(inner, tier, req.EnableCredits || c.opts.EnableCredits)
 	}
 	model := req.Model.ID
+	if nativeID := str(req.Model.Raw[nativeModelIDKey]); nativeID != "" {
+		model = nativeID
+	}
 	if name := str(req.Model.Raw["chatModelName"]); name != "" {
 		model = name
 	}
