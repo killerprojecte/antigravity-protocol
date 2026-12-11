@@ -9,14 +9,14 @@ import (
 
 func hydrogenVariant(id, enum string, level int) protocol.Model {
 	return protocol.Model{
-		ID:                    id,
-		Name:                  "Gemini 4 Hydrogen (" + id[strings.LastIndex(id, "-")+1:] + ")",
-		ModelEnum:             enum,
-		SupportsThinking:      true,
-		ThinkingLevel:         level,
-		MaxInputTokens:        1048576,
-		MaxOutputTokens:       262144,
-		IsGemini:              true,
+		ID:               id,
+		Name:             "Gemini 4 Hydrogen (" + id[strings.LastIndex(id, "-")+1:] + ")",
+		ModelEnum:        enum,
+		SupportsThinking: true,
+		ThinkingLevel:    level,
+		MaxInputTokens:   1048576,
+		MaxOutputTokens:  262144,
+		IsGemini:         true,
 		Raw: protocol.Object{
 			"model":         enum,
 			"modelProvider": "MODEL_PROVIDER_GOOGLE",
