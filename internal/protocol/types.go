@@ -20,6 +20,9 @@ type Identity struct {
 	QuotaProject string `json:"quota_project,omitempty"`
 	Region       string `json:"region,omitempty"`
 	UserTier     string `json:"user_tier,omitempty"`
+	// EntitlementUserTier is deliberately separate from LoadCodeAssist's
+	// current/paid tier. Native CLI GetEntitlement has its own source chain.
+	EntitlementUserTier string `json:"entitlement_user_tier,omitempty"`
 }
 
 // Credentials implementations serialize refreshes and persist a rotated token
