@@ -25,8 +25,8 @@ type Options struct {
 	ProxyURL         string
 	UserAgent        string
 	QuotaProject     string // Independent of the discovered body project.
-	OnboardTier      string
-	EntitlementUserTier string
+	OnboardTier          string
+	EntitlementUserTier  string
 	HTTPClient       *http.Client
 	Models           []protocol.Model // Explicit metadata overrides/additions after discovery.
 	ModelCacheTTL    time.Duration
