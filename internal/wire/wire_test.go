@@ -432,7 +432,6 @@ func TestResponseErrorPreservesGoogleBadRequestDetails(t *testing.T) {
 	}
 }
 
-
 func TestModelCatalogEntitlementUsesIndependentProviderSource(t *testing.T) {
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		raw, _ := io.ReadAll(r.Body)
