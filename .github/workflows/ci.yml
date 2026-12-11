@@ -220,6 +220,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@v3
       - name: Publish the tested image without rebuilding
         id: publish
         shell: bash
@@ -234,11 +235,14 @@ jobs:
             docker tag antigravity-protocol:test "$tag"
             docker push "$tag"
           done <<< "$IMAGE_TAGS"
-          image_digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE_NAME:sha-$GITHUB_SHA")"
-          case "$image_digest" in
-            "$IMAGE_NAME"@sha256:*) ;;
-            *) echo '::error::Pushed image did not resolve to the expected GHCR repository digest.'; exit 1 ;;
-          esac
+          # Query the registry's SHA tag. Docker's local RepoDigests can retain
+          # the original artifact name and has no guaranteed ordering.
+          manifest_digest="$(docker buildx imagetools inspect --format '{{printf "%s" .Manifest.Digest}}' "$IMAGE_NAME:sha-$GITHUB_SHA")"
+          if [[ ! "$manifest_digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo '::error::The registry did not return a valid SHA-256 manifest digest.'
+            exit 1
+          fi
+          image_digest="$IMAGE_NAME@$manifest_digest"
           {
             printf 'image_id=%s\n' "$tested_image_id"
             printf 'digest=%s\n' "$image_digest"
