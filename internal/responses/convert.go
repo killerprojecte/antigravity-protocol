@@ -748,6 +748,22 @@ func generationConfig(req Request, model protocol.Model) (Object, error) {
 			return nil, invalid("reasoning.effort", "Unknown reasoning effort %q", effort)
 		}
 	}
+	// Hydrogen catalog variants encode effort in the native model enum. Keep
+	// the wire thinking level aligned with the selected variant; catalog value
+	// 100 is the CLI's XHigh sentinel and maps to wire enum XHIGH (7).
+	if selectedEffort := str(model.Raw["_agpThinkingEffort"]); selectedEffort != "" {
+		if !model.SupportsThinking {
+			return nil, unsupported("reasoning.effort", "Selected model does not advertise thinking support")
+		}
+		level = model.ThinkingLevel
+		if level == 100 {
+			level = 7
+		}
+		if str(req.Reasoning["effort"]) == "none" {
+			thinking["includeThoughts"] = false
+		}
+		budget = 0
+	}
 	for key, v := range req.Reasoning {
 		switch key {
 		case "effort":
