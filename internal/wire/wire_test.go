@@ -239,7 +239,7 @@ func TestControlPlaneDoubleLoadModelsAndNoQuotaInference(t *testing.T) {
 		case "/v1internal:loadCodeAssist":
 			loads = append(loads, decode(t, raw))
 			quotas = append(quotas, r.Header.Get("X-Goog-User-Project"))
-			if len(loads) == 1 {
+			if len(loads)%2 == 1 {
 				fmt.Fprint(w, `{"cloudaicompanionProject":"new-project","currentTier":{"id":"free-tier"}}`)
 			} else {
 				fmt.Fprint(w, `{"cloudaicompanionProject":"new-project","paidTier":{"id":"paid-tier"}}`)
