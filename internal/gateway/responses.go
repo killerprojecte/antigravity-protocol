@@ -255,7 +255,8 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	}
 	var replayModelMismatch bool
 	var replayPromptMismatch bool
-	conversionModel := wire.ResolveThinkingVariant(model, str(req.Reasoning["effort"]))
+	effort, _ := req.Reasoning["effort"].(string)
+	conversionModel := wire.ResolveThinkingVariant(model, effort)
 	convertOpts := responses.ConvertOptions{Model: conversionModel, History: history, Codec: codec, PromptBridge: s.promptBridge,
 		ResolveItem: func(id string) (protocol.Object, bool) {
 			if prev, ok := s.store.LookupLineage(identity.ID, id); ok {
