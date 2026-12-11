@@ -167,6 +167,11 @@ cached entitlement。它不会先额外调用 CCPA `loadCodeAssist`。
 显式刷新模型目录也重新执行 eligibility/load，避免账户计划更新后一直使用旧 tier。
 
 模型名、模型枚举、thinking 能力和预算、输出上限、deprecated alias 来自真实目录。
+
+Hydrogen 变体按 effort 聚合：对外公开 `gemini-4-hydrogen` 与
+`gemini-4-hydrogen-tiered`，内部保留各档位对应的原生模型 ID 和 model enum。
+Responses 的 `reasoning.effort` 在请求转换前选定具体目录变体；XHigh 的目录
+sentinel `100` 在请求中规范化为 wire enum `7`。
 显式模型覆盖用于修正元数据，不能替代服务端账号授权。
 目录 `maxOutputTokens` 为 0 时，普通原生 builder 的发送默认值为 16384；非零值
 原样保留，调用方显式指定的输出上限优先。目录本身仍保留 0，不把发送默认值误报为
