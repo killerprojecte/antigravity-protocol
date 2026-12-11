@@ -25,6 +25,7 @@ type Config struct {
 	AICodeURL                string           `json:"aicode_url,omitempty"`
 	LicenseURL               string           `json:"license_url,omitempty"`
 	ProxyURL                 string           `json:"proxy_url,omitempty"`
+	EntitlementUserTier      string           `json:"entitlement_user_tier,omitempty"`
 	QuotaProject             string           `json:"quota_project,omitempty"`
 	OnboardTier              string           `json:"onboard_tier,omitempty"`
 	RequestReason            string           `json:"request_reason,omitempty"`
@@ -86,7 +87,7 @@ func Load(path string) (Config, error) {
 			return c, errors.New("config must contain one JSON object")
 		}
 	}
-	for key, dest := range map[string]*string{"AGP_LISTEN": &c.Listen, "AGP_STATE_DIR": &c.StateDir, "AGP_API_KEY": &c.APIKey, "AGP_ACCOUNT": &c.Account, "AGP_ROUTE": &c.Route, "CLOUD_CODE_URL": &c.CloudCodeURL, "AICODE_ENDPOINT_URL": &c.AICodeURL, "AGP_PROXY_URL": &c.ProxyURL, "AGP_OAUTH_CLIENT_ID": &c.OAuth.ClientID, "AGP_OAUTH_CLIENT_SECRET": &c.OAuth.ClientSecret, "AGP_UNIFIED_CLIENT_ID": &c.OAuth.UnifiedClientID, "AGP_UNIFIED_CLIENT_SECRET": &c.OAuth.UnifiedClientSecret} {
+	for key, dest := range map[string]*string{"AGP_LISTEN": &c.Listen, "AGP_STATE_DIR": &c.StateDir, "AGP_API_KEY": &c.APIKey, "AGP_ACCOUNT": &c.Account, "AGP_ROUTE": &c.Route, "CLOUD_CODE_URL": &c.CloudCodeURL, "AICODE_ENDPOINT_URL": &c.AICodeURL, "AGP_PROXY_URL": &c.ProxyURL, "BAICODE_USER_TIER": &c.EntitlementUserTier, "AGP_OAUTH_CLIENT_ID": &c.OAuth.ClientID, "AGP_OAUTH_CLIENT_SECRET": &c.OAuth.ClientSecret, "AGP_UNIFIED_CLIENT_ID": &c.OAuth.UnifiedClientID, "AGP_UNIFIED_CLIENT_SECRET": &c.OAuth.UnifiedClientSecret} {
 		if v, ok := os.LookupEnv(key); ok {
 			*dest = v
 		}
