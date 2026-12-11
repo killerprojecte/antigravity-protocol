@@ -238,13 +238,13 @@ func (c *Client) prepareLocked(ctx context.Context) error {
 	req := protocol.Object{"metadata": protocol.Object{"ideType": "ANTIGRAVITY"}}
 	load, err := c.action(ctx, "loadCodeAssist", "LoadCodeAssistRequest", controlPrefix+"LoadCodeAssistResponse", req)
 	if err != nil {
-		return err
+		return fmt.Errorf("loadCodeAssist (initial account discovery): %w", err)
 	}
 	if project := str(load["cloudaicompanionProject"]); project != "" && object(load["paidTier"]) == nil {
 		req["cloudaicompanionProject"] = project
 		load, err = c.action(ctx, "loadCodeAssist", "LoadCodeAssistRequest", controlPrefix+"LoadCodeAssistResponse", req)
 		if err != nil {
-			return err
+			return fmt.Errorf("loadCodeAssist (project confirmation): %w", err)
 		}
 	}
 	if failure := object(load["projectValidationError"]); number(failure["code"]) != 0 {
@@ -274,7 +274,7 @@ func (c *Client) prepareLocked(ctx context.Context) error {
 		}
 		project, err := c.onboard(ctx, tier)
 		if err != nil {
-			return err
+			return fmt.Errorf("onboardUser: %w", err)
 		}
 		c.project = project
 		if c.tier == "" {
@@ -364,7 +364,7 @@ func (c *Client) Models(ctx context.Context) ([]protocol.Model, error) {
 	}
 	resp, err := c.action(ctx, "fetchAvailableModels", "FetchAvailableModelsRequest", controlPrefix+"FetchAvailableModelsResponse", body)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("fetchAvailableModels (model catalog): %w", err)
 	}
 	byID := map[string]protocol.Model{}
 	for id, value := range object(resp["models"]) {
