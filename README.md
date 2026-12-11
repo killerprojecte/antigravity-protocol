@@ -1,0 +1,255 @@
+# Antigravity Protocol
+
+A Go gateway that translates the **OpenAI Responses API** into the native
+**Antigravity CLI 1.5.28** CCPA or AICode protocol. Use OpenCode, Pi, or another
+Responses client for the agent loop, tools, planning, and subagents.
+
+The implementation includes Google login, account persistence and refresh,
+model discovery, streaming and non-streaming inference, tool round trips,
+opaque reasoning state, response chains, background responses, and a small
+account-management dashboard. It builds as one executable with no external
+database or JavaScript runtime requirement.
+
+**Protocol scope:** the native request structure, headers, encoding, OAuth
+forms, and inference recovery rules are pinned to an analyzed 1.5.28 executable.
+Five requests captured from that executable are used as golden tests. Real
+OpenAI, Pi, and OpenCode SDKs validate the downstream Responses interface.
+Production acceptance with a real Google account still requires an account
+smoke test. Model outputs, original agent prompts, TLS byte fingerprints, and
+enterprise BAIC/Vertex routing are outside this compatibility claim. See
+[Protocol fidelity](docs/PROTOCOL.md).
+
+## Quick start
+
+Requires Go 1.26 or later to build:
+
+```sh
+go build -trimpath -o antigravity-protocol ./cmd/antigravity-protocol
+
+# Opens Google's authorization URL and receives a localhost callback.
+./antigravity-protocol login
+
+# Display the actual model IDs available to your account.
+./antigravity-protocol models
+
+# Choose a gateway key; this is independent of your Google credentials.
+export AGP_API_KEY='replace-with-a-long-random-gateway-key'
+./antigravity-protocol serve
+```
+
+The default server address is `http://127.0.0.1:8787` and the API base URL is
+`http://127.0.0.1:8787/v1`. Open the server URL for the account dashboard.
+The API is ready after login; no API key from Google AI Studio is needed.
+
+For SSH, containers, or a machine without a browser:
+
+```sh
+./antigravity-protocol login --no-browser
+```
+
+Open the printed URL on your browser, authorize, then paste the final callback
+URL into the terminal. Unified login is also available:
+
+```sh
+./antigravity-protocol login --unified
+```
+
+Unified uses the native hosted callback and scoped refresh flow. A unified
+consumer account can use the normal consumer inference routes. A business/GCP
+account requires an explicitly configured compatible endpoint; default native
+enterprise BAIC/Vertex routing is not implemented.
+
+## Connect OpenCode or Pi
+
+Generate configuration from your account's actual model catalog:
+
+```sh
+./antigravity-protocol client-config --client opencode --model MODEL_ID \
+  --output opencode.json
+
+./antigravity-protocol client-config --client pi --model MODEL_ID \
+  --output pi-models.json
+```
+
+Replace `MODEL_ID` with a value from `models`. Merge the generated provider into
+your existing OpenCode configuration or Pi `models.json`; preserve other
+providers you already use. For older OpenCode releases, use
+`--client opencode-v1`. The generated configurations explicitly select the
+Responses API, with the current and legacy provider packages handled separately.
+
+Export the same `AGP_API_KEY` in the process that starts OpenCode or Pi. Generated
+files contain an environment-variable reference, never the actual key. A local
+gateway configured without a key accepts a dummy key such as `local` for clients
+that require a nonempty credential. A non-loopback bind requires at least a
+16-character gateway key.
+
+Pi's displayed cost fields are `0` when the native catalog supplies no pricing;
+this is a local display value, not a statement about the service's pricing.
+The recommended Pi profile leaves thinking defaults to the native model catalog.
+Explicit supported reasoning efforts can still override the catalog.
+
+For a gateway on a different host:
+
+```sh
+./antigravity-protocol client-config --client pi --model MODEL_ID \
+  --base-url https://your-gateway.example/v1
+```
+
+## Make a request
+
+```sh
+curl http://127.0.0.1:8787/v1/responses \
+  -H "Authorization: Bearer $AGP_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"MODEL_ID","input":"Explain this project.","stream":true}'
+```
+
+Standard Responses function tools are supported. After a function call, execute
+the tool in your agent and return `function_call_output` with the original
+`call_id`. Either send the complete transcript or use `previous_response_id`.
+Preserve reasoning items and their `encrypted_content` when sending a complete
+transcript; Pi and OpenCode do this automatically in the tested configurations.
+
+```json
+{
+  "model": "MODEL_ID",
+  "previous_response_id": "resp_FROM_PREVIOUS_TURN",
+  "input": [
+    {"type":"function_call_output","call_id":"ORIGINAL_CALL_ID","output":"tool result"}
+  ],
+  "tools": [
+    {"type":"function","name":"read_file","parameters":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}}
+  ]
+}
+```
+
+## Accounts and configuration
+
+```sh
+./antigravity-protocol accounts list
+./antigravity-protocol accounts default ACCOUNT_ID
+./antigravity-protocol accounts remove ACCOUNT_ID
+
+# Explicitly import a token file you choose, then encrypt it in gateway storage.
+./antigravity-protocol accounts import --file /path/to/antigravity-oauth-token --default
+
+./antigravity-protocol config init --output config.json
+./antigravity-protocol serve --config config.json
+```
+
+Account changes made by the CLI are visible to an already running server. A
+request can select a specific account with `X-Agp-Account: ACCOUNT_ID`; automatic
+account rotation or model fallback is not performed.
+
+The default state directory is the platform's user config directory plus
+`antigravity-protocol`. Set `AGP_STATE_DIR` or `--state-dir` to change it. Back up
+the complete directory, including its encryption keys, to preserve login and
+response continuity. One server owns a response database at a time; separate
+server instances need separate state directories. CLI account commands may run
+alongside the server.
+
+Useful settings:
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `listen` / `AGP_LISTEN` | `127.0.0.1:8787` | HTTP listen address |
+| `api_key` / `AGP_API_KEY` | empty on loopback | Gateway authentication |
+| `route` / `AGP_ROUTE` | `ccpa` | Native `ccpa` or `aicode` protocol |
+| `cloud_code_url` / `CLOUD_CODE_URL` | native consumer endpoint | CCPA base URL |
+| `aicode_url` / `AICODE_ENDPOINT_URL` | native AICode endpoint | AICode base URL |
+| `proxy_url` / `AGP_PROXY_URL` | transport environment | Outbound proxy for login and inference |
+| `quota_project` | empty | Explicit quota header, independent of body project |
+| `gzip_min_bytes` / `AGY_GZIP_REQUEST_MIN_BYTES` | `0` | Native conditional request compression |
+| `max_concurrency` | `8` | Active inference limit; admission queue is 8 times this |
+| `max_request_bytes` | `33554432` | HTTP request and assembled conversation limit |
+| `response_ttl_hours` | `24` | Stored responses and tool replay metadata retention |
+| `max_response_records` | `10000` | Maximum live response records |
+| `request_timeout_seconds` | `1800` | Whole generation lifetime |
+| `stream_idle_timeout_seconds` | `300` | Upstream read inactivity limit |
+| `max_retries` | `3` | Safe upstream recovery limit; `0` disables |
+| `max_continuations` | `32` | CCPA continuation limit; `0` disables |
+
+`models` provides explicit catalog metadata overrides. Discovery and eligibility
+still run; this option does not bypass account access or silently substitute a
+different model. The `oauth` configuration and `AGP_OAUTH_CLIENT_*` /
+`AGP_UNIFIED_CLIENT_*` environment variables support separately registered
+installed-app clients.
+
+## Docker
+
+```sh
+export AGP_API_KEY='replace-with-a-long-random-gateway-key'
+docker compose up --build -d
+```
+
+The compose file publishes port 8787 on host loopback and persists the state
+directory in a named volume. Use the dashboard at `http://127.0.0.1:8787` for
+hosted-callback login, or run:
+
+```sh
+docker compose exec antigravity-protocol /antigravity-protocol login --no-browser
+```
+
+## HTTP surface
+
+| Endpoint | Behavior |
+|---|---|
+| `POST /v1/responses` | Streaming, unary, or `background: true` generation |
+| `GET /v1/responses/{id}` | Retrieve a stored response |
+| `GET /v1/responses/{id}?stream=true&starting_after=N` | Resume/replay a background event stream |
+| `GET /v1/responses/{id}/input_items` | Paginated input items |
+| `POST /v1/responses/{id}/cancel` | Cancel a background response |
+| `DELETE /v1/responses/{id}` | Delete a stored response and its indexes |
+| `GET /v1/models` | Model catalog for the selected account |
+| `GET /v1/models/{id}` | One available model |
+| `GET /healthz` | Process health; does not perform inference |
+| `/admin/*` | Account, login, model and status operations used by the dashboard |
+
+`store: false` disables response/transcript retrieval and persistence. Encrypted,
+bounded native tool replay metadata (function names, arguments, IDs and signatures)
+is still retained for reliable tool matching. The encrypted reasoning envelope can restore native state
+without a stored response, but it remains bound to this gateway's encryption key,
+account, and model. This envelope is a gateway format, not an OpenAI or Google
+token. `previous_response_id` requires a stored, completed or incomplete response.
+
+Foreground disconnects cancel upstream inference. Background responses keep
+running when the client disconnects; after a process restart, interrupted jobs
+are marked failed rather than replaying potentially duplicated model/tool work.
+Background event history is bounded to 64 MiB per response; full persisted state
+is bounded to 128 MiB per record. Database indexes contain IDs, while account
+tokens, prompts, outputs, signatures, and response records are encrypted at rest.
+Expired/deleted database pages are reused by bbolt; the physical database file
+does not automatically shrink after pruning.
+
+Hosted OpenAI tools (`web_search`, `file_search`, `computer`, hosted MCP, etc.),
+WebSocket transport, server-side agent execution, and OpenAI conversation objects
+are not provided. Your agent can expose web, filesystem, terminal, MCP, or
+subagent operations as ordinary function tools. Unsupported effect-bearing
+request fields return explicit errors. See the complete mapping in
+[Responses compatibility](docs/RESPONSES.md).
+
+## Development and tests
+
+```sh
+go test -race ./...
+go vet ./...
+go build ./cmd/antigravity-protocol
+
+# Optional published-SDK integration tests (Node.js + npm required).
+./scripts/test-sdks.sh
+```
+
+The test suite includes exact native golden requests, OAuth state/PKCE/forms,
+concurrent refresh and rotation, 401/415 replays, SSE parsing, continuation and
+checkpoint recovery, account/model signature isolation, and an HTTP test of the
+complete login → refresh → native inference → tool result → inference chain.
+It also exercises background cancellation, stream resume, restart recovery,
+admission limits, accumulated context limits, and encrypted persistence.
+
+The optional SDK suite uses pinned published versions: OpenAI Node `7.72.0`, Pi
+`@earendil-works/pi-ai` `1.9.1`, and OpenCode `@opencode/ai` `2.5.1`. Their real
+tool replay payloads are fed back through the Go adapter. No Google credentials
+are used by the test suite.
+
+Project source is MIT licensed. Extracted protocol descriptors and sanitized
+third-party request fixtures have separate provenance in [NOTICE](NOTICE).
