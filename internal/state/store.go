@@ -45,6 +45,7 @@ type Record struct {
 	Response                 protocol.Object            `json:"response,omitempty"`
 	Input                    []protocol.Object          `json:"input,omitempty"`
 	NativeContents           []protocol.Object          `json:"native_contents,omitempty"`
+	NativeTurn               []protocol.Object          `json:"native_turn,omitempty"`
 	SystemParts              []protocol.Object          `json:"system_parts,omitempty"`
 	Calls                    map[string]protocol.Object `json:"calls,omitempty"`
 	ConversationID           string                     `json:"conversation_id"`
@@ -230,6 +231,7 @@ func (s *Store) Save(r *Record) error {
 		copy.Response = nil
 		copy.Input = nil
 		copy.NativeContents = nil
+		copy.NativeTurn = nil
 		copy.SystemParts = nil
 		copy.PromptBridgePrefixSHA256 = ""
 		copy.Events = nil
