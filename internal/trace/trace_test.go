@@ -37,7 +37,9 @@ func TestTraceSessionWritesOrderedConnectionFilesAndZIP(t *testing.T) {
 		t.Fatalf("connections=%d, want 2", stopped.Connections)
 	}
 	var archive bytes.Buffer
-	if err := manager.WriteZIP(stopped.SessionID, &archive); err != nil { t.Fatal(err) }
+	if err := manager.WriteZIP(stopped.SessionID, &archive); err != nil {
+		t.Fatal(err)
+	}
 	reader, err := zip.NewReader(bytes.NewReader(archive.Bytes()), int64(archive.Len()))
 	if err != nil {
 		t.Fatal(err)

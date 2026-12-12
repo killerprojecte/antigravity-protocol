@@ -218,7 +218,9 @@ func (s *Server) adminQuotas(w http.ResponseWriter, r *http.Request) {
 				results[i] = result
 				return
 			}
-			defer func() { <-sem }()
+			defer func() {
+				<-sem
+			}()
 			ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 			defer cancel()
 			credentials, err := s.accounts.Credentials(account.ID)
