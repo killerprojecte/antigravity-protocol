@@ -264,6 +264,7 @@ func (s *Store) Save(r *Record) error {
 		copy.SystemParts = nil
 		copy.PromptBridgePrefixSHA256 = ""
 		copy.Events = nil
+		copy.ClientSessionID = ""
 	} else {
 		seen := map[string]bool{}
 		for i, item := range copy.Input {
