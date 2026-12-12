@@ -20,6 +20,7 @@ import (
 
 type sessionHint struct {
 	ConversationID  string            `json:"conversation_id"`
+	ClientSessionID string            `json:"client_session_id,omitempty"`
 	TrajectoryID    string            `json:"trajectory_id"`
 	RootCascadeID   string            `json:"root_cascade_id"`
 	ParentCascadeID string            `json:"parent_cascade_id,omitempty"`
@@ -80,7 +81,7 @@ func (c *capsuleCodec) Decode(v string) (responses.Capsule, error) {
 	return env.Capsule, nil
 }
 func hintFrom(r *state.Record) sessionHint {
-	return sessionHint{ConversationID: r.ConversationID, TrajectoryID: r.TrajectoryID, RootCascadeID: r.RootCascadeID, ParentCascadeID: r.ParentCascadeID, SubagentType: r.SubagentType, Invocation: r.Invocation, ModelUsage: protocol.Clone(r.ModelUsage)}
+	return sessionHint{ConversationID: r.ConversationID, ClientSessionID: r.ClientSessionID, TrajectoryID: r.TrajectoryID, RootCascadeID: r.RootCascadeID, ParentCascadeID: r.ParentCascadeID, SubagentType: r.SubagentType, Invocation: r.Invocation, ModelUsage: protocol.Clone(r.ModelUsage)}
 }
 
 type task struct {
@@ -521,15 +522,17 @@ func prepareSessionIdentity(r *http.Request, req responses.Request, hint session
 	}
 	if prior != nil {
 		hint = hintFrom(prior)
-		if explicit != "" && explicit != hint.ConversationID {
-			return sessionSeed{}, &responses.Error{Param: "previous_response_id", Code: "session_mismatch", Message: "Explicit session identity differs from the previous response."}
+		if explicit != "" && hint.ClientSessionID != "" && explicit != hint.ClientSessionID {
+			return sessionSeed{}, &responses.Error{Param: "previous_response_id", Code: "session_mismatch", Message: "Explicit client session identity differs from the previous response."}
 		}
 	}
-	hadHistory := hint.ConversationID != ""
-	if explicit != "" && explicit != hint.ConversationID {
-		hint = sessionHint{ConversationID: explicit}
-		hadHistory = false
+	if explicit != "" {
+		if hint.ClientSessionID != "" && hint.ClientSessionID != explicit {
+			return sessionSeed{}, &responses.Error{Param: "metadata.agp_session_id", Code: "session_mismatch", Message: "Explicit client session identity differs from the existing native session."}
+		}
+		hint.ClientSessionID = explicit
 	}
+	hadHistory := hint.ConversationID != ""
 	if hint.ConversationID == "" {
 		hint.ConversationID = newID("")
 	}
