@@ -24,6 +24,7 @@ import (
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 	"github.com/killerprojecte/antigravity-protocol/internal/responses"
 	"github.com/killerprojecte/antigravity-protocol/internal/state"
+	"github.com/killerprojecte/antigravity-protocol/internal/trace"
 	"github.com/killerprojecte/antigravity-protocol/internal/wire"
 )
 
@@ -52,6 +53,7 @@ type Server struct {
 	wg           sync.WaitGroup
 	closed       bool
 	promptBridge *responses.PromptBridgeOptions
+	traces       *trace.Manager
 }
 
 func New(cfg config.Config, accounts *auth.Manager, store *state.Store, opts Options) (*Server, error) {
@@ -62,7 +64,12 @@ func New(cfg config.Config, accounts *auth.Manager, store *state.Store, opts Opt
 		return nil, errors.New("account manager and response store are required")
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	s := &Server{cfg: cfg, accounts: accounts, store: store, factory: opts.BackendFactory, logger: opts.Logger, ctx: ctx, cancel: cancel, backends: map[string]protocol.Backend{}, tasks: map[string]*task{}, logins: map[string]*auth.LoginSession{}, sessions: map[string]sessionState{}, semaphore: make(chan struct{}, cfg.MaxConcurrency), admission: make(chan struct{}, cfg.MaxConcurrency*8)}
+	traces, err := trace.NewManager(cfg.StateDir)
+	if err != nil {
+		cancel()
+		return nil, err
+	}
+	s := &Server{cfg: cfg, accounts: accounts, store: store, factory: opts.BackendFactory, logger: opts.Logger, ctx: ctx, cancel: cancel, backends: map[string]protocol.Backend{}, tasks: map[string]*task{}, logins: map[string]*auth.LoginSession{}, sessions: map[string]sessionState{}, semaphore: make(chan struct{}, cfg.MaxConcurrency), admission: make(chan struct{}, cfg.MaxConcurrency*8), traces: traces}
 	if s.logger == nil {
 		s.logger = slog.Default()
 	}
@@ -103,6 +110,7 @@ func WireOptions(c config.Config) wire.Options {
 func (s *Server) Shutdown(ctx context.Context) error {
 	s.mu.Lock()
 	s.closed = true
+	_, _ = s.traces.Stop()
 	s.cancel()
 	for _, l := range s.logins {
 		_ = l.Close()

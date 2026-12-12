@@ -180,8 +180,8 @@ func (m *Manager) WriteZIP(id string, dst io.Writer) error {
 		if err != nil { _ = zw.Close(); return err }
 	}
 	manifest, _ := json.MarshalIndent(map[string]any{"trace_id":id,"connections":len(names),"files":names}, "", "  ")
-	if _, err = zw.Create("manifest.json"); err == nil {
-		// Create returns a writer, so write the manifest as a final archive entry.
+	if err == nil {
+		// Write the manifest as a final archive entry.
 		var w io.Writer
 		w, err = zw.Create("manifest.json")
 		if err == nil { _, err = w.Write(manifest) }

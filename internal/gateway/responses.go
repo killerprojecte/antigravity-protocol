@@ -1,10 +1,12 @@
 package gateway
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -14,6 +16,7 @@ import (
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 	"github.com/killerprojecte/antigravity-protocol/internal/responses"
 	"github.com/killerprojecte/antigravity-protocol/internal/state"
+	"github.com/killerprojecte/antigravity-protocol/internal/trace"
 	"github.com/killerprojecte/antigravity-protocol/internal/wire"
 )
 
@@ -153,8 +156,24 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 			<-s.admission
 		}
 	}()
+	recorder := s.traces.Begin()
+	defer func() {
+		if !handedOff && recorder != nil {
+			recorder.Close()
+		}
+	}()
+	var capturedRequest bytes.Buffer
+	if recorder != nil {
+		originalBody := r.Body
+		r.Body = io.NopCloser(io.TeeReader(originalBody, &capturedRequest))
+		defer originalBody.Close()
+	}
 	var req responses.Request
-	if err := decodeBody(w, r, s.cfg.MaxRequestBytes, &req); err != nil {
+	decodeErr := decodeBody(w, r, s.cfg.MaxRequestBytes, &req)
+	if recorder != nil {
+		recorder.Record("responses_request", map[string]any{"method": r.Method, "path": r.URL.Path, "content_type": r.Header.Get("Content-Type")}, capturedRequest.Bytes())
+	}
+	if err := decodeErr; err != nil {
 		var tooLarge *http.MaxBytesError
 		if errors.As(err, &tooLarge) {
 			respondError(w, err)
@@ -369,6 +388,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		record.PromptBridgePrefixSHA256 = converted.PromptBridgePrefix.SHA256
 	}
 	ctx, cancel := context.WithTimeout(s.ctx, time.Duration(s.cfg.RequestTimeoutSeconds)*time.Second)
+	ctx = trace.WithRecorder(ctx, recorder)
 	t := &task{id: id, account: identity.ID, background: req.Background, cancel: cancel, done: make(chan struct{}), changed: make(chan struct{}), response: protocol.Object{"id": id, "object": "response", "created_at": now, "model": req.Model, "status": "queued", "background": req.Background, "output": []any{}, "error": nil, "incomplete_details": nil, "usage": nil, "metadata": req.Metadata, "store": stored}}
 	s.mu.Lock()
 	if s.closed {
@@ -560,6 +580,11 @@ func (s *Server) run(ctx context.Context, t *task, req responses.Request, seed s
 	defer stop()
 	var terminal protocol.Object
 	emit := func(event protocol.Object) error {
+		if recorder := trace.FromContext(ctx); recorder != nil {
+			if encoded, marshalErr := json.Marshal(event); marshalErr == nil {
+				recorder.Record("responses_output", nil, encoded)
+			}
+		}
 		kind, _ := event["type"].(string)
 		if kind == "response.completed" || kind == "response.incomplete" || kind == "response.failed" {
 			terminal = protocol.Clone(event)

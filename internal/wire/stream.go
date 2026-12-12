@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
+	"github.com/killerprojecte/antigravity-protocol/internal/trace"
 )
 
 const maxSSEBlock = 256 << 20
@@ -151,15 +152,26 @@ func (c *Client) streamLeg(ctx context.Context, raw []byte, consume func(protoco
 	if c.opts.Route == "aicode" {
 		target = c.opts.AICodeURL + "/v1alpha:streamGenerateContent?alt=sse"
 	}
+	if recorder := trace.FromContext(ctx); recorder != nil {
+		recorder.Record("gemini_request", map[string]any{"method": "POST", "url": target, "route": c.opts.Route, "encoding": "application/json"}, raw)
+	}
 	resp, err := c.do(ctx, http.MethodPost, target, raw, true)
 	if err != nil {
 		return err
 	}
 	if resp.StatusCode != 200 {
+		if recorder := trace.FromContext(ctx); recorder != nil {
+			data, _ := readBounded(resp.Body, 32<<20)
+			recorder.Record("gemini_response_error", map[string]any{"status": resp.StatusCode, "url": target}, data)
+			resp.Body = io.NopCloser(bytes.NewReader(data))
+		}
 		return responseError(resp)
 	}
 	defer resp.Body.Close()
 	return scanSSE(&idleReader{ReadCloser: resp.Body, idle: c.opts.IdleTimeout}, c.opts.Route, func(data []byte) error {
+		if recorder := trace.FromContext(ctx); recorder != nil {
+			recorder.Record("gemini_response_packet", map[string]any{"url": target, "route": c.opts.Route}, data)
+		}
 		chunk, present, err := parseChunk(data, c.opts.Route)
 		if err != nil {
 			return err
