@@ -32,7 +32,10 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, s.traces.Status())
 	case path == "trace/start" && r.Method == http.MethodPost:
 		status, err := s.traces.Start()
-		if err != nil { writeError(w, 409, "trace_state", err.Error(), ""); return }
+		if err != nil {
+			writeError(w, 409, "trace_state", err.Error(), "")
+			return
+		}
 		writeJSON(w, 200, status)
 	case path == "trace/stop" && r.Method == http.MethodPost:
 		status, err := s.traces.Stop()
@@ -42,7 +45,9 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 		id := strings.TrimPrefix(path, "trace/download/")
 		w.Header().Set("Content-Type", "application/zip")
 		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=antigravity-trace-%s.zip", id))
-		if err := s.traces.WriteZIP(id, w); err != nil { writeError(w, 404, "trace_not_found", err.Error(), "") }
+		if err := s.traces.WriteZIP(id, w); err != nil {
+			writeError(w, 404, "trace_not_found", err.Error(), "")
+		}
 	case path == "quotas" && r.Method == http.MethodGet:
 		s.adminQuotas(w, r)
 	case path == "login" && r.Method == http.MethodPost:
@@ -191,7 +196,10 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) adminQuotas(w http.ResponseWriter, r *http.Request) {
 	accounts, err := s.accounts.List()
-	if err != nil { respondError(w, err); return }
+	if err != nil {
+		respondError(w, err)
+		return
+	}
 	results := make([]any, len(accounts))
 	sem := make(chan struct{}, 4)
 	var wg sync.WaitGroup
@@ -203,20 +211,30 @@ func (s *Server) adminQuotas(w http.ResponseWriter, r *http.Request) {
 			select {
 			case sem <- struct{}{}:
 			case <-r.Context().Done():
-				result["error"] = "request cancelled"; results[i] = result; return
+				result["error"] = "request cancelled"
+				results[i] = result
+				return
 			}
-			defer func(){ <-sem }()
-			ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second); defer cancel()
+			defer func() { <-sem }()
+			ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+			defer cancel()
 			credentials, err := s.accounts.Credentials(account.ID)
 			if err == nil {
 				backend := s.backend(credentials)
 				if quotaBackend, ok := backend.(interface{ Quota(context.Context) (protocol.Object, error) }); ok {
 					var quota protocol.Object
 					quota, err = quotaBackend.Quota(ctx)
-					if err == nil { result["fetched_at"] = quota["fetched_at"]; result["groups"] = quota["groups"] }
-				} else { err = fmt.Errorf("quota endpoint is not supported by this backend") }
+					if err == nil {
+						result["fetched_at"] = quota["fetched_at"]
+						result["groups"] = quota["groups"]
+					}
+				} else {
+					err = fmt.Errorf("quota endpoint is not supported by this backend")
+				}
 			}
-			if err != nil { result["error"] = err.Error() }
+			if err != nil {
+				result["error"] = err.Error()
+			}
 			results[i] = result
 		}(i, account)
 	}
