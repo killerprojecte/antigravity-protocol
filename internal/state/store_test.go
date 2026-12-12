@@ -100,7 +100,7 @@ func TestStoreFalseRetainsOnlyBoundedToolReplayState(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer s.Close()
-	r := &Record{ID: "resp_private", AccountID: "one", Stored: false, Response: protocol.Object{"output": []protocol.Object{{"id": "msg_secret"}}}, Input: []protocol.Object{{"text": "input"}}, NativeContents: []protocol.Object{{"parts": []any{}}}, NativeTurn: []protocol.Object{{"role": "model"}}, SystemParts: []protocol.Object{{"text": "system"}}, Calls: map[string]protocol.Object{"call": {"functionCall": protocol.Object{"id": "call", "name": "echo", "args": protocol.Object{}}}}}
+	r := &Record{ID: "resp_private", AccountID: "one", Stored: false, ClientSessionID: "private-client-session", Response: protocol.Object{"output": []protocol.Object{{"id": "msg_secret"}}}, Input: []protocol.Object{{"text": "input"}}, NativeContents: []protocol.Object{{"parts": []any{}}}, NativeTurn: []protocol.Object{{"role": "model"}}, SystemParts: []protocol.Object{{"text": "system"}}, Calls: map[string]protocol.Object{"call": {"functionCall": protocol.Object{"id": "call", "name": "echo", "args": protocol.Object{}}}}}
 	if e = s.Save(r); e != nil {
 		t.Fatal(e)
 	}
@@ -116,6 +116,9 @@ func TestStoreFalseRetainsOnlyBoundedToolReplayState(t *testing.T) {
 	}
 	if _, ok = s.LookupItem("one", "msg_secret"); ok {
 		t.Fatal("store:false exposed item")
+	}
+	if _, e = s.LookupSession("one", "private-client-session"); !errors.Is(e, ErrNotFound) {
+		t.Fatalf("store:false persisted client session mapping: %v", e)
 	}
 }
 
