@@ -9,8 +9,10 @@ import (
 	"time"
 )
 
-const Version = "1.5.28"
-const BuildCL = "1040625269"
+// ProtocolCompatibility identifies the audited native wire baseline. It is
+// not the gateway's product version and must not be presented as the official
+// Antigravity CLI build identity.
+const ProtocolCompatibility = "1.5.30"
 
 // HashSessionID hashes the raw UTF-8 conversation ID, before normalization.
 func HashSessionID(conversationID string) string {
@@ -85,5 +87,7 @@ func nativeUserAgent(track string) string {
 	if track == "gcp" {
 		method = "gcp"
 	}
-	return "antigravity/cli/" + Version + " (aidev_client; os_type=linux; arch=amd64; cl=" + BuildCL + "; auth_method=" + method + ")"
+	// Identify this gateway honestly. The protocol compatibility baseline is
+	// metadata; it is not an official CLI version or build CL.
+	return "antigravity-protocol/dev (protocol=" + ProtocolCompatibility + "; os_type=linux; arch=amd64; auth_method=" + method + ")"
 }
