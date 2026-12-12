@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"fmt"
 	"hash/fnv"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -89,5 +90,5 @@ func gatewayUserAgent(track string) string {
 	}
 	// Identify this gateway honestly. The protocol compatibility baseline is
 	// metadata; it is not an official CLI version or build CL.
-	return "antigravity-protocol/dev (protocol=" + ProtocolCompatibility + "; os_type=linux; arch=amd64; auth_method=" + method + ")"
+	return "antigravity-protocol/dev (protocol=" + ProtocolCompatibility + "; os_type=" + runtime.GOOS + "; arch=" + runtime.GOARCH + "; auth_method=" + method + ")"
 }
