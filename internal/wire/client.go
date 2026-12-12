@@ -65,6 +65,9 @@ type Client struct {
 	tierSource      string
 	gzipMu          sync.Mutex
 	gzipDisabled    map[string]bool
+	quotaMu         sync.Mutex
+	quotaAt         time.Time
+	quotaData       protocol.Object
 }
 
 var _ protocol.Backend = (*Client)(nil)
@@ -553,16 +556,41 @@ func (c *Client) RefreshModels() {
 }
 
 type quotaBucket struct {
-	BucketID          string   `json:"bucketId"`
-	DisplayName       string   `json:"displayName"`
-	Window            string   `json:"window"`
-	ResetTime         string   `json:"resetTime"`
-	RemainingFraction *float64 `json:"remainingFraction"`
-	RemainingAmount   string   `json:"remainingAmount"`
+	BucketID          string          `json:"bucketId"`
+	DisplayName       string          `json:"displayName"`
+	Window            string          `json:"window"`
+	RefreshWindowLabel string         `json:"refreshWindowLabel"`
+	ResetTime         string          `json:"resetTime"`
+	RemainingFraction json.RawMessage `json:"remainingFraction"`
+	RemainingAmount   json.RawMessage `json:"remainingAmount"`
+	Disabled          bool            `json:"disabled"`
 }
 
-// Quota retrieves the native CLI quota summary without requiring a model-list refresh.
+type quotaGroup struct {
+	DisplayName string        `json:"displayName"`
+	Buckets     []quotaBucket `json:"buckets"`
+}
+
+// Quota refreshes the same CCPA control-plane summary used by the native CLI.
+// Results are cached per authenticated Client for one minute; force refresh is
+// exposed separately so dashboard polling does not repeatedly hit the quota API.
 func (c *Client) Quota(ctx context.Context) (protocol.Object, error) {
+	return c.QuotaWithRefresh(ctx, false)
+}
+
+func (c *Client) RefreshQuota(ctx context.Context) (protocol.Object, error) {
+	return c.QuotaWithRefresh(ctx, true)
+}
+
+func (c *Client) QuotaWithRefresh(ctx context.Context, force bool) (protocol.Object, error) {
+	c.quotaMu.Lock()
+	defer c.quotaMu.Unlock()
+	if !force && c.quotaData != nil && time.Since(c.quotaAt) < time.Minute {
+		return protocol.Clone(c.quotaData), nil
+	}
+	if err := c.prepare(ctx); err != nil {
+		return nil, fmt.Errorf("prepare account before quota lookup: %w", err)
+	}
 	c.mu.Lock()
 	project := c.project
 	c.mu.Unlock()
@@ -586,31 +614,108 @@ func (c *Client) Quota(ctx context.Context) (protocol.Object, error) {
 	if err != nil {
 		return nil, err
 	}
-	var summary struct {
-		Groups []struct {
-			DisplayName string        `json:"displayName"`
-			Buckets     []quotaBucket `json:"buckets"`
-		} `json:"groups"`
-	}
-	if err := json.Unmarshal(data, &summary); err != nil {
+	var decoded map[string]any
+	if err := json.Unmarshal(data, &decoded); err != nil {
 		return nil, fmt.Errorf("decode quota summary: %w", err)
 	}
-	groups := make([]any, 0, len(summary.Groups))
-	for _, group := range summary.Groups {
-		buckets := make([]any, 0, len(group.Buckets))
-		for _, bucket := range group.Buckets {
-			item := protocol.Object{"id": bucket.BucketID, "display_name": bucket.DisplayName, "window": bucket.Window, "reset_time": bucket.ResetTime}
-			if bucket.RemainingFraction != nil {
-				fraction := math.Max(0, math.Min(1, *bucket.RemainingFraction))
-				item["remaining_fraction"] = fraction
-				item["remaining_percent"] = int(math.Round(fraction * 100))
-			}
-			if bucket.RemainingAmount != "" {
-				item["remaining_amount"] = bucket.RemainingAmount
-			}
-			buckets = append(buckets, item)
-		}
-		groups = append(groups, protocol.Object{"display_name": group.DisplayName, "buckets": buckets})
+	// The native response is RetrieveUserQuotaSummaryResponse. Some compatible
+	// backends wrap it in quotaSummary/response; unwrap only known envelopes.
+	if nested := object(decoded["quotaSummary"]); nested != nil {
+		decoded = nested
+	} else if nested := object(decoded["response"]); nested != nil {
+		decoded = nested
 	}
-	return protocol.Object{"fetched_at": time.Now().UTC().Format(time.RFC3339Nano), "groups": groups}, nil
+	groupsRaw := array(decoded["groups"])
+	groups := make([]any, 0, len(groupsRaw))
+	for groupIndex, rawGroup := range groupsRaw {
+		group := object(rawGroup)
+		if group == nil {
+			continue
+		}
+		label := str(group["displayName"])
+		if strings.TrimSpace(label) == "" {
+			label = fmt.Sprintf("Quota group %d", groupIndex+1)
+		}
+		bucketsRaw := array(group["buckets"])
+		type normalizedBucket struct {
+			data protocol.Object
+			window string
+		}
+		parsed := make([]normalizedBucket, 0, len(bucketsRaw))
+		seen := map[string]int{}
+		for _, rawBucket := range bucketsRaw {
+			bucket := object(rawBucket)
+			if bucket == nil {
+				continue
+			}
+			window := str(bucket["refreshWindowLabel"])
+			if window == "" {
+				window = str(bucket["window"])
+			}
+			item := protocol.Object{
+				"id": str(bucket["bucketId"]),
+				"display_name": str(bucket["displayName"]),
+				"window": window,
+				"reset_time": str(bucket["resetTime"]),
+				"disabled": bucket["disabled"] == true,
+			}
+			if fraction, ok := validQuotaFraction(bucket["remainingFraction"]); ok {
+				item["remaining_fraction"] = fraction
+				item["remaining_percent"] = math.Round(fraction * 1000) / 10
+			}
+			if amount, ok := validQuotaScalar(bucket["remainingAmount"]); ok {
+				item["remaining_amount"] = amount
+			}
+			if description := str(bucket["description"]); description != "" {
+				item["description"] = description
+			}
+			if window != "" {
+				seen[window]++
+			}
+			parsed = append(parsed, normalizedBucket{data: item, window: window})
+		}
+		buckets := make([]any, 0, len(parsed))
+		for _, item := range parsed {
+			if item.window != "" && seen[item.window] > 1 {
+				item.data["ambiguous"] = true
+				delete(item.data, "remaining_fraction")
+				delete(item.data, "remaining_percent")
+			}
+			buckets = append(buckets, item.data)
+		}
+		groups = append(groups, protocol.Object{"display_name": label, "buckets": buckets})
+	}
+	result := protocol.Object{
+		"fetched_at": time.Now().UTC().Format(time.RFC3339Nano),
+		"groups": groups,
+	}
+	for _, key := range []string{"description", "modelAvailabilities", "bankedResets"} {
+		if value, ok := decoded[key]; ok {
+			result[key] = value
+		}
+	}
+	c.quotaAt = time.Now()
+	c.quotaData = protocol.Clone(result)
+	return protocol.Clone(result), nil
+}
+
+func validQuotaFraction(value any) (float64, bool) {
+	number, ok := value.(float64)
+	if !ok || math.IsNaN(number) || math.IsInf(number, 0) || number < 0 || number > 1 {
+		return 0, false
+	}
+	return number, true
+}
+
+func validQuotaScalar(value any) (any, bool) {
+	switch v := value.(type) {
+	case string:
+		if strings.TrimSpace(v) == "" { return nil, false }
+		return v, true
+	case float64:
+		if math.IsNaN(v) || math.IsInf(v, 0) { return nil, false }
+		return v, true
+	default:
+		return nil, false
+	}
 }
