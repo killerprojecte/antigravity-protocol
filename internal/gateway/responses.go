@@ -560,6 +560,26 @@ func prepareSessionIdentity(r *http.Request, req responses.Request, hint session
 // cumulative model usage. A dispatched inference is never rolled back merely
 // because the backend later fails or the caller disconnects.
 func (s *Server) commitSessionIdentity(ctx context.Context, req responses.Request, account string, seed sessionSeed, model protocol.Model) (sessionHint, error) {
+	if err := ctx.Err(); err != nil {
+		return sessionHint{}, err
+	}
+	// Resolve external parent/root keys before taking the in-memory session lock;
+	// bbolt reads must not serialize unrelated inference dispatches.
+	var resolvedParentCascadeID, resolvedRootCascadeID string
+	if parentSessionID := req.Metadata["agp_parent_session_id"]; parentSessionID != "" {
+		parent, err := s.store.LookupSession(account, parentSessionID)
+		if err != nil {
+			return sessionHint{}, &responses.Error{Param: "metadata.agp_parent_session_id", Code: "invalid_request_error", Message: "The referenced parent session is not known to this account."}
+		}
+		resolvedParentCascadeID = parent.ConversationID
+	}
+	if rootSessionID := req.Metadata["agp_root_session_id"]; rootSessionID != "" {
+		root, err := s.store.LookupSession(account, rootSessionID)
+		if err != nil {
+			return sessionHint{}, &responses.Error{Param: "metadata.agp_root_session_id", Code: "invalid_request_error", Message: "The referenced root session is not known to this account."}
+		}
+		resolvedRootCascadeID = root.ConversationID
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if err := ctx.Err(); err != nil {
@@ -596,17 +616,9 @@ func (s *Server) commitSessionIdentity(ctx context.Context, req responses.Reques
 	for key, value := range req.Metadata {
 		switch key {
 		case "agp_parent_session_id":
-			parent, lookupErr := s.store.LookupSession(account, value)
-			if lookupErr != nil {
-				return sessionHint{}, &responses.Error{Param: "metadata.agp_parent_session_id", Code: "invalid_request_error", Message: "The referenced parent session is not known to this account."}
-			}
-			hint.ParentCascadeID = parent.ConversationID
+			hint.ParentCascadeID = resolvedParentCascadeID
 		case "agp_root_session_id":
-			root, lookupErr := s.store.LookupSession(account, value)
-			if lookupErr != nil {
-				return sessionHint{}, &responses.Error{Param: "metadata.agp_root_session_id", Code: "invalid_request_error", Message: "The referenced root session is not known to this account."}
-			}
-			hint.RootCascadeID = root.ConversationID
+			hint.RootCascadeID = resolvedRootCascadeID
 		case "agp_parent_cascade_id":
 			// Advanced native integrations may supply an already-resolved
 			// cascade ID. Portable clients should use agp_parent_session_id.
