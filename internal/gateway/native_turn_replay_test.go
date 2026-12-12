@@ -67,9 +67,18 @@ func TestStatelessReplayRestoresNativeTurnWhenReasoningCapsuleIsOmitted(t *testi
 	secondNative := <-requests
 	var restored *protocol.Object
 	for _, content := range secondNative.Contents {
-		if content["role"] == "model" {
+		if content["role"] != "model" {
+			continue
+		}
+		rawParts, _ := content["parts"].([]any)
+		if len(rawParts) == 0 {
+			continue
+		}
+		first, _ := rawParts[0].(map[string]any)
+		if first["text"] != nil || first["functionCall"] != nil {
 			copy := protocol.Clone(content)
 			restored = &copy
+			break
 		}
 	}
 	if restored == nil {
