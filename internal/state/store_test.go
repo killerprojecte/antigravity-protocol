@@ -59,6 +59,41 @@ func TestEncryptedPersistenceIndicesAndDelete(t *testing.T) {
 	}
 }
 
+func TestExplicitClientSessionIndexTracksLatestRecordAcrossRestart(t *testing.T) {
+	dir := t.TempDir()
+	s, err := Open(dir, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = s.Save(&Record{ID: "resp_session_1", AccountID: "account-a", Stored: true, ClientSessionID: "codex-thread-1", Response: protocol.Object{"status": "completed"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err = s.Save(&Record{ID: "resp_session_2", AccountID: "account-a", Stored: true, ClientSessionID: "codex-thread-1", Response: protocol.Object{"status": "completed"}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.LookupSession("account-b", "codex-thread-1"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("cross-account session lookup succeeded: %v", err)
+	}
+	if err = s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	s, err = Open(dir, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	got, err := s.LookupSession("account-a", "codex-thread-1")
+	if err != nil || got.ID != "resp_session_2" {
+		t.Fatalf("session index did not restore latest record: got=%#v err=%v", got, err)
+	}
+	if err = s.Delete("resp_session_2"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.LookupSession("account-a", "codex-thread-1"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("deleted latest session record remained indexed: %v", err)
+	}
+}
+
 func TestStoreFalseRetainsOnlyBoundedToolReplayState(t *testing.T) {
 	s, e := Open(t.TempDir(), Options{})
 	if e != nil {
