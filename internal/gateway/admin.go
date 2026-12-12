@@ -1,8 +1,11 @@
 package gateway
 
 import (
+	"context"
+	"fmt"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/killerprojecte/antigravity-protocol/internal/auth"
@@ -25,6 +28,23 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeJSON(w, 200, protocol.Object{"accounts": accounts})
+	case path == "trace/status" && r.Method == http.MethodGet:
+		writeJSON(w, 200, s.traces.Status())
+	case path == "trace/start" && r.Method == http.MethodPost:
+		status, err := s.traces.Start()
+		if err != nil { writeError(w, 409, "trace_state", err.Error(), ""); return }
+		writeJSON(w, 200, status)
+	case path == "trace/stop" && r.Method == http.MethodPost:
+		status, err := s.traces.Stop()
+		if err != nil { writeError(w, 409, "trace_state", err.Error(), ""); return }
+		writeJSON(w, 200, status)
+	case strings.HasPrefix(path, "trace/download/") && r.Method == http.MethodGet:
+		id := strings.TrimPrefix(path, "trace/download/")
+		w.Header().Set("Content-Type", "application/zip")
+		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=antigravity-trace-%s.zip", id))
+		if err := s.traces.WriteZIP(id, w); err != nil { writeError(w, 404, "trace_not_found", err.Error(), "") }
+	case path == "quotas" && r.Method == http.MethodGet:
+		s.adminQuotas(w, r)
 	case path == "login" && r.Method == http.MethodPost:
 		var body struct {
 			Unified     bool `json:"unified"`
@@ -167,4 +187,39 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 	default:
 		writeError(w, 404, "not_found", "Unknown administration endpoint.", "")
 	}
+}
+
+func (s *Server) adminQuotas(w http.ResponseWriter, r *http.Request) {
+	accounts, err := s.accounts.List()
+	if err != nil { respondError(w, err); return }
+	results := make([]any, len(accounts))
+	sem := make(chan struct{}, 4)
+	var wg sync.WaitGroup
+	for i, account := range accounts {
+		wg.Add(1)
+		go func(i int, account auth.Account) {
+			defer wg.Done()
+			result := protocol.Object{"account_id": account.ID, "email": account.Email}
+			select {
+			case sem <- struct{}{}:
+			case <-r.Context().Done():
+				result["error"] = "request cancelled"; results[i] = result; return
+			}
+			defer func(){ <-sem }()
+			ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second); defer cancel()
+			credentials, err := s.accounts.Credentials(account.ID)
+			if err == nil {
+				backend := s.backend(credentials)
+				if quotaBackend, ok := backend.(interface{ Quota(context.Context) (protocol.Object, error) }); ok {
+					var quota protocol.Object
+					quota, err = quotaBackend.Quota(ctx)
+					if err == nil { result["fetched_at"] = quota["fetched_at"]; result["groups"] = quota["groups"] }
+				} else { err = fmt.Errorf("quota endpoint is not supported by this backend") }
+			}
+			if err != nil { result["error"] = err.Error() }
+			results[i] = result
+		}(i, account)
+	}
+	wg.Wait()
+	writeJSON(w, 200, protocol.Object{"accounts": results})
 }
