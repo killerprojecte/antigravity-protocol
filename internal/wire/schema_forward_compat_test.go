@@ -57,6 +57,24 @@ func TestDecodeMessagePreservesUnknownOnlyControlResponse(t *testing.T) {
 	}
 }
 
+func TestCLI130MidConversationDeveloperInstructionFeature(t *testing.T) {
+	if err := loadSchema(); err != nil {
+		t.Fatal(err)
+	}
+	descriptor, err := schemaFiles.FindDescriptorByName(protoreflect.FullName("google.cloud.businessaicode.v1main.Model.Feature"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	feature, ok := descriptor.(protoreflect.EnumDescriptor)
+	if !ok {
+		t.Fatal("business AICode Model.Feature is not an enum")
+	}
+	value := feature.Values().ByName("MID_CONVERSATION_DEVELOPER_INSTRUCTIONS")
+	if value == nil || value.Number() != 15 {
+		t.Fatalf("1.5.30 model feature enum missing or incorrect: %v", value)
+	}
+}
+
 func TestCLI130VerifiedDescriptorAdditions(t *testing.T) {
 	if err := loadSchema(); err != nil {
 		t.Fatal(err)
