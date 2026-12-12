@@ -567,6 +567,9 @@ func (s *Server) commitSessionIdentity(ctx context.Context, req responses.Reques
 	// bbolt reads must not serialize unrelated inference dispatches.
 	var resolvedParentCascadeID, resolvedRootCascadeID string
 	if parentSessionID := req.Metadata["agp_parent_session_id"]; parentSessionID != "" {
+		if len(parentSessionID) > 512 {
+			return sessionHint{}, &responses.Error{Param: "metadata.agp_parent_session_id", Code: "invalid_request_error", Message: "Parent session identifiers cannot exceed 512 bytes."}
+		}
 		parent, err := s.store.LookupSession(account, parentSessionID)
 		if err != nil {
 			return sessionHint{}, &responses.Error{Param: "metadata.agp_parent_session_id", Code: "invalid_request_error", Message: "The referenced parent session is not known to this account."}
@@ -574,6 +577,9 @@ func (s *Server) commitSessionIdentity(ctx context.Context, req responses.Reques
 		resolvedParentCascadeID = parent.ConversationID
 	}
 	if rootSessionID := req.Metadata["agp_root_session_id"]; rootSessionID != "" {
+		if len(rootSessionID) > 512 {
+			return sessionHint{}, &responses.Error{Param: "metadata.agp_root_session_id", Code: "invalid_request_error", Message: "Root session identifiers cannot exceed 512 bytes."}
+		}
 		root, err := s.store.LookupSession(account, rootSessionID)
 		if err != nil {
 			return sessionHint{}, &responses.Error{Param: "metadata.agp_root_session_id", Code: "invalid_request_error", Message: "The referenced root session is not known to this account."}
