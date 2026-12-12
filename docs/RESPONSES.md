@@ -29,19 +29,39 @@ client; generated Pi/OpenCode configurations do this explicitly.
 | `tool_choice: required` | Native ANY |
 | named function choice | ANY plus allowedFunctionNames |
 | `tool_choice: none` | Native NONE |
-| `tool_choice: auto` | Native Gemini-compatible VALIDATED or other-provider AUTO, then route enum conversion |
+| `tool_choice: auto` | Omit `toolConfig`, matching the original CLI's ordinary agent requests |
 | omitted tool choice | Keep native omission |
 | `reasoning.effort` | Selects an available native catalog variant; native flat models do not automatically allow effort controls |
 | `max_output_tokens` | Native maxOutputTokens |
 | `temperature`, `top_p` | Explicit native sampling override; omitted by default |
 | `text.format` | Native MIME/Schema/JSON Schema format when representable |
 | image/file/audio input | Native inlineData/fileData; data URLs validated; remote references forwarded |
-| `prompt_cache_key` | Conversation/session identity; no forced provider cache TTL |
+| `prompt_cache_key` | Accept and echo the caller's cache-affinity hint; never use it as conversation/session identity or synthesize native cache controls/TTL |
 | `metadata` | Retained in Responses; `agp_*` entries can supply gateway session/subagent identity |
 | `user`, `safety_identifier` | Retained in Responses as client annotations; no native inference control |
 | `previous_response_id` | Restore persisted native history and input system/developer parts |
 | `store: false` | No response/transcript persistence; bounded encrypted tool metadata remains |
 | `background: true` | Gateway task continues after HTTP disconnect; requires storage |
+
+### Automatic and explicit tool selection
+
+Omitted tool choice and explicit `"auto"` both leave `toolConfig` absent on
+CCPA and AICode. The original CLI 1.5.30 captures cover 15 inference requests
+across normal messages, tool-result continuations, interleaved output and
+subagent/fork flows. Every captured request has function declarations and no
+`toolConfig`; the gateway must not inject `VALIDATED`, `AUTO`, or an empty
+`functionCallingConfig` into this default path. The sanitized presence and
+request-hash evidence is in
+[`native-tool-choice-1.5.30.json`](../internal/wire/testdata/native-tool-choice-1.5.30.json).
+These observations establish the ordinary captured path, not every internal
+CLI mode or backend default.
+
+Explicit Responses controls remain effective: `"required"` maps to `ANY`,
+`"none"` maps to `NONE`, and a named function maps to `ANY` with
+`allowedFunctionNames`. These are caller-requested protocol mappings, not a
+claim that the ordinary CLI always emits those configurations. A named
+function must be declared. With no functions, the scalar tool-choice defaults
+are omitted because there is nothing to select.
 
 ### Native thinking variants
 

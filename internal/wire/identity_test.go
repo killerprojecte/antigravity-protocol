@@ -2,6 +2,7 @@ package wire
 
 import (
 	"encoding/json"
+	"net/http"
 	"os"
 	"runtime"
 	"strings"
@@ -45,5 +46,33 @@ func TestNativeUserAgentMatchesReleasedCLI(t *testing.T) {
 	wantGCP := strings.Replace(fixture.UserAgent, "auth_method=consumer", "auth_method=gcp", 1)
 	if got := nativeUserAgent("gcp"); got != wantGCP {
 		t.Fatalf("GCP auth-method mismatch: got %q, want %q", got, wantGCP)
+	}
+}
+
+func TestNativeUserAgentReplacesCallerHeader(t *testing.T) {
+	for _, track := range []string{"consumer", "gcp"} {
+		for _, route := range []struct {
+			method, url string
+		}{
+			{http.MethodPost, "https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse"},
+			{http.MethodPost, "https://daily-cloudcode-pa.googleapis.com/v1internal:fetchAvailableModels"},
+			{http.MethodPost, "https://aicode.googleapis.com/v1alpha:streamGenerateContent?alt=sse"},
+			{http.MethodGet, "https://aicode.googleapis.com/v1alpha:fetchLicenses"},
+		} {
+			t.Run(track+"/"+route.url, func(t *testing.T) {
+				creds := credentials()
+				creds.id.Track = track
+				client := NewClient(creds, Options{})
+				request, err := http.NewRequest(route.method, route.url, nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				request.Header.Set("User-Agent", "external-responses-client/99")
+				client.setHeaders(request, "fixture-access")
+				if got, want := request.UserAgent(), nativeUserAgent(track); got != want {
+					t.Fatalf("upstream UA = %q, want the fixed native identity %q", got, want)
+				}
+			})
+		}
 	}
 }

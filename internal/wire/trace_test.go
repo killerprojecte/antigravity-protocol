@@ -90,12 +90,19 @@ func traceBody(t *testing.T, event traceEvent) []byte {
 func TestTraceRecordsEveryOAuthAndCompressionAttempt(t *testing.T) {
 	manager, recorder, ctx := startTrace(t)
 	var encodings []string
+	var wireLengths []int
 	upstream := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		if req.URL.Path == "/quota" {
 			fmt.Fprint(w, `{"control":"not traced"}`)
 			return
 		}
 		encodings = append(encodings, req.Header.Get("Content-Encoding"))
+		wireBody, err := io.ReadAll(req.Body)
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		wireLengths = append(wireLengths, len(wireBody))
 		w.Header().Set("Content-Type", "application/json")
 		switch len(encodings) {
 		case 1:
@@ -138,6 +145,15 @@ func TestTraceRecordsEveryOAuthAndCompressionAttempt(t *testing.T) {
 			if int(event.Metadata["attempt"].(float64)) != requests {
 				t.Fatal("attempt sequence is not contiguous")
 			}
+			if event.Metadata["user_agent"] != nativeUserAgent("consumer") {
+				t.Fatalf("trace UA differs from the outgoing request: %v", event.Metadata["user_agent"])
+			}
+			if event.Metadata["body_bytes"] != float64(len(body)) || event.Metadata["wire_body_bytes"] != float64(wireLengths[requests]) {
+				t.Fatal("trace body lengths differ from the JSON or the actual HTTP payload")
+			}
+			if event.Metadata["content_encoding"] != encodings[requests] {
+				t.Fatal("trace content encoding differs from the actual HTTP attempt")
+			}
 			requests++
 			if !bytes.Equal(traceBody(t, event), body) {
 				t.Fatal("request JSON changed")
@@ -148,10 +164,24 @@ func TestTraceRecordsEveryOAuthAndCompressionAttempt(t *testing.T) {
 				t.Fatal("compressed wire body was not captured")
 			}
 		case "gemini_response":
+			if _, ok := event.Metadata["body_bytes"]; ok {
+				t.Fatal("response metadata inherited a request body length")
+			}
+			if _, ok := event.Metadata["wire_body_bytes"]; ok {
+				t.Fatal("response metadata inherited a request wire length")
+			}
 			statuses = append(statuses, int(event.Metadata["status"].(float64)))
 		case "gemini_response_chunk":
 			attempt := int(event.Metadata["attempt"].(float64))
 			bodies[attempt] += string(traceBody(t, event))
+		case "gemini_response_end":
+			attempt := int(event.Metadata["attempt"].(float64))
+			if event.Metadata["body_bytes"] != float64(len(bodies[attempt])) {
+				t.Fatal("response byte count does not match the recorded response")
+			}
+			if _, ok := event.Metadata["wire_body_bytes"]; ok {
+				t.Fatal("response byte count was mixed with the request wire length")
+			}
 		}
 	}
 	if requests != 3 || wireRequests != 2 || !reflect.DeepEqual(statuses, []int{401, 415, 200}) {

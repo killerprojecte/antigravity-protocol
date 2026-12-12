@@ -69,9 +69,8 @@ func TestConvertInstructionsToolHistoryAndNativeDefaults(t *testing.T) {
 	if !schemasEqual(c.Native.GenerationConfig, want) {
 		t.Fatalf("generation got %v want %v", c.Native.GenerationConfig, want)
 	}
-	fc, _ := asObject(c.Native.ToolConfig["functionCallingConfig"])
-	if fc["mode"] != "VALIDATED" {
-		t.Fatal(fc)
+	if c.Native.ToolConfig != nil {
+		t.Fatalf("automatic tool selection must preserve native toolConfig omission: %#v", c.Native.ToolConfig)
 	}
 	decls, _ := objects(c.Native.Tools[0]["functionDeclarations"])
 	schema, _ := asObject(decls[0]["parameters"])

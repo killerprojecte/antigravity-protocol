@@ -1,4 +1,4 @@
-// Package wire implements the observed Antigravity CLI 1.5.28 consumer wire
+// Package wire implements the observed Antigravity CLI 1.5.30 consumer wire
 // protocol. It contains no agent loop or tool executor.
 package wire
 
@@ -23,7 +23,6 @@ type Options struct {
 	Route               string // ccpa (default) or aicode; never silently changes models/routes.
 	RequestReason       string
 	ProxyURL            string
-	UserAgent           string
 	QuotaProject        string // Independent of the discovered body project.
 	OnboardTier         string
 	EntitlementUserTier string

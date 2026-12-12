@@ -57,7 +57,7 @@ also as readable `body_text`:
 | --- | --- |
 | `responses_request` | The incoming body before parsing, method, path and supported query parameters |
 | `connection_context` | Response/account IDs, selected public and native model, route |
-| `gemini_request` | The serialized native Gemini JSON for each HTTP attempt |
+| `gemini_request` | The serialized native Gemini JSON for each HTTP attempt, actual outgoing `user_agent` and content encoding, plus `body_bytes` (JSON) and `wire_body_bytes` (HTTP payload) |
 | `gemini_request_wire` | Exact compressed request bytes when gzip is used |
 | `gemini_response` | Upstream HTTP status and content metadata |
 | `gemini_response_chunk` | Raw upstream bytes, including SSE framing, heartbeat comments and error bodies; `attempt` and `offset` identify each chunk |
@@ -76,6 +76,12 @@ upstream `eof: false` marks an early close, including native bounded draining of
 the application never read. Oversized inbound bodies retain the permitted
 prefix with `complete: false` and the size error. OAuth/token requests and
 arbitrary authentication headers are not captured.
+
+The request metadata makes the native UA and gzip behavior directly inspectable
+without recording authentication headers. `wire_body_bytes` includes the gzip
+wrapper when compression is used; it does not include HTTP headers or TLS
+records. Retries preserve their own lengths and encoding, so a 415 fallback is
+visible as an uncompressed attempt with equal JSON and wire lengths.
 
 Select **Stop trace**. New requests stop joining the capture immediately.
 Existing foreground and background requests keep recording until they finish;

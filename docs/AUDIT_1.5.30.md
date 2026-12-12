@@ -32,6 +32,7 @@ antigravity/cli/1.5.30 (aidev_client; os_type=linux; arch=amd64; cl=1042669935; 
 网关按这个字段来源和顺序生成：
 
 - 原版版本与 CL 成对固定，独立于网关自身发行版本和 Git commit。
+- UA 没有覆盖选项；所有应用协议请求均由同一个原版生成函数设置。
 - OS/architecture 使用 `runtime.GOOS/runtime.GOARCH`，它们是构建目标常量，
   不读取调用方的 User-Agent，也不读取同名进程环境变量。
 - 已选择的 consumer/GCP 认证分别发送 `consumer`/`gcp`；`gcp` 与业务 header
@@ -45,6 +46,46 @@ antigravity/cli/1.5.30 (aidev_client; os_type=linux; arch=amd64; cl=1042669935; 
 没有把它描述为完整 GCP 生产流程实测。
 
 CLI help、health、panel 和管理状态引用同一个协议版本常量，避免界面仍显示旧基线。
+
+## 2026-12-13：请求行为补充核验
+
+这次修复继续以同一份未修改的 1.5.30 原版可执行文件为依据，并重新运行了原版
+隔离捕获。没有把旧版审计结论或合成模型目录里的数值当作所有账号的默认设置。
+
+| 项目 | 本次行为 | 依据 |
+|---|---|---|
+| HTTP UA | 删除内部 `Options.UserAgent` 覆盖入口，应用请求固定使用原版生成函数；OAuth 保留自身原版 UA | [UA 原版定位](../internal/wire/testdata/native-user-agent-1.5.30.json)、[覆盖与平台测试](../internal/wire/identity_test.go) |
+| 请求 Gzip | 部署默认阈值为 1；固定 `gzip.DefaultCompression`，对应 Go level 6；复用 writer 并限制无收益输出 | [原版静态与动态证据](../internal/wire/testdata/native-gzip-1.5.30.json)、[升级与压缩规则](GZIP.md) |
+| 自动工具选择 | 未指定和显式 `auto` 均省略 `toolConfig`；显式 required/none/named 仍执行调用方限制 | [15 次原版请求的字段证据](../internal/wire/testdata/native-tool-choice-1.5.30.json)、[两路由转换测试](../internal/wire/tool_choice_parity_test.go) |
+| 空文本与工具参数 | 不创建空 message/summary，不用空片段打断增量参数；先保留签名字节；真实空格换行保持原样 | [原版可复现合成场景](../internal/responses/testdata/native-empty-parts-1.5.30.json)、[流式往返测试](../internal/responses/stream_test.go) |
+| Trace | 记录实际请求 UA、原始 JSON 长度和 HTTP payload 长度，响应长度独立计算 | [事件格式](ADMIN_TRACE.md)、[重试和压缩观测测试](../internal/wire/trace_test.go) |
+
+原版的 Gzip 阈值可由 Mendel 实验配置更新；无环境覆盖、空实验 fixture 的原版
+请求没有启用压缩。网关默认阈值 1 是明确启用已验证的原版能力，不代表所有原版
+账号都使用同一个生产默认值。原版固定压缩级别、收益检查、415 回退和 OAuth 重放
+规则已保留；旧配置的显式 `gzip_min_bytes: 0` 仍需改为 1 或使用环境变量覆盖。
+
+修改后的 native transport 对原版启用 Gzip 的新捕获进行回放，15/15 原始请求
+header 和 15/15 wire body 字节一致，21,371-byte JSON 压缩为 7,832 bytes。
+该结果使用相同的已解码输入，不表示第三方 agent 的提示词与原版完整 agent 相同。
+
+以下差异经审查继续保留明确边界：
+
+- 模型 level、budget、输出上限仍来自实际目录及调用方有效控制，不套用合成捕获
+  中的 1,024/8,192 等数值作为所有模型的常量。
+- `reasoning.summary`、`text.verbosity`、`parallel_tool_calls`、`strict` 等没有经验证的
+  等价原生控制时不伪造映射。原生 parallel function 配置包含分组结构，并不是
+  OpenAI 的布尔开关；`VALIDATED` 也不能冒充 OpenAI strict 的完整语义。
+- 保留客户端实际工具、权限和指令，不注入依赖原版运行时的调度、消息、目录或
+  子代理工具。`include` 的输出筛选也不用于改变必要的 opaque reasoning 回放契约。
+- `last_step_index` 保持已标注的兼容计数；普通 Responses 输入不能提供原版内部
+  trajectory 事件图，不能据此伪造完整子代理步骤。
+- `prompt_cache_key` 保留为客户端缓存亲和提示，不提升为会话身份；已纠正文档的
+  旧说法。现有文本、工具和内联媒体路径不需要新增 UploadMedia 或双向语音服务。
+
+验证覆盖完整 `go test -race -count=1 ./...`、`go vet ./...`、固定 native 编译器
+全套测试（含实际发出的 ClientHello gate），以及 OpenAI、Pi、OpenCode SDK 的
+基础、交错、无签名交错输出与回放场景。
 
 ## Descriptor 提取与编码
 

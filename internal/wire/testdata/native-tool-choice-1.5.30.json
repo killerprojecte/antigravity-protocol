@@ -1,0 +1,413 @@
+{
+  "cli_version": "1.5.30",
+  "executable_sha256": "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78",
+  "source_release": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.30",
+  "capture_harness": "scripts/parity/capture.py",
+  "capture_scope": "Unmodified official executable in an isolated network namespace with loopback-only fixture services and synthetic credentials. Projection retains tool names, field presence and original request hashes, without prompts, descriptions or credentials. It does not establish every possible internal CLI mode.",
+  "cases": [
+    {
+      "capture": "capture-simple",
+      "request_index": 14,
+      "route": "ccpa",
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "wire_body_sha256": "dffb766e752b633ca05a351cd6498ccd0f63e8b38aa5c522a935efcc93b2e02b",
+      "decoded_body_sha256": "8ca829db605edb141c3cdc6ba9f666cc616d677f7878aab7598911ddbbf687c8",
+      "tool_names": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "write_file",
+        "edit_file",
+        "generate_image",
+        "search_web",
+        "ask_question"
+      ],
+      "content_roles": [
+        "user"
+      ],
+      "tool_config_present": false
+    },
+    {
+      "capture": "capture-tool",
+      "request_index": 14,
+      "route": "ccpa",
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "wire_body_sha256": "93880a497ddaa26f9d4dac752a1f0564ecfeddbcda4fa14d15c582e38e943bba",
+      "decoded_body_sha256": "93880a497ddaa26f9d4dac752a1f0564ecfeddbcda4fa14d15c582e38e943bba",
+      "tool_names": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "write_file",
+        "edit_file",
+        "generate_image",
+        "search_web",
+        "ask_question"
+      ],
+      "content_roles": [
+        "user"
+      ],
+      "tool_config_present": false
+    },
+    {
+      "capture": "capture-tool",
+      "request_index": 15,
+      "route": "ccpa",
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "wire_body_sha256": "94921f49666d291cc72706cf6120fae778b2957848ea77b3181357a537f0ce1d",
+      "decoded_body_sha256": "94921f49666d291cc72706cf6120fae778b2957848ea77b3181357a537f0ce1d",
+      "tool_names": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "write_file",
+        "edit_file",
+        "generate_image",
+        "search_web",
+        "ask_question"
+      ],
+      "content_roles": [
+        "user",
+        "model",
+        "model"
+      ],
+      "tool_config_present": false
+    },
+    {
+      "capture": "capture-aicode-ok",
+      "request_index": 13,
+      "route": "aicode",
+      "path": "/v1alpha:streamGenerateContent?alt=sse",
+      "wire_body_sha256": "cbad5bb90388518ec58542949d6569e6d9e8a1bbbe55de1fa7e7a8d325250a5d",
+      "decoded_body_sha256": "cbad5bb90388518ec58542949d6569e6d9e8a1bbbe55de1fa7e7a8d325250a5d",
+      "tool_names": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "write_file",
+        "edit_file",
+        "generate_image",
+        "search_web",
+        "ask_question"
+      ],
+      "content_roles": [
+        "user"
+      ],
+      "tool_config_present": false
+    },
+    {
+      "capture": "capture-aicode-ok",
+      "request_index": 14,
+      "route": "aicode",
+      "path": "/v1alpha:streamGenerateContent?alt=sse",
+      "wire_body_sha256": "38bc0d0964f8d5df2b1f50facb1965905e26e97104ce96908e567d665f2a5ca5",
+      "decoded_body_sha256": "38bc0d0964f8d5df2b1f50facb1965905e26e97104ce96908e567d665f2a5ca5",
+      "tool_names": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "write_file",
+        "edit_file",
+        "generate_image",
+        "search_web",
+        "ask_question"
+      ],
+      "content_roles": [
+        "user",
+        "model",
+        "model"
+      ],
+      "tool_config_present": false
+    },
+    {
+      "capture": "capture-interleave",
+      "request_index": 14,
+      "route": "ccpa",
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "wire_body_sha256": "0100e0f096822e031cc88f4e2b77b00ad5f0e777b211f5218333c6b652186d94",
+      "decoded_body_sha256": "0100e0f096822e031cc88f4e2b77b00ad5f0e777b211f5218333c6b652186d94",
+      "tool_names": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "write_file",
+        "edit_file",
+        "generate_image",
+        "search_web",
+        "ask_question"
+      ],
+      "content_roles": [
+        "user"
+      ],
+      "tool_config_present": false
+    },
+    {
+      "capture": "capture-interleave",
+      "request_index": 15,
+      "route": "ccpa",
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "wire_body_sha256": "8f96d3a6293bf43d76c3db42205a27ed8c445b4109152cd4a819572862920cd0",
+      "decoded_body_sha256": "8f96d3a6293bf43d76c3db42205a27ed8c445b4109152cd4a819572862920cd0",
+      "tool_names": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "write_file",
+        "edit_file",
+        "generate_image",
+        "search_web",
+        "ask_question"
+      ],
+      "content_roles": [
+        "user",
+        "model",
+        "model"
+      ],
+      "tool_config_present": false
+    },
+    {
+      "capture": "capture-subagent",
+      "request_index": 14,
+      "route": "ccpa",
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "wire_body_sha256": "00448a5194b39ae7a503169d779e380cb44e249be2ebbc254cd08b40a3003183",
+      "decoded_body_sha256": "00448a5194b39ae7a503169d779e380cb44e249be2ebbc254cd08b40a3003183",
+      "tool_names": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "invoke_subagent",
+        "define_subagent",
+        "manage_subagents",
+        "write_file",
+        "edit_file",
+        "generate_image",
+        "search_web",
+        "ask_question"
+      ],
+      "content_roles": [
+        "user"
+      ],
+      "tool_config_present": false
+    },
+    {
+      "capture": "capture-subagent",
+      "request_index": 16,
+      "route": "ccpa",
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "wire_body_sha256": "c5e7479c64c062520d98d8da7192da9a6ddc9e7787044702ab3ea997cc852bdb",
+      "decoded_body_sha256": "c5e7479c64c062520d98d8da7192da9a6ddc9e7787044702ab3ea997cc852bdb",
+      "tool_names": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "invoke_subagent",
+        "define_subagent",
+        "manage_subagents",
+        "write_file",
+        "edit_file",
+        "generate_image",
+        "search_web",
+        "ask_question"
+      ],
+      "content_roles": [
+        "user",
+        "model",
+        "model"
+      ],
+      "tool_config_present": false
+    },
+    {
+      "capture": "capture-subagent",
+      "request_index": 17,
+      "route": "ccpa",
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "wire_body_sha256": "d5cb34f367ab7bb516b2f526c60c7ac358ef61be2a0d6df3c89b6840d7512706",
+      "decoded_body_sha256": "d5cb34f367ab7bb516b2f526c60c7ac358ef61be2a0d6df3c89b6840d7512706",
+      "tool_names": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "invoke_subagent",
+        "define_subagent",
+        "manage_subagents",
+        "write_file",
+        "edit_file",
+        "generate_image",
+        "search_web",
+        "ask_question"
+      ],
+      "content_roles": [
+        "user"
+      ],
+      "tool_config_present": false
+    },
+    {
+      "capture": "capture-subagent",
+      "request_index": 18,
+      "route": "ccpa",
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "wire_body_sha256": "4a141f5912a9417a7e99a1e4ecf84b169e0909d878cd3487c3b00241cce69bfd",
+      "decoded_body_sha256": "4a141f5912a9417a7e99a1e4ecf84b169e0909d878cd3487c3b00241cce69bfd",
+      "tool_names": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "invoke_subagent",
+        "define_subagent",
+        "manage_subagents",
+        "write_file",
+        "edit_file",
+        "generate_image",
+        "search_web",
+        "ask_question"
+      ],
+      "content_roles": [
+        "user",
+        "model",
+        "model",
+        "model",
+        "user"
+      ],
+      "tool_config_present": false
+    },
+    {
+      "capture": "capture-subagent-fork",
+      "request_index": 14,
+      "route": "ccpa",
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "wire_body_sha256": "3cee08c7b3ae4c87f447566f3fd0d1ce092e786ded20a8e0f3e21ed02b1a9b91",
+      "decoded_body_sha256": "3cee08c7b3ae4c87f447566f3fd0d1ce092e786ded20a8e0f3e21ed02b1a9b91",
+      "tool_names": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "invoke_subagent",
+        "define_subagent",
+        "manage_subagents",
+        "write_file",
+        "edit_file",
+        "generate_image",
+        "search_web",
+        "ask_question"
+      ],
+      "content_roles": [
+        "user"
+      ],
+      "tool_config_present": false
+    },
+    {
+      "capture": "capture-subagent-fork",
+      "request_index": 16,
+      "route": "ccpa",
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "wire_body_sha256": "b16f56ffee641e99c571590c28e4a617e44722c107d5886e4cdf413c0df9c1bf",
+      "decoded_body_sha256": "b16f56ffee641e99c571590c28e4a617e44722c107d5886e4cdf413c0df9c1bf",
+      "tool_names": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "invoke_subagent",
+        "define_subagent",
+        "manage_subagents",
+        "write_file",
+        "edit_file",
+        "generate_image",
+        "search_web",
+        "ask_question"
+      ],
+      "content_roles": [
+        "user",
+        "model",
+        "model"
+      ],
+      "tool_config_present": false
+    },
+    {
+      "capture": "capture-subagent-fork",
+      "request_index": 17,
+      "route": "ccpa",
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "wire_body_sha256": "377f238c8a3d053b97628a4d6e8373b0f7d69e0961287e0c37d368e32f9ffea5",
+      "decoded_body_sha256": "377f238c8a3d053b97628a4d6e8373b0f7d69e0961287e0c37d368e32f9ffea5",
+      "tool_names": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "invoke_subagent",
+        "define_subagent",
+        "manage_subagents",
+        "write_file",
+        "edit_file",
+        "generate_image",
+        "search_web",
+        "ask_question"
+      ],
+      "content_roles": [
+        "user",
+        "model",
+        "model"
+      ],
+      "tool_config_present": false
+    },
+    {
+      "capture": "capture-subagent-fork",
+      "request_index": 18,
+      "route": "ccpa",
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "wire_body_sha256": "d5e2d35c578734a43d1bdc8e1437b78a3ffb9b32e63f6193409245ae27f1b33e",
+      "decoded_body_sha256": "d5e2d35c578734a43d1bdc8e1437b78a3ffb9b32e63f6193409245ae27f1b33e",
+      "tool_names": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "invoke_subagent",
+        "define_subagent",
+        "manage_subagents",
+        "write_file",
+        "edit_file",
+        "generate_image",
+        "search_web",
+        "ask_question"
+      ],
+      "content_roles": [
+        "user",
+        "model",
+        "model",
+        "model",
+        "user"
+      ],
+      "tool_config_present": false
+    }
+  ]
+}

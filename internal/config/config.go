@@ -66,7 +66,11 @@ func Defaults() Config {
 	if e != nil {
 		dir = "."
 	}
-	return Config{Listen: "127.0.0.1:8787", StateDir: filepath.Join(dir, "antigravity-protocol"), Route: "ccpa", MaxRetries: 3, MaxContinuations: 32, ModelCacheSeconds: 300, ResponseTTLHours: 24, MaxResponseRecords: 10000, MaxRequestBytes: 32 << 20, MaxConcurrency: 8, RequestTimeoutSeconds: 1800, StreamIdleTimeoutSeconds: 300, PromptBridge: PromptBridge{Enabled: true}}
+	// Enable the native compression path; its savings check still leaves small
+	// or incompressible bodies untouched. An explicit zero retains the native
+	// off switch. This is our enabled deployment default, not a claim about
+	// the CLI's remotely supplied Mendel threshold.
+	return Config{Listen: "127.0.0.1:8787", StateDir: filepath.Join(dir, "antigravity-protocol"), Route: "ccpa", GzipMinBytes: 1, MaxRetries: 3, MaxContinuations: 32, ModelCacheSeconds: 300, ResponseTTLHours: 24, MaxResponseRecords: 10000, MaxRequestBytes: 32 << 20, MaxConcurrency: 8, RequestTimeoutSeconds: 1800, StreamIdleTimeoutSeconds: 300, PromptBridge: PromptBridge{Enabled: true}}
 }
 
 func Load(path string) (Config, error) {

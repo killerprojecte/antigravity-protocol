@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-13",
+  "scope": "Unmodified native CLI 1.5.30 in isolated loopback-only fixtures with synthetic credentials and empty experiment results. Gateway replay uses the recorded decoded request bodies, not its Responses request builder.",
+  "native": {
+    "version": "1.5.30",
+    "sha256": "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78",
+    "go_revision": "747bcf6f41386dd1d2338bb8a0aad2301cc614b9"
+  },
+  "static_observations": {
+    "writer_pool_factory": {
+      "function": "gziphttp.init.func1",
+      "address": "0xb235c40",
+      "level_argument_instruction": "0xb235c5c: mov rcx, 0xffffffffffffffff",
+      "constructor_call": "0xb235c63: call compress/gzip.NewWriterLevel",
+      "level": -1,
+      "go_constant": "gzip.DefaultCompression",
+      "effective_flate_level": 6,
+      "effective_level_source": "https://github.com/golang/go/blob/747bcf6f41386dd1d2338bb8a0aad2301cc614b9/src/compress/flate/deflate.go"
+    },
+    "compression": {
+      "function": "gziphttp.compressRequestBody",
+      "address": "0xb2346c0",
+      "writer_lifetime": "sync.Pool.Get -> Reset(output) -> write/close -> Reset(io.Discard) -> sync.Pool.Put",
+      "minimum_saved_bytes": "max(input_bytes / 16, 1)",
+      "initial_output_capacity": "min(output_limit, max(input_bytes / 3, 64))"
+    },
+    "output_bound": {
+      "function": "gziphttp.(*limitedBuffer).Write",
+      "address": "0xb2344e0",
+      "output_limit": "input_bytes - max(input_bytes / 16, 1)",
+      "allocation_capacity_also_bounded": true,
+      "overflow": "return 0 and error without appending"
+    },
+    "threshold": {
+      "function": "CodeAssistClient.GzipRequestMinBytes",
+      "address": "0xba766a0",
+      "env": "AGY_GZIP_REQUEST_MIN_BYTES",
+      "valid_integer_behavior": "max(value, 0)",
+      "absent_blank_or_invalid_behavior": "use the client threshold field",
+      "field_update_callers": [
+        "language_server.applySnapshotMendelFlags",
+        "language_server.registerMendelUpdateListener.func1"
+      ],
+      "universal_production_default_claimed": false
+    }
+  },
+  "native_dynamic_cases": [
+    {
+      "name": "native_empty_experiments_without_env",
+      "environment_override": {},
+      "returncode": 0,
+      "external_routes": [],
+      "request_count": 15,
+      "inference": {
+        "method": "POST",
+        "path": "/v1internal:streamGenerateContent?alt=sse",
+        "content_encoding": "identity",
+        "decoded_body_bytes": 21370,
+        "wire_body_bytes": 21370,
+        "decoded_body_sha256": "47375e072fa060fb25764b26fcd8d61e07035cfc04e4e302a4e7e6a7f62d7055",
+        "wire_body_sha256": "47375e072fa060fb25764b26fcd8d61e07035cfc04e4e302a4e7e6a7f62d7055",
+        "response_status": 200
+      }
+    },
+    {
+      "name": "native_explicitly_enabled",
+      "environment_override": {
+        "AGY_GZIP_REQUEST_MIN_BYTES": "1"
+      },
+      "returncode": 0,
+      "external_routes": [],
+      "request_count": 15,
+      "inference": {
+        "method": "POST",
+        "path": "/v1internal:streamGenerateContent?alt=sse",
+        "content_encoding": "gzip",
+        "decoded_body_bytes": 21371,
+        "wire_body_bytes": 7832,
+        "decoded_body_sha256": "002cb7ad8d38aa7a3490e8d2a892928f99a3ca4f961b8aea3376a7885a4400d7",
+        "wire_body_sha256": "a02cbe14a6b2c504edf725adc1c4d860623758bdf8de99394c5085a004263134",
+        "response_status": 200
+      }
+    }
+  ],
+  "gateway_replay": {
+    "native_toolchain": true,
+    "gateway_probe_sha256": "622f88b87c42fb98deca6b8f95e3e9f9ee034c745a7263a85e465e3d627a3fe3",
+    "request_count": 15,
+    "raw_header_matches": 15,
+    "raw_body_matches": 15,
+    "inference_wire_bytes": 7832,
+    "inference_wire_sha256": "a02cbe14a6b2c504edf725adc1c4d860623758bdf8de99394c5085a004263134",
+    "inference_body_equal": true
+  },
+  "gateway_configuration": {
+    "default_gzip_min_bytes": 1,
+    "compression_level_configurable": false,
+    "explicit_zero_disables": true,
+    "existing_explicit_zero_migration": "Set gzip_min_bytes or AGY_GZIP_REQUEST_MIN_BYTES to 1.",
+    "default_rationale": "Enable the verified native opt-in path at the user request, without inventing a fixed original production threshold."
+  },
+  "exclusions": [
+    "Raw credentials, raw headers, original prompts and model tool declarations are not retained in this report.",
+    "No production Google request, real account remote experiment configuration, server timing or identity-equivalence claim.",
+    "Replay equality is a transport result for the same decoded inputs, not equality of arbitrary Responses requests to the native CLI agent."
+  ]
+}

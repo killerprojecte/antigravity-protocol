@@ -258,7 +258,7 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 	if err != nil {
 		return nil, err
 	}
-	toolConfig, err := convertToolChoice(req.ToolChoice, req.Tools, opts.Model.IsGemini)
+	toolConfig, err := convertToolChoice(req.ToolChoice, req.Tools)
 	if err != nil {
 		return nil, err
 	}
@@ -640,7 +640,7 @@ func convertTools(tools []Object) ([]Object, error) {
 	return []Object{{"functionDeclarations": decls}}, nil
 }
 
-func convertToolChoice(choice any, tools []Object, gemini bool) (Object, error) {
+func convertToolChoice(choice any, tools []Object) (Object, error) {
 	if choice == nil || choice == "" {
 		return nil, nil
 	}
@@ -654,10 +654,12 @@ func convertToolChoice(choice any, tools []Object, gemini bool) (Object, error) 
 		case "required":
 			mode = "ANY"
 		case "auto":
-			mode = "AUTO"
-			if gemini {
-				mode = "VALIDATED"
-			}
+			// The original CLI omits toolConfig for ordinary agent requests,
+			// including requests with tools and tool-result continuations.
+			// Responses clients commonly send auto explicitly as their default.
+			// Keep that equivalent to omission; do not strengthen it to
+			// VALIDATED or add a route-specific empty configuration.
+			return nil, nil
 		default:
 			return nil, unsupported("tool_choice", "Unsupported tool_choice %q", c)
 		}

@@ -206,6 +206,12 @@ func (s *Stream) pushPart(part Object) error {
 			s.pendingSignature = append(s.pendingSignature, signature...)
 			delete(part, "thoughtSignature")
 		}
+		// Native 1.5.30 ignores empty text, including empty thought text,
+		// while retaining its signature bytes. Do not create a visible output
+		// item, split existing text, or close an in-flight partial tool call.
+		if text == "" {
+			return nil
+		}
 		if err := s.closeCall(); err != nil {
 			return err
 		}

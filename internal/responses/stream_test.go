@@ -172,11 +172,77 @@ func TestOpaqueReasoningRoundTripPreservesSignedNativeTurn(t *testing.T) {
 	}
 }
 
+// An isolated CLI 1.5.30 capture with empty text/thought parts around a
+// read_file call emitted no text_delta and replayed only the signed call. Empty
+// text can still carry message-level signature bytes, which must survive.
+// Reproduction fixtures: testdata/native-empty-parts-1.5.30.json.
+func TestEmptyTextPartsDoNotEmitMessagesOrLoseSignatures(t *testing.T) {
+	var events []Object
+	s := NewStream(testRequest(), StreamOptions{Codec: testCodec{}, Model: testModel().ID, Emit: func(e Object) error {
+		events = append(events, e)
+		return nil
+	}})
+	push(t, s,
+		Object{"text": "", "thought": true},
+		Object{"text": "", "thoughtSignature": "AQID"},
+		Object{"functionCall": Object{"id": "empty-text-call", "name": "read_file", "args": Object{"Path": "/work/fixture.txt"}}},
+		Object{"text": ""},
+	)
+	out, err := s.Finish(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, _ := objects(out["output"])
+	if len(items) != 2 || items[0]["type"] != "reasoning" || items[1]["type"] != "function_call" {
+		t.Fatalf("empty native text created visible output: %#v", items)
+	}
+	for _, event := range events {
+		switch event["type"] {
+		case "response.content_part.added", "response.content_part.done", "response.output_text.done", "response.output_text.delta", "response.reasoning_summary_part.added":
+			t.Fatalf("empty native text created a text lifecycle: %#v", event)
+		}
+	}
+	parts, _ := objects(s.NativeOutput()[0]["parts"])
+	if len(parts) != 1 || parts[0]["functionCall"] == nil || parts[0]["thoughtSignature"] != "AQID" {
+		t.Fatalf("empty text lost or misplaced native signature: %#v", parts)
+	}
+	input := append([]Object{{"role": "user", "content": "Read the file."}}, items...)
+	input = append(input, Object{"type": "function_call_output", "call_id": "empty-text-call", "output": "FIXTURE_FILE_CONTENT"})
+	converted, err := Convert(Request{Model: testModel().ID, Input: input}, ConvertOptions{Model: testModel(), Codec: testCodec{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(converted.Native.Contents) != 3 || !schemasEqual(converted.Native.Contents[1], s.NativeOutput()[0]) {
+		t.Fatalf("signed native turn did not round trip: %#v", converted.Native.Contents)
+	}
+}
+
+func TestEmptyTextDoesNotSplitVisibleOutput(t *testing.T) {
+	s := NewStream(testRequest(), StreamOptions{})
+	push(t, s, Object{"text": ""}, Object{"text": "hello"}, Object{"text": "", "thought": true}, Object{"text": ""}, Object{"text": " \n"}, Object{"text": "world"}, Object{"text": ""})
+	out, err := s.Finish(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, _ := objects(out["output"])
+	if len(items) != 1 || items[0]["type"] != "message" {
+		t.Fatalf("empty text split a visible message: %#v", items)
+	}
+	content, _ := objects(items[0]["content"])
+	if len(content) != 1 || content[0]["text"] != "hello \nworld" {
+		t.Fatalf("visible text or whitespace changed: %#v", content)
+	}
+}
+
 func TestPartialArgumentsAndNativeIDAreStable(t *testing.T) {
 	var events []Object
 	s := NewStream(testRequest(), StreamOptions{Emit: func(e Object) error { events = append(events, e); return nil }})
 	push(t, s, Object{"functionCall": Object{"id": "native-id", "name": "search"}})
+	// CLI 1.5.30 ignores empty text between a call header and partialArgs;
+	// it must not prematurely close an incomplete JSON argument stream.
+	push(t, s, Object{"text": ""})
 	push(t, s, Object{"functionCall": Object{"partialArgs": []Object{{"stringValue": "{\"query\":"}}}})
+	push(t, s, Object{"text": "", "thought": true})
 	push(t, s, Object{"functionCall": Object{"partialArgs": []Object{{"stringValue": "\"needle\"}"}}}})
 	out, e := s.Finish(nil)
 	if e != nil {

@@ -161,9 +161,13 @@ project，但已建立的 provider 仍使用初始化时捕获的 quota header�
 从已清空的凭据恢复它。服务端新发现的 body project 不会将这个 header 重新开启。
 网关保留同样的区分，显式 `quota_project` 具有最高优先级。
 
-gzip 使用 Go 默认压缩级别，只有至少节约 `max(n/16, 1)` 字节时才发送压缩体；
+gzip 固定使用原版的 `gzip.DefaultCompression`（`-1`，Go 内部为 level 6），复用
+writer，并将压缩产物限制在 `n - max(n/16, 1)` 字节以内。达不到这个收益就保留
+原始请求。网关默认阈值为 `1`，启用原版已验证的压缩路径；显式配置 `0` 仍禁用。
 OAuth/STS/userinfo 等 host 不参与。415 会对同一请求未压缩重放一次，并对该 host
-关闭后续压缩。默认阈值为零，即关闭请求压缩；响应 gzip 仍由 transport 处理。
+关闭后续压缩；响应 gzip 仍由 transport 处理。原版 CLI 的阈值还可由远程 Mendel
+配置提供，不能将网关的启用默认值等同于所有原版账号的默认设置。
+详细原版 1.5.30 证据和旧配置迁移见 [Gzip](GZIP.md)。
 
 普通 Go 1.27.5 构建在 TLS 上缺少原版的 ECH GREASE 扩展，并多出 certificate
 signature algorithms 扩展。推荐的 Linux x64 native 构建固定 Go 公共提交
@@ -361,7 +365,9 @@ CCPA 保留 continuation token、原有 contents/system/tools/config，重新生
 ## 会话、子代理和编排边界
 
 网关按以下信息维护会话：`previous_response_id`、原始输出 item/call ID、加密 reasoning
-envelope、`prompt_cache_key`，以及 `Session-ID`/`X-Session-ID`/`X-Agp-Session-ID`。
+envelope，以及显式 `metadata.agp_session_id` / `X-Agp-Session-ID`。
+`prompt_cache_key` 是客户端缓存亲和提示，`Session-ID` / `X-Session-ID` 也可能被多个
+独立请求共用；它们不会被提升为原生 conversation identity。
 完全不带关联信息的两次请求无法可靠判断是否属于同一会话，会各自建立会话。
 
 需要显式标注子代理关系时，可发送：

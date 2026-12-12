@@ -1,0 +1,329 @@
+{
+  "format_version": 1,
+  "native_version": "1.5.30",
+  "native_binary_sha256": "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78",
+  "source_release": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.30",
+  "harness": {
+    "path": "scripts/parity/capture.py",
+    "sha256": "04dced28989f655f4816faeda9b5a72e70d8ed9563495d50584c968453e5085e",
+    "baseline_commit": "9e47c7847f9d87a1706c3eed39664c435818df12"
+  },
+  "scope": [
+    "Unmodified official Linux amd64 CLI in a loopback-only network namespace and isolated filesystem.",
+    "All credentials and service responses are synthetic. No Google service was contacted.",
+    "Only synthetic response fixtures and selected observable output/history are redistributed; native prompts, full requests, credentials and transient identifiers are omitted.",
+    "These cases verify empty-part handling, signature preservation and tool-argument continuation. They do not establish empty whole-response retry policy or unrelated model behavior.",
+    "Raw capture hashes identify the exact local audit inputs. Fresh captures have different request IDs, times and raw hashes; compare the recorded semantic observations instead."
+  ],
+  "canonical_json_hash_format": "SHA256 of UTF-8 JSON with recursively sorted object keys, separators comma/colon without extra whitespace, ensure_ascii=false",
+  "cases": [
+    {
+      "id": "signed-empty-parts",
+      "captured_at_utc": "2026-12-12T18:02:47.065301+00:00",
+      "fixture_response": {
+        "__wire_sequence__": [
+          {
+            "events": [
+              {
+                "response": {
+                  "candidates": [
+                    {
+                      "content": {
+                        "role": "model",
+                        "parts": [
+                          {
+                            "text": "",
+                            "thought": true
+                          },
+                          {
+                            "text": "",
+                            "thoughtSignature": "AQID"
+                          },
+                          {
+                            "functionCall": {
+                              "id": "fixture-empty-call",
+                              "name": "read_file",
+                              "args": {
+                                "Path": "/work/fixture.txt"
+                              }
+                            }
+                          },
+                          {
+                            "text": ""
+                          }
+                        ]
+                      },
+                      "index": 0,
+                      "finishReason": "STOP"
+                    }
+                  ],
+                  "usageMetadata": {
+                    "promptTokenCount": 10,
+                    "candidatesTokenCount": 3,
+                    "totalTokenCount": 13
+                  },
+                  "modelVersion": "fixture-model-v1",
+                  "responseId": "fixture-response"
+                }
+              }
+            ]
+          },
+          {
+            "events": [
+              {
+                "response": {
+                  "candidates": [
+                    {
+                      "content": {
+                        "role": "model",
+                        "parts": [
+                          {
+                            "text": ""
+                          },
+                          {
+                            "text": "FIXTURE_DONE"
+                          },
+                          {
+                            "text": ""
+                          }
+                        ]
+                      },
+                      "index": 0,
+                      "finishReason": "STOP"
+                    }
+                  ],
+                  "usageMetadata": {
+                    "promptTokenCount": 10,
+                    "candidatesTokenCount": 3,
+                    "totalTokenCount": 13
+                  },
+                  "modelVersion": "fixture-model-v1",
+                  "responseId": "fixture-response"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "observed": {
+        "exit_code": 0,
+        "timed_out": false,
+        "inference_requests": 2,
+        "total_requests": 16,
+        "agent_response_events": [
+          {
+            "step_index": 1,
+            "state": "DONE",
+            "step_type": "agent_response"
+          },
+          {
+            "step_index": 3,
+            "state": "DONE",
+            "step_type": "agent_response",
+            "text_delta": "FIXTURE_DONE\n"
+          }
+        ],
+        "result": {
+          "status": "SUCCESS",
+          "response": "FIXTURE_DONE\n",
+          "num_turns": 1
+        },
+        "next_request_model_contents": [
+          {
+            "role": "model",
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "fixture-empty-call",
+                  "name": "read_file",
+                  "args": {
+                    "Path": "/work/fixture.txt"
+                  }
+                },
+                "thoughtSignature": "AQID"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "fixture-empty-call",
+                  "name": "read_file",
+                  "response": {
+                    "output": "Showing lines 1-1 of 1\n1: FIXTURE_FILE_CONTENT"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "next_request_model_contents_canonical_sha256": "babee457d063d4b48f51f3d9c20f1a1684c04a5cfb2147637a954b54db8e4b84",
+        "first_agent_response_has_text_delta": false,
+        "replayed_empty_text_parts": 0
+      },
+      "capture_files_sha256": {
+        "meta.json": "c5966e7b0458e78c4baf30557876689dc77778f8f18854a2057e35eca0d2e7b7",
+        "stdout.txt": "f55522e613ba24de9f710c53b47b559be4571b37bf0222c2fa985b52a5d7630b",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "requests-raw.json": "e7422b86b09a3d47b56e0adac7a1b71ca0efcd6d6e8ed556ab66d9bf77e4ef98"
+      },
+      "original_fixture_file_sha256": "6d860420ba587204758a80c8852b18bc0e4421563473f70af9c9fe092b0c0b3b",
+      "reproduce_command": "unshare --user --map-root-user --net python3 scripts/parity/capture.py --target /path/to/official-antigravity-1.5.30 --out /tmp/agy-signed-empty-parts --fixture-response internal/responses/testdata/native-empty-parts-1.5.30.json --fixture-case signed-empty-parts --timeout 20 --quiet -- --print 'Read /work/fixture.txt.' --model gemini-3-pro-high --output-format stream-json"
+    },
+    {
+      "id": "empty-part-between-call-header-and-arguments",
+      "captured_at_utc": "2026-12-12T18:03:05.634559+00:00",
+      "fixture_response": {
+        "__wire_sequence__": [
+          {
+            "events": [
+              {
+                "response": {
+                  "candidates": [
+                    {
+                      "content": {
+                        "role": "model",
+                        "parts": [
+                          {
+                            "functionCall": {
+                              "id": "fixture-partial-empty-call",
+                              "name": "read_file"
+                            }
+                          },
+                          {
+                            "text": ""
+                          },
+                          {
+                            "functionCall": {
+                              "partialArgs": [
+                                {
+                                  "stringValue": "{\"Path\":\"/work/fixture.txt\"}"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "index": 0,
+                      "finishReason": "STOP"
+                    }
+                  ],
+                  "usageMetadata": {
+                    "promptTokenCount": 10,
+                    "candidatesTokenCount": 3,
+                    "totalTokenCount": 13
+                  },
+                  "modelVersion": "fixture-model-v1",
+                  "responseId": "fixture-response"
+                }
+              }
+            ]
+          },
+          {
+            "events": [
+              {
+                "response": {
+                  "candidates": [
+                    {
+                      "content": {
+                        "role": "model",
+                        "parts": [
+                          {
+                            "text": ""
+                          },
+                          {
+                            "text": "FIXTURE_DONE"
+                          },
+                          {
+                            "text": ""
+                          }
+                        ]
+                      },
+                      "index": 0,
+                      "finishReason": "STOP"
+                    }
+                  ],
+                  "usageMetadata": {
+                    "promptTokenCount": 10,
+                    "candidatesTokenCount": 3,
+                    "totalTokenCount": 13
+                  },
+                  "modelVersion": "fixture-model-v1",
+                  "responseId": "fixture-response"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "observed": {
+        "exit_code": 0,
+        "timed_out": false,
+        "inference_requests": 2,
+        "total_requests": 16,
+        "agent_response_events": [
+          {
+            "step_index": 1,
+            "state": "DONE",
+            "step_type": "agent_response"
+          },
+          {
+            "step_index": 3,
+            "state": "DONE",
+            "step_type": "agent_response",
+            "text_delta": "FIXTURE_DONE\n"
+          }
+        ],
+        "result": {
+          "status": "SUCCESS",
+          "response": "FIXTURE_DONE\n",
+          "num_turns": 1
+        },
+        "next_request_model_contents": [
+          {
+            "role": "model",
+            "parts": [
+              {
+                "functionCall": {
+                  "id": "fixture-partial-empty-call",
+                  "name": "read_file",
+                  "args": {
+                    "Path": "/work/fixture.txt"
+                  }
+                },
+                "thoughtSignature": "c2tpcF90aG91Z2h0X3NpZ25hdHVyZV92YWxpZGF0b3I="
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "functionResponse": {
+                  "id": "fixture-partial-empty-call",
+                  "name": "read_file",
+                  "response": {
+                    "output": "Showing lines 1-1 of 1\n1: FIXTURE_FILE_CONTENT"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "next_request_model_contents_canonical_sha256": "18c1ed6de9a2dcfd660efc61bb0b9238d56b01ac4d0c97de4295967bf6448db9",
+        "first_agent_response_has_text_delta": false,
+        "replayed_empty_text_parts": 0
+      },
+      "capture_files_sha256": {
+        "meta.json": "ddf3ea794cbad2886a4c5efe0feb1c6ac1d6ce964bf2af2a59122151c21ba3e2",
+        "stdout.txt": "31be1ebec022fca5bd5e15b1a3de6e0e1bd114dfba02465370cef79009b72300",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "requests-raw.json": "c747528f4bb95620cba5f752afc7638e2ab9ef8ebc601127868fc738ce23f776"
+      },
+      "original_fixture_file_sha256": "ab2a55725babbce9407035b00e3bcd7d41a934dfef26756c2620bd17c764ed38",
+      "reproduce_command": "unshare --user --map-root-user --net python3 scripts/parity/capture.py --target /path/to/official-antigravity-1.5.30 --out /tmp/agy-empty-part-between-call-header-and-arguments --fixture-response internal/responses/testdata/native-empty-parts-1.5.30.json --fixture-case empty-part-between-call-header-and-arguments --timeout 20 --quiet -- --print 'Read /work/fixture.txt.' --model gemini-3-pro-high --output-format stream-json"
+    }
+  ]
+}

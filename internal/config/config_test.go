@@ -7,6 +7,55 @@ import (
 	"testing"
 )
 
+func TestGzipDefaultsAndConfigurationPrecedence(t *testing.T) {
+	previous, wasSet := os.LookupEnv("AGY_GZIP_REQUEST_MIN_BYTES")
+	if err := os.Unsetenv("AGY_GZIP_REQUEST_MIN_BYTES"); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if wasSet {
+			_ = os.Setenv("AGY_GZIP_REQUEST_MIN_BYTES", previous)
+		} else {
+			_ = os.Unsetenv("AGY_GZIP_REQUEST_MIN_BYTES")
+		}
+	})
+	for _, tc := range []struct {
+		name, body, env string
+		setEnv          bool
+		want            int64
+	}{
+		{name: "enabled_by_default", want: 1},
+		{name: "omitted_keeps_enabled_default", body: `{}`, want: 1},
+		{name: "explicit_json_zero_disables", body: `{"gzip_min_bytes":0}`, want: 0},
+		{name: "json_threshold", body: `{"gzip_min_bytes":4096}`, want: 4096},
+		{name: "env_enables_old_json", body: `{"gzip_min_bytes":0}`, env: " 1 ", setEnv: true, want: 1},
+		{name: "env_zero_disables", env: "0", setEnv: true, want: 0},
+		{name: "env_negative_disables", env: "-1", setEnv: true, want: 0},
+		{name: "invalid_env_keeps_json", body: `{"gzip_min_bytes":4096}`, env: "invalid", setEnv: true, want: 4096},
+		{name: "empty_env_keeps_default", env: "  ", setEnv: true, want: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.setEnv {
+				t.Setenv("AGY_GZIP_REQUEST_MIN_BYTES", tc.env)
+			}
+			path := ""
+			if tc.body != "" {
+				path = filepath.Join(t.TempDir(), "config.json")
+				if err := os.WriteFile(path, []byte(tc.body), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			cfg, err := Load(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.GzipMinBytes != tc.want {
+				t.Fatalf("gzip threshold = %d, want %d", cfg.GzipMinBytes, tc.want)
+			}
+		})
+	}
+}
+
 func TestPromptBridgeDefaultsAndConfigurationPrecedence(t *testing.T) {
 	if !Defaults().PromptBridge.Enabled {
 		t.Fatal("new configurations must default to the native-base prompt mode")

@@ -29,8 +29,11 @@ func (c *Client) traceRequest(req *http.Request, encoded []byte) (*trace.Recorde
 	metadata := map[string]any{
 		"attempt": recorder.NextUpstreamAttempt(), "method": req.Method,
 		"url": req.URL.String(), "route": c.opts.Route,
+		"user_agent":       req.UserAgent(),
 		"content_type":     req.Header.Get("Content-Type"),
 		"content_encoding": req.Header.Get("Content-Encoding"),
+		"body_bytes":       len(raw),
+		"wire_body_bytes":  len(encoded),
 	}
 	// The serialized JSON remains readable even when native compression is in
 	// use. A separate event preserves the exact compressed bytes sent.

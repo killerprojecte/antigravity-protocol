@@ -310,7 +310,7 @@ Useful settings:
 | `prompt_bridge.enabled` / `AGP_PROMPT_BRIDGE` | `true` | Native base system prompt with caller instructions in a leading message; set `false` for legacy passthrough |
 | `quota_project` | empty | Override the quota header; otherwise use the imported native token's project snapshot |
 | `entitlement_user_tier` / `BAICODE_USER_TIER` | empty | Explicit native model-catalog entitlement; separate from `loadCodeAssist.paidTier/currentTier` |
-| `gzip_min_bytes` / `AGY_GZIP_REQUEST_MIN_BYTES` | `0` | Native conditional request compression |
+| `gzip_min_bytes` / `AGY_GZIP_REQUEST_MIN_BYTES` | `1` | Enable native conditional request compression; fixed Go default level (6), `0` disables |
 | `max_concurrency` | `8` | Active inference limit; admission queue is 8 times this |
 | `max_request_bytes` | `33554432` | HTTP request and assembled conversation limit |
 | `response_ttl_hours` | `24` | Stored responses and tool replay metadata retention |
@@ -319,6 +319,13 @@ Useful settings:
 | `stream_idle_timeout_seconds` | `300` | Upstream read inactivity limit |
 | `max_retries` | `3` | Safe upstream recovery limit; `0` disables |
 | `max_continuations` | `32` | CCPA continuation limit; `0` disables |
+
+Request gzip uses the CLI's fixed `gzip.DefaultCompression` level and native
+minimum savings check. Existing configurations with `"gzip_min_bytes": 0` keep
+compression disabled; change that value to `1`, or set
+`AGY_GZIP_REQUEST_MIN_BYTES=1`, to enable it. The gateway enables the CLI's
+observed opt-in path by default; this does not assert that all CLI accounts
+receive the same remote compression setting. See [gzip evidence and behavior](docs/GZIP.md).
 
 For native CCPA model discovery, `BAICODE_USER_TIER` is an optional,
 separate entitlement source. Do not set it merely because `loadCodeAssist`

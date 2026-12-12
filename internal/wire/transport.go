@@ -61,11 +61,7 @@ func NewTransport(proxyURL string) (*http.Transport, error) {
 
 func (c *Client) setHeaders(req *http.Request, token string) {
 	id := c.credentials.Identity()
-	ua := c.opts.UserAgent
-	if ua == "" {
-		ua = nativeUserAgent(id.Track)
-	}
-	req.Header.Set("User-Agent", ua)
+	req.Header.Set("User-Agent", nativeUserAgent(id.Track))
 	if req.Method == http.MethodPost {
 		req.Header.Set("Content-Type", "application/json")
 	}
@@ -109,6 +105,32 @@ func gzipEligible(u *url.URL) bool {
 	return p == "/v1internal:streamGenerateContent" || p == "/v1internal:generateContent" || p == "/v1alpha:streamGenerateContent" || p == "/v1alpha:generateContent"
 }
 
+// CLI 1.5.30's gziphttp writer pool uses gzip.DefaultCompression (-1, flate
+// level 6). Keep the level fixed and reuse the compressor just as the CLI does.
+var requestGzipWriters = sync.Pool{New: func() any { return gzip.NewWriter(io.Discard) }}
+
+var errGzipSavings = errors.New("gzip request does not meet the native savings threshold")
+
+// Stop compressing once the output cannot save max(input/16, 1) bytes. The
+// native limitedBuffer also bounds both its length and capacity by this limit.
+type gzipLimitedBuffer struct {
+	data  []byte
+	limit int
+}
+
+func (b *gzipLimitedBuffer) Write(p []byte) (int, error) {
+	if len(p) > b.limit-len(b.data) {
+		return 0, errGzipSavings
+	}
+	if size := len(b.data) + len(p); size > cap(b.data) {
+		grown := make([]byte, len(b.data), min(b.limit, max(size, 2*cap(b.data))))
+		copy(grown, b.data)
+		b.data = grown
+	}
+	b.data = append(b.data, p...)
+	return len(p), nil
+}
+
 func (c *Client) compression(raw []byte, u *url.URL, inference bool) ([]byte, bool) {
 	if !inference || c.opts.GzipMinBytes <= 0 || int64(len(raw)) < c.opts.GzipMinBytes || len(raw) > 128<<20 || !gzipEligible(u) {
 		return raw, false
@@ -119,18 +141,22 @@ func (c *Client) compression(raw []byte, u *url.URL, inference bool) ([]byte, bo
 	if disabled {
 		return raw, false
 	}
-	var out bytes.Buffer
-	z := gzip.NewWriter(&out)
-	_, _ = z.Write(raw)
-	_ = z.Close()
-	minimum := len(raw) / 16
-	if minimum < 1 {
-		minimum = 1
+	limit := len(raw) - max(len(raw)/16, 1)
+	out := gzipLimitedBuffer{data: make([]byte, 0, min(limit, max(len(raw)/3, 64))), limit: limit}
+	z := requestGzipWriters.Get().(*gzip.Writer)
+	z.Reset(&out)
+	_, err := z.Write(raw)
+	if err == nil {
+		err = z.Close()
 	}
-	if len(raw)-out.Len() < minimum {
+	// Detach request memory before returning the writer to the shared pool,
+	// including after a savings-limit error. Reset also clears its error state.
+	z.Reset(io.Discard)
+	requestGzipWriters.Put(z)
+	if err != nil {
 		return raw, false
 	}
-	return out.Bytes(), true
+	return out.data, true
 }
 
 // do wraps OAuth transport in the native gzip fallback. Each compressed or
@@ -212,6 +238,10 @@ func (c *Client) doOAuth(ctx context.Context, method, target string, encoded []b
 		}
 		if recorder != nil {
 			responseMetadata := cloneTraceMetadata(metadata)
+			// These lengths describe the request payload. Response byte counts
+			// are recorded independently as the response body is consumed.
+			delete(responseMetadata, "body_bytes")
+			delete(responseMetadata, "wire_body_bytes")
 			responseMetadata["status"] = resp.StatusCode
 			responseMetadata["content_type"] = resp.Header.Get("Content-Type")
 			responseMetadata["content_encoding"] = resp.Header.Get("Content-Encoding")
