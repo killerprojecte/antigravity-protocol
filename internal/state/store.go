@@ -451,6 +451,14 @@ func (s *Store) deleteTx(tx *bolt.Tx, r *Record) error {
 			}
 		}
 	}
+	if r.ClientSessionID != "" {
+		k := sessionIndexKey(r.AccountID, r.ClientSessionID)
+		if bytes.Equal(tx.Bucket(sessions).Get(k), []byte(r.ID)) {
+			if e := tx.Bucket(sessions).Delete(k); e != nil {
+				return e
+			}
+		}
+	}
 	if e := tx.Bucket(expiry).Delete(expiryKey(r)); e != nil {
 		return e
 	}
