@@ -295,6 +295,32 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 			}
 			return s.store.LookupCall(identity.ID, id)
 		},
+		ResolveTurn: func(id string) (string, []protocol.Object, protocol.Object, bool) {
+			prev, ok := s.store.LookupLineage(identity.ID, id)
+			if !ok {
+				return "", nil, nil, false
+			}
+			if prev.PromptBridgeBinding != promptBinding {
+				replayPromptMismatch = true
+				return "", nil, nil, false
+			}
+			codec.hint = hintFrom(prev)
+			if prev.ModelID != model.ID {
+				replayModelMismatch = true
+				return "", nil, nil, false
+			}
+			if len(prev.NativeTurn) == 0 {
+				return "", nil, nil, false
+			}
+			output, _ := prev.Response["output"].([]any)
+			for _, value := range output {
+				item, _ := value.(map[string]any)
+				if str(item["id"]) == id {
+					return prev.ID, protocol.Clone(prev.NativeTurn), protocol.Clone(item), true
+				}
+			}
+			return "", nil, nil, false
+		},
 	}
 	if prior != nil {
 		convertOpts.SystemParts = protocol.Clone(prior.SystemParts)
@@ -672,7 +698,8 @@ func (s *Server) run(ctx context.Context, t *task, req responses.Request, seed s
 		}
 	}
 	record.Response = protocol.Clone(result)
-	record.NativeContents = append(protocol.Clone(native.Contents), stream.NativeOutput()...)
+	record.NativeTurn = stream.NativeOutput()
+	record.NativeContents = append(protocol.Clone(native.Contents), record.NativeTurn...)
 	record.Calls = stream.Calls()
 	if record.Stored && req.Background {
 		t.mu.Lock()
