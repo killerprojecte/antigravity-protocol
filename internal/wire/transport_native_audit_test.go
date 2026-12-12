@@ -36,7 +36,7 @@ func TestNativeUnifiedAccountTrackHeaders(t *testing.T) {
 				t.Fatal(err)
 			}
 			client.setHeaders(request, "fixture-access")
-			if request.Header.Get("X-Aicode-Account-Track") != test.header || request.Header.Get("User-Agent") != nativeUserAgent(test.track) || request.Header.Get("X-Goog-User-Project") != "imported-project" || request.Header.Get("Content-Type") != "" {
+			if request.Header.Get("X-Aicode-Account-Track") != test.header || request.Header.Get("User-Agent") != gatewayUserAgent(test.track) || request.Header.Get("X-Goog-User-Project") != "imported-project" || request.Header.Get("Content-Type") != "" {
 				t.Fatal("native account-track, quota, user-agent or GET headers differ")
 			}
 		})
@@ -135,7 +135,7 @@ func TestNativeGzipFallbackStartsNewOAuthLeg(t *testing.T) {
 		if !bytes.Equal(body, raw) {
 			t.Error("transport replay changed the request payload")
 		}
-		if r.URL.RequestURI() != "/v1internal:streamGenerateContent?alt=sse" || r.Header.Get("Content-Type") != "application/json" || r.Header.Get("User-Agent") != nativeUserAgent("consumer") {
+		if r.URL.RequestURI() != "/v1internal:streamGenerateContent?alt=sse" || r.Header.Get("Content-Type") != "application/json" || r.Header.Get("User-Agent") != gatewayUserAgent("consumer") {
 			t.Error("transport replay changed the request path or headers")
 		}
 		index := len(encodings) - 1
