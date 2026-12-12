@@ -10,6 +10,7 @@ if (!fixture || !packageDirectory || !replayPath) throw new Error('Usage: check-
 const { AI, tool, Message } = await import(pathToFileURL(`${packageDirectory}/dist/index.js`).href);
 const { model } = await import(pathToFileURL(`${packageDirectory}/dist/providers/openai.js`).href);
 const events = JSON.parse(await readFile(fixture, 'utf8'));
+const expectedReasoning = events.at(-1).response.output.find(item => item.type === 'reasoning').summary.map(part => part.text).join('');
 const requests = [];
 const server = http.createServer(async (req, res) => {
   const chunks = []; for await (const chunk of req) chunks.push(chunk);
@@ -27,7 +28,7 @@ try {
   const first = await client.generate({ model: selected, system, prompt: 'Inspect README.md', tools });
   assert.equal(first.finish.reason, 'tool-calls');
   assert.equal(Message.text(first.message), 'I will inspect it.');
-  assert.equal(Message.reasoning(first.message), 'Inspect the file.');
+  assert.equal(Message.reasoning(first.message), expectedReasoning);
   const call = Message.toolCalls(first.message)[0];
   assert.equal(call.id, 'native-sdk-call');
   assert.deepEqual(call.input, { Path: 'README.md' });

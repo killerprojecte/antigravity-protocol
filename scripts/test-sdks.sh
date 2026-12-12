@@ -12,7 +12,7 @@ if [ ! -f "$AGP_TEST_PACKAGES/node_modules/openai/index.mjs" ] || [ ! -f "$AGP_T
     openai@7.72.0 @earendil-works/pi-ai@1.9.1 @opencode/ai@2.5.1
 fi
 
-for AGP_TEST_SCENARIO in basic interleaved; do
+for AGP_TEST_SCENARIO in basic interleaved unsigned-interleaved; do
   AGP_TEST_FIXTURES="$AGP_TEST_WORK/$AGP_TEST_SCENARIO"
   mkdir -p "$AGP_TEST_FIXTURES"
   printf 'Checking Responses SDK scenario: %s\n' "$AGP_TEST_SCENARIO"

@@ -1,30 +1,31 @@
 # Antigravity Protocol
 
 A Go gateway that translates the **OpenAI Responses API** into the native
-**Antigravity CLI 1.5.28** CCPA or AICode protocol. Use OpenCode, Pi, or another
-Responses client for the agent loop, tools, planning, and subagents.
+Antigravity CCPA or AICode wire protocol. The protocol baseline is **CLI 1.5.30**,
+including its complete 178-file protobuf dependency closure and native
+User-Agent construction. Clients such as Codex, OpenCode, Pi, and other SDKs use
+the supported Responses subset for their agent loops and client-executed tools.
+Standard response chains and optional gateway metadata preserve conversation
+identity separately from cache-affinity hints.
 
-The implementation includes Google login, account persistence and refresh,
-model discovery, streaming and non-streaming inference, tool round trips,
-opaque reasoning state, response chains, background responses, and a small
+The implementation includes Google login, encrypted account persistence and
+refresh, model discovery, streaming and non-streaming inference, tool round
+trips, opaque native-turn replay, response chains, background responses, and an
 account-management dashboard. It builds as one executable with no external
 database or JavaScript runtime requirement.
 
-**Protocol scope:** native request structure, headers, encoding, OAuth forms,
-signature replay, model defaults and inference recovery are checked against an
-analyzed 1.5.28 executable. The Linux x64 native build also matches the captured
-stable TLS ClientHello fields. In a transport replay with identical inputs,
-15/15 ordered HTTP headers and 15/15 wire bodies matched, including gzip.
-Real OpenAI, Pi, and OpenCode SDKs validate the downstream Responses interface.
-These results do not establish server-side indistinguishability: original
-prompts, tools, startup traffic and subagent scheduling differ, and no real
-Google account inference was performed. See the [parity matrix](docs/PARITY.md),
-[transport evidence](docs/TRANSPORT_PARITY.md), and [protocol specification](docs/PROTOCOL.md).
+**Protocol scope:** an isolated 1.5.30 transport replay matched **15/15 raw HTTP
+request headers and 15/15 wire bodies**, including gzip. The native Linux x64
+build also matched the extracted stable TLS ClientHello fields. Replay uses the
+same captured transport inputs; external clients still supply their own
+prompts, tools, histories and scheduling. No production Google inference was
+used for these tests. See the [1.5.30 audit and capability boundary](docs/AUDIT_1.5.30.md),
+[descriptor provenance](internal/wire/schema/README.md), and
+[protocol specification](docs/PROTOCOL.md).
 
-The follow-up [CLI 1.5.28 audit](docs/AUDIT_1.5.28.md) corrects confirmed model,
-OAuth/control-plane, transport, stream recovery and client-configuration errors.
-Its evidence matrix separates original binary captures, static analysis,
-gateway adaptations and unverified production behavior.
+The historical [1.5.28 audit](docs/AUDIT_1.5.28.md) and
+[1.5.28 transport measurements](docs/TRANSPORT_PARITY.md) remain available as
+versioned evidence. They are not substituted for the newer measurements.
 
 ## Quick start
 
@@ -109,8 +110,10 @@ go build -trimpath -o antigravity-protocol ./cmd/antigravity-protocol
 
 This ordinary build and the CI `binaries` artifact provide application protocol
 compatibility, using the selected compiler's TLS behavior. They do not carry the
-native TLS profile claim. Both builds deliberately send the supplied Linux x64
-sample's application User-Agent.
+native TLS profile claim. Both builds construct the application User-Agent in
+the original CLI format, using the pinned native version/build CL, their actual
+compile-target OS/architecture, and the selected authentication method. OAuth
+token and userinfo requests retain the original separate `Go-http-client/1.1` UA.
 
 For SSH, containers, or a machine without a browser:
 
@@ -130,7 +133,74 @@ consumer account can use the normal consumer inference routes. A business/GCP
 account requires an explicitly configured compatible endpoint; default native
 enterprise BAIC/Vertex routing is not implemented.
 
-## Connect OpenCode or Pi
+## Connect any Responses-compatible client
+
+Any client that can send the supported OpenAI Responses API subset to a custom
+base URL can use the same gateway endpoint and API key. The gateway does not
+require an OpenCode/Pi-specific request dialect. The supported core includes
+text and reasoning messages, client-executed function tools, streaming, stored
+response chains, and encrypted reasoning replay.
+
+For stateless clients that replay a complete transcript, preserve the returned
+assistant output item IDs when possible. The gateway can use those IDs to restore
+the exact stored native turn if the client omits the opaque reasoning capsule
+and retains that turn's complete visible output. Text messages retain their
+relative order, as do function calls; SDKs may group text before calls. Modified,
+partial, duplicated or cross-turn replay is rejected rather than silently restored.
+For incremental requests, use the standard `previous_response_id` chain.
+
+Optional gateway metadata extensions are available for clients that expose
+session lineage:
+
+- `metadata.agp_session_id`: stable external client session key, mapped to a
+  separate native conversation ID and persisted across restarts when `store:true`.
+- `metadata.agp_parent_session_id`: parent external session key; resolved to
+  the parent's native cascade ID.
+- `metadata.agp_root_session_id`: root external session key.
+- `metadata.agp_subagent_type`: optional subagent role label.
+
+These extensions are optional and client-neutral. Generic cache-affinity fields
+such as `prompt_cache_key` and `X-Session-ID` are never treated as conversation
+identity.
+
+### Media and optional native RPCs
+
+The existing `GenerateContent` path maps image data URLs and inline file data to
+`inlineData`, and HTTP(S)/`gs://` references to `fileData`. MP3/WAV input maps to
+inline audio data. A model's actual media acceptance and remote-URL policy are
+still enforced upstream. OpenAI `file_id` values are not Antigravity references.
+
+The 1.5.30 schema includes `UploadMedia`, `LookupMedia`, bidirectional generation
+and dictation definitions, but this gateway does not expose an upload/cache
+service or a realtime voice session. These RPCs are not needed by the existing
+text/function or direct media-input paths. Unsupported input content types, hosted tools, file IDs and upstream output
+parts fail explicitly; the gateway does not advertise an audio-output or
+bidirectional voice API. See the
+[capability table](docs/AUDIT_1.5.30.md#新增-rpc-的取舍).
+
+### Codex CLI
+
+Add a custom Responses provider to `~/.codex/config.toml`:
+
+```toml
+model = "MODEL_ID"
+model_provider = "antigravity"
+
+[model_providers.antigravity]
+name = "Antigravity Protocol"
+base_url = "http://127.0.0.1:8787/v1"
+wire_api = "responses"
+env_key = "AGP_API_KEY"
+requires_openai_auth = false
+supports_websockets = false
+```
+
+Set `AGP_API_KEY` in the environment where Codex starts. Replace `MODEL_ID`
+with an ID returned by `GET /v1/models`. For remote deployments, replace the
+base URL with your gateway URL. See the
+[Codex Responses provider example](https://developers.openai.com/siwc/token-sharing-open-source/codex-app-server).
+
+### OpenCode and Pi
 
 Generate configuration from your account's actual model catalog:
 
@@ -183,6 +253,10 @@ the tool in your agent and return `function_call_output` with the original
 `call_id`. Either send the complete transcript or use `previous_response_id`.
 Preserve reasoning items and their `encrypted_content` when sending a complete
 transcript; Pi and OpenCode do this automatically in the tested configurations.
+With `store:false`, the gateway deliberately does not retain native turns or
+client-session mappings. Clients must therefore preserve and replay opaque
+reasoning capsules themselves; missing signed state cannot be reconstructed
+from visible text alone without storing conversation content.
 
 ```json
 {

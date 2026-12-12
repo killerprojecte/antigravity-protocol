@@ -30,7 +30,7 @@ const (
 // is intentionally complete so Any, Struct, optional presence and enums retain
 // their actual wire semantics, including future enum numbers.
 //
-//go:embed schema/antigravity-1.5.28-descriptors.pb
+//go:embed schema/antigravity-1.5.30-descriptors.pb
 var descriptorBytes []byte
 
 var schemaOnce sync.Once
@@ -133,21 +133,27 @@ func decodeMessage(name string, raw []byte) (protocol.Object, bool, error) {
 	if err != nil {
 		return nil, false, err
 	}
+	// The native decoder ignores unknown protobuf fields. The verified 1.5.30
+	// descriptor recognizes current additions; unknown fields and JSON aliases
+	// must not be merged back into its canonical message projection.
 	if err = (protojson.UnmarshalOptions{DiscardUnknown: true, Resolver: schemaTypes}).Unmarshal(raw, m); err != nil {
 		return nil, false, fmt.Errorf("invalid native %s response: %w", name, err)
 	}
 	if proto.Size(m) == 0 {
+		// Unknown/empty SSE payloads are not model responses. The complete pinned
+		// descriptor supplies supported fields; arbitrary unknown-only events
+		// retain the native skip rule.
 		return nil, false, nil
 	}
 	canonical, err := (protojson.MarshalOptions{Resolver: schemaTypes}).Marshal(m)
 	if err != nil {
 		return nil, false, err
 	}
-	var object protocol.Object
-	if err = json.Unmarshal(canonical, &object); err != nil {
+	var value protocol.Object
+	if err = json.Unmarshal(canonical, &value); err != nil {
 		return nil, false, err
 	}
-	return object, true, nil
+	return value, true, nil
 }
 
 func object(value any) protocol.Object {

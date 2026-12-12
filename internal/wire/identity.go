@@ -4,13 +4,16 @@ import (
 	"crypto/rand"
 	"fmt"
 	"hash/fnv"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
 )
 
-const Version = "1.5.28"
-const BuildCL = "1040625269"
+// Version and BuildCL are the paired native CLI release identifiers observed in
+// the audited executable. Keep them separate from this gateway's build version.
+const Version = "1.5.30"
+const BuildCL = "1042669935"
 
 // HashSessionID hashes the raw UTF-8 conversation ID, before normalization.
 func HashSessionID(conversationID string) string {
@@ -85,5 +88,9 @@ func nativeUserAgent(track string) string {
 	if track == "gcp" {
 		method = "gcp"
 	}
-	return "antigravity/cli/" + Version + " (aidev_client; os_type=linux; arch=amd64; cl=" + BuildCL + "; auth_method=" + method + ")"
+	// The native CLI uses its build-target GOOS/GOARCH constants, release
+	// version, build CL and selected auth method. It does not use the incoming
+	// client's User-Agent, process environment or the gateway's build metadata.
+	return fmt.Sprintf("antigravity/cli/%s (aidev_client; os_type=%s; arch=%s; cl=%s; auth_method=%s)",
+		Version, runtime.GOOS, runtime.GOARCH, BuildCL, method)
 }

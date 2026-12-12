@@ -1,4 +1,8 @@
-# Native transport profile and differential evidence
+# Historical CLI 1.5.28 transport evidence
+
+The current protocol baseline is CLI 1.5.30. See [the 1.5.30 update](AUDIT_1.5.30.md)
+for its User-Agent construction, complete schema extraction and fresh transport
+comparison. The results below remain the original 1.5.28 measurements.
 
 The optional native build matches the **captured stable TLS ClientHello fields**
 of the supplied Antigravity CLI 1.5.28 Linux/amd64 executable. In an isolated

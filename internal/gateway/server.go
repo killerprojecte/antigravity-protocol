@@ -28,7 +28,7 @@ import (
 	"github.com/killerprojecte/antigravity-protocol/internal/wire"
 )
 
-const NativeVersion = "1.5.28"
+const NativeVersion = wire.Version
 
 type Options struct {
 	BackendFactory func(protocol.Credentials) protocol.Backend
@@ -36,24 +36,25 @@ type Options struct {
 }
 
 type Server struct {
-	cfg          config.Config
-	accounts     *auth.Manager
-	store        *state.Store
-	factory      func(protocol.Credentials) protocol.Backend
-	logger       *slog.Logger
-	ctx          context.Context
-	cancel       context.CancelFunc
-	mu           sync.Mutex
-	backends     map[string]protocol.Backend
-	tasks        map[string]*task
-	logins       map[string]*auth.LoginSession
-	sessions     map[string]sessionState
-	semaphore    chan struct{}
-	admission    chan struct{}
-	wg           sync.WaitGroup
-	closed       bool
-	promptBridge *responses.PromptBridgeOptions
-	traces       *trace.Manager
+	cfg            config.Config
+	accounts       *auth.Manager
+	store          *state.Store
+	factory        func(protocol.Credentials) protocol.Backend
+	logger         *slog.Logger
+	ctx            context.Context
+	cancel         context.CancelFunc
+	mu             sync.Mutex
+	backends       map[string]protocol.Backend
+	tasks          map[string]*task
+	logins         map[string]*auth.LoginSession
+	sessions       map[string]sessionState
+	clientSessions map[string]string
+	semaphore      chan struct{}
+	admission      chan struct{}
+	wg             sync.WaitGroup
+	closed         bool
+	promptBridge   *responses.PromptBridgeOptions
+	traces         *trace.Manager
 }
 
 func New(cfg config.Config, accounts *auth.Manager, store *state.Store, opts Options) (*Server, error) {

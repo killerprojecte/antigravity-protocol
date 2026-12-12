@@ -7,6 +7,7 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
@@ -26,6 +27,7 @@ var items = []byte("items")
 var calls = []byte("calls")
 var expiry = []byte("expiry")
 var pending = []byte("pending")
+var sessions = []byte("sessions")
 
 type Options struct {
 	TTL        time.Duration
@@ -45,6 +47,7 @@ type Record struct {
 	Response                 protocol.Object            `json:"response,omitempty"`
 	Input                    []protocol.Object          `json:"input,omitempty"`
 	NativeContents           []protocol.Object          `json:"native_contents,omitempty"`
+	NativeTurn               []protocol.Object          `json:"native_turn,omitempty"`
 	SystemParts              []protocol.Object          `json:"system_parts,omitempty"`
 	Calls                    map[string]protocol.Object `json:"calls,omitempty"`
 	ConversationID           string                     `json:"conversation_id"`
@@ -58,6 +61,7 @@ type Record struct {
 	PromptBridgeBinding      string                     `json:"prompt_bridge_binding,omitempty"`
 	PromptBridgePrefixSHA256 string                     `json:"prompt_bridge_prefix_sha256,omitempty"`
 	ItemIDs                  []string                   `json:"item_ids,omitempty"`
+	ClientSessionID          string                     `json:"client_session_id,omitempty"`
 	Events                   []protocol.Object          `json:"events,omitempty"`
 }
 
@@ -104,7 +108,7 @@ func Open(dir string, opts Options) (*Store, error) {
 	}
 	s := &Store{db: db, aead: aead, opts: opts}
 	if err := db.Update(func(tx *bolt.Tx) error {
-		for _, b := range [][]byte{records, items, calls, expiry, pending} {
+		for _, b := range [][]byte{records, items, calls, expiry, pending, sessions} {
 			if _, e := tx.CreateBucketIfNotExists(b); e != nil {
 				return e
 			}
@@ -207,6 +211,35 @@ func (s *Store) decode(b []byte, id string) (*Record, error) {
 }
 
 func indexKey(account, id string) []byte { return []byte(account + "\x00" + id) }
+
+// sessionIndexKey stores only a digest of the caller-provided session ID in the
+// secondary index; the actual identifier remains inside the encrypted record.
+func sessionIndexKey(account, sessionID string) []byte {
+	sum := sha256.Sum256([]byte(account + "\x00" + sessionID))
+	return sum[:]
+}
+
+// LookupSession returns the most recently stored response record associated
+// with an explicit gateway session ID. Cache-affinity hints are never indexed.
+func (s *Store) LookupSession(account, sessionID string) (*Record, error) {
+	if account == "" || sessionID == "" {
+		return nil, ErrNotFound
+	}
+	var record *Record
+	err := s.db.View(func(tx *bolt.Tx) error {
+		id := tx.Bucket(sessions).Get(sessionIndexKey(account, sessionID))
+		if id == nil {
+			return ErrNotFound
+		}
+		var err error
+		record, err = s.getTx(tx, string(id))
+		if err == nil && (!record.Stored || record.AccountID != account || record.ClientSessionID != sessionID || record.TrajectoryID == "") {
+			return ErrNotFound
+		}
+		return err
+	})
+	return record, err
+}
 func expiryKey(r *Record) []byte {
 	k := make([]byte, 8+len(r.ID))
 	binary.BigEndian.PutUint64(k, uint64(r.ExpiresAt))
@@ -226,13 +259,16 @@ func (s *Store) Save(r *Record) error {
 		copy.ExpiresAt = s.opts.Now().Add(s.opts.TTL).Unix()
 	}
 	copy.ItemIDs = nil
+	outputIDs := map[string]bool{}
 	if !copy.Stored {
 		copy.Response = nil
 		copy.Input = nil
 		copy.NativeContents = nil
+		copy.NativeTurn = nil
 		copy.SystemParts = nil
 		copy.PromptBridgePrefixSHA256 = ""
 		copy.Events = nil
+		copy.ClientSessionID = ""
 	} else {
 		seen := map[string]bool{}
 		for i, item := range copy.Input {
@@ -250,6 +286,7 @@ func (s *Store) Save(r *Record) error {
 			for _, v := range output {
 				if item, ok := v.(map[string]any); ok {
 					if id, _ := item["id"].(string); id != "" {
+						outputIDs[id] = true
 						if !seen[id] {
 							copy.ItemIDs = append(copy.ItemIDs, id)
 							seen[id] = true
@@ -276,8 +313,44 @@ func (s *Store) Save(r *Record) error {
 		if e := tx.Bucket(records).Put([]byte(copy.ID), encoded); e != nil {
 			return e
 		}
+		// A fresh queued request has no committed trajectory. It must not
+		// establish a session or consume an invocation if cancelled locally.
+		if copy.ClientSessionID != "" && copy.TrajectoryID != "" {
+			key := sessionIndexKey(copy.AccountID, copy.ClientSessionID)
+			latestID := tx.Bucket(sessions).Get(key)
+			update := true
+			if latestID != nil {
+				latest, err := s.getTx(tx, string(latestID))
+				if err != nil && !errors.Is(err, ErrNotFound) {
+					return err
+				}
+				// Parallel responses may finish in a different order from their
+				// dispatch. Keep the newest native invocation as the restart seed.
+				if err == nil && latest.ConversationID == copy.ConversationID && latest.Invocation > copy.Invocation {
+					update = false
+				}
+			}
+			if update {
+				if e := tx.Bucket(sessions).Put(key, []byte(copy.ID)); e != nil {
+					return e
+				}
+			}
+		}
 		for _, id := range copy.ItemIDs {
-			if e := tx.Bucket(items).Put(indexKey(copy.AccountID, id), []byte(copy.ID)); e != nil {
+			key := indexKey(copy.AccountID, id)
+			if previous := tx.Bucket(items).Get(key); previous != nil && !outputIDs[id] {
+				origin, err := s.getTx(tx, string(previous))
+				if err != nil && !errors.Is(err, ErrNotFound) {
+					return err
+				}
+				// A full-history replay contains earlier output IDs as input.
+				// Preserve their original response owner, whose NativeTurn has
+				// the matching signatures and complete output projection.
+				if err == nil && origin.Stored {
+					continue
+				}
+			}
+			if e := tx.Bucket(items).Put(key, []byte(copy.ID)); e != nil {
 				return e
 			}
 		}
@@ -411,6 +484,14 @@ func (s *Store) deleteTx(tx *bolt.Tx, r *Record) error {
 		k := indexKey(r.AccountID, id)
 		if bytes.Equal(tx.Bucket(calls).Get(k), []byte(r.ID)) {
 			if e := tx.Bucket(calls).Delete(k); e != nil {
+				return e
+			}
+		}
+	}
+	if r.ClientSessionID != "" {
+		k := sessionIndexKey(r.AccountID, r.ClientSessionID)
+		if bytes.Equal(tx.Bucket(sessions).Get(k), []byte(r.ID)) {
+			if e := tx.Bucket(sessions).Delete(k); e != nil {
 				return e
 			}
 		}

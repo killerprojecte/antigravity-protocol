@@ -1,0 +1,36 @@
+{
+  "native_version": "1.5.30",
+  "native_build_cl": "1042669935",
+  "native_binary_sha256": "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78",
+  "platform": {
+    "goos": "linux",
+    "goarch": "amd64"
+  },
+  "inference_user_agent": "antigravity/cli/1.5.30 (aidev_client; os_type=linux; arch=amd64; cl=1042669935; auth_method=consumer)",
+  "oauth_user_agents": {
+    "/token": "Go-http-client/1.1",
+    "/oauth2/v2/userinfo": "Go-http-client/1.1"
+  },
+  "observation": "Official executable against synthetic credentials and loopback-only TLS services; no production requests.",
+  "construction": {
+    "function": "codeassistclient.userAgent",
+    "address": "0xba79cc0",
+    "format": "%s/%s/%s (%s)",
+    "field_joiner": "; ",
+    "ordered_fields": [
+      "aidev_client",
+      "os_type=%s",
+      "arch=%s",
+      "cl=%d",
+      "auth_method=%s"
+    ],
+    "platform_values": "compile-target constants; not request headers or GOOS/GOARCH process environment",
+    "auth_method_source": "CLIAuthProvider.GetAuthMethod returns the selected authentication method at 0xba41940",
+    "conditional_fields_not_used_by_this_direct_cli_profile": [
+      "datacollection_opt_in=false",
+      "host_path",
+      "proxy_client",
+      "purpose"
+    ]
+  }
+}

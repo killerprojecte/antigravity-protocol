@@ -62,10 +62,13 @@ func TestQuotaMatchesOriginalExecutable(t *testing.T) {
 				if r.Method != wantRequest.Method || r.URL.Path != wantRequest.Path || !reflect.DeepEqual(body, wantRequest.Body) {
 					t.Errorf("quota request differs: %s %s body=%#v", r.Method, r.URL.Path, body)
 				}
-				for _, key := range []string{"content-type", "user-agent", "x-goog-user-project"} {
+				for _, key := range []string{"content-type", "x-goog-user-project"} {
 					if got := r.Header.Get(key); got != wantRequest.Headers[key] {
 						t.Errorf("native header %s=%q, want %q", key, got, wantRequest.Headers[key])
 					}
+				}
+				if got := r.Header.Get("user-agent"); got != nativeUserAgent("consumer") {
+					t.Errorf("native User-Agent=%q, want %q", got, nativeUserAgent("consumer"))
 				}
 				if r.Header.Get("Authorization") != "Bearer fixture-access-antigravity" {
 					t.Error("quota request did not use this account's credentials")
