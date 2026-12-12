@@ -368,12 +368,12 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	id := newID("resp_")
 	if recorder != nil {
 		recorder.Record("connection_context", map[string]any{
-			"response_id": id,
-			"account_id": identity.ID,
+			"response_id":   id,
+			"account_id":    identity.ID,
 			"account_track": identity.Track,
-			"public_model": req.Model,
-			"native_model": model.ID,
-			"route": s.cfg.Route,
+			"public_model":  req.Model,
+			"native_model":  model.ID,
+			"route":         s.cfg.Route,
 		}, nil)
 	}
 	now := time.Now().Unix()

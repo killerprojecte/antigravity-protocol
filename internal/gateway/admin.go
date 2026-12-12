@@ -226,7 +226,9 @@ func (s *Server) adminQuotas(w http.ResponseWriter, r *http.Request) {
 			credentials, err := s.accounts.Credentials(account.ID)
 			if err == nil {
 				backend := s.backend(credentials)
-				if quotaBackend, ok := backend.(interface{ Quota(context.Context) (protocol.Object, error) }); ok {
+				if quotaBackend, ok := backend.(interface {
+					Quota(context.Context) (protocol.Object, error)
+				}); ok {
 					var quota protocol.Object
 					quota, err = quotaBackend.Quota(ctx)
 					if err == nil {
