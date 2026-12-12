@@ -38,19 +38,26 @@ func TestQuotaSummaryParsesNativeGroupsWindowsAndMissingValues(t *testing.T) {
 					"displayName": "Gemini Models",
 					"buckets": []any{
 						map[string]any{
-							"bucketId": "gemini-5h", "refreshWindowLabel": "5h",
-							"remainingFraction": 0.9798726, "resetTime": "2026-12-12T18:00:00Z",
+							"bucketId":           "gemini-5h",
+							"refreshWindowLabel": "5h",
+							"remainingFraction":  0.9798726,
+							"resetTime":          "2026-12-12T18:00:00Z",
 						},
 						map[string]any{
-							"bucketId": "gemini-week", "refreshWindowLabel": "weekly",
-							"resetTime": "2026-12-19T00:00:00Z",
+							"bucketId":           "gemini-week",
+							"refreshWindowLabel": "weekly",
+							"resetTime":          "2026-12-19T00:00:00Z",
 						},
 					},
 				},
 			},
 			"description": "Quota summary fixture",
-			"modelAvailabilities": []any{map[string]any{"modelId": "gemini-test"}},
-			"bankedResets": []any{map[string]any{"resetTime": "2026-12-13T00:00:00Z"}},
+			"modelAvailabilities": []any{
+				map[string]any{"modelId": "gemini-test"},
+			},
+			"bankedResets": []any{
+				map[string]any{"resetTime": "2026-12-13T00:00:00Z"},
+			},
 		})
 	}))
 	defer server.Close()
@@ -106,12 +113,17 @@ func TestQuotaSummaryParsesNativeGroupsWindowsAndMissingValues(t *testing.T) {
 
 func TestQuotaSummaryDuplicateWindowIsAmbiguousNotZero(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(map[string]any{"groups": []any{
-			map[string]any{"displayName": "Gemini", "buckets": []any{
-				map[string]any{"bucketId": "a", "window": "5h", "remainingFraction": 0.5},
-				map[string]any{"bucketId": "b", "refreshWindowLabel": "5h", "remainingFraction": 0.2},
-			}},
-		}})
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"groups": []any{
+				map[string]any{
+					"displayName": "Gemini",
+					"buckets": []any{
+						map[string]any{"bucketId": "a", "window": "5h", "remainingFraction": 0.5},
+						map[string]any{"bucketId": "b", "refreshWindowLabel": "5h", "remainingFraction": 0.2},
+					},
+				},
+			},
+		})
 	}))
 	defer server.Close()
 	auth := credentials()
