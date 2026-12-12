@@ -1,8 +1,10 @@
 # Antigravity Protocol
 
 A Go gateway that translates the **OpenAI Responses API** into the native
-**Antigravity CLI 1.5.28** CCPA or AICode protocol. Use OpenCode, Pi, or another
-Responses client for the agent loop, tools, planning, and subagents.
+**Antigravity CLI 1.5.28** CCPA or AICode protocol. Use any OpenAI Responses-compatible client—including Codex, OpenCode, Pi, and
+other SDKs—for the agent loop, tools, planning, and subagents. Client-specific
+metadata is not used as the native conversation identity; standard response
+chains and explicit gateway metadata provide portable continuity.
 
 The implementation includes Google login, account persistence and refresh,
 model discovery, streaming and non-streaming inference, tool round trips,
@@ -130,7 +132,33 @@ consumer account can use the normal consumer inference routes. A business/GCP
 account requires an explicitly configured compatible endpoint; default native
 enterprise BAIC/Vertex routing is not implemented.
 
-## Connect OpenCode or Pi
+## Connect any Responses-compatible client
+
+Any client that can send the OpenAI Responses API to a custom base URL can use
+the same gateway endpoint and API key. The gateway does not require an
+OpenCode/Pi-specific request dialect.
+
+### Codex CLI
+
+Add a custom Responses provider to `~/.codex/config.toml`:
+
+```toml
+model = "MODEL_ID"
+model_provider = "antigravity"
+
+[model_providers.antigravity]
+name = "Antigravity Protocol"
+base_url = "http://127.0.0.1:8787/v1"
+wire_api = "responses"
+env_key = "AGP_API_KEY"
+```
+
+Set `AGP_API_KEY` in the environment where Codex starts. Replace `MODEL_ID`
+with an ID returned by `GET /v1/models`. For remote deployments, replace the
+base URL with your gateway URL. See the
+[Codex custom model provider configuration](https://learn.chatgpt.com/docs/config-file/config-advanced).
+
+### OpenCode and Pi
 
 Generate configuration from your account's actual model catalog:
 
