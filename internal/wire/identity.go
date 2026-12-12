@@ -12,7 +12,7 @@ import (
 // ProtocolCompatibility identifies the audited native wire baseline. It is
 // not the gateway's product version and must not be presented as the official
 // Antigravity CLI build identity.
-const ProtocolCompatibility = "1.5.30"
+const ProtocolCompatibility = "1.5.30-core-inference"
 
 // HashSessionID hashes the raw UTF-8 conversation ID, before normalization.
 func HashSessionID(conversationID string) string {
