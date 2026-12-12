@@ -4,10 +4,12 @@ A Go gateway that translates the **OpenAI Responses API** into the native
 Antigravity CCPA or AICode wire protocol. The common text/function inference
 path has been differentially checked against CLI 1.5.30; the embedded protobuf
 descriptor bundle still has a 1.5.28 base and the additive 1.5.30 control-plane
-and media schema changes are tracked separately. Use any OpenAI Responses-compatible client—including Codex, OpenCode, Pi, and
-other SDKs—for the agent loop, tools, planning, and subagents. Client-specific
-metadata is not used as the native conversation identity; standard response
-chains and explicit gateway metadata provide portable continuity.
+and media schema changes are tracked separately. Use any client that speaks the supported OpenAI Responses API subset—including
+Codex, OpenCode, Pi, and other SDKs—for the agent loop, client-executed function
+tools, planning, and subagents. Client-specific metadata is not used as the
+native conversation identity; standard response chains and explicit gateway
+metadata provide portable continuity. Unsupported built-in Responses tool types
+are rejected explicitly rather than silently translated.
 
 The implementation includes Google login, account persistence and refresh,
 model discovery, streaming and non-streaming inference, tool round trips,
@@ -139,9 +141,11 @@ enterprise BAIC/Vertex routing is not implemented.
 
 ## Connect any Responses-compatible client
 
-Any client that can send the OpenAI Responses API to a custom base URL can use
-the same gateway endpoint and API key. The gateway does not require an
-OpenCode/Pi-specific request dialect.
+Any client that can send the supported OpenAI Responses API subset to a custom
+base URL can use the same gateway endpoint and API key. The gateway does not
+require an OpenCode/Pi-specific request dialect. The supported core includes
+text and reasoning messages, client-executed function tools, streaming, stored
+response chains, and encrypted reasoning replay.
 
 For stateless clients that replay a complete transcript, preserve the returned
 assistant output item IDs when possible. The gateway can use those IDs to restore
