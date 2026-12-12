@@ -15,6 +15,7 @@ func TestPrepareSessionIdentityDoesNotTreatClientAffinityAsConversationID(t *tes
 		want       string
 	}{
 		{name: "generic session header is not authoritative", header: "X-Session-ID", want: ""},
+		{name: "generic Session-ID is not authoritative", header: "Session-ID", want: ""},
 		{name: "prompt cache key is not conversation identity", cacheKey: "cache-affinity-123", want: ""},
 		{name: "gateway session header is explicit", header: "X-Agp-Session-ID", want: "agp-session-123"},
 	}
