@@ -655,8 +655,12 @@ func convertToolChoice(choice any, tools []Object, gemini bool) (Object, error) 
 	default:
 		return nil, invalid("tool_choice", "tool_choice must be a string or a function selection object")
 	}
-	if len(tools) == 0 && mode != "NONE" {
-		return nil, invalid("tool_choice", "tool_choice requires at least one function tool")
+	// OpenAI clients may send a default tool_choice even when no function
+	// tools are available. With no declarations, native tool configuration
+	// has no effect and must be omitted. Named choices were validated above
+	// and still fail when the selected function is not declared.
+	if len(tools) == 0 {
+		return nil, nil
 	}
 	config := Object{"mode": mode}
 	if len(names) > 0 {

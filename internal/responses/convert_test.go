@@ -123,6 +123,35 @@ func TestToolChoicesAndReasoningEffort(t *testing.T) {
 	}
 }
 
+func TestToolChoiceWithoutFunctionToolsIsOmitted(t *testing.T) {
+	for _, choice := range []any{"auto", "none", "required"} {
+		t.Run(choice.(string), func(t *testing.T) {
+			req := testRequest()
+			req.ToolChoice = choice
+			converted, err := Convert(req, ConvertOptions{Model: testModel()})
+			if err != nil {
+				t.Fatalf("tool_choice %q without tools should be a no-op: %v", choice, err)
+			}
+			if len(converted.Native.Tools) != 0 {
+				t.Fatalf("unexpected native tools: %#v", converted.Native.Tools)
+			}
+			if converted.Native.ToolConfig != nil {
+				t.Fatalf("tool config must be omitted without function declarations: %#v", converted.Native.ToolConfig)
+			}
+		})
+	}
+}
+
+func TestNamedToolChoiceWithoutFunctionToolsStillFails(t *testing.T) {
+	req := testRequest()
+	req.ToolChoice = Object{"type": "function", "name": "missing"}
+	_, err := Convert(req, ConvertOptions{Model: testModel()})
+	var converted *Error
+	if !errors.As(err, &converted) || converted.Param != "tool_choice.name" {
+		t.Fatalf("named choice without a declared function must remain invalid, got %v", err)
+	}
+}
+
 func TestUnsupportedConversationAndToolStructureFailClearly(t *testing.T) {
 	cases := []string{
 		`{"model":"gemini-native","input":"x","tools":[{"type":"web_search"}]}`,
