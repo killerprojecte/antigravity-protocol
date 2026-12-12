@@ -102,7 +102,7 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 		// must continue through the ordinary Responses conversion path.
 		itemID := str(item["id"])
 		role := str(item["role"])
-		if kind == "message" && role == "assistant" && itemID != "" && opts.ResolveTurn != nil {
+		if kind == "message" && role == "assistant" && itemID != "" && !skipItems[itemID] && opts.ResolveTurn != nil {
 			if key, turn, original, ok := opts.ResolveTurn(itemID); ok {
 				actualHash, hashErr := semanticItemHash(item)
 				if hashErr != nil {
@@ -123,7 +123,7 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 				continue
 			}
 		}
-		if kind == "function_call" && itemID != "" && opts.ResolveTurn != nil {
+		if kind == "function_call" && itemID != "" && !skipItems[itemID] && !skipCalls[str(item["call_id"])] && opts.ResolveTurn != nil {
 			if key, turn, original, ok := opts.ResolveTurn(itemID); ok {
 				actualHash, hashErr := semanticItemHash(item)
 				if hashErr != nil {
