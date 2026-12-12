@@ -37,7 +37,7 @@ func TestCommitSessionIdentityResolvesPortableParentAndRootSessionIDs(t *testing
 			ClientSessionID: "client-child",
 		},
 	}
-	hint, err := g.commitSessionIdentity(context.Background(), req, "account-one", seed, protocol.Model{
+	hint, err := g.server.commitSessionIdentity(context.Background(), req, "account-one", seed, protocol.Model{
 		ID: "fixture-model", IsGemini: true,
 	})
 	if err != nil {
