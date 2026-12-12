@@ -87,6 +87,21 @@ func TestCLI130VerifiedDescriptorAdditions(t *testing.T) {
 	if !ok || featureMessage.Fields().ByName("local_agents_disabled") == nil {
 		t.Fatal("1.5.30 local_agents_disabled descriptor field is missing")
 	}
+	userTier, err := message(controlPrefix + "UserTier")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if userTier.Descriptor().Fields().ByName("quota_access_override") == nil {
+		t.Fatal("1.5.30 UserTier.quota_access_override descriptor field is missing")
+	}
+	quota, ok, err := decodeMessage(controlPrefix+"UserTier", []byte(`{"quotaAccessOverride":{"futurePolicy":"allow","limits":{"images":3}}}`))
+	if err != nil || !ok {
+		t.Fatalf("1.5.30 quota override did not decode: ok=%t err=%v", ok, err)
+	}
+	override := object(quota["quotaAccessOverride"])
+	if override["futurePolicy"] != "allow" || object(override["limits"])["images"] != float64(3) {
+		t.Fatalf("unknown quota override fields were not preserved: %#v", override)
+	}
 	models, err := message(controlPrefix + "FetchAvailableModelsResponse")
 	if err != nil {
 		t.Fatal(err)
