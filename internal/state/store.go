@@ -7,6 +7,7 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
@@ -26,6 +27,7 @@ var items = []byte("items")
 var calls = []byte("calls")
 var expiry = []byte("expiry")
 var pending = []byte("pending")
+var sessions = []byte("sessions")
 
 type Options struct {
 	TTL        time.Duration
@@ -59,6 +61,7 @@ type Record struct {
 	PromptBridgeBinding      string                     `json:"prompt_bridge_binding,omitempty"`
 	PromptBridgePrefixSHA256 string                     `json:"prompt_bridge_prefix_sha256,omitempty"`
 	ItemIDs                  []string                   `json:"item_ids,omitempty"`
+	ClientSessionID          string                     `json:"client_session_id,omitempty"`
 	Events                   []protocol.Object          `json:"events,omitempty"`
 }
 
@@ -105,7 +108,7 @@ func Open(dir string, opts Options) (*Store, error) {
 	}
 	s := &Store{db: db, aead: aead, opts: opts}
 	if err := db.Update(func(tx *bolt.Tx) error {
-		for _, b := range [][]byte{records, items, calls, expiry, pending} {
+		for _, b := range [][]byte{records, items, calls, expiry, pending, sessions} {
 			if _, e := tx.CreateBucketIfNotExists(b); e != nil {
 				return e
 			}
@@ -208,6 +211,32 @@ func (s *Store) decode(b []byte, id string) (*Record, error) {
 }
 
 func indexKey(account, id string) []byte { return []byte(account + "\x00" + id) }
+
+// sessionIndexKey stores only a digest of the caller-provided session ID in the
+// secondary index; the actual identifier remains inside the encrypted record.
+func sessionIndexKey(account, sessionID string) []byte {
+	sum := sha256.Sum256([]byte(account + "\x00" + sessionID))
+	return sum[:]
+}
+
+// LookupSession returns the most recently stored response record associated
+// with an explicit gateway session ID. Cache-affinity hints are never indexed.
+func (s *Store) LookupSession(account, sessionID string) (*Record, error) {
+	if account == "" || sessionID == "" {
+		return nil, ErrNotFound
+	}
+	var record *Record
+	err := s.db.View(func(tx *bolt.Tx) error {
+		id := tx.Bucket(sessions).Get(sessionIndexKey(account, sessionID))
+		if id == nil {
+			return ErrNotFound
+		}
+		var err error
+		record, err = s.decode(tx.Bucket(records).Get(id), string(id))
+		return err
+	})
+	return record, err
+}
 func expiryKey(r *Record) []byte {
 	k := make([]byte, 8+len(r.ID))
 	binary.BigEndian.PutUint64(k, uint64(r.ExpiresAt))
@@ -277,6 +306,11 @@ func (s *Store) Save(r *Record) error {
 		}
 		if e := tx.Bucket(records).Put([]byte(copy.ID), encoded); e != nil {
 			return e
+		}
+		if copy.ClientSessionID != "" {
+			if e := tx.Bucket(sessions).Put(sessionIndexKey(copy.AccountID, copy.ClientSessionID), []byte(copy.ID)); e != nil {
+				return e
+			}
 		}
 		for _, id := range copy.ItemIDs {
 			if e := tx.Bucket(items).Put(indexKey(copy.AccountID, id), []byte(copy.ID)); e != nil {
