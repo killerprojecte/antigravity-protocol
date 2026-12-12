@@ -333,42 +333,6 @@ func validate(req Request) error {
 	if req.Model == "" {
 		return invalid("model", "model is required")
 	}
-	for key, raw := range req.Extra {
-		if string(raw) == "null" {
-			continue
-		}
-		return unsupported(key, "Responses parameter %q has no implemented Antigravity mapping", key)
-	}
-	if req.Conversation != nil && req.PreviousResponseID != "" {
-		return invalid("conversation", "conversation and previous_response_id cannot be used together")
-	}
-	if req.ParallelToolCalls != nil && !*req.ParallelToolCalls && len(req.Tools) > 0 {
-		return unsupported("parallel_tool_calls", "Antigravity 1.5.28 does not expose a native single-tool-call constraint; omit parallel_tool_calls or set it to true")
-	}
-	if req.Truncation != "" && req.Truncation != "disabled" {
-		return unsupported("truncation", "Automatic OpenAI context truncation is not implemented; the agent must compact its context")
-	}
-	if req.ServiceTier != "" && req.ServiceTier != "auto" && req.ServiceTier != "default" {
-		return unsupported("service_tier", "OpenAI service tier %q is not an Antigravity entitlement", req.ServiceTier)
-	}
-	if req.PromptCacheRetention != "" && req.PromptCacheRetention != "in_memory" && req.PromptCacheRetention != "24h" {
-		return invalid("prompt_cache_retention", "Unknown prompt cache retention value")
-	}
-	for _, inc := range req.Include {
-		switch inc {
-		case "reasoning.encrypted_content", "message.input_image.image_url":
-		default:
-			return unsupported("include", "Response include %q is unavailable", inc)
-		}
-	}
-	for key, val := range req.StreamOptions {
-		if key == "include_obfuscation" {
-			if _, ok := val.(bool); ok {
-				continue
-			}
-		}
-		return unsupported("stream_options."+key, "Stream option %q is unavailable", key)
-	}
 	if len(req.Metadata) > 16 {
 		return invalid("metadata", "metadata allows at most 16 entries")
 	}
@@ -640,22 +604,8 @@ func convertTools(tools []Object) ([]Object, error) {
 		} else {
 			decl["parametersJsonSchema"] = protocol.Clone(parameters)
 		}
-		// strict is an OpenAI decoding policy. Schema constraints are preserved;
-		// the gateway cannot promise Google's model provides OpenAI strictness.
-		if strict, present := t["strict"]; present && strict != nil {
-			if _, ok := strict.(bool); !ok {
-				return nil, invalid(param+".strict", "strict must be a boolean")
-			}
-		}
-		for key, val := range t {
-			switch key {
-			case "type", "name", "description", "parameters", "strict":
-			default:
-				if val != nil {
-					return nil, unsupported(param+"."+key, "Function tool field %q has no native mapping", key)
-				}
-			}
-		}
+		// Unmapped declaration options (including OpenAI strict) are ignored.
+		// The actual JSON Schema constraints above are preserved in full.
 		decls = append(decls, decl)
 	}
 	return []Object{{"functionDeclarations": decls}}, nil
@@ -766,17 +716,6 @@ func generationConfig(req Request, model protocol.Model) (Object, error) {
 			return nil, invalid("reasoning.effort", "Unknown reasoning effort %q", effort)
 		}
 	}
-	for key, v := range req.Reasoning {
-		switch key {
-		case "effort":
-		case "summary":
-			if v != nil && str(v) != "auto" && str(v) != "concise" && str(v) != "detailed" {
-				return nil, invalid("reasoning.summary", "Unknown reasoning summary mode")
-			}
-		default:
-			return nil, unsupported("reasoning."+key, "Reasoning parameter %q has no native mapping", key)
-		}
-	}
 	if level != 0 {
 		thinking["thinkingLevel"] = level
 	} else {
@@ -816,15 +755,6 @@ func generationConfig(req Request, model protocol.Model) (Object, error) {
 		default:
 			return nil, unsupported("text.format.type", "Unknown response text format %q", kind)
 		}
-	}
-	for key, v := range req.Text {
-		if key == "format" {
-			continue
-		}
-		if key == "verbosity" && (v == nil || str(v) == "medium") {
-			continue
-		}
-		return nil, unsupported("text."+key, "Text option %q has no equivalent native generation control", key)
 	}
 	return config, nil
 }

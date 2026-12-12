@@ -59,6 +59,7 @@ type Stream struct {
 }
 
 func NewStream(req Request, opts StreamOptions) *Stream {
+	req = req.responseOptions()
 	if opts.ID == "" {
 		opts.ID = newID("resp_")
 	}
@@ -71,10 +72,6 @@ func NewStream(req Request, opts StreamOptions) *Stream {
 	store := true
 	if req.Store != nil {
 		store = *req.Store
-	}
-	parallel := true
-	if req.ParallelToolCalls != nil {
-		parallel = *req.ParallelToolCalls
 	}
 	tools := req.Tools
 	if tools == nil {
@@ -99,7 +96,7 @@ func NewStream(req Request, opts StreamOptions) *Stream {
 	response := Object{
 		"id": opts.ID, "object": "response", "created_at": opts.CreatedAt, "status": "in_progress", "background": req.Background,
 		"error": nil, "incomplete_details": nil, "instructions": nil, "max_output_tokens": req.MaxOutputTokens,
-		"model": req.Model, "output": []Object{}, "parallel_tool_calls": parallel, "previous_response_id": nil,
+		"model": req.Model, "output": []Object{}, "parallel_tool_calls": true, "previous_response_id": nil,
 		"reasoning": reasoning, "store": store, "temperature": req.Temperature, "text": text, "tool_choice": toolChoice,
 		"tools": tools, "top_p": req.TopP, "truncation": "disabled", "usage": nil, "metadata": metadata, "service_tier": "default",
 	}

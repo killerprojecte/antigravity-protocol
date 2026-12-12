@@ -123,12 +123,9 @@ func TestToolChoicesAndReasoningEffort(t *testing.T) {
 	}
 }
 
-func TestUnsupportedSemanticsFailClearly(t *testing.T) {
+func TestUnsupportedConversationAndToolStructureFailClearly(t *testing.T) {
 	cases := []string{
 		`{"model":"gemini-native","input":"x","tools":[{"type":"web_search"}]}`,
-		`{"model":"gemini-native","input":"x","frequency_penalty":1}`,
-		`{"model":"gemini-native","input":"x","truncation":"auto"}`,
-		`{"model":"gemini-native","input":"x","service_tier":"priority"}`,
 		`{"model":"gemini-native","input":[{"type":"function_call_output","call_id":"missing","output":"x"}]}`,
 		`{"model":"gemini-native","input":[{"role":"user","content":[{"type":"input_image","file_id":"file_123"}]}]}`,
 	}

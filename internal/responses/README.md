@@ -42,7 +42,7 @@ matching function call item and history.
 - Tool results use native `role: model`, matching the captured CLI 1.5.28 behavior.
 - Basic JSON Schemas use native `Schema` with enum type names. Constructs not
   representable losslessly use `parametersJsonSchema`/`responseJsonSchema`; no
-  constraints are silently removed. OpenAI `strict` has no separate native flag.
+  constraints are silently removed. The unmapped OpenAI `strict` flag is discarded.
 - Native defaults omit sampling controls. Explicit temperature/top-p and JSON
   output constraints are supported extensions to the captured CLI builder.
 - Streaming text is a delta. Usage is a cumulative snapshot. OpenAI input tokens
@@ -52,11 +52,20 @@ matching function call item and history.
   completion; they do not become executable tools.
 - Image/file/audio input maps to native inline/file parts. The adapter never
   fetches URLs; HTTP(S)/Google Storage references are forwarded to the provider.
-- Hosted OpenAI tools, automatic context truncation, nonstandard effect-bearing
-  request fields and a forced single-tool-call constraint are rejected explicitly.
-  The agent can expose equivalent local capabilities as ordinary function tools.
-- OpenAI cache retention is an advisory client setting, not a promise about the
-  provider's cache lifetime. The gateway uses session affinity separately.
+- Unmapped optional parameters are silently discarded: unknown top-level fields
+  such as `client_metadata`, plus `conversation`, `parallel_tool_calls`,
+  `truncation`, `service_tier`, `prompt_cache_retention`, `include`, and
+  `stream_options`. Nested reasoning maps only `effort`; text maps `format`;
+  function declarations map `type`, `name`, `description`, and `parameters`.
+  Other annotations, reasoning-summary preferences, and text verbosity are ignored.
+- Responses report effective defaults (`parallel_tool_calls: true`,
+  `truncation: "disabled"`, `service_tier: "default"`) and do not echo discarded
+  options as effective controls. Gateway-supported `prompt_cache_key`, `metadata`,
+  `user`, and `safety_identifier` retain their existing behavior.
+- Mapped field types/ranges, thinking variants, output formats, required
+  message/tool structure, and signed history remain validated. Hosted OpenAI tool
+  kinds are rejected; the caller can expose capabilities as ordinary function
+  tools. Ignoring a parameter does not implement its missing provider capability.
 
 ## Reproducible SDK checks
 

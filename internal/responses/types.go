@@ -3,7 +3,6 @@
 package responses
 
 import (
-	"encoding/json"
 	"fmt"
 
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
@@ -11,55 +10,70 @@ import (
 
 type Object = protocol.Object
 
-// Request covers the Responses fields used by OpenCode, Pi and the OpenAI SDK.
-// Unknown fields are retained so effect-bearing unsupported options can fail
-// explicitly instead of silently changing a caller's request.
+// Request contains the Responses fields implemented by the converter or gateway.
+// Other optional fields are deliberately absent: encoding/json discards them
+// without imposing types on options that this gateway does not implement.
 type Request struct {
-	Model                string                     `json:"model"`
-	Input                any                        `json:"input,omitempty"`
-	Instructions         string                     `json:"instructions,omitempty"`
-	PreviousResponseID   string                     `json:"previous_response_id,omitempty"`
-	Conversation         any                        `json:"conversation,omitempty"`
-	Stream               bool                       `json:"stream,omitempty"`
-	Store                *bool                      `json:"store,omitempty"`
-	Background           bool                       `json:"background,omitempty"`
-	Metadata             map[string]string          `json:"metadata,omitempty"`
-	Include              []string                   `json:"include,omitempty"`
-	Tools                []Object                   `json:"tools,omitempty"`
-	ToolChoice           any                        `json:"tool_choice,omitempty"`
-	ParallelToolCalls    *bool                      `json:"parallel_tool_calls,omitempty"`
-	Reasoning            Object                     `json:"reasoning,omitempty"`
-	Text                 Object                     `json:"text,omitempty"`
-	MaxOutputTokens      *int                       `json:"max_output_tokens,omitempty"`
-	Temperature          *float64                   `json:"temperature,omitempty"`
-	TopP                 *float64                   `json:"top_p,omitempty"`
-	Truncation           string                     `json:"truncation,omitempty"`
-	PromptCacheKey       string                     `json:"prompt_cache_key,omitempty"`
-	PromptCacheRetention string                     `json:"prompt_cache_retention,omitempty"`
-	ServiceTier          string                     `json:"service_tier,omitempty"`
-	User                 string                     `json:"user,omitempty"`
-	SafetyIdentifier     string                     `json:"safety_identifier,omitempty"`
-	StreamOptions        Object                     `json:"stream_options,omitempty"`
-	Extra                map[string]json.RawMessage `json:"-"`
+	Model              string            `json:"model"`
+	Input              any               `json:"input,omitempty"`
+	Instructions       string            `json:"instructions,omitempty"`
+	PreviousResponseID string            `json:"previous_response_id,omitempty"`
+	Stream             bool              `json:"stream,omitempty"`
+	Store              *bool             `json:"store,omitempty"`
+	Background         bool              `json:"background,omitempty"`
+	Metadata           map[string]string `json:"metadata,omitempty"`
+	Tools              []Object          `json:"tools,omitempty"`
+	ToolChoice         any               `json:"tool_choice,omitempty"`
+	Reasoning          Object            `json:"reasoning,omitempty"`
+	Text               Object            `json:"text,omitempty"`
+	MaxOutputTokens    *int              `json:"max_output_tokens,omitempty"`
+	Temperature        *float64          `json:"temperature,omitempty"`
+	TopP               *float64          `json:"top_p,omitempty"`
+	PromptCacheKey     string            `json:"prompt_cache_key,omitempty"`
+	User               string            `json:"user,omitempty"`
+	SafetyIdentifier   string            `json:"safety_identifier,omitempty"`
 }
 
-func (r *Request) UnmarshalJSON(data []byte) error {
-	type plain Request
-	var p plain
-	if err := json.Unmarshal(data, &p); err != nil {
-		return err
+// responseOptions prevents ignored options from being echoed as effective
+// controls. Conversion independently selects the fields it maps to native
+// requests. Only option envelopes are filtered; schemas and user data stay whole.
+func (r Request) responseOptions() Request {
+	r.Reasoning = optionFields(r.Reasoning, "effort")
+	r.Text = optionFields(r.Text, "format")
+	if format, ok := asObject(r.Text["format"]); ok {
+		// name and description are response schema metadata, not native controls.
+		if format = optionFields(format, "type", "name", "description", "schema"); len(format) > 0 {
+			r.Text["format"] = format
+		} else {
+			r.Text = nil
+		}
+	} else if r.Text["format"] == nil {
+		r.Text = nil
 	}
-	var all map[string]json.RawMessage
-	if err := json.Unmarshal(data, &all); err != nil {
-		return err
+	if r.Tools != nil {
+		tools := make([]Object, len(r.Tools))
+		for i, tool := range r.Tools {
+			tools[i] = optionFields(tool, "type", "name", "description", "parameters")
+		}
+		r.Tools = tools
 	}
-	known := []string{"model", "input", "instructions", "previous_response_id", "conversation", "stream", "store", "background", "metadata", "include", "tools", "tool_choice", "parallel_tool_calls", "reasoning", "text", "max_output_tokens", "temperature", "top_p", "truncation", "prompt_cache_key", "prompt_cache_retention", "service_tier", "user", "safety_identifier", "stream_options"}
-	for _, key := range known {
-		delete(all, key)
+	if choice, ok := asObject(r.ToolChoice); ok {
+		r.ToolChoice = optionFields(choice, "type", "name")
 	}
-	p.Extra = all
-	*r = Request(p)
-	return nil
+	return r
+}
+
+func optionFields(source Object, keys ...string) Object {
+	var out Object
+	for _, key := range keys {
+		if value, ok := source[key]; ok {
+			if out == nil {
+				out = Object{}
+			}
+			out[key] = value
+		}
+	}
+	return out
 }
 
 // Capsule is authenticated and encrypted by the gateway's account-bound Codec.

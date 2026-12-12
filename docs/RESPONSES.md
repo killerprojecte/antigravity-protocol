@@ -37,6 +37,8 @@ client; generated Pi/OpenCode configurations do this explicitly.
 | `text.format` | Native MIME/Schema/JSON Schema format when representable |
 | image/file/audio input | Native inlineData/fileData; data URLs validated; remote references forwarded |
 | `prompt_cache_key` | Conversation/session identity; no forced provider cache TTL |
+| `metadata` | Retained in Responses; `agp_*` entries can supply gateway session/subagent identity |
+| `user`, `safety_identifier` | Retained in Responses as client annotations; no native inference control |
 | `previous_response_id` | Restore persisted native history and input system/developer parts |
 | `store: false` | No response/transcript persistence; bounded encrypted tool metadata remains |
 | `background: true` | Gateway task continues after HTTP disconnect; requires storage |
@@ -85,17 +87,34 @@ arbitrary user URLs or upload files to Google. Provider support and access to a
 given reference remain provider decisions. OpenAI `file_id` objects without file
 data/URL cannot be resolved against an OpenAI file service by this gateway.
 
-The gateway supports strict JSON argument parsing and preserves schema
-constraints, but OpenAI's `strict` declaration has no separately equivalent native
-boolean flag. It is not represented as a fabricated native option. Explicit
-`parallel_tool_calls: false` is rejected because the captured native route does
-not provide an equivalent guaranteed single-call constraint.
+### Unmapped optional parameters
 
-Hosted OpenAI tools, automatic truncation, conversation objects, and unsupported
-effect-bearing parameters fail with a field-specific 400 error. Native functions
-can implement tools in the calling agent. Cache retention and reasoning-summary
-preferences do not create provider capabilities that are absent from the native
-endpoint.
+Optional parameters without an implemented mapping are silently discarded.
+This includes unknown top-level fields such as `client_metadata` and
+`frequency_penalty`, as well as `conversation`, `parallel_tool_calls`,
+`truncation`, `service_tier`, `prompt_cache_retention`, `include`, and
+`stream_options`. These options do not change native inference or provide
+automatic truncation, provider cache retention, or OpenAI conversation storage.
+Use `previous_response_id` for gateway-managed conversation history.
+
+Within `reasoning`, only `effort` is mapped; `summary` and other preferences are
+ignored. Within `text`, `format` is mapped while `verbosity` and other unmapped
+options are ignored. Function declarations map `type`, `name`, `description`,
+and `parameters`; the unmapped `strict` flag and unknown declaration annotations
+are discarded. JSON Schema constraints inside `parameters` or `text.format`
+remain intact through native Schema or the lossless JSON Schema fallback.
+
+Responses report the effective defaults `parallel_tool_calls: true`,
+`truncation: "disabled"`, and `service_tier: "default"`. Discarded options are
+not echoed as effective controls. Gateway-supported fields such as
+`prompt_cache_key`, `metadata`, `user`, and `safety_identifier` retain the
+behavior described above.
+
+Implemented fields still receive type, range, native thinking-variant, and
+output-format validation. Required message and tool structure, function
+arguments, media references, and signed conversation state remain validated.
+Unsupported hosted tool kinds such as `web_search` still return a field-specific
+400; the calling agent can expose those capabilities as ordinary function tools.
 
 ## Streaming
 

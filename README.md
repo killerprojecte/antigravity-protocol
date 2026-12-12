@@ -390,8 +390,10 @@ does not automatically shrink after pruning.
 Hosted OpenAI tools (`web_search`, `file_search`, `computer`, hosted MCP, etc.),
 WebSocket transport, server-side agent execution, and OpenAI conversation objects
 are not provided. Your agent can expose web, filesystem, terminal, MCP, or
-subagent operations as ordinary function tools. Unsupported effect-bearing
-request fields return explicit errors. See the complete mapping in
+subagent operations as ordinary function tools. Optional parameters without an
+implemented mapping are silently discarded, including `client_metadata` and
+other unknown SDK fields. Implemented controls, tool/message structure, and
+signed conversation state are still validated. See the complete mapping in
 [Responses compatibility](docs/RESPONSES.md).
 
 ## Development and tests
