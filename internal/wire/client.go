@@ -5,6 +5,7 @@ package wire
 import (
 	"context"
 	"fmt"
+	"math"
 	"io"
 	"net/http"
 	"net/url"

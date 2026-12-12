@@ -39,7 +39,10 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, status)
 	case path == "trace/stop" && r.Method == http.MethodPost:
 		status, err := s.traces.Stop()
-		if err != nil { writeError(w, 409, "trace_state", err.Error(), ""); return }
+		if err != nil {
+			writeError(w, 409, "trace_state", err.Error(), "")
+			return
+		}
 		writeJSON(w, 200, status)
 	case strings.HasPrefix(path, "trace/download/") && r.Method == http.MethodGet:
 		id := strings.TrimPrefix(path, "trace/download/")
