@@ -17,7 +17,7 @@ func TestEncryptedPersistenceIndicesAndDelete(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	r := &Record{ID: "resp_test", AccountID: "one", Stored: true, Input: []protocol.Object{{"role": "user", "content": "private-prompt-fixture"}}, Response: protocol.Object{"output": []protocol.Object{{"id": "msg_one", "type": "message", "content": []any{}}}}, Calls: map[string]protocol.Object{"call_one": {"functionCall": protocol.Object{"id": "call_one", "name": "tool", "args": protocol.Object{}}, "thoughtSignature": "private-signature-fixture"}}}
+	r := &Record{ID: "resp_test", AccountID: "one", Stored: true, Input: []protocol.Object{{"role": "user", "content": "private-prompt-fixture"}}, Response: protocol.Object{"output": []protocol.Object{{"id": "msg_one", "type": "message", "content": []any{}}}}, NativeTurn: []protocol.Object{{"role": "model", "parts": []protocol.Object{{"text": "native", "thoughtSignature": "signed"}}}}, Calls: map[string]protocol.Object{"call_one": {"functionCall": protocol.Object{"id": "call_one", "name": "tool", "args": protocol.Object{}}, "thoughtSignature": "private-signature-fixture"}}}
 	if e = s.Save(r); e != nil {
 		t.Fatal(e)
 	}
@@ -45,7 +45,7 @@ func TestEncryptedPersistenceIndicesAndDelete(t *testing.T) {
 	}
 	defer s.Close()
 	got, e := s.Get(r.ID)
-	if e != nil || got.Input[0]["content"] != "private-prompt-fixture" {
+	if e != nil || got.Input[0]["content"] != "private-prompt-fixture" || len(got.NativeTurn) != 1 || got.NativeTurn[0]["role"] != "model" {
 		t.Fatalf("reopen: %v %#v", e, got)
 	}
 	if e = s.Delete(r.ID); e != nil {
@@ -65,7 +65,7 @@ func TestStoreFalseRetainsOnlyBoundedToolReplayState(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer s.Close()
-	r := &Record{ID: "resp_private", AccountID: "one", Stored: false, Response: protocol.Object{"output": []protocol.Object{{"id": "msg_secret"}}}, Input: []protocol.Object{{"text": "input"}}, NativeContents: []protocol.Object{{"parts": []any{}}}, SystemParts: []protocol.Object{{"text": "system"}}, Calls: map[string]protocol.Object{"call": {"functionCall": protocol.Object{"id": "call", "name": "echo", "args": protocol.Object{}}}}}
+	r := &Record{ID: "resp_private", AccountID: "one", Stored: false, Response: protocol.Object{"output": []protocol.Object{{"id": "msg_secret"}}}, Input: []protocol.Object{{"text": "input"}}, NativeContents: []protocol.Object{{"parts": []any{}}}, NativeTurn: []protocol.Object{{"role": "model"}}, SystemParts: []protocol.Object{{"text": "system"}}, Calls: map[string]protocol.Object{"call": {"functionCall": protocol.Object{"id": "call", "name": "echo", "args": protocol.Object{}}}}}
 	if e = s.Save(r); e != nil {
 		t.Fatal(e)
 	}
@@ -76,7 +76,7 @@ func TestStoreFalseRetainsOnlyBoundedToolReplayState(t *testing.T) {
 	if !ok {
 		t.Fatal("lost call metadata")
 	}
-	if lineage.Response != nil || lineage.Input != nil || lineage.NativeContents != nil || lineage.SystemParts != nil {
+	if lineage.Response != nil || lineage.Input != nil || lineage.NativeContents != nil || lineage.NativeTurn != nil || lineage.SystemParts != nil {
 		t.Fatal("store:false persisted conversation")
 	}
 	if _, ok = s.LookupItem("one", "msg_secret"); ok {
