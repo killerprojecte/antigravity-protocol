@@ -250,6 +250,10 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	if clientSessionID == "" {
 		clientSessionID = r.Header.Get("X-Agp-Session-ID")
 	}
+	if len(clientSessionID) > 512 {
+		writeError(w, 400, "invalid_request_error", "Session identifiers cannot exceed 512 bytes.", "metadata.agp_session_id")
+		return
+	}
 	if prior == nil && clientSessionID != "" {
 		if existing, lookupErr := s.store.LookupSession(identity.ID, clientSessionID); lookupErr == nil {
 			codec.hint = hintFrom(existing)
@@ -311,32 +315,31 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 			}
 			return s.store.LookupCall(identity.ID, id)
 		},
-		ResolveTurn: func(id string) (string, []protocol.Object, protocol.Object, bool) {
+		ResolveTurn: func(id string) (responses.NativeTurn, bool) {
 			prev, ok := s.store.LookupLineage(identity.ID, id)
 			if !ok {
-				return "", nil, nil, false
+				return responses.NativeTurn{}, false
 			}
 			if prev.PromptBridgeBinding != promptBinding {
 				replayPromptMismatch = true
-				return "", nil, nil, false
+				return responses.NativeTurn{}, false
 			}
 			codec.hint = hintFrom(prev)
 			if prev.ModelID != model.ID {
 				replayModelMismatch = true
-				return "", nil, nil, false
+				return responses.NativeTurn{}, false
 			}
 			status, _ := prev.Response["status"].(string)
 			if len(prev.NativeTurn) == 0 || (status != "completed" && status != "incomplete") {
-				return "", nil, nil, false
+				return responses.NativeTurn{}, false
 			}
-			output, _ := prev.Response["output"].([]any)
-			for _, value := range output {
-				item, _ := value.(map[string]any)
+			output := responseItems(prev.Response)
+			for _, item := range output {
 				if item["id"] == id {
-					return prev.ID, protocol.Clone(prev.NativeTurn), protocol.Clone(item), true
+					return responses.NativeTurn{ID: prev.ID, Contents: protocol.Clone(prev.NativeTurn), Items: protocol.Clone(output)}, true
 				}
 			}
-			return "", nil, nil, false
+			return responses.NativeTurn{}, false
 		},
 	}
 	if prior != nil {
@@ -554,6 +557,44 @@ func prepareSessionIdentity(r *http.Request, req responses.Request, hint session
 	return sessionSeed{Hint: hint, HadHistory: hadHistory}, nil
 }
 
+// sessionStateLocked applies the same inactivity retention to in-memory session
+// identities that persistent response lookups apply to saved records.
+func (s *Server) sessionStateLocked(key string, now time.Time) (sessionState, bool) {
+	existing, ok := s.sessions[key]
+	if ok && s.cfg.ResponseTTLHours > 0 && !existing.UpdatedAt.IsZero() &&
+		!now.Before(existing.UpdatedAt.Add(time.Duration(s.cfg.ResponseTTLHours)*time.Hour)) {
+		s.deleteSessionLocked(key)
+		return sessionState{}, false
+	}
+	return existing, ok
+}
+
+func (s *Server) deleteSessionLocked(key string) {
+	if existing, ok := s.sessions[key]; ok && existing.Hint.ClientSessionID != "" {
+		account, _, _ := strings.Cut(key, "\x00")
+		delete(s.clientSessions, account+"\x00"+existing.Hint.ClientSessionID)
+	}
+	delete(s.sessions, key)
+}
+
+func (s *Server) lookupClientSession(account, clientSessionID string) (sessionHint, error) {
+	s.mu.Lock()
+	conversation := s.clientSessions[account+"\x00"+clientSessionID]
+	existing, ok := s.sessionStateLocked(account+"\x00"+conversation, time.Now())
+	s.mu.Unlock()
+	if conversation != "" && ok {
+		return protocol.Clone(existing.Hint), nil
+	}
+	if s.store == nil {
+		return sessionHint{}, state.ErrNotFound
+	}
+	record, err := s.store.LookupSession(account, clientSessionID)
+	if err != nil {
+		return sessionHint{}, err
+	}
+	return hintFrom(record), nil
+}
+
 // commitSessionIdentity runs immediately before backend.Generate, after local
 // validation, admission and execution-slot acquisition. It merges the latest
 // session state under the mutex so concurrently dispatched requests do not lose
@@ -563,6 +604,36 @@ func (s *Server) commitSessionIdentity(ctx context.Context, req responses.Reques
 	if err := ctx.Err(); err != nil {
 		return sessionHint{}, err
 	}
+	// A replayed older capsule can replace the create-time hint. Merge the
+	// newest saved/session identity again at dispatch so restart recovery does
+	// not rewind invocation or model-family usage to that old transcript.
+	if clientID := seed.Hint.ClientSessionID; clientID != "" {
+		latest, err := s.lookupClientSession(account, clientID)
+		if err != nil && !errors.Is(err, state.ErrNotFound) {
+			return sessionHint{}, err
+		}
+		if err == nil {
+			if seed.HadHistory && seed.Hint.ConversationID != latest.ConversationID {
+				return sessionHint{}, &responses.Error{Param: "metadata.agp_session_id", Code: "session_mismatch", Message: "The client session is already bound to another native conversation."}
+			}
+			if !seed.HadHistory {
+				seed.Hint = latest
+				seed.HadHistory = true
+			} else {
+				seed.Hint = protocol.Clone(seed.Hint)
+				seed.Hint.Invocation = max(seed.Hint.Invocation, latest.Invocation)
+				if seed.Hint.ModelUsage == nil {
+					seed.Hint.ModelUsage = protocol.Clone(latest.ModelUsage)
+				} else {
+					for key, value := range latest.ModelUsage {
+						if value == "true" {
+							seed.Hint.ModelUsage[key] = value
+						}
+					}
+				}
+			}
+		}
+	}
 	// Resolve external parent/root keys before taking the in-memory session lock;
 	// bbolt reads must not serialize unrelated inference dispatches.
 	var resolvedParentCascadeID, resolvedRootCascadeID string
@@ -570,18 +641,30 @@ func (s *Server) commitSessionIdentity(ctx context.Context, req responses.Reques
 		if len(parentSessionID) > 512 {
 			return sessionHint{}, &responses.Error{Param: "metadata.agp_parent_session_id", Code: "invalid_request_error", Message: "Parent session identifiers cannot exceed 512 bytes."}
 		}
-		parent, err := s.store.LookupSession(account, parentSessionID)
+		parent, err := s.lookupClientSession(account, parentSessionID)
 		if err != nil {
+			if !errors.Is(err, state.ErrNotFound) {
+				return sessionHint{}, err
+			}
 			return sessionHint{}, &responses.Error{Param: "metadata.agp_parent_session_id", Code: "invalid_request_error", Message: "The referenced parent session is not known to this account."}
 		}
 		resolvedParentCascadeID = parent.ConversationID
+		if req.Metadata["agp_root_cascade_id"] == "" {
+			resolvedRootCascadeID = parent.RootCascadeID
+			if resolvedRootCascadeID == "" {
+				resolvedRootCascadeID = parent.ConversationID
+			}
+		}
 	}
 	if rootSessionID := req.Metadata["agp_root_session_id"]; rootSessionID != "" {
 		if len(rootSessionID) > 512 {
 			return sessionHint{}, &responses.Error{Param: "metadata.agp_root_session_id", Code: "invalid_request_error", Message: "Root session identifiers cannot exceed 512 bytes."}
 		}
-		root, err := s.store.LookupSession(account, rootSessionID)
+		root, err := s.lookupClientSession(account, rootSessionID)
 		if err != nil {
+			if !errors.Is(err, state.ErrNotFound) {
+				return sessionHint{}, err
+			}
 			return sessionHint{}, &responses.Error{Param: "metadata.agp_root_session_id", Code: "invalid_request_error", Message: "The referenced root session is not known to this account."}
 		}
 		resolvedRootCascadeID = root.ConversationID
@@ -591,15 +674,45 @@ func (s *Server) commitSessionIdentity(ctx context.Context, req responses.Reques
 	if err := ctx.Err(); err != nil {
 		return sessionHint{}, err
 	}
-	hint := seed.Hint
+	now := time.Now()
+	hint := protocol.Clone(seed.Hint)
+	// First requests for the same explicit client key can pass validation in
+	// parallel before either record is saved. Allocate their native identity
+	// atomically here, at dispatch, rather than allowing independent UUIDs.
+	clientKey := ""
+	if hint.ClientSessionID != "" {
+		clientKey = account + "\x00" + hint.ClientSessionID
+		if conversation, ok := s.clientSessions[clientKey]; ok {
+			if _, active := s.sessionStateLocked(account+"\x00"+conversation, now); active {
+				if seed.HadHistory && hint.ConversationID != conversation {
+					return sessionHint{}, &responses.Error{Param: "metadata.agp_session_id", Code: "session_mismatch", Message: "The client session is already bound to another native conversation."}
+				}
+				hint.ConversationID = conversation
+			} else {
+				delete(s.clientSessions, clientKey)
+			}
+		}
+	}
 	key := account + "\x00" + hint.ConversationID
 	invocation := int32(0)
 	if seed.HadHistory {
 		invocation = hint.Invocation + 1
 	}
-	if existing, ok := s.sessions[key]; ok {
+	if existing, ok := s.sessionStateLocked(key, now); ok {
+		clientSessionID := hint.ClientSessionID
+		if clientSessionID != "" && existing.Hint.ClientSessionID != "" && clientSessionID != existing.Hint.ClientSessionID {
+			return sessionHint{}, &responses.Error{Param: "metadata.agp_session_id", Code: "session_mismatch", Message: "The native conversation is already bound to another client session."}
+		}
 		if hint.TrajectoryID == "" {
-			hint = existing.Hint
+			hint = protocol.Clone(existing.Hint)
+			if clientSessionID != "" {
+				hint.ClientSessionID = clientSessionID
+			}
+		}
+		if hint.ClientSessionID == "" {
+			// Older capsules predate the client-session field. A replay of one
+			// must not erase a binding established by a more recent request.
+			hint.ClientSessionID = existing.Hint.ClientSessionID
 		}
 		invocation = max(invocation, existing.Next)
 		if hint.ModelUsage == nil {
@@ -644,7 +757,8 @@ func (s *Server) commitSessionIdentity(ctx context.Context, req responses.Reques
 		hint.ModelUsage = map[string]string{}
 	}
 	hint.ModelUsage = wire.ModelUsageLabels(model, hint.ModelUsage)
-	if len(s.sessions) >= s.cfg.MaxResponseRecords {
+	_, updating := s.sessions[key]
+	if !updating && len(s.sessions) >= s.cfg.MaxResponseRecords {
 		oldest := ""
 		var at time.Time
 		for k, v := range s.sessions {
@@ -653,9 +767,15 @@ func (s *Server) commitSessionIdentity(ctx context.Context, req responses.Reques
 				at = v.UpdatedAt
 			}
 		}
-		delete(s.sessions, oldest)
+		s.deleteSessionLocked(oldest)
 	}
-	s.sessions[key] = sessionState{Hint: hint, Next: invocation + 1, UpdatedAt: time.Now()}
+	s.sessions[key] = sessionState{Hint: hint, Next: invocation + 1, UpdatedAt: now}
+	if hint.ClientSessionID != "" {
+		if s.clientSessions == nil {
+			s.clientSessions = map[string]string{}
+		}
+		s.clientSessions[account+"\x00"+hint.ClientSessionID] = hint.ConversationID
+	}
 	return hint, nil
 }
 
@@ -705,6 +825,7 @@ func (s *Server) run(ctx context.Context, t *task, req responses.Request, seed s
 			native.Invocation = hint.Invocation
 			native.Labels = protocol.Clone(hint.ModelUsage)
 			record.ConversationID = hint.ConversationID
+			record.ClientSessionID = hint.ClientSessionID
 			record.TrajectoryID = hint.TrajectoryID
 			record.RootCascadeID = hint.RootCascadeID
 			record.ParentCascadeID = hint.ParentCascadeID

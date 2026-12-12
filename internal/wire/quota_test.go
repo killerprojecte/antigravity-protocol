@@ -67,8 +67,8 @@ func TestQuotaMatchesOriginalExecutable(t *testing.T) {
 						t.Errorf("native header %s=%q, want %q", key, got, wantRequest.Headers[key])
 					}
 				}
-				if got := r.Header.Get("user-agent"); got != gatewayUserAgent("consumer") {
-					t.Errorf("gateway User-Agent=%q, want its transparent identity %q", got, gatewayUserAgent("consumer"))
+				if got := r.Header.Get("user-agent"); got != nativeUserAgent("consumer") {
+					t.Errorf("native User-Agent=%q, want %q", got, nativeUserAgent("consumer"))
 				}
 				if r.Header.Get("Authorization") != "Bearer fixture-access-antigravity" {
 					t.Error("quota request did not use this account's credentials")

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Optional Linux/amd64 transport profile matching the audited 1.5.28 sample.
+# Linux/amd64 transport profile matching the audited 1.5.30 executable.
 # This builds a pinned, unreleased Go source revision without replacing Go.
 set -euo pipefail
 

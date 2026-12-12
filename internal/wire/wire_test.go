@@ -229,7 +229,7 @@ func TestControlPlaneDoubleLoadModelsAndNoQuotaInference(t *testing.T) {
 		mu.Lock()
 		defer mu.Unlock()
 		raw, _ := io.ReadAll(r.Body)
-		if r.Header.Get("User-Agent") != gatewayUserAgent("consumer") || r.Header.Get("Authorization") != "Bearer old-token" {
+		if r.Header.Get("User-Agent") != nativeUserAgent("consumer") || r.Header.Get("Authorization") != "Bearer old-token" {
 			t.Error("wrong headers")
 		}
 		if r.Header.Get("Accept") != "" || r.Header.Get("X-Goog-Api-Client") != "" {

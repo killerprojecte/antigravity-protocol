@@ -232,7 +232,10 @@ func (s *Store) LookupSession(account, sessionID string) (*Record, error) {
 			return ErrNotFound
 		}
 		var err error
-		record, err = s.decode(tx.Bucket(records).Get(id), string(id))
+		record, err = s.getTx(tx, string(id))
+		if err == nil && (!record.Stored || record.AccountID != account || record.ClientSessionID != sessionID || record.TrajectoryID == "") {
+			return ErrNotFound
+		}
 		return err
 	})
 	return record, err
@@ -256,6 +259,7 @@ func (s *Store) Save(r *Record) error {
 		copy.ExpiresAt = s.opts.Now().Add(s.opts.TTL).Unix()
 	}
 	copy.ItemIDs = nil
+	outputIDs := map[string]bool{}
 	if !copy.Stored {
 		copy.Response = nil
 		copy.Input = nil
@@ -282,6 +286,7 @@ func (s *Store) Save(r *Record) error {
 			for _, v := range output {
 				if item, ok := v.(map[string]any); ok {
 					if id, _ := item["id"].(string); id != "" {
+						outputIDs[id] = true
 						if !seen[id] {
 							copy.ItemIDs = append(copy.ItemIDs, id)
 							seen[id] = true
@@ -308,13 +313,44 @@ func (s *Store) Save(r *Record) error {
 		if e := tx.Bucket(records).Put([]byte(copy.ID), encoded); e != nil {
 			return e
 		}
-		if copy.ClientSessionID != "" {
-			if e := tx.Bucket(sessions).Put(sessionIndexKey(copy.AccountID, copy.ClientSessionID), []byte(copy.ID)); e != nil {
-				return e
+		// A fresh queued request has no committed trajectory. It must not
+		// establish a session or consume an invocation if cancelled locally.
+		if copy.ClientSessionID != "" && copy.TrajectoryID != "" {
+			key := sessionIndexKey(copy.AccountID, copy.ClientSessionID)
+			latestID := tx.Bucket(sessions).Get(key)
+			update := true
+			if latestID != nil {
+				latest, err := s.getTx(tx, string(latestID))
+				if err != nil && !errors.Is(err, ErrNotFound) {
+					return err
+				}
+				// Parallel responses may finish in a different order from their
+				// dispatch. Keep the newest native invocation as the restart seed.
+				if err == nil && latest.ConversationID == copy.ConversationID && latest.Invocation > copy.Invocation {
+					update = false
+				}
+			}
+			if update {
+				if e := tx.Bucket(sessions).Put(key, []byte(copy.ID)); e != nil {
+					return e
+				}
 			}
 		}
 		for _, id := range copy.ItemIDs {
-			if e := tx.Bucket(items).Put(indexKey(copy.AccountID, id), []byte(copy.ID)); e != nil {
+			key := indexKey(copy.AccountID, id)
+			if previous := tx.Bucket(items).Get(key); previous != nil && !outputIDs[id] {
+				origin, err := s.getTx(tx, string(previous))
+				if err != nil && !errors.Is(err, ErrNotFound) {
+					return err
+				}
+				// A full-history replay contains earlier output IDs as input.
+				// Preserve their original response owner, whose NativeTurn has
+				// the matching signatures and complete output projection.
+				if err == nil && origin.Stored {
+					continue
+				}
+			}
+			if e := tx.Bucket(items).Put(key, []byte(copy.ID)); e != nil {
 				return e
 			}
 		}

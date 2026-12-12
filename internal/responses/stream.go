@@ -522,6 +522,13 @@ func (s *Stream) Finish(usage *protocol.Usage) (Object, error) {
 	default:
 		return nil, &protocol.Error{Status: 502, Code: "upstream_finish_reason", Message: fmt.Sprintf("Upstream ended without a successful result (finish reason %s)", s.finishReason)}
 	}
+	// Even an unsigned text/function result has a native turn boundary. Preserve
+	// it for store:false/full-transcript clients without inventing thought text.
+	if s.opts.Codec != nil && len(s.nativeParts) > 0 {
+		if err := s.ensureReasoning(); err != nil {
+			return nil, err
+		}
+	}
 	if s.reasoning != nil {
 		i := s.reasoning
 		if i.contentAdded {
@@ -535,7 +542,7 @@ func (s *Stream) Finish(usage *protocol.Usage) (Object, error) {
 			}
 		}
 		if s.opts.Codec != nil {
-			capsule := Capsule{Version: 1, Model: s.opts.Model, Contents: s.NativeOutput(), ItemContentHashes: map[string]string{}}
+			capsule := Capsule{Version: 1, TurnID: s.opts.ID, Model: s.opts.Model, Contents: s.NativeOutput(), ItemContentHashes: map[string]string{}}
 			for _, item := range s.items {
 				capsule.ItemIDs = append(capsule.ItemIDs, str(item.object["id"]))
 				if hash, err := semanticItemHash(item.object); err != nil {

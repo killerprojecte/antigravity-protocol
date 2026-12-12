@@ -28,7 +28,7 @@ import (
 	"github.com/killerprojecte/antigravity-protocol/internal/wire"
 )
 
-const usage = `antigravity-protocol — OpenAI Responses gateway for Antigravity CLI 1.5.28
+const usage = `antigravity-protocol — OpenAI Responses gateway for Antigravity CLI ` + gateway.NativeVersion + `
 
 Usage:
   antigravity-protocol serve [--config FILE] [--state-dir DIR] [--listen HOST:PORT] [--prompt-bridge=false]

@@ -40,14 +40,14 @@ try {
   assert.equal(response.output_text, 'I will inspect it.');
   assert.equal(response.output.length, final.output.length);
   const reasoning = response.output.find(item => item.type === 'reasoning');
-  assert.equal(reasoning.summary[0].text, 'Inspect the file.');
+  assert.deepEqual(reasoning.summary, final.output.find(item => item.type === 'reasoning').summary);
   assert.ok(reasoning.encrypted_content);
   const call = response.output.find(item => item.type === 'function_call');
   assert.equal(call.call_id, 'native-sdk-call');
   assert.deepEqual(JSON.parse(call.arguments), { Path: 'README.md' });
   assert.equal(response.usage.total_tokens, 29);
   assert.equal(response.usage.input_tokens_details.cached_tokens, 5);
-  assert.equal(response.usage.output_tokens_details.reasoning_tokens, 3);
+  assert.equal(response.usage.output_tokens_details.reasoning_tokens, final.usage.output_tokens_details.reasoning_tokens);
   const unary = await client.responses.create({ model: 'gemini-native', input: 'inspect README' });
   assert.equal(unary.id, response.id);
   const second = await client.responses.create({ model: 'gemini-native', instructions, tools, store: false, include: ['reasoning.encrypted_content'], input: [

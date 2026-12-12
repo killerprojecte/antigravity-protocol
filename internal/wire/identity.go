@@ -10,10 +10,10 @@ import (
 	"time"
 )
 
-// ProtocolCompatibility identifies the audited native wire baseline. It is
-// not the gateway's product version and must not be presented as the official
-// Antigravity CLI build identity.
-const ProtocolCompatibility = "1.5.30-core-inference"
+// Version and BuildCL are the paired native CLI release identifiers observed in
+// the audited executable. Keep them separate from this gateway's build version.
+const Version = "1.5.30"
+const BuildCL = "1042669935"
 
 // HashSessionID hashes the raw UTF-8 conversation ID, before normalization.
 func HashSessionID(conversationID string) string {
@@ -83,12 +83,14 @@ func ComputeRequestID(requestType, conversationID, trajectoryID string, step int
 	return strings.Join(parts, "/")
 }
 
-func gatewayUserAgent(track string) string {
+func nativeUserAgent(track string) string {
 	method := "consumer"
 	if track == "gcp" {
 		method = "gcp"
 	}
-	// Identify this gateway honestly. The protocol compatibility baseline is
-	// metadata; it is not an official CLI version or build CL.
-	return "antigravity-protocol/dev (protocol=" + ProtocolCompatibility + "; os_type=" + runtime.GOOS + "; arch=" + runtime.GOARCH + "; auth_method=" + method + ")"
+	// The native CLI uses its build-target GOOS/GOARCH constants, release
+	// version, build CL and selected auth method. It does not use the incoming
+	// client's User-Agent, process environment or the gateway's build metadata.
+	return fmt.Sprintf("antigravity/cli/%s (aidev_client; os_type=%s; arch=%s; cl=%s; auth_method=%s)",
+		Version, runtime.GOOS, runtime.GOARCH, BuildCL, method)
 }

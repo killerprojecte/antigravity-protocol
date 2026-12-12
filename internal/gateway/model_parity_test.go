@@ -177,7 +177,17 @@ func TestQueuedCancellationDoesNotAdvanceModelUsage(t *testing.T) {
 	defer releaseOnce.Do(func() { close(release) })
 	requests := make(chan protocol.GenerateRequest, 2)
 	b := &familyParityBackend{mockBackend{generate: func(ctx context.Context, req *protocol.GenerateRequest, emit func(protocol.Chunk) error) (*protocol.Usage, error) {
-		if req.ConversationID == "blocker" {
+		isBlocker := false
+		for _, content := range protocol.Clone(req.Contents) {
+			if parts, ok := content["parts"].([]any); ok {
+				for _, value := range parts {
+					if part, ok := value.(map[string]any); ok && part["text"] == "wait" {
+						isBlocker = true
+					}
+				}
+			}
+		}
+		if isBlocker {
 			close(started)
 			select {
 			case <-release:

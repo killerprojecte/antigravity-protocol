@@ -1,6 +1,6 @@
 # 协议基线与兼容边界
 
-本项目把 OpenAI Responses 转换为 Antigravity CLI **1.5.28** 的原生请求。
+本项目把 OpenAI Responses 转换为 Antigravity CLI **1.5.30** 的原生请求。
 OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关负责 OAuth、原生传输、
 请求/响应转换以及跨轮次状态。代码中的兼容声明按这个边界理解。
 
@@ -13,15 +13,16 @@ OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关�
 
 | 项目 | 固定值 |
 |---|---|
-| 原版发行包 | `agy_cli_linux_x64.tar.gz`，版本 `1.5.28` |
-| 发行包 SHA-256 | `b648a39bbab6d15c9b8516395cc59a14e39ae6c3ead23dc7f9d98cfe37371613` |
-| 可执行文件 SHA-256 | `ac7c7ffdd49aad6a38cf7c71177782c29d2e8d6d7c7508951ba8674cca3dfb16` |
+| 原版发行包 | 官方更新源 `cli_linux_x64.tar.gz`，版本 `1.5.30` |
+| 原始来源与逐文件定位 | [1.5.30 extraction provenance](../internal/wire/schema/antigravity-1.5.30-provenance.json) |
+| 可执行文件 SHA-256 | `54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78` |
 | 完整 FileDescriptorSet | 178 个文件，依赖闭包完整 |
-| Descriptor SHA-256 | `f8c8b2964c92558da18fe595005c0fa2ddc7de8cda23cf28a75b65e8612e6d67` |
+| Descriptor SHA-256 | `c1d82f34a3b3a44d63612025bef7c10d622d56f4d2d4325f464817e9b3d76c3f` |
 
-[原版发行包](https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.28/agy_cli_linux_x64.tar.gz)
+[原版发行包](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.30-6546581994995712/linux-x64/cli_linux_x64.tar.gz)
 是静态分析对象；原版程序还在隔离网络、本地 TLS 模拟服务下运行过。
-仓库的 `internal/wire/testdata/original-wire-goldens.json` 保留五份脱敏实测请求，
+本轮完整闭包与 UA 生成、媒体/语音边界见 [1.5.30 核验](AUDIT_1.5.30.md)。
+仓库的 `internal/wire/testdata/original-wire-goldens.json` 保留五份历史 1.5.28 脱敏实测请求，
 覆盖 CCPA 普通/数字枚举/工具第二轮，以及 AICode level 7/工具第二轮。
 `internal/wire/schema` 保留原始 descriptor，运行时使用 protobuf reflection 编码。
 
@@ -36,8 +37,9 @@ OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关�
 请求的原始 HTTP/TLS 传输回放。完整覆盖矩阵、具体差异和未验证项见
 [PARITY.md](PARITY.md)；固定编译器及传输数据见
 [TRANSPORT_PARITY.md](TRANSPORT_PARITY.md)。
-本轮按全链路重新核验后纠正的模型、控制面、认证及流处理结论，以
-[CLI 1.5.28 审计总表](AUDIT_1.5.28.md)和其中各分项证据为准。旧场景的通过只覆盖
+1.5.28 模型、控制面、认证及流处理的详细历史证据见
+[CLI 1.5.28 审计总表](AUDIT_1.5.28.md)。新版本的变化以
+[CLI 1.5.30 核验](AUDIT_1.5.30.md)为准。旧场景的通过只覆盖
 该场景，不能推广成所有模型、身份状态或服务端行为的证明。
 
 ## OAuth
@@ -131,11 +133,13 @@ AICode 默认 host 为 `aicode.googleapis.com`。端点可以通过配置覆盖�
 Linux amd64 的应用 UA 基线：
 
 ```text
-antigravity/cli/1.5.28 (aidev_client; os_type=linux; arch=amd64; cl=1040625269; auth_method=consumer)
+antigravity/cli/1.5.30 (aidev_client; os_type=linux; arch=amd64; cl=1042669935; auth_method=consumer)
 ```
 
-本项目固定使用这份 Linux amd64 样本的应用 UA，其他平台的普通构建也不会自动改写
-`os_type`、`arch`。UA 只是其中一层；TLS 另受编译器、运行时和硬件能力影响。
+应用 UA 按原版构造顺序生成：固定原版版本和构建 CL、编译目标的 `GOOS/GOARCH`，
+再附加当前认证方式。平台取自编译时常量，不读取客户端 UA 或运行时环境变量；
+GCP 认证使用 `auth_method=gcp`。其他平台构建使用自身编译目标，
+不会把 Windows/macOS 冒写成 Linux。UA 与 TLS 是独立层，后者还受编译器和硬件影响。
 
 | 请求头 | 实现条件 |
 |---|---|

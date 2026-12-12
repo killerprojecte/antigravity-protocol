@@ -17,7 +17,7 @@ func TestEncryptedPersistenceIndicesAndDelete(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	r := &Record{ID: "resp_test", AccountID: "one", Stored: true, ClientSessionID: "private-client-session-fixture", Input: []protocol.Object{{"role": "user", "content": "private-prompt-fixture"}}, Response: protocol.Object{"output": []protocol.Object{{"id": "msg_one", "type": "message", "content": []any{}}}}, NativeTurn: []protocol.Object{{"role": "model", "parts": []protocol.Object{{"text": "native", "thoughtSignature": "signed"}}}}, Calls: map[string]protocol.Object{"call_one": {"functionCall": protocol.Object{"id": "call_one", "name": "tool", "args": protocol.Object{}}, "thoughtSignature": "private-signature-fixture"}}}
+	r := &Record{ID: "resp_test", AccountID: "one", Stored: true, ClientSessionID: "private-client-session-fixture", TrajectoryID: "trajectory", Input: []protocol.Object{{"role": "user", "content": "private-prompt-fixture"}}, Response: protocol.Object{"output": []protocol.Object{{"id": "msg_one", "type": "message", "content": []any{}}}}, NativeTurn: []protocol.Object{{"role": "model", "parts": []protocol.Object{{"text": "native", "thoughtSignature": "signed"}}}}, Calls: map[string]protocol.Object{"call_one": {"functionCall": protocol.Object{"id": "call_one", "name": "tool", "args": protocol.Object{}}, "thoughtSignature": "private-signature-fixture"}}}
 	if e = s.Save(r); e != nil {
 		t.Fatal(e)
 	}
@@ -69,10 +69,10 @@ func TestExplicitClientSessionIndexTracksLatestRecordAcrossRestart(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = s.Save(&Record{ID: "resp_session_1", AccountID: "account-a", Stored: true, ClientSessionID: "codex-thread-1", Response: protocol.Object{"status": "completed"}}); err != nil {
+	if err = s.Save(&Record{ID: "resp_session_1", AccountID: "account-a", Stored: true, ClientSessionID: "codex-thread-1", TrajectoryID: "trajectory", Response: protocol.Object{"status": "completed"}}); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.Save(&Record{ID: "resp_session_2", AccountID: "account-a", Stored: true, ClientSessionID: "codex-thread-1", Response: protocol.Object{"status": "completed"}}); err != nil {
+	if err = s.Save(&Record{ID: "resp_session_2", AccountID: "account-a", Stored: true, ClientSessionID: "codex-thread-1", TrajectoryID: "trajectory", Response: protocol.Object{"status": "completed"}}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err = s.LookupSession("account-b", "codex-thread-1"); !errors.Is(err, ErrNotFound) {
@@ -123,6 +123,79 @@ func TestStoreFalseRetainsOnlyBoundedToolReplayState(t *testing.T) {
 	}
 	if _, e = s.LookupSession("one", "private-client-session"); !errors.Is(e, ErrNotFound) {
 		t.Fatalf("store:false persisted client session mapping: %v", e)
+	}
+}
+
+func TestExplicitSessionLookupHonorsTTLWithoutPruning(t *testing.T) {
+	now := time.Unix(1000, 0)
+	s, err := Open(t.TempDir(), Options{TTL: time.Hour, Now: func() time.Time { return now }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := s.Save(&Record{ID: "resp_session", AccountID: "account", Stored: true, ClientSessionID: "client", TrajectoryID: "trajectory"}); err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(time.Hour)
+	if _, err := s.LookupSession("account", "client"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("expired session was restored: %v", err)
+	}
+}
+
+func TestHistoryReplayDoesNotReplaceOriginalOutputOwner(t *testing.T) {
+	s, err := Open(t.TempDir(), Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	output := protocol.Object{"id": "msg_original", "type": "message", "role": "assistant", "content": []any{}}
+	first := &Record{ID: "resp_first", AccountID: "account", Stored: true, Response: protocol.Object{"output": []any{output}}, NativeTurn: []protocol.Object{{"role": "model", "parts": []protocol.Object{{"text": "original", "thoughtSignature": "AQID"}}}}}
+	if err := s.Save(first); err != nil {
+		t.Fatal(err)
+	}
+	second := &Record{ID: "resp_second", AccountID: "account", Stored: true, Input: []protocol.Object{output}, Response: protocol.Object{"output": []any{protocol.Object{"id": "msg_second", "type": "message", "content": []any{}}}}}
+	if err := s.Save(second); err != nil {
+		t.Fatal(err)
+	}
+	origin, ok := s.LookupLineage("account", "msg_original")
+	if !ok || origin.ID != first.ID || len(origin.NativeTurn) != 1 {
+		t.Fatalf("historical input replaced native output origin: %#v", origin)
+	}
+	if err := s.Delete(second.ID); err != nil {
+		t.Fatal(err)
+	}
+	origin, ok = s.LookupLineage("account", "msg_original")
+	if !ok || origin.ID != first.ID {
+		t.Fatal("deleting a later response deleted the earlier output owner")
+	}
+}
+
+func TestExplicitSessionKeepsNewestDispatchWhenEarlierResponseFinishesLast(t *testing.T) {
+	dir := t.TempDir()
+	s, err := Open(dir, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, invocation := range []int32{1, 0} {
+		id := "resp_later"
+		if invocation == 0 {
+			id = "resp_earlier"
+		}
+		if err := s.Save(&Record{ID: id, AccountID: "account", Stored: true, ClientSessionID: "client", TrajectoryID: "trajectory", ConversationID: "native", Invocation: invocation}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	s, err = Open(dir, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	latest, err := s.LookupSession("account", "client")
+	if err != nil || latest.ID != "resp_later" || latest.Invocation != 1 {
+		t.Fatalf("out-of-order completion regressed restart identity: %#v %v", latest, err)
 	}
 }
 

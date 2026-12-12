@@ -82,6 +82,7 @@ func optionFields(source Object, keys ...string) Object {
 // replaying the capsule and those items must not duplicate the assistant turn.
 type Capsule struct {
 	Version           int               `json:"version"`
+	TurnID            string            `json:"turn_id,omitempty"`
 	Model             string            `json:"model"`
 	Contents          []Object          `json:"contents"`
 	ItemIDs           []string          `json:"item_ids"`
@@ -111,6 +112,16 @@ type PromptBridgePrefix struct {
 	SHA256  string `json:"sha256"`
 }
 
+// NativeTurn is a complete server-recorded assistant turn and its Responses
+// projection. The resolver must enforce account, native model and prompt-profile
+// scope before returning it. Items includes all output items, not only the one
+// used for lookup; conversion must never restore omitted visible output.
+type NativeTurn struct {
+	ID       string
+	Contents []Object
+	Items    []Object
+}
+
 type ConvertOptions struct {
 	Model   protocol.Model
 	History []Object
@@ -128,9 +139,8 @@ type ConvertOptions struct {
 	// ResolveCall resolves a call_id to a native PART including functionCall and
 	// thoughtSignature. It is only reused after its name and arguments match.
 	ResolveCall func(string) (Object, bool)
-	// ResolveTurn restores the exact native assistant turn behind a visible output item.
-	// It returns a stable record key, native turn contents, and the original stored item.
-	ResolveTurn func(string) (string, []Object, Object, bool)
+	// ResolveTurn finds the complete native assistant turn behind an output item.
+	ResolveTurn func(string) (NativeTurn, bool)
 }
 
 type Converted struct {

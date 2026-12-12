@@ -1,7 +1,7 @@
 # Docker deployment
 
 The default image is `ghcr.io/killerprojecte/antigravity-protocol:latest`.
-It contains the audited native CLI 1.5.28 protocol build for **Linux/amd64 with
+It contains the audited native CLI 1.5.30 protocol build for **Linux/amd64 with
 GOAMD64=v1**, a C runtime and CA certificates. It runs as non-root UID 65532.
 There is no separate database service and no local Go/compiler requirement.
 

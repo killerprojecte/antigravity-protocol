@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -12,6 +13,44 @@ import (
 	"testing"
 	"time"
 )
+
+type transportCaptureRecord struct {
+	Method  string      `json:"method"`
+	Path    string      `json:"path"`
+	Headers [][2]string `json:"headers"`
+	Body    string      `json:"body"`
+}
+
+func nativeCaptureRecords(records []transportCaptureRecord) ([]transportCaptureRecord, error) {
+	var selected []transportCaptureRecord
+	inferences := 0
+	for _, record := range records {
+		headers := http.Header{}
+		for _, header := range record.Headers {
+			headers.Add(header[0], header[1])
+		}
+		originalCLI := strings.HasPrefix(headers.Get("User-Agent"), "antigravity/cli/")
+		oauth := record.Path == "/token" || record.Path == "/oauth2/v2/userinfo"
+		if !originalCLI && !oauth {
+			continue
+		}
+		if oauth && headers.Get("User-Agent") != "Go-http-client/1.1" {
+			return nil, fmt.Errorf("OAuth capture has an unexpected User-Agent")
+		}
+		path, _, _ := strings.Cut(record.Path, "?")
+		switch path {
+		case "/v1internal:streamGenerateContent", "/v1internal:generateContent", "/v1alpha:streamGenerateContent", "/v1alpha:generateContent":
+			if originalCLI && record.Method == http.MethodPost {
+				inferences++
+			}
+		}
+		selected = append(selected, record)
+	}
+	if inferences == 0 {
+		return nil, errors.New("capture contains no original Antigravity CLI inference requests")
+	}
+	return selected, nil
+}
 
 // This opt-in helper replays synthetic original-client requests solely for the
 // isolated raw HTTP/TLS parity harness. Every target must resolve to loopback.
@@ -25,13 +64,12 @@ func TestTransportCaptureHelper(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var records []struct {
-		Method  string      `json:"method"`
-		Path    string      `json:"path"`
-		Headers [][2]string `json:"headers"`
-		Body    string      `json:"body"`
-	}
+	var records []transportCaptureRecord
 	if err = json.Unmarshal(data, &records); err != nil {
+		t.Fatal(err)
+	}
+	records, err = nativeCaptureRecords(records)
+	if err != nil {
 		t.Fatal(err)
 	}
 	tr, err := NewTransport("")
@@ -76,19 +114,20 @@ func TestTransportCaptureHelper(t *testing.T) {
 			headers.Add(header[0], header[1])
 		}
 		host := headers.Get("Host")
-		ua := headers.Get("User-Agent")
-		if !strings.HasPrefix(ua, "antigravity-protocol/") && record.Path != "/token" {
-			continue
-		}
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		var resp *http.Response
-		if record.Path == "/token" {
+		if record.Path == "/token" || record.Path == "/oauth2/v2/userinfo" {
 			req, e := http.NewRequestWithContext(ctx, record.Method, "https://"+host+record.Path, strings.NewReader(record.Body))
 			if e != nil {
 				cancel()
 				t.Fatal(e)
 			}
-			req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+			req.Header.Set("User-Agent", "Go-http-client/1.1")
+			if record.Path == "/token" {
+				req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+			} else {
+				req.Header.Set("Authorization", headers.Get("Authorization"))
+			}
 			resp, err = client.Do(req)
 		} else {
 			credentials := credentials()
@@ -106,5 +145,23 @@ func TestTransportCaptureHelper(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+	}
+	t.Logf("replayed %d original CLI/OAuth requests, including native inference", len(records))
+}
+
+func TestNativeCaptureRequiresOriginalInference(t *testing.T) {
+	native := transportCaptureRecord{Method: http.MethodPost, Path: "/v1internal:streamGenerateContent?alt=sse", Headers: [][2]string{{"User-Agent", "antigravity/cli/1.5.30 (aidev_client)"}}}
+	oauth := transportCaptureRecord{Method: http.MethodPost, Path: "/token", Headers: [][2]string{{"User-Agent", "Go-http-client/1.1"}}}
+	userinfo := transportCaptureRecord{Method: http.MethodGet, Path: "/oauth2/v2/userinfo", Headers: oauth.Headers}
+	foreign := native
+	foreign.Headers = [][2]string{{"User-Agent", "unrelated-client/1.0"}}
+	for _, records := range [][]transportCaptureRecord{nil, {oauth}, {foreign}, {oauth, foreign}, {userinfo}} {
+		if _, err := nativeCaptureRecords(records); err == nil {
+			t.Fatal("a capture without original CLI inference must fail before sending requests")
+		}
+	}
+	selected, err := nativeCaptureRecords([]transportCaptureRecord{oauth, foreign, userinfo, native})
+	if err != nil || len(selected) != 3 || selected[2].Path != native.Path {
+		t.Fatalf("original CLI inference or its separate OAuth requests were not selected: count=%d error=%v", len(selected), err)
 	}
 }

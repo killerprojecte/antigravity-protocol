@@ -42,16 +42,23 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Existing native contents and restored turns are complete snapshots. New
+	// unsigned assistant parts must never be appended to one of those turns.
+	sealedContents := len(contents)
 	calls := map[string]Object{}
 	indexCalls(contents, calls)
 	// Decode first so repeated visible items are skipped even when a caller has
 	// reordered the reasoning item relative to its accompanying function calls.
 	capsules := map[int]Capsule{}
+	capsuleNativeCalls := map[string]Object{}
 	skipItems := map[string]bool{}
 	skipCalls := map[string]bool{}
 	itemHashes := map[string]string{}
 	for i, item := range items {
 		if str(item["type"]) != "reasoning" {
+			if str(item["encrypted_content"]) != "" {
+				return nil, invalid(fmt.Sprintf("input[%d].encrypted_content", i), "Encrypted native state must be carried by a reasoning item")
+			}
 			continue
 		}
 		enc := str(item["encrypted_content"])
@@ -72,7 +79,7 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 			return nil, invalid("model", "Reasoning state belongs to model %q, not %q; start a new conversation when changing models", capsule.Model, opts.Model.ID)
 		}
 		capsules[i] = capsule
-		indexCalls(capsule.Contents, calls)
+		indexCalls(capsule.Contents, capsuleNativeCalls)
 		for _, id := range capsule.ItemIDs {
 			skipItems[id] = true
 		}
@@ -83,7 +90,14 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 			itemHashes[id] = hash
 		}
 	}
-	restoredTurns := map[string]bool{}
+	if err := validateCapsuleBoundaries(items, capsules); err != nil {
+		return nil, err
+	}
+	replay, err := prepareNativeTurnReplay(items, opts.ResolveTurn, skipItems, skipCalls)
+	if err != nil {
+		return nil, err
+	}
+	restoredCapsules := map[string]bool{}
 	persistentSystem := protocol.Clone(opts.SystemParts)
 	systemParts := []Object{}
 	if req.Instructions != "" {
@@ -96,55 +110,15 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 		if kind == "" {
 			kind = "message"
 		}
-		// Restore a server-recorded native turn when a client replays visible
-		// assistant output without its opaque reasoning capsule. Only assistant
-		// messages and function calls are eligible; user input and tool results
-		// must continue through the ordinary Responses conversion path.
-		itemID := str(item["id"])
-		role := str(item["role"])
-		if kind == "message" && role == "assistant" && itemID != "" && !skipItems[itemID] && opts.ResolveTurn != nil {
-			if key, turn, original, ok := opts.ResolveTurn(itemID); ok {
-				actualHash, hashErr := semanticItemHash(item)
-				if hashErr != nil {
-					return nil, hashErr
-				}
-				expectedHash, hashErr := semanticItemHash(original)
-				if hashErr != nil {
-					return nil, hashErr
-				}
-				if actualHash != expectedHash {
-					return nil, invalid(param, "A stored assistant output item was modified; its original content must be retained")
-				}
-				if !restoredTurns[key] {
-					contents = append(contents, protocol.Clone(turn)...)
-					indexCalls(turn, calls)
-					restoredTurns[key] = true
-				}
-				continue
-			}
+		if turn, ok := replay.at[i]; ok {
+			contents = append(contents, protocol.Clone(turn)...)
+			sealedContents = len(contents)
+			indexCalls(turn, calls)
 		}
-		if kind == "function_call" && itemID != "" && !skipItems[itemID] && !skipCalls[str(item["call_id"])] && opts.ResolveTurn != nil {
-			if key, turn, original, ok := opts.ResolveTurn(itemID); ok {
-				actualHash, hashErr := semanticItemHash(item)
-				if hashErr != nil {
-					return nil, hashErr
-				}
-				expectedHash, hashErr := semanticItemHash(original)
-				if hashErr != nil {
-					return nil, hashErr
-				}
-				if actualHash != expectedHash {
-					return nil, invalid(param, "A stored function call output item was modified; its original content must be retained")
-				}
-				if !restoredTurns[key] {
-					contents = append(contents, protocol.Clone(turn)...)
-					indexCalls(turn, calls)
-					restoredTurns[key] = true
-				}
-				continue
-			}
+		if replay.skip[i] {
+			continue
 		}
-		if kind != "reasoning" && (skipItems[str(item["id"])] || (kind == "function_call" && skipCalls[str(item["call_id"])])) {
+		if skipItems[str(item["id"])] || (kind == "function_call" && skipCalls[str(item["call_id"])]) {
 			if expected := itemHashes[str(item["id"])]; expected != "" {
 				actual, err := semanticItemHash(item)
 				if err != nil {
@@ -156,7 +130,7 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 			}
 			if kind == "function_call" {
 				id := str(item["call_id"])
-				part, ok := calls[id]
+				part, ok := capsuleNativeCalls[id]
 				if !ok {
 					return nil, invalid(param, "A signed function call ID was modified")
 				}
@@ -169,7 +143,11 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 					return nil, invalid(param, "A signed function call's name or arguments were modified")
 				}
 			}
-			continue
+			// The capsule itself must still be inserted at its position. A
+			// redundant visible reasoning item is already represented by it.
+			if _, hasCapsule := capsules[i]; !hasCapsule {
+				continue
+			}
 		}
 		switch kind {
 		case "message":
@@ -199,10 +177,12 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 			}
 		case "reasoning":
 			if capsule, ok := capsules[i]; ok {
-				for _, content := range capsule.Contents {
-					if len(contents) == 0 || !schemasEqual(contents[len(contents)-1], content) {
-						contents = append(contents, protocol.Clone(content))
-					}
+				key := capsuleTurnKey(capsule)
+				if !restoredCapsules[key] {
+					contents = append(contents, protocol.Clone(capsule.Contents)...)
+					sealedContents = len(contents)
+					indexCalls(capsule.Contents, calls)
+					restoredCapsules[key] = true
 				}
 				continue
 			}
@@ -219,7 +199,7 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 				}
 			}
 			if len(parts) > 0 {
-				appendAssistant(&contents, parts...)
+				appendAssistant(&contents, sealedContents, parts...)
 			}
 		case "function_call":
 			id, name := str(item["call_id"]), str(item["name"])
@@ -242,7 +222,7 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 				}
 			}
 			calls[id] = part
-			appendAssistant(&contents, part)
+			appendAssistant(&contents, sealedContents, part)
 		case "function_call_output":
 			id := str(item["call_id"])
 			if id == "" {
@@ -426,8 +406,8 @@ func indexCalls(contents []Object, dst map[string]Object) {
 	}
 }
 
-func appendAssistant(contents *[]Object, parts ...Object) {
-	if len(*contents) > 0 {
+func appendAssistant(contents *[]Object, sealedContents int, parts ...Object) {
+	if len(*contents) > sealedContents {
 		last := (*contents)[len(*contents)-1]
 		if str(last["role"]) == "model" {
 			existing, _ := objects(last["parts"])

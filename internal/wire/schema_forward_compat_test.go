@@ -6,7 +6,34 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
-func TestDecodeMessagePreservesAdditiveModelCatalogFields(t *testing.T) {
+func TestDecodeMessageCanonicalizesAliasesAndOmitsKnownDefaults(t *testing.T) {
+	got, present, err := decodeMessage(controlPrefix+"ModelDetails", []byte(`{
+		"display_name":"Fixture",
+		"supports_thinking":false,
+		"supportsImages":false,
+		"unknownFeature":"ignored"
+	}`))
+	if err != nil || !present {
+		t.Fatalf("native model did not decode: present=%t err=%v", present, err)
+	}
+	if got["displayName"] != "Fixture" || len(got) != 1 {
+		t.Fatalf("native ProtoJSON defaults/aliases were reintroduced: %#v", got)
+	}
+}
+
+func TestDecodeMessageDoesNotReintroduceUnknownParts(t *testing.T) {
+	const part = "google.cloud.aiplatform.master.Part"
+	got, present, err := decodeMessage(part, []byte(`{"text":"fixture","unsupportedPayload":{"data":"unexpected"}}`))
+	if err != nil || !present || got["text"] != "fixture" || len(got) != 1 {
+		t.Fatalf("unknown Part field escaped native normalization: got=%#v present=%t err=%v", got, present, err)
+	}
+	got, present, err = decodeMessage(part, []byte(`{"unsupportedPayload":{"data":"unexpected"}}`))
+	if err != nil || present || got != nil {
+		t.Fatalf("unknown-only payload did not retain the native skip rule: got=%#v present=%t err=%v", got, present, err)
+	}
+}
+
+func TestDecodeMessageDiscardsUnknownModelCatalogFields(t *testing.T) {
 	raw := []byte(`{
 		"models": {
 			"fixture-model": {
@@ -29,27 +56,25 @@ func TestDecodeMessagePreservesAdditiveModelCatalogFields(t *testing.T) {
 	}
 	models := object(got["models"])
 	detail := object(models["fixture-model"])
-	capability := object(detail["newMusicCapability"])
-	if capability["kind"] != "tts" {
-		t.Fatalf("unknown nested model capability was dropped: %#v", detail)
+	if detail["displayName"] != "Fixture" || detail["supportsThinking"] != true {
+		t.Fatalf("known native model fields were lost: %#v", detail)
 	}
-	voices := array(capability["supportedVoices"])
-	if len(voices) != 2 || voices[0] != "voice-a" {
-		t.Fatalf("unknown repeated capability field was not retained: %#v", capability)
+	if _, retained := detail["newMusicCapability"]; retained {
+		t.Fatalf("unknown nested model field was merged back into native JSON: %#v", detail)
 	}
-	if got["newCatalogGeneration"] != "1.5.30" {
-		t.Fatalf("unknown top-level catalog field was dropped: %#v", got)
+	if _, retained := got["newCatalogGeneration"]; retained {
+		t.Fatalf("unknown top-level model field was merged back into native JSON: %#v", got)
 	}
 }
 
-func TestDecodeMessagePreservesUnknownOnlyControlResponse(t *testing.T) {
+func TestDecodeMessageRetainsCLI130ControlFields(t *testing.T) {
 	raw := []byte(`{"featureControls":{"localAgentsDisabled":true}}`)
 	got, ok, err := decodeMessage(controlPrefix+"AdminControls", raw)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !ok {
-		t.Fatal("unknown-only 1.5.30 control response was treated as empty")
+		t.Fatal("known 1.5.30 control response was treated as empty")
 	}
 	controls := object(got["featureControls"])
 	if controls["localAgentsDisabled"] != true {
@@ -67,7 +92,7 @@ func TestCLI130MidConversationDeveloperInstructionFeature(t *testing.T) {
 	}
 	feature, ok := descriptor.(protoreflect.EnumDescriptor)
 	if !ok {
-		t.Fatal("business AICode Model.Feature is not an enum")
+		t.Fatal("AICode Model.Feature is not an enum")
 	}
 	value := feature.Values().ByName("MID_CONVERSATION_DEVELOPER_INSTRUCTIONS")
 	if value == nil || value.Number() != 15 {
@@ -92,12 +117,13 @@ func TestCLI130MidConversationDeveloperInstructionFeature(t *testing.T) {
 	if license.Descriptor().Fields().ByName("quota_access_override") == nil {
 		t.Fatal("1.5.30 AICode License.quota_access_override descriptor field is missing")
 	}
-	decoded, ok, err := decodeMessage("google.gca.aicode.v1main.License", []byte(`{"quotaAccessOverride":{"futureEntitlement":"enabled"}}`))
+	decoded, ok, err := decodeMessage("google.gca.aicode.v1main.License", []byte(`{"quotaAccessOverride":{"label":"fixture","description":"Fixture policy","futureEntitlement":"enabled"}}`))
 	if err != nil || !ok {
 		t.Fatalf("1.5.30 AICode quota override did not decode: ok=%t err=%v", ok, err)
 	}
-	if object(decoded["quotaAccessOverride"])["futureEntitlement"] != "enabled" {
-		t.Fatalf("AICode quota override extension was not preserved: %#v", decoded)
+	override := object(decoded["quotaAccessOverride"])
+	if override["label"] != "fixture" || override["description"] != "Fixture policy" || override["futureEntitlement"] != nil {
+		t.Fatalf("AICode quota override did not use the exact native fields: %#v", decoded)
 	}
 }
 
@@ -120,13 +146,13 @@ func TestCLI130VerifiedDescriptorAdditions(t *testing.T) {
 	if userTier.Descriptor().Fields().ByName("quota_access_override") == nil {
 		t.Fatal("1.5.30 UserTier.quota_access_override descriptor field is missing")
 	}
-	quota, ok, err := decodeMessage(controlPrefix+"UserTier", []byte(`{"quotaAccessOverride":{"futurePolicy":"allow","limits":{"images":3}}}`))
+	quota, ok, err := decodeMessage(controlPrefix+"UserTier", []byte(`{"quotaAccessOverride":{"label":"fixture","description":"Fixture policy","futurePolicy":"allow","limits":{"images":3}}}`))
 	if err != nil || !ok {
 		t.Fatalf("1.5.30 quota override did not decode: ok=%t err=%v", ok, err)
 	}
 	override := object(quota["quotaAccessOverride"])
-	if override["futurePolicy"] != "allow" || object(override["limits"])["images"] != float64(3) {
-		t.Fatalf("unknown quota override fields were not preserved: %#v", override)
+	if override["label"] != "fixture" || override["description"] != "Fixture policy" || override["futurePolicy"] != nil || override["limits"] != nil {
+		t.Fatalf("quota override did not use the exact native fields: %#v", override)
 	}
 	models, err := message(controlPrefix + "FetchAvailableModelsResponse")
 	if err != nil {

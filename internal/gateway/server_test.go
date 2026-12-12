@@ -168,7 +168,7 @@ func TestOAuthToNativeToolLoopThroughHTTP(t *testing.T) {
 		if r.ProtoMajor != 1 {
 			t.Error("native transport used HTTP2")
 		}
-		if !strings.HasPrefix(r.Header.Get("User-Agent"), "antigravity-protocol/") {
+		if !strings.HasPrefix(r.Header.Get("User-Agent"), "antigravity/cli/"+NativeVersion+" (") {
 			t.Error("native UA missing")
 		}
 		if r.Header.Get("X-Goog-User-Project") != "" {

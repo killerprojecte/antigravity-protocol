@@ -18,7 +18,7 @@ def sha256(data):
 
 def records(directory):
     all_records = json.loads((directory / "requests-raw.json").read_text())
-    return [record for record in all_records if record["path"] == "/token"
+    return [record for record in all_records if record["path"] in ("/token", "/oauth2/v2/userinfo")
             or dict(record["headers"]).get("User-Agent", "").startswith("antigravity/cli/")]
 
 
@@ -41,6 +41,12 @@ def tls_profiles(directory):
 
 def compare(native, gateway, native_version, gateway_version):
     originals, replays = records(native), records(gateway)
+    inference_paths = {"/v1internal:streamGenerateContent", "/v1internal:generateContent",
+                       "/v1alpha:streamGenerateContent", "/v1alpha:generateContent"}
+    for label, values in (("original", originals), ("gateway", replays)):
+        if not any(record["method"] == "POST"
+                   and record["path"].split("?", 1)[0] in inference_paths for record in values):
+            raise ValueError(f"{label} capture has no native inference requests to compare")
     if len(originals) != len(replays):
         raise ValueError(f"filtered request count differs: {len(originals)} != {len(replays)}")
     requests = []
@@ -63,7 +69,7 @@ def compare(native, gateway, native_version, gateway_version):
             "content_encoding": headers.get("Content-Encoding", "identity"),
         })
     native_profiles, gateway_profiles = tls_profiles(native), tls_profiles(gateway)
-    # Userinfo is outside this helper's scope. Compare only the hosts replayed.
+    # Compare only the hosts actually replayed, including OAuth userinfo.
     hosts = {request["host"] for request in requests}
     native_profiles = [entry for entry in native_profiles if set(entry["profile"].get("server_names", [])) & hosts]
     gateway_profiles = [entry for entry in gateway_profiles if set(entry["profile"].get("server_names", [])) & hosts]
@@ -87,7 +93,7 @@ def compare(native, gateway, native_version, gateway_version):
         "excluded": [
             "Gateway request body builders: replay uses native decoded request bodies as input.",
             "Gateway scheduling/orchestration: replay uses native recorded path order.",
-            "Userinfo and telemetry HTTP requests are not replayed.",
+            "Telemetry HTTP requests are not replayed.",
             "Random ClientHello bytes, session IDs, key material, GREASE config IDs and payloads.",
             "GREASE AEAD random choice: observed values are reported, not required to match per connection.",
             "Connection reuse and resumption: fixture server sends Connection: close.",
