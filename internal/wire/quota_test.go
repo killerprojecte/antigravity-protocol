@@ -8,6 +8,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 )
 
 func TestQuotaSummaryParsesNativeGroupsWindowsAndMissingValues(t *testing.T) {
