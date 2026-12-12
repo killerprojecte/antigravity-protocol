@@ -71,7 +71,19 @@ func TestCLI130MidConversationDeveloperInstructionFeature(t *testing.T) {
 	}
 	value := feature.Values().ByName("MID_CONVERSATION_DEVELOPER_INSTRUCTIONS")
 	if value == nil || value.Number() != 15 {
-		t.Fatalf("1.5.30 model feature enum missing or incorrect: %v", value)
+		t.Fatalf("1.5.30 AICode model feature enum missing or incorrect: %v", value)
+	}
+	businessFeatureDescriptor, err := schemaFiles.FindDescriptorByName(protoreflect.FullName("google.cloud.businessaicode.v1main.Model.Feature"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	businessFeature, ok := businessFeatureDescriptor.(protoreflect.EnumDescriptor)
+	if !ok {
+		t.Fatal("business AICode Model.Feature is not an enum")
+	}
+	businessValue := businessFeature.Values().ByName("MID_CONVERSATION_DEVELOPER_INSTRUCTIONS")
+	if businessValue == nil || businessValue.Number() != 15 {
+		t.Fatalf("1.5.30 business AICode model feature enum missing or incorrect: %v", businessValue)
 	}
 	license, err := message("google.gca.aicode.v1main.License")
 	if err != nil {
