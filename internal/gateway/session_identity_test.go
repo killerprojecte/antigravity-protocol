@@ -35,8 +35,11 @@ func TestPrepareSessionIdentityDoesNotTreatClientAffinityAsConversationID(t *tes
 				t.Fatal(err)
 			}
 			if tc.want != "" {
-				if seed.Hint.ConversationID != tc.want {
-					t.Fatalf("conversation ID = %q, want %q", seed.Hint.ConversationID, tc.want)
+				if seed.Hint.ClientSessionID != tc.want {
+					t.Fatalf("client session ID = %q, want %q", seed.Hint.ClientSessionID, tc.want)
+				}
+				if seed.Hint.ConversationID == tc.want {
+					t.Fatal("external client session ID leaked into native conversation ID")
 				}
 				return
 			}
@@ -58,7 +61,10 @@ func TestPrepareSessionIdentityMetadataTakesPrecedenceOverGatewayHeader(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	if seed.Hint.ConversationID != "metadata-session" {
-		t.Fatalf("conversation ID = %q, want metadata-session", seed.Hint.ConversationID)
+	if seed.Hint.ClientSessionID != "metadata-session" {
+		t.Fatalf("client session ID = %q, want metadata-session", seed.Hint.ClientSessionID)
+	}
+	if seed.Hint.ConversationID == "metadata-session" {
+		t.Fatal("external client session ID leaked into native conversation ID")
 	}
 }
