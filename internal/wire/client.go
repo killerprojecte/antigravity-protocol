@@ -622,7 +622,7 @@ func (c *Client) QuotaWithRefresh(ctx context.Context, force bool) (protocol.Obj
 		}
 		bucketsRaw := array(group["buckets"])
 		type normalizedBucket struct {
-			data protocol.Object
+			data   protocol.Object
 			window string
 		}
 		parsed := make([]normalizedBucket, 0, len(bucketsRaw))
@@ -637,15 +637,15 @@ func (c *Client) QuotaWithRefresh(ctx context.Context, force bool) (protocol.Obj
 				window = str(bucket["window"])
 			}
 			item := protocol.Object{
-				"id": str(bucket["bucketId"]),
+				"id":           str(bucket["bucketId"]),
 				"display_name": str(bucket["displayName"]),
-				"window": window,
-				"reset_time": str(bucket["resetTime"]),
-				"disabled": bucket["disabled"] == true,
+				"window":       window,
+				"reset_time":   str(bucket["resetTime"]),
+				"disabled":     bucket["disabled"] == true,
 			}
 			if fraction, ok := validQuotaFraction(bucket["remainingFraction"]); ok {
 				item["remaining_fraction"] = fraction
-				item["remaining_percent"] = math.Round(fraction * 1000) / 10
+				item["remaining_percent"] = math.Round(fraction*1000) / 10
 			}
 			if amount, ok := validQuotaScalar(bucket["remainingAmount"]); ok {
 				item["remaining_amount"] = amount
@@ -671,7 +671,7 @@ func (c *Client) QuotaWithRefresh(ctx context.Context, force bool) (protocol.Obj
 	}
 	result := protocol.Object{
 		"fetched_at": time.Now().UTC().Format(time.RFC3339Nano),
-		"groups": groups,
+		"groups":     groups,
 	}
 	for _, key := range []string{"description", "modelAvailabilities", "bankedResets"} {
 		if value, ok := decoded[key]; ok {
