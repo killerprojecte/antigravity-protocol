@@ -63,7 +63,7 @@ func (c *Client) setHeaders(req *http.Request, token string) {
 	id := c.credentials.Identity()
 	ua := c.opts.UserAgent
 	if ua == "" {
-		ua = nativeUserAgent(id.Track)
+		ua = gatewayUserAgent(id.Track)
 	}
 	req.Header.Set("User-Agent", ua)
 	if req.Method == http.MethodPost {
