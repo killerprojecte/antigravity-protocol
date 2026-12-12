@@ -83,6 +83,7 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 			itemHashes[id] = hash
 		}
 	}
+	restoredTurns := map[string]bool{}
 	persistentSystem := protocol.Clone(opts.SystemParts)
 	systemParts := []Object{}
 	if req.Instructions != "" {
@@ -94,6 +95,54 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 		kind := str(item["type"])
 		if kind == "" {
 			kind = "message"
+		}
+		// Restore a server-recorded native turn when a client replays visible
+		// assistant output without its opaque reasoning capsule. Only assistant
+		// messages and function calls are eligible; user input and tool results
+		// must continue through the ordinary Responses conversion path.
+		itemID := str(item["id"])
+		role := str(item["role"])
+		if kind == "message" && role == "assistant" && itemID != "" && opts.ResolveTurn != nil {
+			if key, turn, original, ok := opts.ResolveTurn(itemID); ok {
+				actualHash, hashErr := semanticItemHash(item)
+				if hashErr != nil {
+					return nil, hashErr
+				}
+				expectedHash, hashErr := semanticItemHash(original)
+				if hashErr != nil {
+					return nil, hashErr
+				}
+				if actualHash != expectedHash {
+					return nil, invalid(param, "A stored assistant output item was modified; its original content must be retained")
+				}
+				if !restoredTurns[key] {
+					contents = append(contents, protocol.Clone(turn)...)
+					indexCalls(turn, calls)
+					restoredTurns[key] = true
+				}
+				continue
+			}
+		}
+		if kind == "function_call" && itemID != "" && opts.ResolveTurn != nil {
+			if key, turn, original, ok := opts.ResolveTurn(itemID); ok {
+				actualHash, hashErr := semanticItemHash(item)
+				if hashErr != nil {
+					return nil, hashErr
+				}
+				expectedHash, hashErr := semanticItemHash(original)
+				if hashErr != nil {
+					return nil, hashErr
+				}
+				if actualHash != expectedHash {
+					return nil, invalid(param, "A stored function call output item was modified; its original content must be retained")
+				}
+				if !restoredTurns[key] {
+					contents = append(contents, protocol.Clone(turn)...)
+					indexCalls(turn, calls)
+					restoredTurns[key] = true
+				}
+				continue
+			}
 		}
 		if kind != "reasoning" && (skipItems[str(item["id"])] || (kind == "function_call" && skipCalls[str(item["call_id"])])) {
 			if expected := itemHashes[str(item["id"])]; expected != "" {
