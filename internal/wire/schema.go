@@ -44,6 +44,9 @@ func loadSchema() error {
 		if schemaErr = proto.Unmarshal(descriptorBytes, set); schemaErr != nil {
 			return
 		}
+		if schemaErr = applyCLI130DescriptorAdditions(set); schemaErr != nil {
+			return
+		}
 		// The internal Google compiler permits annotations extending Api/Method
 		// in proto3. Public Go protodesc intentionally rejects such extensions.
 		// They annotate API descriptions, never native inference message fields;
@@ -63,6 +66,69 @@ func loadSchema() error {
 		}
 	})
 	return schemaErr
+}
+
+
+// applyCLI130DescriptorAdditions adds the verified additive CCPA control/catalog
+// fields introduced in CLI 1.5.30. The inference GenerateContent message
+// definitions are unchanged in the audited common text/function path.
+func applyCLI130DescriptorAdditions(set *descriptorpb.FileDescriptorSet) error {
+	var onboarding, modelConfigs *descriptorpb.FileDescriptorProto
+	for _, file := range set.File {
+		if file.GetPackage() != "google.internal.cloud.code.v1internal" {
+			continue
+		}
+		switch file.GetName() {
+		case "google/internal/cloud/code/v1internal/onboarding.proto":
+			onboarding = file
+		case "google/internal/cloud/code/v1internal/model_configs.proto":
+			modelConfigs = file
+		}
+	}
+	if onboarding == nil || modelConfigs == nil {
+		return fmt.Errorf("1.5.30 descriptor patch requires onboarding.proto and model_configs.proto")
+	}
+	admin := findDescriptorMessage(onboarding.MessageType, "AdminControls")
+	if admin == nil {
+		return fmt.Errorf("1.5.30 descriptor patch cannot find AdminControls")
+	}
+	featureControls := findDescriptorMessage(admin.NestedType, "FeatureControls")
+	if featureControls == nil {
+		return fmt.Errorf("1.5.30 descriptor patch cannot find AdminControls.FeatureControls")
+	}
+	addDescriptorField(featureControls, "local_agents_disabled", 5, descriptorpb.FieldDescriptorProto_LABEL_OPTIONAL, descriptorpb.FieldDescriptorProto_TYPE_BOOL, "localAgentsDisabled")
+
+	available := findDescriptorMessage(modelConfigs.MessageType, "FetchAvailableModelsResponse")
+	if available == nil {
+		return fmt.Errorf("1.5.30 descriptor patch cannot find FetchAvailableModelsResponse")
+	}
+	addDescriptorField(available, "music_generation_model_ids", 17, descriptorpb.FieldDescriptorProto_LABEL_REPEATED, descriptorpb.FieldDescriptorProto_TYPE_STRING, "musicGenerationModelIds")
+	addDescriptorField(available, "tts_model_ids", 18, descriptorpb.FieldDescriptorProto_LABEL_REPEATED, descriptorpb.FieldDescriptorProto_TYPE_STRING, "ttsModelIds")
+	return nil
+}
+
+func findDescriptorMessage(messages []*descriptorpb.DescriptorProto, name string) *descriptorpb.DescriptorProto {
+	for _, message := range messages {
+		if message.GetName() == name {
+			return message
+		}
+	}
+	return nil
+}
+
+func addDescriptorField(message *descriptorpb.DescriptorProto, name string, number int32, label descriptorpb.FieldDescriptorProto_Label, fieldType descriptorpb.FieldDescriptorProto_Type, jsonName string) {
+	for _, field := range message.Field {
+		if field.GetNumber() == number || field.GetName() == name {
+			return
+		}
+	}
+	message.Field = append(message.Field, &descriptorpb.FieldDescriptorProto{
+		Name:     proto.String(name),
+		Number:   proto.Int32(number),
+		Label:    label.Enum(),
+		Type:     fieldType.Enum(),
+		JsonName: proto.String(jsonName),
+	})
 }
 
 func supportedExtensions(fields []*descriptorpb.FieldDescriptorProto) []*descriptorpb.FieldDescriptorProto {
