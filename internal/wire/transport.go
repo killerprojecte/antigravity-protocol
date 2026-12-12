@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
+	"github.com/killerprojecte/antigravity-protocol/internal/trace"
 )
 
 // NewTransport reproduces the pinned CLI's application transport: HTTP/1 only,
@@ -142,6 +143,9 @@ func (c *Client) do(ctx context.Context, method, target string, raw []byte, infe
 	if err != nil {
 		return nil, err
 	}
+	if inference && trace.FromContext(ctx) != nil {
+		ctx = context.WithValue(ctx, inferenceTraceKey{}, raw)
+	}
 	encoded, compressed := c.compression(raw, u, inference)
 	resp, err := c.doOAuth(ctx, method, target, encoded, compressed)
 	if err != nil || !compressed || resp.StatusCode != http.StatusUnsupportedMediaType {
@@ -196,9 +200,24 @@ func (c *Client) doOAuth(ctx context.Context, method, target string, encoded []b
 		if compressed {
 			req.Header.Set("Content-Encoding", "gzip")
 		}
+		recorder, metadata := c.traceRequest(req, encoded)
 		resp, err := c.httpClient.Do(req)
 		if err != nil {
+			if recorder != nil {
+				failed := cloneTraceMetadata(metadata)
+				failed["error"] = err.Error()
+				recorder.Record("gemini_transport_error", failed, nil)
+			}
 			return nil, err
+		}
+		if recorder != nil {
+			responseMetadata := cloneTraceMetadata(metadata)
+			responseMetadata["status"] = resp.StatusCode
+			responseMetadata["content_type"] = resp.Header.Get("Content-Type")
+			responseMetadata["content_encoding"] = resp.Header.Get("Content-Encoding")
+			responseMetadata["uncompressed"] = resp.Uncompressed
+			recorder.Record("gemini_response", responseMetadata, nil)
+			resp.Body = &traceResponseBody{ReadCloser: resp.Body, recorder: recorder, metadata: responseMetadata}
 		}
 		if resp.StatusCode == http.StatusUnauthorized && !refreshed && ctx.Err() == nil {
 			refreshed = true

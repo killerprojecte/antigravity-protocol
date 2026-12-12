@@ -1,24 +1,103 @@
 # Admin quota and connection trace
 
-The dashboard's Accounts table fetches quota summaries from
-`POST /v1internal:retrieveUserQuotaSummary` for each logged-in account. The
-response exposes the Gemini and third-party (Claude/GPT) shared 5-hour and
-weekly buckets, remaining percentages, and reset times. A quota fetch error is
-shown per account and does not block account management.
+## Account quota
+
+The dashboard's Accounts table fetches the native CCPA quota summary from
+`POST /v1internal:retrieveUserQuotaSummary` for each logged-in account, using
+that account's credentials and discovered project. It preserves the server's
+group names, descriptions, bucket order, window labels and reset times. Model
+families and windows are not hard-coded or inferred from token usage. Two
+buckets with the same window label remain separate and retain their values.
+
+The response is decoded using the extracted original protobuf descriptors.
+Percentage balances use the native float32 fraction, with the original
+interactive display's two decimal places. Count balances remain exact decimal
+strings and display as `N remaining`. Disabled balances display `Disabled`;
+missing balances display `Quota info unavailable`; an explicit zero remains `0.00%` or
+`0 remaining`. These distinctions follow the native response semantics and the
+official CLI's later fix for missing/count presentation. See the executable
+captures, version boundaries and source provenance in
+[the quota audit](AUDIT_QUOTA.md).
+
+Snapshots are cached per account for the native client's 300-second TTL.
+**Refresh quotas** bypasses the cache, and concurrent refresh requests share
+one upstream fetch. The panel shows each snapshot's update time. Account
+management and trace controls load independently of quota requests, and errors
+are displayed against the affected account. The panel does not run the CLI's
+interactive streaming quota-refresh scheduler; refresh explicitly when a newer
+balance is needed.
+
+## Capture an interval
 
 Connection tracing is disabled by default. In the dashboard, select **Start
 trace** to begin a temporary capture interval. Every accepted
-`POST /v1/responses` request during the interval gets one file named
-`000000.jsonl`, `000001.jsonl`, and so on. Each file records the inbound
-Responses body, the serialized native Gemini request, each Gemini SSE data
-packet (or an upstream error body), and the Responses events emitted to the
-client. Request/response headers and OAuth credentials are intentionally not
-captured.
+Responses HTTP request during the interval gets one file named `000000.jsonl`,
+`000001.jsonl`, and so on, numbered when it arrives rather than when it
+finishes. This includes `POST /v1/responses`, response retrieval and stream
+replay, cancellation, and deletion. An HTTP request is the connection unit;
+several requests reusing one TCP socket still have separate files. Authentication
+and origin checks happen before capture. Invalid request bodies, validation
+failures and queue rejections after authentication are included.
 
-Select **Stop trace & prepare ZIP**, then **Download ZIP**. The archive keeps
-connection files in numeric order and includes a manifest. In-flight requests
-that began during the trace interval may finish recording after trace is
-stopped; download waits for their files to close.
+Each file contains ordered JSONL events with timestamps and the connection
+number. Bodies are recorded as exact `body_base64` bytes and, when valid UTF-8,
+also as readable `body_text`:
+
+| Event | Captured content |
+| --- | --- |
+| `responses_request` | The incoming body before parsing, method, path and supported query parameters |
+| `connection_context` | Response/account IDs, selected public and native model, route |
+| `gemini_request` | The serialized native Gemini JSON for each HTTP attempt |
+| `gemini_request_wire` | Exact compressed request bytes when gzip is used |
+| `gemini_response` | Upstream HTTP status and content metadata |
+| `gemini_response_chunk` | Raw upstream bytes, including SSE framing, heartbeat comments and error bodies; `attempt` and `offset` identify each chunk |
+| `gemini_response_packet` | SSE data packets before model-response decoding, for easier inspection |
+| `gemini_response_end` | Observed byte count, EOF state and read error |
+| `gemini_transport_error` / `gemini_stream_error` | Transport or parsing failure context |
+| `responses_output` | Generated Responses events, including the final state after persistence and background completion |
+| `responses_http_status` / `responses_http_body` / `responses_http_end` | Status and exact bytes actually written to the downstream connection, including unary JSON, SSE and error responses |
+| `connection_close` | Both the HTTP handler and any background generation have finished |
+
+Retry, OAuth replay, compression fallback and continuation attempts remain in
+the originating connection's file. Tracing observes the existing transport; it
+does not change its read limits or force a cancelled stream to continue. An
+upstream `eof: false` marks an early close, including native bounded draining of
+401/415 responses or a client cancellation. It does not claim to capture bytes
+the application never read. Oversized inbound bodies retain the permitted
+prefix with `complete: false` and the size error. OAuth/token requests and
+arbitrary authentication headers are not captured.
+
+Select **Stop trace**. New requests stop joining the capture immediately.
+Existing foreground and background requests keep recording until they finish;
+the panel displays their remaining count and enables **Download ZIP** once all
+files close. Downloads attempted before that return HTTP 409 without holding
+the HTTP request open. Cancelling a download cancels archive generation.
+
+The ZIP contains connection files in numeric order and `manifest.json`, with
+the interval timestamps, connection/file counts and any capture errors. File
+creation or write failures are visible in both the panel and manifest; a
+partial capture is not silently reported as complete. The manifest's
+`complete` describes successful recording and file closure, while each
+upstream event separately records whether its response reached EOF.
+
+Refreshing or reopening the panel restores the latest stopped capture's
+download button. Starting another interval keeps the previous stopped capture
+available. A server restart leaves trace disabled and restores saved captures;
+an interval interrupted by restart is explicitly marked incomplete.
+
+## Administration endpoints
+
+| Endpoint | Behavior |
+| --- | --- |
+| `GET /admin/quotas` | Cached quota snapshots for all signed-in accounts |
+| `POST /admin/quotas/refresh` | Explicitly refresh each account's quota |
+| `GET /admin/trace/status` | Current/latest interval and `last_stopped`, including active count and readiness |
+| `POST /admin/trace/start` | Start a new temporary interval |
+| `POST /admin/trace/stop` | Stop admitting new connections and retain the interval |
+| `GET /admin/trace/download/{session_id}` | Download a stopped, fully closed interval as ZIP |
+
+All endpoints use the gateway authentication policy. Mutations additionally
+require `X-Agp-Admin: 1`, as with other administration operations.
 
 Trace data is sensitive: it can include system prompts, user messages, tool
 arguments/results, model output, and opaque reasoning signatures. The trace

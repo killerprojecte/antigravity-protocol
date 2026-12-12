@@ -87,6 +87,14 @@ The default server address is `http://127.0.0.1:8787` and the API base URL is
 `http://127.0.0.1:8787/v1`. Open the server URL for the account dashboard.
 The API is ready after login; no API key from Google AI Studio is needed.
 
+The dashboard shows each signed-in account's native quota groups, remaining
+percentages or counts, and reset times. **Refresh quotas** retrieves a fresh
+snapshot. For protocol debugging, **Start trace**, reproduce the requests, then
+**Stop trace** and **Download ZIP**. Each Responses connection has one numbered
+file containing both sides of the Responses ↔ Gemini conversion, including
+streaming bytes and retry attempts. See [quota and trace controls](docs/ADMIN_TRACE.md)
+and the [original CLI quota verification](docs/AUDIT_QUOTA.md).
+
 The native script builds a checksum-pinned, unreleased Go source revision and
 runs a real emitted-ClientHello check before producing the executable. It leaves
 the installed Go compiler unchanged. The native executable uses the C runtime;
