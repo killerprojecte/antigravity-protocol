@@ -179,12 +179,14 @@ name = "Antigravity Protocol"
 base_url = "http://127.0.0.1:8787/v1"
 wire_api = "responses"
 env_key = "AGP_API_KEY"
+requires_openai_auth = false
+supports_websockets = false
 ```
 
 Set `AGP_API_KEY` in the environment where Codex starts. Replace `MODEL_ID`
 with an ID returned by `GET /v1/models`. For remote deployments, replace the
 base URL with your gateway URL. See the
-[Codex custom model provider configuration](https://learn.chatgpt.com/docs/config-file/config-advanced).
+[Codex Responses provider example](https://developers.openai.com/siwc/token-sharing-open-source/codex-app-server).
 
 ### OpenCode and Pi
 
