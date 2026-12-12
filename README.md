@@ -308,9 +308,9 @@ Useful settings:
 | `aicode_url` / `AICODE_ENDPOINT_URL` | native AICode endpoint | AICode base URL |
 | `proxy_url` / `AGP_PROXY_URL` | transport environment | Outbound proxy for login and inference |
 | `prompt_bridge.enabled` / `AGP_PROMPT_BRIDGE` | `true` | Native base system prompt with caller instructions in a leading message; set `false` for legacy passthrough |
-| `quota_project` | empty | Override the quota header; otherwise use the imported native token's project snapshot |
+| `quota_project` | empty | Override the ordinary request quota header; AICode configuration GET uses `AICODE_DEV_PROJECT` separately |
 | `entitlement_user_tier` / `BAICODE_USER_TIER` | empty | Explicit native model-catalog entitlement; separate from `loadCodeAssist.paidTier/currentTier` |
-| `gzip_min_bytes` / `AGY_GZIP_REQUEST_MIN_BYTES` | `1` | Enable native conditional request compression; fixed Go default level (6), `0` disables |
+| `gzip_min_bytes` / `AGY_GZIP_REQUEST_MIN_BYTES` | omitted / `null`: remote, initially `0` | Follow the account's native Gzip flag; explicit `0` disables and positive values override; fixed Go default level (6) |
 | `max_concurrency` | `8` | Active inference limit; admission queue is 8 times this |
 | `max_request_bytes` | `33554432` | HTTP request and assembled conversation limit |
 | `response_ttl_hours` | `24` | Stored responses and tool replay metadata retention |
@@ -320,12 +320,23 @@ Useful settings:
 | `max_retries` | `3` | Safe upstream recovery limit; `0` disables |
 | `max_continuations` | `32` | CCPA continuation limit; `0` disables |
 
-Request gzip uses the CLI's fixed `gzip.DefaultCompression` level and native
-minimum savings check. Existing configurations with `"gzip_min_bytes": 0` keep
-compression disabled; change that value to `1`, or set
-`AGY_GZIP_REQUEST_MIN_BYTES=1`, to enable it. The gateway enables the CLI's
-observed opt-in path by default; this does not assert that all CLI accounts
-receive the same remote compression setting. See [gzip evidence and behavior](docs/GZIP.md).
+Remote configuration now follows the original CLI's account-specific path:
+CCPA `listExperiments`, with the native `use-aicode-mendel` switch to AICode
+`fetchConfig`. A worker makes an initial attempt and refreshes every 60 seconds;
+failed refreshes retain the last successful snapshot. Only the supported global
+Gzip and configuration-endpoint flags are applied. The explicit inference
+`route` remains the caller's choice.
+
+Request gzip uses the CLI's fixed `gzip.DefaultCompression` level (6) and native
+minimum savings check. The default is automatic: before a valid remote value,
+the threshold is `0`; `gzip-request-min-bytes` then controls compression.
+Priority is a valid `AGY_GZIP_REQUEST_MIN_BYTES` value, then an explicit JSON
+`gzip_min_bytes`, then the remote flag. Existing JSON `0` **and** `1` remain local
+overrides. Remove the key or set it to `null`, and remove any valid environment
+override, to follow remote updates. Set `1` explicitly only when you want to
+force the native compression path regardless of the remote threshold. See
+[remote configuration and upgrades](docs/REMOTE_CONFIG.md) and
+[gzip evidence and behavior](docs/GZIP.md).
 
 For native CCPA model discovery, `BAICODE_USER_TIER` is an optional,
 separate entitlement source. Do not set it merely because `loadCodeAssist`

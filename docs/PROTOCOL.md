@@ -148,7 +148,7 @@ GCP 认证使用 `auth_method=gcp`。其他平台构建使用自身编译目标�
 | `Content-Type: application/json` | 原生 POST |
 | `Accept-Encoding: gzip` | Go HTTP transport 的正常行为 |
 | `X-Aicode-Account-Track` | Unified consumer 为 consumer，GCP 为 business；不能原样发内部 gcp 字符串 |
-| `X-Goog-User-Project` | 显式 `quota_project`，或导入原版 token 时其 `project_id` 的 provider 初始化快照 |
+| `X-Goog-User-Project` | 普通请求使用显式 `quota_project` 或导入 token 的项目快照；AICode 配置 GET 单独使用 `AICODE_DEV_PROJECT` |
 | `X-Goog-Request-Reason` | 显式 `request_reason` |
 | `Content-Encoding: gzip` | 达到阈值、收益和 host/path 条件的原生推理请求 |
 
@@ -159,15 +159,20 @@ GCP 认证使用 `auth_method=gcp`。其他平台构建使用自身编译目标�
 Quota project 的来源和寿命单独保存：原版 consumer refresh 清空 token 文件中的
 project，但已建立的 provider 仍使用初始化时捕获的 quota header；进程重启后不再
 从已清空的凭据恢复它。服务端新发现的 body project 不会将这个 header 重新开启。
-网关保留同样的区分，显式 `quota_project` 具有最高优先级。
+网关保留同样的区分，普通请求的显式 `quota_project` 具有最高优先级；下述 AICode
+配置 GET 使用其独立 developer project 规则。
 
 gzip 固定使用原版的 `gzip.DefaultCompression`（`-1`，Go 内部为 level 6），复用
 writer，并将压缩产物限制在 `n - max(n/16, 1)` 字节以内。达不到这个收益就保留
-原始请求。网关默认阈值为 `1`，启用原版已验证的压缩路径；显式配置 `0` 仍禁用。
+原始请求。网关默认不设置本地阈值：省略或 `null` 对应内部 `nil`，初始阈值为
+`0`，随后使用账号远端 `gzip-request-min-bytes` 的 `intValue`。有效环境变量
+`AGY_GZIP_REQUEST_MIN_BYTES` 优先于显式 JSON `gzip_min_bytes`，再优先于远端值。
+旧 JSON 的 `0` 和 `1` 都继续覆盖远端；移除字段或改为 `null`，并移除有效环境覆盖，
+才会跟随远端更新。固定压缩级别和收益检查不受远端阈值影响。
 OAuth/STS/userinfo 等 host 不参与。415 会对同一请求未压缩重放一次，并对该 host
-关闭后续压缩；响应 gzip 仍由 transport 处理。原版 CLI 的阈值还可由远程 Mendel
-配置提供，不能将网关的启用默认值等同于所有原版账号的默认设置。
-详细原版 1.5.30 证据和旧配置迁移见 [Gzip](GZIP.md)。
+关闭后续压缩；响应 gzip 仍由 transport 处理。
+详细原版 1.5.30 证据和迁移见 [Gzip](GZIP.md) 与
+[远端配置](REMOTE_CONFIG.md)。
 
 普通 Go 1.27.5 构建在 TLS 上缺少原版的 ECH GREASE 扩展，并多出 certificate
 signature algorithms 扩展。推荐的 Linux x64 native 构建固定 Go 公共提交
@@ -200,6 +205,33 @@ operation；HTTP 或 operation error 阻断推理。成功后重新 load，当�
 AICode 的原版实测路径通过 `v1alpha:fetchLicenses` 获得 userTier，并转换为内部
 cached entitlement。它不会先额外调用 CCPA `loadCodeAssist`。
 显式刷新模型目录也重新执行 eligibility/load，避免账户计划更新后一直使用旧 tier。
+
+### 原版远端配置路径
+
+账号初始化后，独立 worker 立即尝试 `POST /v1internal:listExperiments`，之后
+每 60 秒刷新。首轮等待的是本次尝试结束，失败也允许继续；没有有效值时 Gzip 为
+`0`。成功响应完整替换 flags，缺失或错误 oneof 的 Gzip 值归零；HTTP、网络或
+ProtoJSON 解析失败保留旧快照。CCPA 不额外编造固定超时，生命周期 context 可取消；
+调用方可以取消自己的等待。
+
+Consumer 的 `use-aicode-mendel: boolValue=true` 可将配置获取切到
+`GET /v1alpha:fetchConfig`，取 `experimentConfig.experimentFlags` 与
+`enabledExperimentIds`。首轮 CCPA→AICode handoff 使用 `1.5 秒 - CCPA 已耗时`，
+常规 AICode 请求上限 10 秒，配置缓存 30 秒；失败回 CCPA，同轮最多一次 AICode。
+成功空快照不会人为保留迁移开关。AICode 配置 GET 使用原版 UA/OAuth，quota header
+只使用非空 `AICODE_DEV_PROJECT`；未设置时删除该 header。
+
+凭据变化会废弃过时响应、清理 AICode 缓存与 scope 冷却，撤销三个原版凭据敏感
+flags；Gzip 和 preprod flag 保留。Lazy token refresh 会合并调度一次 10 秒上限的
+异步刷新。账号替换、删除或服务关闭会停止相应 worker。
+
+实际执行的远端控制是全局 Gzip、Mendel 配置来源和配置端点的 preprod 选择。
+下载其他已知类型 flags 不表示执行它们；显式推理 `route`、模型实验执行器、shadow
+请求和企业 BAIC 配置不在该实现范围内。原版把模型目录和 experiments 并行放在同一
+poll 中；网关保留现有模型目录缓存，两者生命周期独立。字段、错误分支、环境优先级、
+动态证据及升级说明见 [REMOTE_CONFIG.md](REMOTE_CONFIG.md)。
+
+### 模型目录与 thinking
 
 模型名、模型枚举、thinking 能力和预算、输出上限来自真实目录；在线可选性由
 agentModelSorts 与 disabled 控制。deprecated alias 的接受是明确的网关扩展，

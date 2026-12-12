@@ -29,7 +29,7 @@ type Config struct {
 	QuotaProject             string           `json:"quota_project,omitempty"`
 	OnboardTier              string           `json:"onboard_tier,omitempty"`
 	RequestReason            string           `json:"request_reason,omitempty"`
-	GzipMinBytes             int64            `json:"gzip_min_bytes"`
+	GzipMinBytes             *int64           `json:"gzip_min_bytes,omitempty"`
 	MaxRetries               int              `json:"max_retries"`
 	MaxContinuations         int              `json:"max_continuations"`
 	EnableCredits            bool             `json:"enable_credits"`
@@ -66,11 +66,9 @@ func Defaults() Config {
 	if e != nil {
 		dir = "."
 	}
-	// Enable the native compression path; its savings check still leaves small
-	// or incompressible bodies untouched. An explicit zero retains the native
-	// off switch. This is our enabled deployment default, not a claim about
-	// the CLI's remotely supplied Mendel threshold.
-	return Config{Listen: "127.0.0.1:8787", StateDir: filepath.Join(dir, "antigravity-protocol"), Route: "ccpa", GzipMinBytes: 1, MaxRetries: 3, MaxContinuations: 32, ModelCacheSeconds: 300, ResponseTTLHours: 24, MaxResponseRecords: 10000, MaxRequestBytes: 32 << 20, MaxConcurrency: 8, RequestTimeoutSeconds: 1800, StreamIdleTimeoutSeconds: 300, PromptBridge: PromptBridge{Enabled: true}}
+	// An omitted threshold follows the native account's remote configuration.
+	// A pointer preserves explicit local zero (disabled) and positive overrides.
+	return Config{Listen: "127.0.0.1:8787", StateDir: filepath.Join(dir, "antigravity-protocol"), Route: "ccpa", MaxRetries: 3, MaxContinuations: 32, ModelCacheSeconds: 300, ResponseTTLHours: 24, MaxResponseRecords: 10000, MaxRequestBytes: 32 << 20, MaxConcurrency: 8, RequestTimeoutSeconds: 1800, StreamIdleTimeoutSeconds: 300, PromptBridge: PromptBridge{Enabled: true}}
 }
 
 func Load(path string) (Config, error) {
@@ -98,7 +96,8 @@ func Load(path string) (Config, error) {
 	}
 	if v, ok := os.LookupEnv("AGY_GZIP_REQUEST_MIN_BYTES"); ok {
 		if n, e := strconv.ParseInt(strings.TrimSpace(v), 10, 64); e == nil {
-			c.GzipMinBytes = max(n, 0)
+			n = max(n, 0)
+			c.GzipMinBytes = &n
 		}
 	}
 	if v, ok := os.LookupEnv("AGP_PROMPT_BRIDGE"); ok {

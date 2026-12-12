@@ -171,8 +171,10 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			s.mu.Lock()
-			for key := range s.backends {
+			var retired []protocol.Backend
+			for key, backend := range s.backends {
 				if strings.HasPrefix(key, id+"/") {
+					retired = append(retired, backend)
 					delete(s.backends, key)
 				}
 			}
@@ -182,6 +184,9 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 			s.mu.Unlock()
+			if err := closeBackends(retired); err != nil {
+				s.logger.Warn("could not close removed account backend", "error", err)
+			}
 			writeJSON(w, 200, protocol.Object{"deleted": true})
 			return
 		}
@@ -207,6 +212,13 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 		b := s.backend(c)
 		if refresher, ok := b.(interface{ RefreshModels() }); ok {
 			refresher.RefreshModels()
+		}
+		if refresher, ok := b.(interface{ RefreshRemoteConfig(context.Context) error }); ok {
+			if err := refresher.RefreshRemoteConfig(r.Context()); err != nil {
+				// Native remote-config failures retain the last snapshot and do
+				// not prevent model discovery or subsequent inference.
+				s.logger.Warn("could not refresh account remote configuration", "error", err)
+			}
 		}
 		models, err := b.Models(r.Context())
 		if err != nil {

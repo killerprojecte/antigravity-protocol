@@ -1,6 +1,7 @@
 package config
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -23,16 +24,20 @@ func TestGzipDefaultsAndConfigurationPrecedence(t *testing.T) {
 		name, body, env string
 		setEnv          bool
 		want            int64
+		wantOverride    bool
 	}{
-		{name: "enabled_by_default", want: 1},
-		{name: "omitted_keeps_enabled_default", body: `{}`, want: 1},
-		{name: "explicit_json_zero_disables", body: `{"gzip_min_bytes":0}`, want: 0},
-		{name: "json_threshold", body: `{"gzip_min_bytes":4096}`, want: 4096},
-		{name: "env_enables_old_json", body: `{"gzip_min_bytes":0}`, env: " 1 ", setEnv: true, want: 1},
-		{name: "env_zero_disables", env: "0", setEnv: true, want: 0},
-		{name: "env_negative_disables", env: "-1", setEnv: true, want: 0},
-		{name: "invalid_env_keeps_json", body: `{"gzip_min_bytes":4096}`, env: "invalid", setEnv: true, want: 4096},
-		{name: "empty_env_keeps_default", env: "  ", setEnv: true, want: 1},
+		{name: "native_remote_by_default"},
+		{name: "omitted_keeps_remote", body: `{}`},
+		{name: "null_keeps_remote", body: `{"gzip_min_bytes":null}`},
+		{name: "explicit_json_zero_disables", body: `{"gzip_min_bytes":0}`, want: 0, wantOverride: true},
+		{name: "existing_json_one_remains_explicit", body: `{"gzip_min_bytes":1}`, want: 1, wantOverride: true},
+		{name: "json_threshold", body: `{"gzip_min_bytes":4096}`, want: 4096, wantOverride: true},
+		{name: "env_enables_old_json", body: `{"gzip_min_bytes":0}`, env: " 1 ", setEnv: true, want: 1, wantOverride: true},
+		{name: "env_zero_disables", env: "0", setEnv: true, want: 0, wantOverride: true},
+		{name: "env_negative_disables", env: "-1", setEnv: true, want: 0, wantOverride: true},
+		{name: "invalid_env_keeps_json", body: `{"gzip_min_bytes":4096}`, env: "invalid", setEnv: true, want: 4096, wantOverride: true},
+		{name: "invalid_env_keeps_remote", env: "invalid", setEnv: true},
+		{name: "empty_env_keeps_remote", env: "  ", setEnv: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if tc.setEnv {
@@ -49,8 +54,22 @@ func TestGzipDefaultsAndConfigurationPrecedence(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if cfg.GzipMinBytes != tc.want {
-				t.Fatalf("gzip threshold = %d, want %d", cfg.GzipMinBytes, tc.want)
+			if (cfg.GzipMinBytes != nil) != tc.wantOverride {
+				t.Fatalf("gzip override present = %t, want %t", cfg.GzipMinBytes != nil, tc.wantOverride)
+			}
+			if tc.wantOverride && *cfg.GzipMinBytes != tc.want {
+				t.Fatalf("gzip threshold = %d, want %d", *cfg.GzipMinBytes, tc.want)
+			}
+			encoded, err := json.Marshal(cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var saved map[string]json.RawMessage
+			if err := json.Unmarshal(encoded, &saved); err != nil {
+				t.Fatal(err)
+			}
+			if _, present := saved["gzip_min_bytes"]; present != tc.wantOverride {
+				t.Fatalf("saved gzip override present = %t, want %t", present, tc.wantOverride)
 			}
 		})
 	}
@@ -127,7 +146,7 @@ func TestEnvironmentAndRemoteBinding(t *testing.T) {
 	if e = c.Validate(); e != nil {
 		t.Fatal(e)
 	}
-	if c.GzipMinBytes != 0 {
+	if c.GzipMinBytes == nil || *c.GzipMinBytes != 0 {
 		t.Fatal("negative threshold was not disabled")
 	}
 	c.APIKey = ""

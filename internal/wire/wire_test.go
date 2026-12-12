@@ -236,6 +236,8 @@ func TestControlPlaneDoubleLoadModelsAndNoQuotaInference(t *testing.T) {
 			t.Error("unexpected SDK headers")
 		}
 		switch r.URL.Path {
+		case "/v1internal:listExperiments":
+			fmt.Fprint(w, `{}`)
 		case "/v1internal:loadCodeAssist":
 			loads = append(loads, decode(t, raw))
 			quotas = append(quotas, r.Header.Get("X-Goog-User-Project"))
@@ -262,6 +264,7 @@ func TestControlPlaneDoubleLoadModelsAndNoQuotaInference(t *testing.T) {
 	// Only QuotaProject records that provenance for the initial request.
 	auth.id.ProjectID = "stale-saved-project"
 	c := NewClient(auth, Options{BaseURL: s.URL})
+	defer c.Close()
 	models, err := c.Models(context.Background())
 	if err != nil {
 		t.Fatal(err)
@@ -278,6 +281,7 @@ func TestControlPlaneDoubleLoadModelsAndNoQuotaInference(t *testing.T) {
 	// A process restart must not reinterpret the persisted body project as a
 	// quota-project authorization choice.
 	restarted := NewClient(auth, Options{BaseURL: s.URL})
+	defer restarted.Close()
 	if restarted.quotaProject != "" {
 		t.Fatal("discovered project became quota header")
 	}
@@ -337,6 +341,11 @@ func TestStreamUsageSnapshotsAndAICodeLicenses(t *testing.T) {
 		t.Run(route, func(t *testing.T) {
 			licenses, loads := 0, 0
 			s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path == "/v1internal:listExperiments" {
+					w.Header().Set("Content-Type", "application/json")
+					fmt.Fprint(w, `{}`)
+					return
+				}
 				if strings.Contains(r.URL.Path, "fetchLicenses") {
 					licenses++
 					fmt.Fprint(w, `{"licenses":[{"userTier":"paid-tier"}]}`)
@@ -345,6 +354,11 @@ func TestStreamUsageSnapshotsAndAICodeLicenses(t *testing.T) {
 				if strings.Contains(r.URL.Path, "loadCodeAssist") {
 					loads++
 					fmt.Fprint(w, `{"cloudaicompanionProject":"fixture-project","currentTier":{"id":"standard-tier"},"paidTier":{"id":"standard-tier"}}`)
+					return
+				}
+				if r.URL.Path != "/v1internal:streamGenerateContent" && r.URL.Path != "/v1alpha:streamGenerateContent" {
+					t.Errorf("unexpected native endpoint %s", r.URL.Path)
+					http.NotFound(w, r)
 					return
 				}
 				w.Header().Set("Content-Type", "text/event-stream")
@@ -357,6 +371,7 @@ func TestStreamUsageSnapshotsAndAICodeLicenses(t *testing.T) {
 			}))
 			defer s.Close()
 			c := NewClient(credentials(), Options{BaseURL: s.URL, AICodeURL: s.URL, Route: route, MaxRetries: -1})
+			defer c.Close()
 			var snapshots []protocol.Usage
 			usage, err := c.Generate(context.Background(), testRequest(), func(ch protocol.Chunk) error {
 				if ch.Usage != nil {
@@ -446,6 +461,8 @@ func TestModelCatalogEntitlementUsesIndependentProviderSource(t *testing.T) {
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		raw, _ := io.ReadAll(r.Body)
 		switch r.URL.Path {
+		case "/v1internal:listExperiments":
+			fmt.Fprint(w, `{}`)
 		case "/v1internal:loadCodeAssist":
 			fmt.Fprint(w, `{"cloudaicompanionProject":"new-project","currentTier":{"id":"standard-tier"},"paidTier":{"id":"load-paid-tier"}}`)
 		case "/v1internal:fetchAvailableModels":
@@ -466,6 +483,7 @@ func TestModelCatalogEntitlementUsesIndependentProviderSource(t *testing.T) {
 	auth := credentials()
 	auth.id.Region = "us-central1"
 	client := NewClient(auth, Options{BaseURL: s.URL, EntitlementUserTier: "explicit-provider-tier"})
+	defer client.Close()
 	models, err := client.Models(context.Background())
 	if err != nil {
 		t.Fatal(err)

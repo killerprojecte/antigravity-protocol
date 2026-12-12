@@ -55,15 +55,17 @@ CLI help、health、panel 和管理状态引用同一个协议版本常量，避
 | 项目 | 本次行为 | 依据 |
 |---|---|---|
 | HTTP UA | 删除内部 `Options.UserAgent` 覆盖入口，应用请求固定使用原版生成函数；OAuth 保留自身原版 UA | [UA 原版定位](../internal/wire/testdata/native-user-agent-1.5.30.json)、[覆盖与平台测试](../internal/wire/identity_test.go) |
-| 请求 Gzip | 部署默认阈值为 1；固定 `gzip.DefaultCompression`，对应 Go level 6；复用 writer 并限制无收益输出 | [原版静态与动态证据](../internal/wire/testdata/native-gzip-1.5.30.json)、[升级与压缩规则](GZIP.md) |
+| 请求 Gzip | 默认省略本地阈值（内部 `nil`），初始 0，再按远端 `intValue` 更新；固定 `gzip.DefaultCompression`，对应 Go level 6；复用 writer 并限制无收益输出 | [原版静态与动态证据](../internal/wire/testdata/native-gzip-1.5.30.json)、[升级与压缩规则](GZIP.md) |
 | 自动工具选择 | 未指定和显式 `auto` 均省略 `toolConfig`；显式 required/none/named 仍执行调用方限制 | [15 次原版请求的字段证据](../internal/wire/testdata/native-tool-choice-1.5.30.json)、[两路由转换测试](../internal/wire/tool_choice_parity_test.go) |
 | 空文本与工具参数 | 不创建空 message/summary，不用空片段打断增量参数；先保留签名字节；真实空格换行保持原样 | [原版可复现合成场景](../internal/responses/testdata/native-empty-parts-1.5.30.json)、[流式往返测试](../internal/responses/stream_test.go) |
 | Trace | 记录实际请求 UA、原始 JSON 长度和 HTTP payload 长度，响应长度独立计算 | [事件格式](ADMIN_TRACE.md)、[重试和压缩观测测试](../internal/wire/trace_test.go) |
 
-原版的 Gzip 阈值可由 Mendel 实验配置更新；无环境覆盖、空实验 fixture 的原版
-请求没有启用压缩。网关默认阈值 1 是明确启用已验证的原版能力，不代表所有原版
-账号都使用同一个生产默认值。原版固定压缩级别、收益检查、415 回退和 OAuth 重放
-规则已保留；旧配置的显式 `gzip_min_bytes: 0` 仍需改为 1 或使用环境变量覆盖。
+原版的 Gzip 阈值由 Mendel 实验配置更新；无环境覆盖、空实验 fixture 的原版
+请求没有启用压缩。网关现已连接同一配置路径，默认阈值不再固定为 1：省略字段或
+`null` 跟随远端，初始值为 0，每 60 秒更新。有效环境变量优先于显式 JSON，再优先于
+远端值；旧 JSON 的 `gzip_min_bytes: 0` 和 `gzip_min_bytes: 1` 都仍是覆盖，升级时
+应移除字段或改为 `null` 才能跟随下发。固定压缩级别、收益检查、415 回退和 OAuth
+重放规则继续保留。远端控制阈值不意味着所有账号实际收到相同值。
 
 修改后的 native transport 对原版启用 Gzip 的新捕获进行回放，15/15 原始请求
 header 和 15/15 wire body 字节一致，21,371-byte JSON 压缩为 7,832 bytes。
@@ -86,6 +88,35 @@ header 和 15/15 wire body 字节一致，21,371-byte JSON 压缩为 7,832 bytes
 验证覆盖完整 `go test -race -count=1 ./...`、`go vet ./...`、固定 native 编译器
 全套测试（含实际发出的 ClientHello gate），以及 OpenAI、Pi、OpenCode SDK 的
 基础、交错、无签名交错输出与回放场景。
+
+## 2026-12-13：原版路径远端配置
+
+补充实验继续使用同一份未修改的 1.5.30 可执行文件、合成凭据和仅回环网络，
+不设置 `AGY_GZIP_REQUEST_MIN_BYTES`。远端 fixture 自身即可开启、关闭和更新 Gzip。
+
+| 分支 | 原版观测 / 定位 | 网关行为 |
+|---|---|---|
+| CCPA 配置 | `POST /v1internal:listExperiments`；已有 project 时仅带 `project`，无 project 时 `{}` | 使用原生 descriptor 和账号 provider project 来源 |
+| 值类型 | `intValue: "1"` 或数值 `1` 开启；`0`、负数、缺失和错误 oneof 关闭；非法整数解析失败 | 严格 ProtoJSON，成功替换与失败保留分别处理 |
+| 失败保留 | 先下发 1，之后 HTTP 500 或非法整数，原版仍压缩 | 保留最后成功快照 |
+| 热更新 | 同一原版进程约 59.875 秒取到 0，65.257 秒工具续轮已未压缩 | 每 60 秒后台刷新；后续请求读取最新快照 |
+| AICode 迁移 | CCPA 下发 `use-aicode-mendel=true` 后 GET `/v1alpha:fetchConfig`；配置下发 0 后推理不压缩 | 同轮限一次尝试；配置 GET 失败回 CCPA；不改推理 route |
+| 超时 / 缓存 | 静态确认 handoff 总预算 1.5 秒、AICode 常规 10 秒、缓存 30 秒；CCPA 本层无固定超时 | 保留对应预算、缓存和 context 取消边界 |
+| 凭据变化 | epoch 围栏；撤销三个敏感 flags；lazy refresh 调度 10 秒上限 poll | 旧响应不能提交至新凭据状态；各账号 worker 独立并可关闭 |
+
+[脱敏动态 fixture 与请求 hash](../internal/wire/testdata/native-remote-config-1.5.30.json)
+记录上述值类型、错误、迁移和实际 60 秒更新；
+[静态定位摘要](evidence/native-remote-config-static-1.5.30.json)记录原版 hash、
+调用地址、scope 冷却、endpoint 优先级和凭据敏感 flag 名单。这里只保留合成场景、
+字节数、hash 与定位信息，不复制私有 trace 或真实 token。
+
+本次执行的远端控制只有 `gzip-request-min-bytes`、`use-aicode-mendel` 和配置
+端点选择所需的 `use-aicode-preprod-endpoint`。原版的全模型实验执行器、shadow
+调用、推理自动迁移、遥测、远程代理、共享 gRPC 和企业 BAIC 配置仍有各自独立
+运行时依赖。获取和保留其他 typed flags 不表示已经实现其行为。原版模型目录和
+experiments 同轮并行，网关维持现有模型目录缓存，配置 worker 独立刷新。
+
+完整配置优先级、旧配置迁移和可复现路径见 [REMOTE_CONFIG.md](REMOTE_CONFIG.md)。
 
 ## Descriptor 提取与编码
 

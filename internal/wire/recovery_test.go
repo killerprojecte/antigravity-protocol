@@ -57,7 +57,7 @@ func TestGzip415ReplayAndHostDisable(t *testing.T) {
 	target, _ := url.Parse(s.URL)
 	client := s.Client()
 	client.Transport = rewriteTransport{target: target, next: client.Transport}
-	c := NewClient(credentials(), Options{HTTPClient: client, GzipMinBytes: 1})
+	c := NewClient(credentials(), Options{HTTPClient: client, GzipMinBytes: gzipOverride(1)})
 	raw := []byte(`{"text":"` + strings.Repeat("a", 50000) + `"}`)
 	for i := 0; i < 2; i++ {
 		resp, err := c.do(context.Background(), "POST", "https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse", raw, true)

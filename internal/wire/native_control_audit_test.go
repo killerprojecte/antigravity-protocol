@@ -55,6 +55,7 @@ func readNativeControlAudit(t *testing.T) []nativeControlAuditCase {
 // Replies are taken from the native trace, not regenerated from the adapter.
 // Only the documented discovery/eligibility prefix is asserted; later native
 // UI status refreshes are deliberately not represented as protocol necessities.
+// The newly implemented Mendel lookup is allowed only after that exact prefix.
 func nativeControlReplayServer(t *testing.T, tc nativeControlAuditCase) *httptest.Server {
 	t.Helper()
 	var mu sync.Mutex
@@ -62,6 +63,11 @@ func nativeControlReplayServer(t *testing.T, tc nativeControlAuditCase) *httptes
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		defer mu.Unlock()
+		if seen == len(tc.Prefix) && r.Method == http.MethodPost && r.URL.Path == "/v1internal:listExperiments" {
+			w.Header().Set("Content-Type", "application/json")
+			fmt.Fprint(w, `{}`)
+			return
+		}
 		if seen >= len(tc.Prefix) {
 			t.Errorf("extra control request: %s %s", r.Method, r.URL.Path)
 			w.WriteHeader(http.StatusInternalServerError)
@@ -111,6 +117,7 @@ func TestControlPlaneAgainstOriginalCLI(t *testing.T) {
 			creds.id.UserTier = tc.Identity.Tier
 			creds.id.EntitlementUserTier = tc.Identity.Tier
 			client := NewClient(creds, Options{BaseURL: server.URL, MaxRetries: -1})
+			t.Cleanup(func() { _ = client.Close() })
 			models, err := client.Models(context.Background())
 			if tc.ExitCode != 0 {
 				if err == nil {
@@ -186,6 +193,7 @@ func TestImportedControlContextSurvivesRefreshOnlyInExistingInstance(t *testing.
 	creds.id.EntitlementUserTier = "standard-tier"
 	server := nativeControlReplayServer(t, cached)
 	client := NewClient(creds, Options{BaseURL: server.URL, QuotaProject: "explicit-header-only", MaxRetries: -1})
+	t.Cleanup(func() { _ = client.Close() })
 	if _, err := client.Models(context.Background()); err != nil {
 		t.Fatal(err)
 	}
@@ -199,6 +207,7 @@ func TestImportedControlContextSurvivesRefreshOnlyInExistingInstance(t *testing.
 	// but a new native provider has no imported project/entitlement snapshot.
 	server2 := nativeControlReplayServer(t, fresh)
 	client2 := NewClient(creds, Options{BaseURL: server2.URL, MaxRetries: -1})
+	t.Cleanup(func() { _ = client2.Close() })
 	if _, err := client2.Models(context.Background()); err != nil {
 		t.Fatal(err)
 	}

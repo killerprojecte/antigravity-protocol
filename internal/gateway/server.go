@@ -78,7 +78,9 @@ func New(cfg config.Config, accounts *auth.Manager, store *state.Store, opts Opt
 		s.promptBridge = promptprofile.Build(cfg.PromptBridge.SystemGuardrails)
 	}
 	if s.factory == nil {
-		s.factory = func(c protocol.Credentials) protocol.Backend { return wire.NewClient(c, WireOptions(cfg)) }
+		wireOptions := WireOptions(cfg)
+		wireOptions.Context = s.ctx
+		s.factory = func(c protocol.Credentials) protocol.Backend { return wire.NewClient(c, wireOptions) }
 	}
 	return s, nil
 }
@@ -116,15 +118,37 @@ func (s *Server) Shutdown(ctx context.Context) error {
 	for _, l := range s.logins {
 		_ = l.Close()
 	}
+	backends := make([]protocol.Backend, 0, len(s.backends))
+	for _, backend := range s.backends {
+		backends = append(backends, backend)
+	}
+	s.backends = nil
 	s.mu.Unlock()
-	done := make(chan struct{})
-	go func() { s.wg.Wait(); close(done) }()
+	done := make(chan error, 1)
+	go func() {
+		closeErr := closeBackends(backends)
+		s.wg.Wait()
+		done <- closeErr
+	}()
 	select {
-	case <-done:
-		return nil
+	case err := <-done:
+		return err
 	case <-ctx.Done():
 		return ctx.Err()
 	}
+}
+
+// Closing a backend can wait for its remote-configuration worker. Call this
+// only after releasing the gateway mutex so completion can never block state
+// access or other accounts.
+func closeBackends(backends []protocol.Backend) error {
+	var result error
+	for _, backend := range backends {
+		if closer, ok := backend.(io.Closer); ok {
+			result = errors.Join(result, closer.Close())
+		}
+	}
+	return result
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -243,12 +267,38 @@ func (s *Server) backend(c protocol.Credentials) protocol.Backend {
 	id := c.Identity()
 	key := id.ID + "/" + id.Track + "/" + strconv.FormatBool(id.Unified)
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	if b := s.backends[key]; b != nil {
+		s.mu.Unlock()
 		return b
 	}
+	// Identity may have changed while waiting for the gateway lock, including
+	// account removal. Source.Identity returns only the ID for a removed account.
+	// Recheck on creation, not on the normal cached-backend path.
+	id = c.Identity()
+	key = id.ID + "/" + id.Track + "/" + strconv.FormatBool(id.Unified)
+	if b := s.backends[key]; b != nil {
+		s.mu.Unlock()
+		return b
+	}
+	var retired []protocol.Backend
+	for oldKey, backend := range s.backends {
+		if strings.HasPrefix(oldKey, id.ID+"/") {
+			retired = append(retired, backend)
+			delete(s.backends, oldKey)
+		}
+	}
 	b := s.factory(c)
-	s.backends[key] = b
+	if s.closed || id.ID == "" || id.Track == "" {
+		// A default client also inherits the canceled server context after
+		// shutdown. Do not retain a late client or leave its worker running.
+		retired = append(retired, b)
+	} else {
+		s.backends[key] = b
+	}
+	s.mu.Unlock()
+	if err := closeBackends(retired); err != nil {
+		s.logger.Warn("could not close retired account backend", "error", err)
+	}
 	return b
 }
 

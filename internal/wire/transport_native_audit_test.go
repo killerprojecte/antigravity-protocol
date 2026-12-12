@@ -152,7 +152,7 @@ func TestNativeGzipFallbackStartsNewOAuthLeg(t *testing.T) {
 	httpClient := server.Client()
 	httpClient.Transport = rewriteTransport{target: target, next: httpClient.Transport}
 	creds := &auditRotatingCredentials{testCredentials: credentials()}
-	client := NewClient(creds, Options{HTTPClient: httpClient, GzipMinBytes: 1})
+	client := NewClient(creds, Options{HTTPClient: httpClient, GzipMinBytes: gzipOverride(1)})
 	for _, host := range []string{"daily-cloudcode-pa.googleapis.com", "DAILY-CLOUDCODE-PA.GOOGLEAPIS.COM"} {
 		response, err := client.do(context.Background(), http.MethodPost, "https://"+host+"/v1internal:streamGenerateContent?alt=sse", raw, true)
 		if err != nil {

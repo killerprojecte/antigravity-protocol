@@ -10,6 +10,8 @@ import (
 	"testing"
 )
 
+func gzipOverride(value int64) *int64 { return &value }
+
 func TestNativeGzipCompressionPolicy(t *testing.T) {
 	raw := bytes.Repeat([]byte(`{"text":"a compressible model request"}`), 4096)
 	noise := make([]byte, 128<<10)
@@ -33,7 +35,7 @@ func TestNativeGzipCompressionPolicy(t *testing.T) {
 		{"incompressible", "https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent", noise, 1, true, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			client := NewClient(credentials(), Options{GzipMinBytes: tc.threshold})
+			client := NewClient(credentials(), Options{GzipMinBytes: gzipOverride(tc.threshold)})
 			u, err := url.Parse(tc.endpoint)
 			if err != nil {
 				t.Fatal(err)
@@ -57,7 +59,7 @@ func TestNativeGzipCompressionPolicy(t *testing.T) {
 }
 
 func TestGzipWriterReuseKeepsRequestsIndependent(t *testing.T) {
-	client := NewClient(credentials(), Options{GzipMinBytes: 1})
+	client := NewClient(credentials(), Options{GzipMinBytes: gzipOverride(1)})
 	u, _ := url.Parse("https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent")
 	for i := 0; i < 16; i++ {
 		t.Run(fmt.Sprint(i), func(t *testing.T) {

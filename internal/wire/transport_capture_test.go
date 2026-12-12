@@ -132,7 +132,7 @@ func TestTransportCaptureHelper(t *testing.T) {
 		} else {
 			credentials := credentials()
 			credentials.token = strings.TrimPrefix(headers.Get("Authorization"), "Bearer ")
-			c := NewClient(credentials, Options{HTTPClient: client, QuotaProject: headers.Get("X-Goog-User-Project"), GzipMinBytes: 1})
+			c := NewClient(credentials, Options{HTTPClient: client, QuotaProject: headers.Get("X-Goog-User-Project"), GzipMinBytes: gzipOverride(1)})
 			resp, err = c.do(ctx, record.Method, "https://"+host+record.Path, []byte(record.Body), strings.Contains(record.Path, "GenerateContent"))
 		}
 		if err != nil {

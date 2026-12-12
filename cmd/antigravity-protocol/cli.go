@@ -481,7 +481,10 @@ func fetchModelsWithDebug(ctx context.Context, c config.Config, debugf func(stri
 	}
 	opts := gateway.WireOptions(c)
 	opts.Debugf = debugf
-	return wire.NewClient(credentials, opts).Models(ctx)
+	opts.Context = ctx
+	client := wire.NewClient(credentials, opts)
+	defer client.Close()
+	return client.Models(ctx)
 }
 
 func modelsCommand(ctx context.Context, args []string, out, errOut io.Writer) error {

@@ -1,0 +1,138 @@
+{
+  "cli_version": "1.5.30",
+  "executable_sha256": "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78",
+  "method": "Read-only x86-64 disassembly of the unmodified original ELF, with function boundaries recovered from Go pclntab. No original source code is claimed. Dynamic fixture verification is recorded separately.",
+  "dynamic_evidence": "../../internal/wire/testdata/native-remote-config-1.5.30.json",
+  "gzip": {
+    "flag": "gzip-request-min-bytes",
+    "value_type": "int64 oneof intValue only",
+    "missing_or_wrong_type_effective_value": 0,
+    "negative_effective_value": 0,
+    "environment": "AGY_GZIP_REQUEST_MIN_BYTES",
+    "environment_precedence": "nonempty trimmed parseable signed decimal overrides Mendel; empty or invalid falls back to stored threshold; negatives clamp zero",
+    "evidence": {
+      "listener_getter": "0xdbe85a5..0xdbe85b1",
+      "listener_setter": "0xdbe85c0",
+      "snapshot_setter": "0xdb9968c..0xdb996a5",
+      "get_int": "0xacbe440..0xacbe4e0",
+      "setter": "0xba764c0..0xba766a0",
+      "getter": "0xba766a0"
+    }
+  },
+  "polling": {
+    "interval_ns": 60000000000,
+    "first_ready": "First poll attempt has completed, including failure; caller context can cancel waiting.",
+    "success": "Replace the flags map; last duplicate wins; successful empty flags clears old values.",
+    "failure": "HTTP, network, invalid ProtoJSON, or stale credential response does not replace the last successful snapshot.",
+    "evidence": {
+      "interval_call_site": "0xdb9a98c..0xdb9a996",
+      "second_interval_call_site": "0xd4cc2fc..0xd4cc30a",
+      "poll_loop": "0xacc0260..0xacc0520",
+      "poll_locked": "0xacc15e0..0xacc2940",
+      "wait_ready": "0xacbefc0..0xacbf0e0",
+      "flags_copy_on_error": "0xacc203b..0xacc21ef",
+      "effective_model_map": "0xacc2ba0..0xacc31c0"
+    }
+  },
+  "consumer_configuration": {
+    "default": "POST /v1internal:listExperiments",
+    "migration_selector": "use-aicode-mendel boolValue; ResolveAuthMode personal_consumer",
+    "migrated": "GET /v1alpha:fetchConfig; extract experimentConfig.experimentFlags and enabledExperimentIds without synthesizing a migration flag.",
+    "ccpa_deadline": "No additional fixed deadline at this call layer.",
+    "handoff_budget_ns": 1500000000,
+    "handoff_budget_rule": "Subtract time spent in the successful CCPA attempt; skip immediate handoff when no time remains. First matching selector declaration is used.",
+    "primary_aicode_timeout_ns": 10000000000,
+    "aicode_cache_ttl_ns": 30000000000,
+    "cache_failure": "Expired cache refresh returns nil,error; no stale-success fallback.",
+    "fallback": "Initial handoff failure returns that round CCPA response; migrated AICode failure falls back to CCPA. One AICode attempt per poll.",
+    "handoff_latch": "First handoff latch reset by tokenChangedAtEpoch and ClearCaches.",
+    "evidence": {
+      "list_experiments": "0xba60b00..0xba61000",
+      "handoff_condition": "0xba61000..0xba611c0",
+      "handoff_budget": "0xbacf36d..0xbacf384",
+      "handoff_latch": "0xbacf42b..0xbacf448",
+      "handoff_timeout": "0xbacfaac",
+      "attempt_marker": "0xbacfce5",
+      "primary_timeout": "0xbacfcf1..0xbacfd00",
+      "cache_ttl": "0xba5c8a1..0xba5c8ab",
+      "cache_lookup": "0xba1f840..0xba1fa00",
+      "fetch_config": "0xba1fec0..0xba212e0",
+      "config_conversion": "0xba21420..0xba216e0",
+      "latch_reset_token": "0xba5dbcc",
+      "latch_reset_caches": "0xba5e44f",
+      "failed_refresh_return": "0xba1fe1c..0xba1fe24",
+      "cache_miss_to_refresh": "0xba21354..0xba21370"
+    }
+  },
+  "endpoint_selection": {
+    "precedence": [
+      "Nonempty AICODE_ENDPOINT_URL, with trailing slash characters removed.",
+      "If auth-provider cloudcode base after trailing-slash removal equals https://preprod-daily-cloudcode-pa.sandbox.googleapis.com AND use-aicode-preprod-endpoint is true, use https://preprod-aicode.sandbox.googleapis.com.",
+      "Otherwise use https://aicode.googleapis.com."
+    ],
+    "jetski_flag": "use-aicode-jetski-endpoint is not consulted by fetchConfig resolveAICodeBaseURL; it controls the separate jetskiAICodeBaseURL path.",
+    "evidence": {
+      "resolver": "0xba79920..0xba799e0",
+      "mapping": "0xba79880..0xba79920",
+      "jetski_mapping": "0xba79b00..0xba79b60"
+    }
+  },
+  "headers": {
+    "user_agent": "Same native CodeAssistClient.userAgent as all requests.",
+    "authorization": "Provided by scoped authenticated HTTP client / transport.",
+    "content_type": "setHeaders adds application/json only for POST; GET fetchConfig does not add it.",
+    "quota_project": "After setHeaders, maybeOverrideQuotaProject sets X-Goog-User-Project to nonempty AICODE_DEV_PROJECT; otherwise explicitly deletes it.",
+    "account_track": "Native auth-provider SetHTTPHeaders, conditional on its active scope/auth state.",
+    "evidence": {
+      "set_headers": "0xba7ac40..0xba7b000",
+      "quota_override": "0xba1f440..0xba1f5c0",
+      "dev_project": "0xba1f5c0..0xba1f700",
+      "fetch_get": "0xba201a5..0xba201c7",
+      "fetch_header_calls": "0xba202cc..0xba202f1"
+    }
+  },
+  "missing_scope": {
+    "http_trigger": "HTTP 403 AND response body contains ACCESS_TOKEN_SCOPE_INSUFFICIENT (case-sensitive substring).",
+    "cooldown_ns": 3600000000000,
+    "behavior": "During cooldown AICode-with-CCPA-fallback calls use CCPA; successful flag response still replaces flags normally.",
+    "auth_mode": "markAICodeScopeMissing applies in personal_consumer mode. ResolveAuthMode is independent of Unified flag: a consumer token with isBusinessAuth=false returns personal_consumer.",
+    "evidence": {
+      "http_rejection": "0xba2f00c..0xba2f080",
+      "error_classifier": "0xba2de00..0xba2dec0",
+      "cooldown_set": "0xba2dfde..0xba2e01f",
+      "consumer_resolution": "0xba43496..0xba436fc",
+      "business_auth": "0xba43ac0..0xba43c00"
+    }
+  },
+  "credential_changes": {
+    "clear_state": "Both tokenChangedAtEpoch and ClearCaches invoke resetAICodeScopeState, clear the AICode config cache, and reset the first-handoff latch.",
+    "scope_reset": "resetAICodeScopeState clears the cooldown deadline and missing-scope flag and advances auth epochs.",
+    "mendel_reset_callback": "TokenChanged/resetCaches/ClearCaches notifyCredentialsChanged calls MendelStateCache.ResetForCredentialsChange via wireMendelPolicyBackoffRecovery.func4. This resets credential fencing/model backoff and removes registered credential-sensitive flags. It does not directly launch a poll.",
+    "lazy_refresh_callback": "Separate SetOnLazyTokenRefresh callback schedules a background PollAndReportList with 10s timeout. Concurrent callback invocations coalesce into one active poll and one pending follow-up.",
+    "evidence": {
+      "token_scope_reset": "0xba5d923",
+      "clear_scope_reset": "0xba5e103",
+      "scope_time_zero": "0xba2e65e..0xba2e694",
+      "scope_flag_zero": "0xba2e69c",
+      "credential_listener_registration": "0xdbb9911",
+      "credential_listener": "0xdbf2f20..0xdbf2f60",
+      "mendel_reset": "0xacbcc00..0xacbce00",
+      "lazy_refresh_registration": "0xdbb9975",
+      "lazy_refresh_callback": "0xdbf2ee0..0xdbf2f20",
+      "lazy_poll_scheduler": "0xdbf2fa0..0xdbf3180",
+      "lazy_poll_timeout_and_call": "0xdbf320b..0xdbf322b",
+      "sensitive_flags_registration": "0xdb992ae..0xdb992f4",
+      "mendel_selector_reset": "0xba5db91..0xba5db93"
+    },
+    "registered_sensitive_flags": [
+      "enable-inference-traffic-migration",
+      "use-aicode-mendel",
+      "disable-ccpa-admin-controls"
+    ],
+    "unregistered_retained_flags": [
+      "gzip-request-min-bytes",
+      "use-aicode-preprod-endpoint"
+    ]
+  },
+  "implementation_boundary": "A typed flag snapshot and support for named wire flags does not implement original model-specific experiment execution, shadow calls, enterprise BAIC configuration, telemetry, remote agent, or shared gRPC behavior. Consumer config routing must not silently change explicitly chosen inference route."
+}

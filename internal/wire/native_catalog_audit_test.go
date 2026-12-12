@@ -56,6 +56,8 @@ func nativeAuditCatalogClient(t *testing.T, tc nativeCatalogAuditCase, extra []p
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
+		case "/v1internal:listExperiments":
+			_ = json.NewEncoder(w).Encode(protocol.Object{})
 		case "/v1internal:loadCodeAssist":
 			_ = json.NewEncoder(w).Encode(tc.Load)
 		case "/v1internal:fetchAvailableModels":
@@ -66,7 +68,9 @@ func nativeAuditCatalogClient(t *testing.T, tc nativeCatalogAuditCase, extra []p
 		}
 	}))
 	t.Cleanup(server.Close)
-	return NewClient(credentials(), Options{BaseURL: server.URL, MaxRetries: -1, Models: extra})
+	client := NewClient(credentials(), Options{BaseURL: server.URL, MaxRetries: -1, Models: extra})
+	t.Cleanup(func() { _ = client.Close() })
+	return client
 }
 
 func findNativeAuditModel(models []protocol.Model, requested string) (protocol.Model, bool) {

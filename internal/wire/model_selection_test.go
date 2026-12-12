@@ -60,6 +60,8 @@ func TestHydrogenSelectionMatchesOriginalCLI(t *testing.T) {
 			upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "application/json")
 				switch r.URL.Path {
+				case "/v1internal:listExperiments":
+					_ = json.NewEncoder(w).Encode(protocol.Object{})
 				case "/v1internal:loadCodeAssist":
 					_ = json.NewEncoder(w).Encode(protocol.Object{
 						"cloudaicompanionProject": "fixture-project",
@@ -76,6 +78,7 @@ func TestHydrogenSelectionMatchesOriginalCLI(t *testing.T) {
 			}))
 			defer upstream.Close()
 			client := NewClient(credentials(), Options{BaseURL: upstream.URL})
+			defer client.Close()
 			models, err := client.Models(context.Background())
 			if err != nil {
 				t.Fatal(err)

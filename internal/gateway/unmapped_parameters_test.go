@@ -23,6 +23,8 @@ func TestResponsesUnmappedParametersDroppedBeforeNativeHTTP(t *testing.T) {
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
+		case "/v1internal:listExperiments":
+			fmt.Fprint(w, `{}`)
 		case "/v1internal:loadCodeAssist":
 			fmt.Fprint(w, `{"cloudaicompanionProject":"fixture-project","currentTier":{"id":"standard-tier"},"paidTier":{"id":"standard-tier"}}`)
 		case "/v1internal:fetchAvailableModels":

@@ -79,6 +79,15 @@ func (c *Client) setHeaders(req *http.Request, token string) {
 	if c.quotaProject != "" {
 		req.Header.Set("X-Goog-User-Project", c.quotaProject)
 	}
+	// AICode config uses its own developer-project context, independent of
+	// the CCPA provider's imported quota project. An empty override removes it.
+	if project, ok := req.Context().Value(aicodeConfigQuotaKey{}).(string); ok {
+		if project == "" {
+			req.Header.Del("X-Goog-User-Project")
+		} else {
+			req.Header.Set("X-Goog-User-Project", project)
+		}
+	}
 }
 
 func gzipEligible(u *url.URL) bool {
@@ -132,7 +141,8 @@ func (b *gzipLimitedBuffer) Write(p []byte) (int, error) {
 }
 
 func (c *Client) compression(raw []byte, u *url.URL, inference bool) ([]byte, bool) {
-	if !inference || c.opts.GzipMinBytes <= 0 || int64(len(raw)) < c.opts.GzipMinBytes || len(raw) > 128<<20 || !gzipEligible(u) {
+	threshold := c.effectiveGzipMinBytes()
+	if !inference || threshold <= 0 || int64(len(raw)) < threshold || len(raw) > 128<<20 || !gzipEligible(u) {
 		return raw, false
 	}
 	c.gzipMu.Lock()
@@ -208,12 +218,15 @@ func drainGzipResponse(ctx context.Context, body io.ReadCloser) {
 // Bodies have GetBody through bytes.Reader, so the native OAuth retry is safe
 // here. Token lookup happens for each transport leg, including the 415 fallback.
 func (c *Client) doOAuth(ctx context.Context, method, target string, encoded []byte, compressed bool) (*http.Response, error) {
-	token, err := c.credentials.Token(ctx)
+	token, epoch, err := c.tokenForRequest(ctx)
 	if err != nil {
 		return nil, err
 	}
 	refreshed := false
 	for {
+		if requestEpoch, ok := ctx.Value(remoteRequestEpochKey{}).(*uint64); ok {
+			*requestEpoch = epoch
+		}
 		req, err := http.NewRequestWithContext(ctx, method, target, bytes.NewReader(encoded))
 		if err != nil {
 			return nil, err
@@ -252,11 +265,12 @@ func (c *Client) doOAuth(ctx context.Context, method, target string, encoded []b
 		if resp.StatusCode == http.StatusUnauthorized && !refreshed && ctx.Err() == nil {
 			refreshed = true
 			c.credentials.InvalidateToken(token)
-			newToken, tokenErr := c.credentials.Token(ctx)
+			newToken, newEpoch, tokenErr := c.tokenForRequest(ctx)
 			if tokenErr == nil && newToken != "" && newToken != token {
 				_, _ = io.CopyN(io.Discard, resp.Body, 4096)
 				_ = resp.Body.Close()
 				token = newToken
+				epoch = newEpoch
 				continue
 			}
 			return resp, nil

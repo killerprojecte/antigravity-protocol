@@ -175,6 +175,8 @@ func TestOAuthToNativeToolLoopThroughHTTP(t *testing.T) {
 			t.Error("discovered body project leaked to quota header")
 		}
 		switch r.URL.Path {
+		case "/v1internal:listExperiments":
+			fmt.Fprint(w, `{}`)
 		case "/v1internal:loadCodeAssist":
 			fmt.Fprint(w, `{"cloudaicompanionProject":"fixture-project","currentTier":{"id":"standard-tier"},"paidTier":{"id":"standard-tier"}}`)
 		case "/v1internal:fetchAvailableModels":

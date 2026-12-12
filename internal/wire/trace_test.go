@@ -119,7 +119,7 @@ func TestTraceRecordsEveryOAuthAndCompressionAttempt(t *testing.T) {
 	target, _ := url.Parse(upstream.URL)
 	httpClient := upstream.Client()
 	httpClient.Transport = rewriteTransport{target: target, next: httpClient.Transport}
-	client := NewClient(credentials(), Options{HTTPClient: httpClient, GzipMinBytes: 1})
+	client := NewClient(credentials(), Options{HTTPClient: httpClient, GzipMinBytes: gzipOverride(1)})
 	body := []byte(`{"input":"` + strings.Repeat("request", 1000) + `"}`)
 	response, err := client.do(ctx, http.MethodPost, "https://cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse", body, true)
 	if err != nil {

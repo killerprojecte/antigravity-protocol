@@ -17,6 +17,7 @@ import (
 )
 
 type Options struct {
+	Context             context.Context // Parent lifetime for account-scoped remote configuration.
 	BaseURL             string
 	AICodeURL           string
 	LicenseURL          string
@@ -32,7 +33,7 @@ type Options struct {
 	IdleTimeout         time.Duration
 	MaxRetries          int
 	MaxContinuations    int
-	GzipMinBytes        int64
+	GzipMinBytes        *int64 // nil follows the native remote flag; a value is an explicit override.
 	EnableCredits       bool
 	SkipDiscovery       bool                 // Explicit offline/static mode; requires a project and models.
 	Debugf              func(string, ...any) // Sanitized control-plane diagnostics; never logs credentials or project values.
@@ -48,30 +49,36 @@ type Client struct {
 	// Native identity context is an instance snapshot. A token refresh may
 	// clear its persisted source; discovery must not replace it with paidTier
 	// or promote a newly returned body project into a saved native project.
-	providerProject string
-	entitlementTier string
-	providerRegion  string
-	needsOnboarding bool
-	eligibilityDone bool
-	mu              sync.Mutex
-	prepared        bool
-	project         string
-	tier            string
-	models          []protocol.Model
-	modelsAt        time.Time
-	tierSource      string
-	gzipMu          sync.Mutex
-	gzipDisabled    map[string]bool
-	quotaMu         sync.Mutex
-	quotaAt         time.Time
-	quotaData       protocol.Object
-	quotaInFlight   *quotaFetch
+	providerProject     string
+	entitlementTier     string
+	providerRegion      string
+	needsOnboarding     bool
+	eligibilityDone     bool
+	mu                  sync.Mutex
+	prepared            bool
+	project             string
+	tier                string
+	models              []protocol.Model
+	modelsAt            time.Time
+	tierSource          string
+	gzipMu              sync.Mutex
+	gzipDisabled        map[string]bool
+	quotaMu             sync.Mutex
+	quotaAt             time.Time
+	quotaData           protocol.Object
+	quotaInFlight       *quotaFetch
+	remote              *remoteConfigState
+	aicodeURLConfigured bool
 }
 
 var _ protocol.Backend = (*Client)(nil)
 
 func NewClient(credentials protocol.Credentials, opts Options) *Client {
-	c := &Client{credentials: credentials, opts: opts, gzipDisabled: map[string]bool{}}
+	c := &Client{credentials: credentials, opts: opts, gzipDisabled: map[string]bool{}, remote: newRemoteConfigState(opts.Context), aicodeURLConfigured: opts.AICodeURL != ""}
+	if opts.GzipMinBytes != nil {
+		value := max(*opts.GzipMinBytes, 0)
+		c.opts.GzipMinBytes = &value
+	}
 	if credentials == nil {
 		c.initErr = fmt.Errorf("missing credentials")
 		return c
@@ -206,6 +213,15 @@ func readBounded(r io.Reader, max int64) ([]byte, error) {
 }
 
 func (c *Client) prepare(ctx context.Context) error {
+	if err := c.prepareAccount(ctx); err != nil {
+		return err
+	}
+	return c.ensureRemoteConfig(ctx)
+}
+
+// Remote configuration must be initialized outside the account/model lock.
+// The poller reads an account snapshot but never holds that lock over HTTP.
+func (c *Client) prepareAccount(ctx context.Context) error {
 	c.mu.Lock()
 	err := c.prepareLocked(ctx)
 	needsCatalog := err == nil && c.needsOnboarding && !c.eligibilityDone
@@ -213,7 +229,7 @@ func (c *Client) prepare(ctx context.Context) error {
 	if needsCatalog {
 		// The native CLI obtains the model catalog before its new-account
 		// onboarding check. Generate callers cannot skip that eligibility gate.
-		_, err = c.Models(ctx)
+		_, err = c.loadModels(ctx)
 	}
 	return err
 }
@@ -221,6 +237,9 @@ func (c *Client) prepare(ctx context.Context) error {
 func (c *Client) prepareLocked(ctx context.Context) error {
 	if c.initErr != nil {
 		return c.initErr
+	}
+	if err := c.remote.ctx.Err(); err != nil {
+		return err
 	}
 	if c.prepared {
 		return nil
@@ -412,6 +431,17 @@ func (c *Client) onboard(ctx context.Context, tier string) (string, error) {
 }
 
 func (c *Client) Models(ctx context.Context) ([]protocol.Model, error) {
+	models, err := c.loadModels(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := c.ensureRemoteConfig(ctx); err != nil {
+		return nil, err
+	}
+	return models, nil
+}
+
+func (c *Client) loadModels(ctx context.Context) ([]protocol.Model, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if err := c.prepareLocked(ctx); err != nil {

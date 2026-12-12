@@ -1,0 +1,655 @@
+{
+  "cli_version": "1.5.30",
+  "executable_sha256": "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78",
+  "method": "Unmodified original executable inside loopback-only user/network namespaces and bubblewrap with synthetic identity. No production network or real credentials. Prompts and tokens omitted.",
+  "reproduce": "unshare --user --map-root-user --net python scripts/parity/capture.py --target /path/to/pinned-antigravity-1.5.30 --out /tmp/agy-remote-one --quiet --fixture-response internal/wire/testdata/native-remote-config-1.5.30.json --fixture-case remote-one -- --print 'Return FIXTURE_OK.' --model gemini-3-pro-high --output-format stream-json. Choose another cases[].id with --fixture-case. Do not set AGY_GZIP_REQUEST_MIN_BYTES. The final response in a sequence repeats.",
+  "protocol": {
+    "ccpa": {
+      "method": "POST",
+      "path": "/v1internal:listExperiments",
+      "body_with_project": {
+        "project": "fixture-project"
+      },
+      "body_without_project": {},
+      "metadata_present": false
+    },
+    "aicode": {
+      "method": "GET",
+      "path": "/v1alpha:fetchConfig",
+      "request_body_bytes": 0,
+      "content_type_present": false,
+      "quota_project_header_present": false
+    },
+    "gzip_flag": "gzip-request-min-bytes",
+    "migration_flag": "use-aicode-mendel",
+    "int_value_default": 0
+  },
+  "cases": [
+    {
+      "id": "remote-one",
+      "fixture_response": {
+        "__response_sequences__": {
+          "listExperiments": [
+            {
+              "status": 200,
+              "json": {
+                "flags": [
+                  {
+                    "name": "gzip-request-min-bytes",
+                    "intValue": "1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected_thresholds": [
+        1
+      ],
+      "expected_errors": [
+        false
+      ],
+      "original_inference": {
+        "content_encoding": "gzip",
+        "decoded_bytes": 21371,
+        "wire_bytes": 7827,
+        "wire_sha256": "2e1937cab9bf1600ed74394e1d86f6866a8518ae624a1d57c3b04bbf65a7008a"
+      }
+    },
+    {
+      "id": "remote-zero",
+      "fixture_response": {
+        "__response_sequences__": {
+          "listExperiments": [
+            {
+              "status": 200,
+              "json": {
+                "flags": [
+                  {
+                    "name": "gzip-request-min-bytes",
+                    "intValue": "0"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected_thresholds": [
+        0
+      ],
+      "expected_errors": [
+        false
+      ],
+      "original_inference": {
+        "content_encoding": "",
+        "decoded_bytes": 21371,
+        "wire_bytes": 21371,
+        "wire_sha256": "8387851dfda099dd01ed16d41ca3d6d20bb4496070fd0014dfaedf66951b8fad"
+      }
+    },
+    {
+      "id": "remote-high",
+      "fixture_response": {
+        "__response_sequences__": {
+          "listExperiments": [
+            {
+              "status": 200,
+              "json": {
+                "flags": [
+                  {
+                    "name": "gzip-request-min-bytes",
+                    "intValue": "65536"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected_thresholds": [
+        65536
+      ],
+      "expected_errors": [
+        false
+      ],
+      "original_inference": {
+        "content_encoding": "",
+        "decoded_bytes": 21371,
+        "wire_bytes": 21371,
+        "wire_sha256": "f5e5f3aa609916809bbdd8d4d8f13301199fcada1efca198f4842ed6a476e7fa"
+      }
+    },
+    {
+      "id": "remote-string",
+      "fixture_response": {
+        "__response_sequences__": {
+          "listExperiments": [
+            {
+              "status": 200,
+              "json": {
+                "flags": [
+                  {
+                    "name": "gzip-request-min-bytes",
+                    "stringValue": "1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected_thresholds": [
+        0
+      ],
+      "expected_errors": [
+        false
+      ],
+      "original_inference": {
+        "content_encoding": "",
+        "decoded_bytes": 21370,
+        "wire_bytes": 21370,
+        "wire_sha256": "6a3b054598a77fa7d60eab3cc51c0c0a9124395a9722750992a0da749ff02ea6"
+      }
+    },
+    {
+      "id": "remote-missing",
+      "fixture_response": {
+        "__response_sequences__": {
+          "listExperiments": [
+            {
+              "status": 200,
+              "json": {
+                "flags": []
+              }
+            }
+          ]
+        }
+      },
+      "expected_thresholds": [
+        0
+      ],
+      "expected_errors": [
+        false
+      ],
+      "original_inference": {
+        "content_encoding": "",
+        "decoded_bytes": 21370,
+        "wire_bytes": 21370,
+        "wire_sha256": "c2105b8ef36259ee0e8ee5f1a071eefedd16291341b3025d966edfcbbe6fc5eb"
+      }
+    },
+    {
+      "id": "remote-number",
+      "fixture_response": {
+        "__response_sequences__": {
+          "listExperiments": [
+            {
+              "status": 200,
+              "json": {
+                "flags": [
+                  {
+                    "name": "gzip-request-min-bytes",
+                    "intValue": 1
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected_thresholds": [
+        1
+      ],
+      "expected_errors": [
+        false
+      ],
+      "original_inference": {
+        "content_encoding": "gzip",
+        "decoded_bytes": 21370,
+        "wire_bytes": 7834,
+        "wire_sha256": "f0fbd719eb2ef351464a5c67ea6a5bbaf6d330f903984c7aa9cc827cbf3c5ccd"
+      }
+    },
+    {
+      "id": "remote-negative",
+      "fixture_response": {
+        "__response_sequences__": {
+          "listExperiments": [
+            {
+              "status": 200,
+              "json": {
+                "flags": [
+                  {
+                    "name": "gzip-request-min-bytes",
+                    "intValue": "-1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected_thresholds": [
+        0
+      ],
+      "expected_errors": [
+        false
+      ],
+      "original_inference": {
+        "content_encoding": "",
+        "decoded_bytes": 21371,
+        "wire_bytes": 21371,
+        "wire_sha256": "aa13b88cde15cbbf4377ca58f10b2c87e5edc6a0ac318fc442afe3b97d4ef252"
+      }
+    },
+    {
+      "id": "remote-duplicate-last-one",
+      "fixture_response": {
+        "__response_sequences__": {
+          "listExperiments": [
+            {
+              "status": 200,
+              "json": {
+                "flags": [
+                  {
+                    "name": "gzip-request-min-bytes",
+                    "intValue": "0"
+                  },
+                  {
+                    "name": "gzip-request-min-bytes",
+                    "intValue": "1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected_thresholds": [
+        1
+      ],
+      "expected_errors": [
+        false
+      ],
+      "original_inference": {
+        "content_encoding": "gzip",
+        "decoded_bytes": 21370,
+        "wire_bytes": 7834,
+        "wire_sha256": "4f302c26cfca0f0a95199d93eff9f270c1fce5066eb93ac436d00bb0f4e2afa4"
+      }
+    },
+    {
+      "id": "remote-duplicate-last-zero",
+      "fixture_response": {
+        "__response_sequences__": {
+          "listExperiments": [
+            {
+              "status": 200,
+              "json": {
+                "flags": [
+                  {
+                    "name": "gzip-request-min-bytes",
+                    "intValue": "1"
+                  },
+                  {
+                    "name": "gzip-request-min-bytes",
+                    "intValue": "0"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected_thresholds": [
+        0
+      ],
+      "expected_errors": [
+        false
+      ],
+      "original_inference": {
+        "content_encoding": "",
+        "decoded_bytes": 21371,
+        "wire_bytes": 21371,
+        "wire_sha256": "1ec726e342ccce51b794769431120bada184bbb2fdcf8f601d9ce41919b96a9c"
+      }
+    },
+    {
+      "id": "remote-one-to-missing-rerun",
+      "fixture_response": {
+        "__response_sequences__": {
+          "listExperiments": [
+            {
+              "status": 200,
+              "json": {
+                "flags": [
+                  {
+                    "name": "gzip-request-min-bytes",
+                    "intValue": "1"
+                  }
+                ]
+              }
+            },
+            {
+              "status": 200,
+              "json": {
+                "flags": []
+              }
+            }
+          ]
+        }
+      },
+      "expected_thresholds": [
+        1,
+        0
+      ],
+      "expected_errors": [
+        false,
+        false
+      ],
+      "original_inference": {
+        "content_encoding": "",
+        "decoded_bytes": 21370,
+        "wire_bytes": 21370,
+        "wire_sha256": "447a216c0daa4283fae0d1432f46880f960c68a7e97d0a0fc411a88575e962ef"
+      }
+    },
+    {
+      "id": "remote-one-to-error",
+      "fixture_response": {
+        "__response_sequences__": {
+          "listExperiments": [
+            {
+              "status": 200,
+              "json": {
+                "flags": [
+                  {
+                    "name": "gzip-request-min-bytes",
+                    "intValue": "1"
+                  }
+                ]
+              }
+            },
+            {
+              "status": 500,
+              "json": {
+                "error": {
+                  "code": 500,
+                  "message": "Synthetic remote failure",
+                  "status": "INTERNAL"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expected_thresholds": [
+        1,
+        1
+      ],
+      "expected_errors": [
+        false,
+        true
+      ],
+      "original_inference": {
+        "content_encoding": "gzip",
+        "decoded_bytes": 21371,
+        "wire_bytes": 7834,
+        "wire_sha256": "d5539620fe74f58b40f7906b5303ff9929008ef5fa88246c946a7ed9cb98a691"
+      }
+    },
+    {
+      "id": "remote-one-to-malformed",
+      "fixture_response": {
+        "__response_sequences__": {
+          "listExperiments": [
+            {
+              "status": 200,
+              "json": {
+                "flags": [
+                  {
+                    "name": "gzip-request-min-bytes",
+                    "intValue": "1"
+                  }
+                ]
+              }
+            },
+            {
+              "status": 200,
+              "json": {
+                "flags": [
+                  {
+                    "name": "gzip-request-min-bytes",
+                    "intValue": "not-an-integer"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected_thresholds": [
+        1,
+        1
+      ],
+      "expected_errors": [
+        false,
+        true
+      ],
+      "original_inference": {
+        "content_encoding": "gzip",
+        "decoded_bytes": 21370,
+        "wire_bytes": 7835,
+        "wire_sha256": "dee0578dabe60f19b6ece76bc4ad2a46d6dd60cf456e26ae74d56fd6690645e1"
+      }
+    }
+  ],
+  "migration_fixture": {
+    "listExperiments": {
+      "flags": [
+        {
+          "name": "use-aicode-mendel",
+          "boolValue": true
+        },
+        {
+          "name": "gzip-request-min-bytes",
+          "intValue": "1"
+        }
+      ]
+    },
+    "fetchConfig": {
+      "experimentConfig": {
+        "enabledExperimentIds": [
+          1234
+        ],
+        "experimentFlags": [
+          {
+            "name": "use-aicode-mendel",
+            "boolValue": true
+          },
+          {
+            "name": "gzip-request-min-bytes",
+            "intValue": "0",
+            "futureFlagField": "fixture"
+          }
+        ],
+        "futureExperimentField": 42
+      },
+      "futureRemoteField": {
+        "token": "fixture-unknown-value"
+      }
+    },
+    "fetchLicenses": {
+      "licenses": [
+        {
+          "userTier": "paid-tier"
+        }
+      ]
+    }
+  },
+  "migration_observation": {
+    "initial_ccpa_gzip_threshold": 1,
+    "aicode_threshold": 0,
+    "final_inference_encoding": "",
+    "unknown_fields_at_three_levels_accepted": true,
+    "aicode_http_500_falls_back_to_ccpa": true
+  },
+  "periodic_refresh": {
+    "observed_interval_seconds": 60,
+    "fixture_response": {
+      "__mendel_live_update__": true,
+      "__wire_sequence__": [
+        {
+          "events": [
+            {
+              "response": {
+                "candidates": [
+                  {
+                    "content": {
+                      "role": "model",
+                      "parts": [
+                        {
+                          "functionCall": {
+                            "id": "fixture-read-1",
+                            "name": "read_file",
+                            "args": {
+                              "Path": "/work/fixture.txt"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "finishReason": "STOP",
+                    "index": 0
+                  }
+                ],
+                "usageMetadata": {
+                  "promptTokenCount": 10,
+                  "candidatesTokenCount": 2,
+                  "totalTokenCount": 12
+                },
+                "modelVersion": "fixture-model-v1",
+                "responseId": "fixture-response-1"
+              },
+              "traceId": "fixture-trace-1"
+            }
+          ]
+        },
+        {
+          "events": [
+            {
+              "response": {
+                "candidates": [
+                  {
+                    "content": {
+                      "role": "model",
+                      "parts": [
+                        {
+                          "functionCall": {
+                            "id": "fixture-read-2",
+                            "name": "read_file",
+                            "args": {
+                              "Path": "/work/fixture.txt"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "finishReason": "STOP",
+                    "index": 0
+                  }
+                ],
+                "usageMetadata": {
+                  "promptTokenCount": 10,
+                  "candidatesTokenCount": 2,
+                  "totalTokenCount": 12
+                },
+                "modelVersion": "fixture-model-v1",
+                "responseId": "fixture-response-2"
+              },
+              "traceId": "fixture-trace-2"
+            }
+          ],
+          "sleep_before_response": 65
+        },
+        {
+          "events": [
+            {
+              "response": {
+                "candidates": [
+                  {
+                    "content": {
+                      "role": "model",
+                      "parts": [
+                        {
+                          "text": "FIXTURE_OK"
+                        }
+                      ]
+                    },
+                    "finishReason": "STOP",
+                    "index": 0
+                  }
+                ],
+                "usageMetadata": {
+                  "promptTokenCount": 10,
+                  "candidatesTokenCount": 2,
+                  "totalTokenCount": 12
+                },
+                "modelVersion": "fixture-model-v1",
+                "responseId": "fixture-response-3"
+              },
+              "traceId": "fixture-trace-3"
+            }
+          ]
+        }
+      ]
+    },
+    "harness_extension": "For listExperiments only, __mendel_live_update__ returns intValue 1 until streamGenerateContent count >=2, then 0. The existing __wire_sequence__ delays the second tool result 65 seconds, allowing the unmodified native ticker to refresh.",
+    "events": [
+      {
+        "after_seconds": 0.036,
+        "path": "/v1internal:listExperiments",
+        "content_encoding": "",
+        "remote_gzip_threshold": 1
+      },
+      {
+        "after_seconds": 0.065,
+        "path": "/v1internal:listExperiments",
+        "content_encoding": "",
+        "remote_gzip_threshold": 1
+      },
+      {
+        "after_seconds": 0.076,
+        "path": "/v1internal:listExperiments",
+        "content_encoding": "",
+        "remote_gzip_threshold": 1
+      },
+      {
+        "after_seconds": 0.187,
+        "path": "/v1internal:streamGenerateContent?alt=sse",
+        "content_encoding": "gzip",
+        "remote_gzip_threshold": null
+      },
+      {
+        "after_seconds": 0.23,
+        "path": "/v1internal:streamGenerateContent?alt=sse",
+        "content_encoding": "gzip",
+        "remote_gzip_threshold": null
+      },
+      {
+        "after_seconds": 59.875,
+        "path": "/v1internal:listExperiments",
+        "content_encoding": "",
+        "remote_gzip_threshold": 0
+      },
+      {
+        "after_seconds": 65.257,
+        "path": "/v1internal:streamGenerateContent?alt=sse",
+        "content_encoding": "",
+        "remote_gzip_threshold": null
+      }
+    ]
+  }
+}

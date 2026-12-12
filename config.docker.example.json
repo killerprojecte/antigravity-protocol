@@ -3,7 +3,6 @@
     "enabled": true,
     "system_guardrails": []
   },
-  "gzip_min_bytes": 1,
   "max_retries": 3,
   "max_continuations": 32,
   "enable_credits": false,
