@@ -573,7 +573,9 @@ func (c *Client) Quota(ctx context.Context) (protocol.Object, error) {
 		return nil, err
 	}
 	resp, err := c.do(ctx, http.MethodPost, c.base+"/v1internal:retrieveUserQuotaSummary", raw, false)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, responseError(resp)
 	}
