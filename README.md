@@ -87,8 +87,9 @@ The default server address is `http://127.0.0.1:8787` and the API base URL is
 `http://127.0.0.1:8787/v1`. Open the server URL for the account dashboard.
 The API is ready after login; no API key from Google AI Studio is needed.
 
-The dashboard shows each signed-in account's native quota groups, remaining
-percentages or counts, and reset times. **Refresh quotas** retrieves a fresh
+The dashboard shows each signed-in account's native quota groups, a separate
+remaining-balance progress bar for each reported period (such as `5h` and `7d`),
+percentages or counts, and reset countdowns. **Refresh quotas** retrieves a fresh
 snapshot. For protocol debugging, **Start trace**, reproduce the requests, then
 **Stop trace** and **Download ZIP**. Each Responses connection has one numbered
 file containing both sides of the Responses ↔ Gemini conversion, including

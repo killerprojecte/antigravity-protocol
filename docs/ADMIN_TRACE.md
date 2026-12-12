@@ -19,6 +19,16 @@ official CLI's later fix for missing/count presentation. See the executable
 captures, version boundaries and source provenance in
 [the quota audit](AUDIT_QUOTA.md).
 
+Each percentage bucket has its own remaining-balance progress bar and period
+label, so a 5-hour balance and weekly balance are visible separately. Known
+labels are shortened for display (for example, `weekly` becomes `7d`), with the
+original service label retained in the label's tooltip. Other labels remain
+unchanged. Reset times show both the local date/time and a live countdown from
+the server's `resetTime`; updating the countdown does not fetch new quota data.
+When a reset time passes, the panel asks for a quota refresh instead of assuming
+the balance is replenished. Missing, disabled and count-only balances are never
+assigned an invented percentage bar.
+
 Snapshots are cached per account for the native client's 300-second TTL.
 **Refresh quotas** bypasses the cache, and concurrent refresh requests share
 one upstream fetch. The panel shows each snapshot's update time. Account
