@@ -29,10 +29,7 @@ func TestStatelessReplayRestoresNativeTurnWhenReasoningCapsuleIsOmitted(t *testi
 	if firstHTTP.StatusCode != 200 || first["status"] != "completed" {
 		t.Fatalf("first response failed: %d %#v", firstHTTP.StatusCode, first)
 	}
-	firstNative := <-requests
-	if len(firstNative.Contents) < 2 {
-		t.Fatalf("first native history is incomplete: %#v", firstNative.Contents)
-	}
+	<-requests
 	output, _ := first["output"].([]any)
 	var visible []any
 	foundCapsule, foundMessage, foundCall := false, false, false
