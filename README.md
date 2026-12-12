@@ -143,6 +143,25 @@ Any client that can send the OpenAI Responses API to a custom base URL can use
 the same gateway endpoint and API key. The gateway does not require an
 OpenCode/Pi-specific request dialect.
 
+For stateless clients that replay a complete transcript, preserve the returned
+assistant output item IDs when possible. The gateway can use those IDs to restore
+the exact stored native turn if the client omits the opaque reasoning capsule.
+For incremental requests, use the standard `previous_response_id` chain.
+
+Optional gateway metadata extensions are available for clients that expose
+session lineage:
+
+- `metadata.agp_session_id`: stable external client session key, mapped to a
+  separate native conversation ID and persisted across restarts.
+- `metadata.agp_parent_session_id`: parent external session key; resolved to
+  the parent's native cascade ID.
+- `metadata.agp_root_session_id`: root external session key.
+- `metadata.agp_subagent_type`: optional subagent role label.
+
+These extensions are optional and client-neutral. Generic cache-affinity fields
+such as `prompt_cache_key` and `X-Session-ID` are never treated as conversation
+identity.
+
 ### Codex CLI
 
 Add a custom Responses provider to `~/.codex/config.toml`:
