@@ -419,7 +419,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 413, "context_too_large", "The assembled Responses history exceeds max_request_bytes. Compact the client conversation before continuing.", "input")
 		return
 	}
-	record := &state.Record{ID: id, AccountID: identity.ID, ModelID: model.ID, CreatedAt: now, Stored: stored, Input: input, SystemParts: converted.SystemParts, ConversationID: hint.ConversationID, TrajectoryID: hint.TrajectoryID, RootCascadeID: hint.RootCascadeID, ParentCascadeID: hint.ParentCascadeID, SubagentType: hint.SubagentType, Invocation: hint.Invocation, Step: native.Step, ModelUsage: protocol.Clone(hint.ModelUsage)}
+	record := &state.Record{ID: id, AccountID: identity.ID, ModelID: model.ID, CreatedAt: now, Stored: stored, Input: input, SystemParts: converted.SystemParts, ConversationID: hint.ConversationID, ClientSessionID: hint.ClientSessionID, TrajectoryID: hint.TrajectoryID, RootCascadeID: hint.RootCascadeID, ParentCascadeID: hint.ParentCascadeID, SubagentType: hint.SubagentType, Invocation: hint.Invocation, Step: native.Step, ModelUsage: protocol.Clone(hint.ModelUsage)}
 	record.PromptBridgeBinding = promptBinding
 	if converted.PromptBridgePrefix != nil {
 		record.PromptBridgePrefixSHA256 = converted.PromptBridgePrefix.SHA256
@@ -595,7 +595,21 @@ func (s *Server) commitSessionIdentity(ctx context.Context, req responses.Reques
 	}
 	for key, value := range req.Metadata {
 		switch key {
+		case "agp_parent_session_id":
+			parent, lookupErr := s.store.LookupSession(account, value)
+			if lookupErr != nil {
+				return sessionHint{}, &responses.Error{Param: "metadata.agp_parent_session_id", Code: "invalid_request_error", Message: "The referenced parent session is not known to this account."}
+			}
+			hint.ParentCascadeID = parent.ConversationID
+		case "agp_root_session_id":
+			root, lookupErr := s.store.LookupSession(account, value)
+			if lookupErr != nil {
+				return sessionHint{}, &responses.Error{Param: "metadata.agp_root_session_id", Code: "invalid_request_error", Message: "The referenced root session is not known to this account."}
+			}
+			hint.RootCascadeID = root.ConversationID
 		case "agp_parent_cascade_id":
+			// Advanced native integrations may supply an already-resolved
+			// cascade ID. Portable clients should use agp_parent_session_id.
 			hint.ParentCascadeID = value
 		case "agp_root_cascade_id":
 			hint.RootCascadeID = value
