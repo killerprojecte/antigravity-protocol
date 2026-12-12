@@ -169,9 +169,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case strings.HasPrefix(r.URL.Path, "/v1/models/") && r.Method == http.MethodGet:
 		s.models(w, r)
 	case r.URL.Path == "/v1/responses" && r.Method == http.MethodPost:
-		s.create(w, r)
+		s.traceResponse(w, r, s.create)
 	case strings.HasPrefix(r.URL.Path, "/v1/responses/"):
-		s.responseResource(w, r)
+		s.traceResponse(w, r, s.responseResource)
 	default:
 		writeError(w, 404, "not_found", "Unknown endpoint. This gateway provides the OpenAI Responses API at /v1/responses.", "")
 	}

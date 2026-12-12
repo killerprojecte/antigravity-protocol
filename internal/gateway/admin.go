@@ -46,10 +46,30 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, status)
 	case strings.HasPrefix(path, "trace/download/") && r.Method == http.MethodGet:
 		id := strings.TrimPrefix(path, "trace/download/")
+		status, err := s.traces.SessionStatus(id)
+		if err != nil {
+			writeError(w, 404, "trace_not_found", "Trace session was not found.", "")
+			return
+		}
+		if status.Enabled || !status.Ready {
+			w.Header().Set("Retry-After", "2")
+			writeError(w, 409, "trace_not_ready", "Stop trace and wait for its active connections to finish before downloading.", "")
+			return
+		}
 		w.Header().Set("Content-Type", "application/zip")
 		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=antigravity-trace-%s.zip", id))
-		if err := s.traces.WriteZIP(id, w); err != nil {
-			writeError(w, 404, "trace_not_found", err.Error(), "")
+		archive := &traceArchiveWriter{ResponseWriter: w}
+		if err := s.traces.WriteZIPContext(r.Context(), id, archive); err != nil {
+			// ZIP output may already have started. Never append a JSON error to
+			// an archive, which would turn an interrupted download into a
+			// seemingly successful but corrupt file.
+			s.logger.Error("could not export trace", "session_id", id, "error", err)
+			if archive.written == 0 {
+				w.Header().Del("Content-Disposition")
+				writeError(w, 500, "trace_export_failed", "Could not read the trace files for export.", "")
+			} else {
+				panic(http.ErrAbortHandler)
+			}
 		}
 	case path == "quotas" && r.Method == http.MethodGet:
 		s.adminQuotas(w, r, false)
@@ -234,8 +254,11 @@ func (s *Server) adminQuotas(w http.ResponseWriter, r *http.Request, force bool)
 					var quota protocol.Object
 					quota, err = quotaBackend.QuotaWithRefresh(ctx, force)
 					if err == nil {
-						result["fetched_at"] = quota["fetched_at"]
-						result["groups"] = quota["groups"]
+						for key, value := range quota {
+							result[key] = value
+						}
+						result["account_id"] = account.ID
+						result["email"] = account.Email
 					}
 				} else {
 					err = fmt.Errorf("quota endpoint is not supported by this backend")

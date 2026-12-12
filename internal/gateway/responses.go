@@ -1,12 +1,10 @@
 package gateway
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -156,23 +154,9 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 			<-s.admission
 		}
 	}()
-	recorder := s.traces.Begin()
-	defer func() {
-		if !handedOff && recorder != nil {
-			recorder.Close()
-		}
-	}()
-	var capturedRequest bytes.Buffer
-	if recorder != nil {
-		originalBody := r.Body
-		r.Body = io.NopCloser(io.TeeReader(originalBody, &capturedRequest))
-		defer originalBody.Close()
-	}
+	recorder := trace.FromContext(r.Context())
 	var req responses.Request
 	decodeErr := decodeBody(w, r, s.cfg.MaxRequestBytes, &req)
-	if recorder != nil {
-		recorder.Record("responses_request", map[string]any{"method": r.Method, "path": r.URL.Path, "content_type": r.Header.Get("Content-Type")}, capturedRequest.Bytes())
-	}
 	if err := decodeErr; err != nil {
 		var tooLarge *http.MaxBytesError
 		if errors.As(err, &tooLarge) {
@@ -434,7 +418,12 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		stop = context.AfterFunc(r.Context(), cancel)
 	}
 	handedOff = true
-	go s.run(ctx, t, req, seed, codec, model.ID, backend, native, record, stop)
+	releaseTrace := retainResponseTrace(r.Context())
+	go func() {
+		defer s.wg.Done()
+		defer releaseTrace()
+		s.run(ctx, t, req, seed, codec, model.ID, backend, native, record, stop)
+	}()
 	w.Header().Set("X-Request-ID", id)
 	if req.Stream {
 		s.follow(w, r, t, -1)
@@ -585,22 +574,20 @@ func (s *Server) commitSessionIdentity(ctx context.Context, req responses.Reques
 
 func (s *Server) run(ctx context.Context, t *task, req responses.Request, seed sessionSeed, codec *capsuleCodec, model string, backend protocol.Backend, native *protocol.GenerateRequest, record *state.Record, stop func() bool) {
 	defer func() { <-s.admission }()
-	defer s.wg.Done()
 	defer t.cancel()
 	defer stop()
 	var terminal protocol.Object
 	emit := func(event protocol.Object) error {
-		if recorder := trace.FromContext(ctx); recorder != nil {
-			if encoded, marshalErr := json.Marshal(event); marshalErr == nil {
-				recorder.Record("responses_output", nil, encoded)
-			}
-		}
 		kind, _ := event["type"].(string)
 		if kind == "response.completed" || kind == "response.incomplete" || kind == "response.failed" {
 			terminal = protocol.Clone(event)
 			return nil
 		}
-		return t.emit(event)
+		if err := t.emit(event); err != nil {
+			return err
+		}
+		recordResponseEvent(ctx, event)
+		return nil
 	}
 	stream := responses.NewStream(req, responses.StreamOptions{ID: t.id, CreatedAt: record.CreatedAt, Model: model, Codec: codec, Emit: emit})
 	var result protocol.Object
@@ -714,8 +701,12 @@ func (s *Server) run(ctx context.Context, t *task, req responses.Request, seed s
 				err = &protocol.Error{Status: 502, Code: "output_too_large", Message: "Output exceeded the gateway's response limits."}
 			}
 		}
-		if e := t.emit(terminal); e != nil && err == nil {
-			err = e
+		if e := t.emit(terminal); e != nil {
+			if err == nil {
+				err = e
+			}
+		} else {
+			recordResponseEvent(ctx, terminal)
 		}
 	}
 	t.mu.Lock()
