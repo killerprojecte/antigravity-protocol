@@ -128,6 +128,9 @@ type ConvertOptions struct {
 	// ResolveCall resolves a call_id to a native PART including functionCall and
 	// thoughtSignature. It is only reused after its name and arguments match.
 	ResolveCall func(string) (Object, bool)
+	// ResolveTurn restores the exact native assistant turn behind a visible output item.
+	// It returns a stable record key, native turn contents, and the original stored item.
+	ResolveTurn func(string) (string, []Object, Object, bool)
 }
 
 type Converted struct {
