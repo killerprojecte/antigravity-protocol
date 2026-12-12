@@ -698,7 +698,12 @@ func (s *Server) run(ctx context.Context, t *task, req responses.Request, seed s
 		}
 	}
 	record.Response = protocol.Clone(result)
-	record.NativeTurn = stream.NativeOutput()
+	status, _ := result["status"].(string)
+	if status == "completed" || status == "incomplete" {
+		record.NativeTurn = stream.NativeOutput()
+	} else {
+		record.NativeTurn = nil
+	}
 	record.NativeContents = append(protocol.Clone(native.Contents), record.NativeTurn...)
 	record.Calls = stream.Calls()
 	if record.Stored && req.Background {
