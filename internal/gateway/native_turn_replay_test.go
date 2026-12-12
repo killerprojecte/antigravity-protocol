@@ -78,11 +78,13 @@ func TestStatelessReplayRestoresNativeTurnWhenReasoningCapsuleIsOmitted(t *testi
 	if restored == nil {
 		t.Fatalf("native assistant turn was not restored: %#v", secondNative.Contents)
 	}
-	parts, _ := (*restored)["parts"].([]protocol.Object)
-	if len(parts) != 2 {
-		t.Fatalf("restored native turn has unexpected parts: %#v", parts)
+	rawParts, _ := (*restored)["parts"].([]any)
+	if len(rawParts) != 2 {
+		t.Fatalf("restored native turn has unexpected parts: %#v", rawParts)
 	}
-	if parts[0]["thoughtSignature"] != "AQID" || parts[1]["thoughtSignature"] != "BAUG" {
-		t.Fatalf("native signatures were not restored: %#v", parts)
+	firstPart, _ := rawParts[0].(map[string]any)
+	secondPart, _ := rawParts[1].(map[string]any)
+	if firstPart["thoughtSignature"] != "AQID" || secondPart["thoughtSignature"] != "BAUG" {
+		t.Fatalf("native signatures were not restored: %#v", rawParts)
 	}
 }
