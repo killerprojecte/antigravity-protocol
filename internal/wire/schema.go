@@ -72,7 +72,7 @@ func loadSchema() error {
 // fields introduced in CLI 1.5.30. The inference GenerateContent message
 // definitions are unchanged in the audited common text/function path.
 func applyCLI130DescriptorAdditions(set *descriptorpb.FileDescriptorSet) error {
-	var onboarding, modelConfigs *descriptorpb.FileDescriptorProto
+	var onboarding, modelConfigs, aicodeManagement *descriptorpb.FileDescriptorProto
 	for _, file := range set.File {
 		if file.GetPackage() != "google.internal.cloud.code.v1internal" {
 			continue
@@ -83,9 +83,12 @@ func applyCLI130DescriptorAdditions(set *descriptorpb.FileDescriptorSet) error {
 		case "google/internal/cloud/code/v1internal/model_configs.proto":
 			modelConfigs = file
 		}
+		if file.GetPackage() == "google.gca.aicode.v1main" && file.GetName() == "google/gca/aicode/v1main/management_service.proto" {
+			aicodeManagement = file
+		}
 	}
-	if onboarding == nil || modelConfigs == nil {
-		return fmt.Errorf("1.5.30 descriptor patch requires onboarding.proto and model_configs.proto")
+	if onboarding == nil || modelConfigs == nil || aicodeManagement == nil {
+		return fmt.Errorf("1.5.30 descriptor patch requires onboarding.proto, model_configs.proto, and AICode management_service.proto")
 	}
 	admin := findDescriptorMessage(onboarding.MessageType, "AdminControls")
 	if admin == nil {
@@ -112,6 +115,18 @@ func applyCLI130DescriptorAdditions(set *descriptorpb.FileDescriptorSet) error {
 	}
 	addMessageDescriptorField(userTier, "quota_access_override", 16, "google.internal.cloud.code.v1internal.QuotaAccessOverride", "quotaAccessOverride")
 
+	// AICode License received the corresponding quota override in 1.5.30.
+	aicodeQuotaOverride := findDescriptorMessage(aicodeManagement.MessageType, "QuotaAccessOverride")
+	if aicodeQuotaOverride == nil {
+		aicodeQuotaOverride = &descriptorpb.DescriptorProto{Name: proto.String("QuotaAccessOverride")}
+		aicodeManagement.MessageType = append(aicodeManagement.MessageType, aicodeQuotaOverride)
+	}
+	license := findDescriptorMessage(aicodeManagement.MessageType, "License")
+	if license == nil {
+		return fmt.Errorf("1.5.30 descriptor patch cannot find AICode License")
+	}
+	addMessageDescriptorField(license, "quota_access_override", 4, "google.gca.aicode.v1main.QuotaAccessOverride", "quotaAccessOverride")
+
 	available := findDescriptorMessage(modelConfigs.MessageType, "FetchAvailableModelsResponse")
 	if available == nil {
 		return fmt.Errorf("1.5.30 descriptor patch cannot find FetchAvailableModelsResponse")
@@ -119,19 +134,18 @@ func applyCLI130DescriptorAdditions(set *descriptorpb.FileDescriptorSet) error {
 	addDescriptorField(available, "music_generation_model_ids", 17, descriptorpb.FieldDescriptorProto_LABEL_REPEATED, descriptorpb.FieldDescriptorProto_TYPE_STRING, "musicGenerationModelIds")
 	addDescriptorField(available, "tts_model_ids", 18, descriptorpb.FieldDescriptorProto_LABEL_REPEATED, descriptorpb.FieldDescriptorProto_TYPE_STRING, "ttsModelIds")
 
-	// The business AICode model feature enum gained value 15 in 1.5.30.
-	for _, file := range set.File {
-		if file.GetPackage() != "google.cloud.businessaicode.v1main" {
-			continue
-		}
-		model := findDescriptorMessage(file.MessageType, "Model")
-		if model == nil {
-			continue
-		}
-		for _, enum := range model.EnumType {
-			if enum.GetName() == "Feature" {
-				addDescriptorEnumValue(enum, "MID_CONVERSATION_DEVELOPER_INSTRUCTIONS", 15)
-			}
+	// The AICode model feature enum gained value 15 in 1.5.30.
+	fetchConfig := findDescriptorMessage(aicodeManagement.MessageType, "FetchConfigResponse")
+	if fetchConfig == nil {
+		return fmt.Errorf("1.5.30 descriptor patch cannot find AICode FetchConfigResponse")
+	}
+	model := findDescriptorMessage(fetchConfig.NestedType, "Model")
+	if model == nil {
+		return fmt.Errorf("1.5.30 descriptor patch cannot find AICode FetchConfigResponse.Model")
+	}
+	for _, enum := range model.EnumType {
+		if enum.GetName() == "Feature" {
+			addDescriptorEnumValue(enum, "MID_CONVERSATION_DEVELOPER_INSTRUCTIONS", 15)
 		}
 	}
 	return nil
