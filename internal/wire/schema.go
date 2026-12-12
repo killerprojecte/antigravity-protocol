@@ -103,7 +103,35 @@ func applyCLI130DescriptorAdditions(set *descriptorpb.FileDescriptorSet) error {
 	}
 	addDescriptorField(available, "music_generation_model_ids", 17, descriptorpb.FieldDescriptorProto_LABEL_REPEATED, descriptorpb.FieldDescriptorProto_TYPE_STRING, "musicGenerationModelIds")
 	addDescriptorField(available, "tts_model_ids", 18, descriptorpb.FieldDescriptorProto_LABEL_REPEATED, descriptorpb.FieldDescriptorProto_TYPE_STRING, "ttsModelIds")
+
+	// The business AICode model feature enum gained value 15 in 1.5.30.
+	for _, file := range set.File {
+		if file.GetPackage() != "google.cloud.businessaicode.v1main" {
+			continue
+		}
+		model := findDescriptorMessage(file.MessageType, "Model")
+		if model == nil {
+			continue
+		}
+		for _, enum := range model.EnumType {
+			if enum.GetName() == "Feature" {
+				addDescriptorEnumValue(enum, "MID_CONVERSATION_DEVELOPER_INSTRUCTIONS", 15)
+			}
+		}
+	}
 	return nil
+}
+
+func addDescriptorEnumValue(enum *descriptorpb.EnumDescriptorProto, name string, number int32) {
+	for _, value := range enum.Value {
+		if value.GetName() == name || value.GetNumber() == number {
+			return
+		}
+	}
+	enum.Value = append(enum.Value, &descriptorpb.EnumValueDescriptorProto{
+		Name:   proto.String(name),
+		Number: proto.Int32(number),
+	})
 }
 
 func findDescriptorMessage(messages []*descriptorpb.DescriptorProto, name string) *descriptorpb.DescriptorProto {
