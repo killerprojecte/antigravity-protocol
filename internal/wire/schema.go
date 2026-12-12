@@ -148,6 +148,21 @@ func applyCLI130DescriptorAdditions(set *descriptorpb.FileDescriptorSet) error {
 			addDescriptorEnumValue(enum, "MID_CONVERSATION_DEVELOPER_INSTRUCTIONS", 15)
 		}
 	}
+	// The business AICode catalog has the same new feature in its Model enum.
+	for _, file := range set.File {
+		if file.GetPackage() != "google.cloud.businessaicode.v1main" {
+			continue
+		}
+		businessModel := findDescriptorMessage(file.MessageType, "Model")
+		if businessModel == nil {
+			continue
+		}
+		for _, enum := range businessModel.EnumType {
+			if enum.GetName() == "Feature" {
+				addDescriptorEnumValue(enum, "MID_CONVERSATION_DEVELOPER_INSTRUCTIONS", 15)
+			}
+		}
+	}
 	return nil
 }
 
