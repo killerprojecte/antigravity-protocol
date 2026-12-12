@@ -699,8 +699,8 @@ func (s *Server) run(ctx context.Context, t *task, req responses.Request, seed s
 		}
 	}
 	record.Response = protocol.Clone(result)
-	status, _ := result["status"].(string)
-	if status == "completed" || status == "incomplete" {
+	terminalStatus, _ := result["status"].(string)
+	if terminalStatus == "completed" || terminalStatus == "incomplete" {
 		record.NativeTurn = stream.NativeOutput()
 	} else {
 		record.NativeTurn = nil
