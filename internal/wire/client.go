@@ -643,7 +643,7 @@ func (c *Client) QuotaWithRefresh(ctx context.Context, force bool) (protocol.Obj
 				"reset_time":   str(bucket["resetTime"]),
 				"disabled":     bucket["disabled"] == true,
 			}
-			if fraction, ok := validQuotaFraction(bucket["remainingFraction"]); ok {
+			if fraction, ok := validQuotaFraction(bucket["remainingFraction"]); ok && bucket["disabled"] != true {
 				item["remaining_fraction"] = fraction
 				item["remaining_percent"] = math.Round(fraction*1000) / 10
 			}
