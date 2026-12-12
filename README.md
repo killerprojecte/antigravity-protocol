@@ -1,7 +1,10 @@
 # Antigravity Protocol
 
 A Go gateway that translates the **OpenAI Responses API** into the native
-**Antigravity CLI 1.5.28** CCPA or AICode protocol. Use any OpenAI Responses-compatible client—including Codex, OpenCode, Pi, and
+Antigravity CCPA or AICode wire protocol. The common text/function inference
+path has been differentially checked against CLI 1.5.30; the embedded protobuf
+descriptor bundle still has a 1.5.28 base and the additive 1.5.30 control-plane
+and media schema changes are tracked separately. Use any OpenAI Responses-compatible client—including Codex, OpenCode, Pi, and
 other SDKs—for the agent loop, tools, planning, and subagents. Client-specific
 metadata is not used as the native conversation identity; standard response
 chains and explicit gateway metadata provide portable continuity.
@@ -23,8 +26,10 @@ prompts, tools, startup traffic and subagent scheduling differ, and no real
 Google account inference was performed. See the [parity matrix](docs/PARITY.md),
 [transport evidence](docs/TRANSPORT_PARITY.md), and [protocol specification](docs/PROTOCOL.md).
 
-The follow-up [CLI 1.5.28 audit](docs/AUDIT_1.5.28.md) corrects confirmed model,
-OAuth/control-plane, transport, stream recovery and client-configuration errors.
+The historical [CLI 1.5.28 audit](docs/AUDIT_1.5.28.md) records the original
+protocol recovery. The current [1.5.30 communication audit](https://github.com/killerprojecte/antigravity-protocol/pull/2)
+tracks the newer inference comparison, remaining descriptor gaps and universal
+Responses compatibility work.
 Its evidence matrix separates original binary captures, static analysis,
 gateway adaptations and unverified production behavior.
 
