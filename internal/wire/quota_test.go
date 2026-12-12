@@ -39,6 +39,7 @@ func TestQuotaSummaryParsesNativeGroupsWindowsAndMissingValues(t *testing.T) {
 					"buckets": []any{
 						map[string]any{
 							"bucketId":           "gemini-5h",
+							"displayName":        "Gemini 5-hour",
 							"refreshWindowLabel": "5h",
 							"remainingFraction":  0.9798726,
 							"resetTime":          "2026-12-12T18:00:00Z",
