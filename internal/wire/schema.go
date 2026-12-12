@@ -209,6 +209,12 @@ func decodeMessage(name string, raw []byte) (protocol.Object, bool, error) {
 	if err = (protojson.UnmarshalOptions{DiscardUnknown: true, Resolver: schemaTypes}).Unmarshal(raw, m); err != nil {
 		return nil, false, fmt.Errorf("invalid native %s response: %w", name, err)
 	}
+	if proto.Size(m) == 0 {
+		// Unknown/empty SSE payloads are not model responses. Additive 1.5.30
+		// fields that matter to this gateway are patched into the descriptor
+		// above; arbitrary unknown-only events must retain the native skip rule.
+		return nil, false, nil
+	}
 	canonical, err := (protojson.MarshalOptions{Resolver: schemaTypes}).Marshal(m)
 	if err != nil {
 		return nil, false, err
@@ -221,9 +227,6 @@ func decodeMessage(name string, raw []byte) (protocol.Object, bool, error) {
 	object, ok := merged.(map[string]any)
 	if !ok {
 		return nil, false, fmt.Errorf("native %s response is not a JSON object", name)
-	}
-	if proto.Size(m) == 0 && len(object) == 0 {
-		return nil, false, nil
 	}
 	return protocol.Object(object), true, nil
 }
