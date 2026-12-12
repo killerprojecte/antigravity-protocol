@@ -29,7 +29,7 @@ func TestCommitSessionIdentityResolvesPortableParentAndRootSessionIDs(t *testing
 	req := responses.Request{Metadata: map[string]string{
 		"agp_parent_session_id": "client-parent",
 		"agp_root_session_id":   "client-root",
-		"agp_subagent_type":      "worker",
+		"agp_subagent_type":     "worker",
 	}}
 	seed := sessionSeed{
 		Hint: sessionHint{
