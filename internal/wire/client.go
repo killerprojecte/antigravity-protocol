@@ -694,10 +694,14 @@ func validQuotaFraction(value any) (float64, bool) {
 func validQuotaScalar(value any) (any, bool) {
 	switch v := value.(type) {
 	case string:
-		if strings.TrimSpace(v) == "" { return nil, false }
+		if strings.TrimSpace(v) == "" {
+			return nil, false
+		}
 		return v, true
 	case float64:
-		if math.IsNaN(v) || math.IsInf(v, 0) { return nil, false }
+		if math.IsNaN(v) || math.IsInf(v, 0) {
+			return nil, false
+		}
 		return v, true
 	default:
 		return nil, false
