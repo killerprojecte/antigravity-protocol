@@ -32,9 +32,14 @@ func TestCommitSessionIdentityResolvesPortableParentAndRootSessionIDs(t *testing
 		"agp_subagent_type":      "worker",
 	}}
 	seed := sessionSeed{
-		Hint: sessionHint{ConversationID: "native-child", ClientSessionID: "client-child"},
+		Hint: sessionHint{
+			ConversationID:  "native-child",
+			ClientSessionID: "client-child",
+		},
 	}
-	hint, err := g.commitSessionIdentity(context.Background(), req, "account-one", seed, protocol.Model{ID: "fixture-model", IsGemini: true})
+	hint, err := g.commitSessionIdentity(context.Background(), req, "account-one", seed, protocol.Model{
+		ID: "fixture-model", IsGemini: true,
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
