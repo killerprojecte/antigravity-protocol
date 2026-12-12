@@ -52,7 +52,9 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 			writeError(w, 404, "trace_not_found", err.Error(), "")
 		}
 	case path == "quotas" && r.Method == http.MethodGet:
-		s.adminQuotas(w, r)
+		s.adminQuotas(w, r, false)
+	case path == "quotas/refresh" && r.Method == http.MethodPost:
+		s.adminQuotas(w, r, true)
 	case path == "login" && r.Method == http.MethodPost:
 		var body struct {
 			Unified     bool `json:"unified"`
@@ -197,7 +199,7 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (s *Server) adminQuotas(w http.ResponseWriter, r *http.Request) {
+func (s *Server) adminQuotas(w http.ResponseWriter, r *http.Request, force bool) {
 	accounts, err := s.accounts.List()
 	if err != nil {
 		respondError(w, err)
@@ -227,10 +229,10 @@ func (s *Server) adminQuotas(w http.ResponseWriter, r *http.Request) {
 			if err == nil {
 				backend := s.backend(credentials)
 				if quotaBackend, ok := backend.(interface {
-					Quota(context.Context) (protocol.Object, error)
+					QuotaWithRefresh(context.Context, bool) (protocol.Object, error)
 				}); ok {
 					var quota protocol.Object
-					quota, err = quotaBackend.Quota(ctx)
+					quota, err = quotaBackend.QuotaWithRefresh(ctx, force)
 					if err == nil {
 						result["fetched_at"] = quota["fetched_at"]
 						result["groups"] = quota["groups"]
