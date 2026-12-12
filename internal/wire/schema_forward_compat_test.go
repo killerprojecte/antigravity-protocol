@@ -2,6 +2,8 @@ package wire
 
 import (
 	"testing"
+
+	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
 func TestDecodeMessagePreservesAdditiveModelCatalogFields(t *testing.T) {
@@ -52,5 +54,38 @@ func TestDecodeMessagePreservesUnknownOnlyControlResponse(t *testing.T) {
 	controls := object(got["featureControls"])
 	if controls["localAgentsDisabled"] != true {
 		t.Fatalf("new control field was dropped: %#v", got)
+	}
+}
+
+func TestCLI130VerifiedDescriptorAdditions(t *testing.T) {
+	if err := loadSchema(); err != nil {
+		t.Fatal(err)
+	}
+	featureDescriptor, err := schemaFiles.FindDescriptorByName(protoreflect.FullName(controlPrefix + "AdminControls.FeatureControls"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	featureMessage, ok := featureDescriptor.(protoreflect.MessageDescriptor)
+	if !ok || featureMessage.Fields().ByName("local_agents_disabled") == nil {
+		t.Fatal("1.5.30 local_agents_disabled descriptor field is missing")
+	}
+	models, err := message(controlPrefix + "FetchAvailableModelsResponse")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fields := models.Descriptor().Fields()
+	for _, name := range []protoreflect.Name{"music_generation_model_ids", "tts_model_ids"} {
+		if fields.ByName(name) == nil {
+			t.Fatalf("1.5.30 model catalog field %q is missing", name)
+		}
+	}
+	decoded, ok, err := decodeMessage(controlPrefix+"FetchAvailableModelsResponse", []byte(`{"musicGenerationModelIds":["music-fixture"],"ttsModelIds":["tts-fixture"]}`))
+	if err != nil || !ok {
+		t.Fatalf("1.5.30 model catalog fields did not decode: ok=%t err=%v", ok, err)
+	}
+	music, _ := array(decoded["musicGenerationModelIds"])
+	tts, _ := array(decoded["ttsModelIds"])
+	if len(music) != 1 || music[0] != "music-fixture" || len(tts) != 1 || tts[0] != "tts-fixture" {
+		t.Fatalf("1.5.30 model catalog fields were not retained: %#v", decoded)
 	}
 }
