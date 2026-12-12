@@ -18,7 +18,7 @@ import (
 func TestModelFamilyHistorySurvivesSessionRecordAndCapsule(t *testing.T) {
 	s := &Server{cfg: config.Defaults(), sessions: map[string]sessionState{}}
 	r := httptest.NewRequest("POST", "http://127.0.0.1/v1/responses", nil)
-	request := responses.Request{PromptCacheKey: "same-conversation"}
+	request := responses.Request{Metadata: map[string]string{"agp_session_id": "same-conversation"}}
 	anthropic := protocol.Model{ID: "looks-like-gemini", Raw: protocol.Object{"apiProvider": 26, "modelProvider": 2}}
 	google := protocol.Model{ID: "gemini-flash", IsGemini: true, Raw: protocol.Object{"apiProvider": 0, "modelProvider": 4}}
 	first, e := s.sessionIdentity(r, request, "account", sessionHint{}, nil, anthropic)
@@ -114,7 +114,7 @@ func TestModelUsageAdvancesOnlyWhenHTTPRequestsReachBackend(t *testing.T) {
 	// The incoming HTTP body fits, but conversion adds enough native metadata to
 	// exceed the assembled-context limit. This is after identity validation and
 	// must not mark this never-dispatched Anthropic model as used.
-	r := g.request(t, "POST", "/v1/responses", protocol.Object{"model": "anthropic-model", "input": strings.Repeat("x", 3700), "prompt_cache_key": "family-session"})
+	r := g.request(t, "POST", "/v1/responses", protocol.Object{"model": "anthropic-model", "input": strings.Repeat("x", 3700), "metadata": protocol.Object{"agp_session_id": "family-session"}})
 	rejected := objectResponse(t, r)
 	if r.StatusCode != http.StatusRequestEntityTooLarge || rejected["error"].(map[string]any)["code"] != "context_too_large" {
 		t.Fatalf("expected assembled-context rejection: status=%d response=%v", r.StatusCode, rejected)
@@ -126,7 +126,7 @@ func TestModelUsageAdvancesOnlyWhenHTTPRequestsReachBackend(t *testing.T) {
 	}
 	trajectory := ""
 	for i, model := range []string{"google-model", "anthropic-model", "google-model"} {
-		r = g.request(t, "POST", "/v1/responses", protocol.Object{"model": model, "input": "new model context", "prompt_cache_key": "family-session"})
+		r = g.request(t, "POST", "/v1/responses", protocol.Object{"model": model, "input": "new model context", "metadata": protocol.Object{"agp_session_id": "family-session"}})
 		response := objectResponse(t, r)
 		if r.StatusCode != http.StatusOK {
 			t.Fatal(r.StatusCode, response)
@@ -192,7 +192,7 @@ func TestQueuedCancellationDoesNotAdvanceModelUsage(t *testing.T) {
 	cfg := config.Defaults()
 	cfg.MaxConcurrency = 1
 	g := newTestServer(t, b, cfg, nil)
-	r := g.request(t, "POST", "/v1/responses", protocol.Object{"model": "google-model", "input": "wait", "prompt_cache_key": "blocker", "background": true})
+	r := g.request(t, "POST", "/v1/responses", protocol.Object{"model": "google-model", "input": "wait", "metadata": protocol.Object{"agp_session_id": "blocker"}, "background": true})
 	blocker := objectResponse(t, r)
 	if r.StatusCode != http.StatusOK {
 		t.Fatal(r.StatusCode, blocker)
@@ -202,7 +202,7 @@ func TestQueuedCancellationDoesNotAdvanceModelUsage(t *testing.T) {
 	case <-time.After(3 * time.Second):
 		t.Fatal("execution slot was not occupied")
 	}
-	r = g.request(t, "POST", "/v1/responses", protocol.Object{"model": "anthropic-model", "input": "queued", "prompt_cache_key": "queued-session", "background": true})
+	r = g.request(t, "POST", "/v1/responses", protocol.Object{"model": "anthropic-model", "input": "queued", "metadata": protocol.Object{"agp_session_id": "queued-session"}, "background": true})
 	queued := objectResponse(t, r)
 	if r.StatusCode != http.StatusOK {
 		t.Fatal(r.StatusCode, queued)
@@ -218,7 +218,7 @@ func TestQueuedCancellationDoesNotAdvanceModelUsage(t *testing.T) {
 	default:
 	}
 	releaseOnce.Do(func() { close(release) })
-	r = g.request(t, "POST", "/v1/responses", protocol.Object{"model": "google-model", "input": "first dispatched turn", "prompt_cache_key": "queued-session"})
+	r = g.request(t, "POST", "/v1/responses", protocol.Object{"model": "google-model", "input": "first dispatched turn", "metadata": protocol.Object{"agp_session_id": "queued-session"}})
 	response := objectResponse(t, r)
 	if r.StatusCode != http.StatusOK {
 		t.Fatal(r.StatusCode, response)
@@ -240,7 +240,7 @@ func TestBackgroundPersistenceFailureDoesNotAdvanceModelUsage(t *testing.T) {
 	if err := g.store.Close(); err != nil {
 		t.Fatal(err)
 	}
-	r := g.request(t, "POST", "/v1/responses", protocol.Object{"model": "anthropic-model", "input": "hello", "prompt_cache_key": "save-failed", "background": true})
+	r := g.request(t, "POST", "/v1/responses", protocol.Object{"model": "anthropic-model", "input": "hello", "metadata": protocol.Object{"agp_session_id": "save-failed"}, "background": true})
 	response := objectResponse(t, r)
 	if r.StatusCode < 500 || r.StatusCode >= 600 {
 		t.Fatal(r.StatusCode, response)
@@ -303,14 +303,14 @@ func TestDispatchedBackendFailureRetainsModelUsage(t *testing.T) {
 		return nil, emit(protocol.Chunk{Candidates: []protocol.Candidate{{Parts: []protocol.Object{{"text": "ok"}}, FinishReason: "STOP"}}})
 	}}}
 	g := newTestServer(t, b, config.Defaults(), nil)
-	r := g.request(t, "POST", "/v1/responses", protocol.Object{"model": "anthropic-model", "input": "hello", "prompt_cache_key": "failed-upstream"})
+	r := g.request(t, "POST", "/v1/responses", protocol.Object{"model": "anthropic-model", "input": "hello", "metadata": protocol.Object{"agp_session_id": "failed-upstream"}})
 	response := objectResponse(t, r)
 	if r.StatusCode != http.StatusServiceUnavailable {
 		t.Fatal(r.StatusCode, response)
 	}
 	first := <-requests
 	assertFamilyUsage(t, first.Labels, "true")
-	r = g.request(t, "POST", "/v1/responses", protocol.Object{"model": "google-model", "input": "new context", "prompt_cache_key": "failed-upstream"})
+	r = g.request(t, "POST", "/v1/responses", protocol.Object{"model": "google-model", "input": "new context", "metadata": protocol.Object{"agp_session_id": "failed-upstream"}})
 	response = objectResponse(t, r)
 	if r.StatusCode != http.StatusOK {
 		t.Fatal(r.StatusCode, response)
