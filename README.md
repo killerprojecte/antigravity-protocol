@@ -241,6 +241,10 @@ the tool in your agent and return `function_call_output` with the original
 `call_id`. Either send the complete transcript or use `previous_response_id`.
 Preserve reasoning items and their `encrypted_content` when sending a complete
 transcript; Pi and OpenCode do this automatically in the tested configurations.
+With `store:false`, the gateway deliberately does not retain native turns or
+client-session mappings. Clients must therefore preserve and replay opaque
+reasoning capsules themselves; missing signed state cannot be reconstructed
+from visible text alone without storing conversation content.
 
 ```json
 {
