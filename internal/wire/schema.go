@@ -133,21 +133,77 @@ func decodeMessage(name string, raw []byte) (protocol.Object, bool, error) {
 	if err != nil {
 		return nil, false, err
 	}
+	// Keep the server's JSON alongside the descriptor-normalized projection.
+	// This lets a 1.5.28 descriptor base safely carry additive 1.5.30 response
+	// fields (for example new model capabilities) without silently deleting
+	// them from the catalog or control-plane state.
+	var original any
+	if err = json.Unmarshal(raw, &original); err != nil {
+		return nil, false, fmt.Errorf("invalid native %s response JSON: %w", name, err)
+	}
 	if err = (protojson.UnmarshalOptions{DiscardUnknown: true, Resolver: schemaTypes}).Unmarshal(raw, m); err != nil {
 		return nil, false, fmt.Errorf("invalid native %s response: %w", name, err)
-	}
-	if proto.Size(m) == 0 {
-		return nil, false, nil
 	}
 	canonical, err := (protojson.MarshalOptions{Resolver: schemaTypes}).Marshal(m)
 	if err != nil {
 		return nil, false, err
 	}
-	var object protocol.Object
-	if err = json.Unmarshal(canonical, &object); err != nil {
+	var normalized any
+	if err = json.Unmarshal(canonical, &normalized); err != nil {
 		return nil, false, err
 	}
-	return object, true, nil
+	merged := mergeResponseJSON(original, normalized)
+	object, ok := merged.(map[string]any)
+	if !ok {
+		return nil, false, fmt.Errorf("native %s response is not a JSON object", name)
+	}
+	if proto.Size(m) == 0 && len(object) == 0 {
+		return nil, false, nil
+	}
+	return protocol.Object(object), true, nil
+}
+
+// mergeResponseJSON prefers descriptor-normalized values for known fields but
+// recursively retains keys unknown to the pinned descriptor set. It is used
+// only for server responses; request serialization remains strict.
+func mergeResponseJSON(original, normalized any) any {
+	switch raw := original.(type) {
+	case map[string]any:
+		canonical, _ := normalized.(map[string]any)
+		out := make(map[string]any, len(raw)+len(canonical))
+		for key, value := range raw {
+			if known, ok := canonical[key]; ok {
+				out[key] = mergeResponseJSON(value, known)
+			} else {
+				out[key] = value
+			}
+		}
+		for key, value := range canonical {
+			if _, exists := out[key]; !exists {
+				out[key] = value
+			}
+		}
+		return out
+	case []any:
+		canonical, _ := normalized.([]any)
+		out := make([]any, 0, max(len(raw), len(canonical)))
+		for i, value := range raw {
+			if i < len(canonical) {
+				out = append(out, mergeResponseJSON(value, canonical[i]))
+			} else {
+				out = append(out, value)
+			}
+		}
+		if len(canonical) > len(raw) {
+			out = append(out, canonical[len(raw):]...)
+		}
+		return out
+	default:
+		if normalized != nil {
+			return normalized
+		}
+		return original
+	}
 }
 
 func object(value any) protocol.Object {
