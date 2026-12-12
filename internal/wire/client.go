@@ -581,7 +581,9 @@ func (c *Client) Quota(ctx context.Context) (protocol.Object, error) {
 	}
 	data, err := readBounded(resp.Body, 8<<20)
 	_ = resp.Body.Close()
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	var summary struct {
 		Groups []struct {
 			DisplayName string        `json:"displayName"`
