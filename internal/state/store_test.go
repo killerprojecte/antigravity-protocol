@@ -17,7 +17,7 @@ func TestEncryptedPersistenceIndicesAndDelete(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	r := &Record{ID: "resp_test", AccountID: "one", Stored: true, Input: []protocol.Object{{"role": "user", "content": "private-prompt-fixture"}}, Response: protocol.Object{"output": []protocol.Object{{"id": "msg_one", "type": "message", "content": []any{}}}}, NativeTurn: []protocol.Object{{"role": "model", "parts": []protocol.Object{{"text": "native", "thoughtSignature": "signed"}}}}, Calls: map[string]protocol.Object{"call_one": {"functionCall": protocol.Object{"id": "call_one", "name": "tool", "args": protocol.Object{}}, "thoughtSignature": "private-signature-fixture"}}}
+	r := &Record{ID: "resp_test", AccountID: "one", Stored: true, ClientSessionID: "private-client-session-fixture", Input: []protocol.Object{{"role": "user", "content": "private-prompt-fixture"}}, Response: protocol.Object{"output": []protocol.Object{{"id": "msg_one", "type": "message", "content": []any{}}}}, NativeTurn: []protocol.Object{{"role": "model", "parts": []protocol.Object{{"text": "native", "thoughtSignature": "signed"}}}}, Calls: map[string]protocol.Object{"call_one": {"functionCall": protocol.Object{"id": "call_one", "name": "tool", "args": protocol.Object{}}, "thoughtSignature": "private-signature-fixture"}}}
 	if e = s.Save(r); e != nil {
 		t.Fatal(e)
 	}
@@ -34,7 +34,7 @@ func TestEncryptedPersistenceIndicesAndDelete(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	for _, secret := range []string{"private-prompt-fixture", "private-signature-fixture"} {
+	for _, secret := range []string{"private-prompt-fixture", "private-signature-fixture", "private-client-session-fixture"} {
 		if bytes.Contains(data, []byte(secret)) {
 			t.Fatal("plaintext in database")
 		}
@@ -47,6 +47,10 @@ func TestEncryptedPersistenceIndicesAndDelete(t *testing.T) {
 	got, e := s.Get(r.ID)
 	if e != nil || got.Input[0]["content"] != "private-prompt-fixture" || len(got.NativeTurn) != 1 || got.NativeTurn[0]["role"] != "model" {
 		t.Fatalf("reopen: %v %#v", e, got)
+	}
+	session, e := s.LookupSession("one", "private-client-session-fixture")
+	if e != nil || session.ID != r.ID {
+		t.Fatalf("explicit session index did not survive restart: %#v %v", session, e)
 	}
 	if e = s.Delete(r.ID); e != nil {
 		t.Fatal(e)
