@@ -82,7 +82,7 @@ func ComputeRequestID(requestType, conversationID, trajectoryID string, step int
 	return strings.Join(parts, "/")
 }
 
-func nativeUserAgent(track string) string {
+func gatewayUserAgent(track string) string {
 	method := "consumer"
 	if track == "gcp" {
 		method = "gcp"
