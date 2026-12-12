@@ -33,7 +33,7 @@ func TestDecodeMessagePreservesAdditiveModelCatalogFields(t *testing.T) {
 	if capability["kind"] != "tts" {
 		t.Fatalf("unknown nested model capability was dropped: %#v", detail)
 	}
-	voices, _ := array(capability["supportedVoices"])
+	voices := array(capability["supportedVoices"])
 	if len(voices) != 2 || voices[0] != "voice-a" {
 		t.Fatalf("unknown repeated capability field was not retained: %#v", capability)
 	}
@@ -83,8 +83,8 @@ func TestCLI130VerifiedDescriptorAdditions(t *testing.T) {
 	if err != nil || !ok {
 		t.Fatalf("1.5.30 model catalog fields did not decode: ok=%t err=%v", ok, err)
 	}
-	music, _ := array(decoded["musicGenerationModelIds"])
-	tts, _ := array(decoded["ttsModelIds"])
+	music := array(decoded["musicGenerationModelIds"])
+	tts := array(decoded["ttsModelIds"])
 	if len(music) != 1 || music[0] != "music-fixture" || len(tts) != 1 || tts[0] != "tts-fixture" {
 		t.Fatalf("1.5.30 model catalog fields were not retained: %#v", decoded)
 	}
