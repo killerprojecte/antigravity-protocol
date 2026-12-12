@@ -621,19 +621,23 @@ func (s *Server) commitSessionIdentity(ctx context.Context, req responses.Reques
 	}
 	for key, value := range req.Metadata {
 		switch key {
-		case "agp_parent_session_id":
-			hint.ParentCascadeID = resolvedParentCascadeID
-		case "agp_root_session_id":
-			hint.RootCascadeID = resolvedRootCascadeID
+		case "agp_parent_session_id", "agp_root_session_id":
+			// Resolved below in deterministic order, outside the session lock.
 		case "agp_parent_cascade_id":
 			// Advanced native integrations may supply an already-resolved
-			// cascade ID. Portable clients should use agp_parent_session_id.
+			// cascade ID. Portable client session metadata takes precedence.
 			hint.ParentCascadeID = value
 		case "agp_root_cascade_id":
 			hint.RootCascadeID = value
 		case "agp_subagent_type":
 			hint.SubagentType = value
 		}
+	}
+	if resolvedParentCascadeID != "" {
+		hint.ParentCascadeID = resolvedParentCascadeID
+	}
+	if resolvedRootCascadeID != "" {
+		hint.RootCascadeID = resolvedRootCascadeID
 	}
 	hint.Invocation = invocation
 	if hint.ModelUsage == nil && (seed.HadHistory || invocation > 0) {
