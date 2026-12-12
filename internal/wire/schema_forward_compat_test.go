@@ -61,7 +61,7 @@ func TestCLI130MidConversationDeveloperInstructionFeature(t *testing.T) {
 	if err := loadSchema(); err != nil {
 		t.Fatal(err)
 	}
-	descriptor, err := schemaFiles.FindDescriptorByName(protoreflect.FullName("google.cloud.businessaicode.v1main.Model.Feature"))
+	descriptor, err := schemaFiles.FindDescriptorByName(protoreflect.FullName("google.gca.aicode.v1main.FetchConfigResponse.Model.Feature"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -72,6 +72,20 @@ func TestCLI130MidConversationDeveloperInstructionFeature(t *testing.T) {
 	value := feature.Values().ByName("MID_CONVERSATION_DEVELOPER_INSTRUCTIONS")
 	if value == nil || value.Number() != 15 {
 		t.Fatalf("1.5.30 model feature enum missing or incorrect: %v", value)
+	}
+	license, err := message("google.gca.aicode.v1main.License")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if license.Descriptor().Fields().ByName("quota_access_override") == nil {
+		t.Fatal("1.5.30 AICode License.quota_access_override descriptor field is missing")
+	}
+	decoded, ok, err := decodeMessage("google.gca.aicode.v1main.License", []byte(`{"quotaAccessOverride":{"futureEntitlement":"enabled"}}`))
+	if err != nil || !ok {
+		t.Fatalf("1.5.30 AICode quota override did not decode: ok=%t err=%v", ok, err)
+	}
+	if object(decoded["quotaAccessOverride"])["futureEntitlement"] != "enabled" {
+		t.Fatalf("AICode quota override extension was not preserved: %#v", decoded)
 	}
 }
 
