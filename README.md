@@ -152,7 +152,7 @@ Optional gateway metadata extensions are available for clients that expose
 session lineage:
 
 - `metadata.agp_session_id`: stable external client session key, mapped to a
-  separate native conversation ID and persisted across restarts.
+  separate native conversation ID and persisted across restarts when `store:true`.
 - `metadata.agp_parent_session_id`: parent external session key; resolved to
   the parent's native cascade ID.
 - `metadata.agp_root_session_id`: root external session key.
