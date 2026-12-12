@@ -243,6 +243,21 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	codec := &capsuleCodec{store: s.store, account: identity.ID, promptBinding: promptBinding}
+	// An explicit gateway session extension maps to a stable native identity
+	// across requests and process restarts. It is deliberately separate from
+	// prompt_cache_key and generic client affinity headers.
+	clientSessionID := req.Metadata["agp_session_id"]
+	if clientSessionID == "" {
+		clientSessionID = r.Header.Get("X-Agp-Session-ID")
+	}
+	if prior == nil && clientSessionID != "" {
+		if existing, lookupErr := s.store.LookupSession(identity.ID, clientSessionID); lookupErr == nil {
+			codec.hint = hintFrom(existing)
+		} else if !errors.Is(lookupErr, state.ErrNotFound) {
+			respondError(w, lookupErr)
+			return
+		}
+	}
 	var history []protocol.Object
 	if prior != nil {
 		history = protocol.Clone(prior.NativeContents)
