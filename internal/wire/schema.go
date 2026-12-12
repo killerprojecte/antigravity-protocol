@@ -68,7 +68,6 @@ func loadSchema() error {
 	return schemaErr
 }
 
-
 // applyCLI130DescriptorAdditions adds the verified additive CCPA control/catalog
 // fields introduced in CLI 1.5.30. The inference GenerateContent message
 // definitions are unchanged in the audited common text/function path.
