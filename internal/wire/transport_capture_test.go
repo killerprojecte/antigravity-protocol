@@ -77,7 +77,7 @@ func TestTransportCaptureHelper(t *testing.T) {
 		}
 		host := headers.Get("Host")
 		ua := headers.Get("User-Agent")
-		if !strings.HasPrefix(ua, "antigravity/cli/") && record.Path != "/token" {
+		if !strings.HasPrefix(ua, "antigravity-protocol/") && record.Path != "/token" {
 			continue
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
