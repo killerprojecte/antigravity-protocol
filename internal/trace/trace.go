@@ -103,7 +103,7 @@ func (m *Manager) Begin() *Recorder {
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil { return nil }
 	r := &Recorder{file:f, sequence:seq}
-	_ = r.Record("connection_open", map[string]any{"sequence":seq}, nil)
+	r.Record("connection_open", map[string]any{"sequence": seq}, nil)
 	return r
 }
 

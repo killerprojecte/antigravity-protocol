@@ -551,12 +551,12 @@ func (c *Client) RefreshModels() {
 }
 
 type quotaBucket struct {
-	BucketID string `json:"bucketId"`
-	DisplayName string `json:"displayName"`
-	Window string `json:"window"`
-	ResetTime string `json:"resetTime"`
+	BucketID          string   `json:"bucketId"`
+	DisplayName       string   `json:"displayName"`
+	Window            string   `json:"window"`
+	ResetTime         string   `json:"resetTime"`
 	RemainingFraction *float64 `json:"remainingFraction"`
-	RemainingAmount string `json:"remainingAmount"`
+	RemainingAmount   string   `json:"remainingAmount"`
 }
 
 // Quota retrieves the native CLI quota summary without requiring a model-list refresh.
@@ -565,22 +565,30 @@ func (c *Client) Quota(ctx context.Context) (protocol.Object, error) {
 	project := c.project
 	c.mu.Unlock()
 	body := protocol.Object{}
-	if project != "" { body["project"] = project }
+	if project != "" {
+		body["project"] = project
+	}
 	raw, err := json.Marshal(body)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	resp, err := c.do(ctx, http.MethodPost, c.base+"/v1internal:retrieveUserQuotaSummary", raw, false)
 	if err != nil { return nil, err }
-	if resp.StatusCode != http.StatusOK { return nil, responseError(resp) }
+	if resp.StatusCode != http.StatusOK {
+		return nil, responseError(resp)
+	}
 	data, err := readBounded(resp.Body, 8<<20)
 	_ = resp.Body.Close()
 	if err != nil { return nil, err }
 	var summary struct {
 		Groups []struct {
-			DisplayName string `json:"displayName"`
-			Buckets []quotaBucket `json:"buckets"`
+			DisplayName string        `json:"displayName"`
+			Buckets     []quotaBucket `json:"buckets"`
 		} `json:"groups"`
 	}
-	if err := json.Unmarshal(data, &summary); err != nil { return nil, fmt.Errorf("decode quota summary: %w", err) }
+	if err := json.Unmarshal(data, &summary); err != nil {
+		return nil, fmt.Errorf("decode quota summary: %w", err)
+	}
 	groups := make([]any, 0, len(summary.Groups))
 	for _, group := range summary.Groups {
 		buckets := make([]any, 0, len(group.Buckets))
@@ -591,7 +599,9 @@ func (c *Client) Quota(ctx context.Context) (protocol.Object, error) {
 				item["remaining_fraction"] = fraction
 				item["remaining_percent"] = int(math.Round(fraction * 100))
 			}
-			if bucket.RemainingAmount != "" { item["remaining_amount"] = bucket.RemainingAmount }
+			if bucket.RemainingAmount != "" {
+				item["remaining_amount"] = bucket.RemainingAmount
+			}
 			buckets = append(buckets, item)
 		}
 		groups = append(groups, protocol.Object{"display_name": group.DisplayName, "buckets": buckets})
