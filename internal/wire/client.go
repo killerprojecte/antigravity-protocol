@@ -5,8 +5,8 @@ package wire
 import (
 	"context"
 	"fmt"
-	"math"
 	"io"
+	"math"
 	"net/http"
 	"net/url"
 	"sort"
