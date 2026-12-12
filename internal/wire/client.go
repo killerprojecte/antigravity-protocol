@@ -555,22 +555,6 @@ func (c *Client) RefreshModels() {
 	c.mu.Unlock()
 }
 
-type quotaBucket struct {
-	BucketID          string          `json:"bucketId"`
-	DisplayName       string          `json:"displayName"`
-	Window            string          `json:"window"`
-	RefreshWindowLabel string         `json:"refreshWindowLabel"`
-	ResetTime         string          `json:"resetTime"`
-	RemainingFraction json.RawMessage `json:"remainingFraction"`
-	RemainingAmount   json.RawMessage `json:"remainingAmount"`
-	Disabled          bool            `json:"disabled"`
-}
-
-type quotaGroup struct {
-	DisplayName string        `json:"displayName"`
-	Buckets     []quotaBucket `json:"buckets"`
-}
-
 // Quota refreshes the same CCPA control-plane summary used by the native CLI.
 // Results are cached per authenticated Client for one minute; force refresh is
 // exposed separately so dashboard polling does not repeatedly hit the quota API.
