@@ -97,6 +97,21 @@ func applyCLI130DescriptorAdditions(set *descriptorpb.FileDescriptorSet) error {
 	}
 	addDescriptorField(featureControls, "local_agents_disabled", 5, descriptorpb.FieldDescriptorProto_LABEL_OPTIONAL, descriptorpb.FieldDescriptorProto_TYPE_BOOL, "localAgentsDisabled")
 
+	// 1.5.30 introduced QuotaAccessOverride and UserTier.quota_access_override.
+	// Its nested fields are retained from raw ProtoJSON by mergeResponseJSON;
+	// the placeholder message here preserves typed message presence without
+	// guessing fields that are not needed by the inference gateway.
+	quotaOverride := findDescriptorMessage(onboarding.MessageType, "QuotaAccessOverride")
+	if quotaOverride == nil {
+		quotaOverride = &descriptorpb.DescriptorProto{Name: proto.String("QuotaAccessOverride")}
+		onboarding.MessageType = append(onboarding.MessageType, quotaOverride)
+	}
+	userTier := findDescriptorMessage(onboarding.MessageType, "UserTier")
+	if userTier == nil {
+		return fmt.Errorf("1.5.30 descriptor patch cannot find UserTier")
+	}
+	addMessageDescriptorField(userTier, "quota_access_override", 16, "google.internal.cloud.code.v1internal.QuotaAccessOverride", "quotaAccessOverride")
+
 	available := findDescriptorMessage(modelConfigs.MessageType, "FetchAvailableModelsResponse")
 	if available == nil {
 		return fmt.Errorf("1.5.30 descriptor patch cannot find FetchAvailableModelsResponse")
@@ -120,6 +135,22 @@ func applyCLI130DescriptorAdditions(set *descriptorpb.FileDescriptorSet) error {
 		}
 	}
 	return nil
+}
+
+func addMessageDescriptorField(message *descriptorpb.DescriptorProto, name string, number int32, typeName string, jsonName string) {
+	for _, field := range message.Field {
+		if field.GetNumber() == number || field.GetName() == name {
+			return
+		}
+	}
+	message.Field = append(message.Field, &descriptorpb.FieldDescriptorProto{
+		Name:     proto.String(name),
+		Number:   proto.Int32(number),
+		Label:    descriptorpb.FieldDescriptorProto_LABEL_OPTIONAL.Enum(),
+		Type:     descriptorpb.FieldDescriptorProto_TYPE_MESSAGE.Enum(),
+		TypeName: proto.String("." + typeName),
+		JsonName: proto.String(jsonName),
+	})
 }
 
 func addDescriptorEnumValue(enum *descriptorpb.EnumDescriptorProto, name string, number int32) {
