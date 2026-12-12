@@ -316,7 +316,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 			output, _ := prev.Response["output"].([]any)
 			for _, value := range output {
 				item, _ := value.(map[string]any)
-				if str(item["id"]) == id {
+				if item["id"] == id {
 					return prev.ID, protocol.Clone(prev.NativeTurn), protocol.Clone(item), true
 				}
 			}
