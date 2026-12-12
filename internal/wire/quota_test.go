@@ -21,7 +21,7 @@ func TestQuotaSummaryReturnsRemainingPercentAndResetTime(t *testing.T) {
 	}))
 	defer server.Close()
 	auth := credentials()
-	auth.token.AccessToken = "fixture-access-token"
+	auth.token = "fixture-access-token"
 	client := NewClient(auth, Options{BaseURL:server.URL})
 	quota, err := client.Quota(context.Background())
 	if err != nil { t.Fatal(err) }

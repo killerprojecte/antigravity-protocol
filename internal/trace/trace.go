@@ -31,6 +31,7 @@ type Manager struct {
 	root string
 	mu sync.Mutex
 	active *session
+	sessions map[string]*session
 }
 
 type session struct {
@@ -38,6 +39,10 @@ type session struct {
 	dir string
 	started time.Time
 	next uint64
+	active uint64
+	stopped bool
+	done chan struct{}
+	doneOnce sync.Once
 }
 
 type Recorder struct {
@@ -45,6 +50,8 @@ type Recorder struct {
 	file *os.File
 	sequence uint64
 	closed bool
+	manager *Manager
+	session *session
 }
 
 func NewManager(stateDir string) (*Manager, error) {
@@ -52,7 +59,7 @@ func NewManager(stateDir string) (*Manager, error) {
 	if err := os.MkdirAll(root, 0700); err != nil {
 		return nil, fmt.Errorf("create trace directory: %w", err)
 	}
-	return &Manager{root: root}, nil
+	return &Manager{root: root, sessions: map[string]*session{}}, nil
 }
 
 func newID() (string, error) {
@@ -69,7 +76,9 @@ func (m *Manager) Start() (Status, error) {
 	if err != nil { return Status{}, err }
 	dir := filepath.Join(m.root, id)
 	if err = os.Mkdir(dir, 0700); err != nil { return Status{}, err }
-	m.active = &session{id:id, dir:dir, started:time.Now().UTC()}
+	current := &session{id:id, dir:dir, started:time.Now().UTC(), done:make(chan struct{})}
+	m.active = current
+	m.sessions[id] = current
 	return m.statusLocked(), nil
 }
 
@@ -78,7 +87,10 @@ func (m *Manager) Stop() (Status, error) {
 	defer m.mu.Unlock()
 	if m.active == nil { return Status{}, errors.New("trace is not enabled") }
 	status := m.statusLocked()
+	current := m.active
+	current.stopped = true
 	m.active = nil
+	if current.active == 0 { current.doneOnce.Do(func(){ close(current.done) }) }
 	return status, nil
 }
 
@@ -97,12 +109,14 @@ func (m *Manager) Begin() *Recorder {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.active == nil { return nil }
-	seq := m.active.next
-	m.active.next++
-	path := filepath.Join(m.active.dir, fmt.Sprintf("%06d.jsonl", seq))
+	current := m.active
+	seq := current.next
+	current.next++
+	path := filepath.Join(current.dir, fmt.Sprintf("%06d.jsonl", seq))
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil { return nil }
-	r := &Recorder{file:f, sequence:seq}
+	current.active++
+	r := &Recorder{file:f, sequence:seq, manager:m, session:current}
 	r.Record("connection_open", map[string]any{"sequence": seq}, nil)
 	return r
 }
@@ -152,6 +166,12 @@ func (r *Recorder) Close() {
 		_ = r.file.Close()
 		r.file = nil
 	}
+	if r.manager != nil && r.session != nil {
+		r.manager.mu.Lock()
+		if r.session.active > 0 { r.session.active-- }
+		if r.session.stopped && r.session.active == 0 { r.session.doneOnce.Do(func(){ close(r.session.done) }) }
+		r.manager.mu.Unlock()
+	}
 }
 
 func (m *Manager) WriteZIP(id string, dst io.Writer) error {
@@ -161,8 +181,10 @@ func (m *Manager) WriteZIP(id string, dst io.Writer) error {
 		m.mu.Unlock()
 		return errors.New("stop trace before downloading it")
 	}
+	current := m.sessions[id]
 	dir := filepath.Join(m.root, id)
 	m.mu.Unlock()
+	if current != nil { <-current.done }
 	entries, err := os.ReadDir(dir)
 	if err != nil { return err }
 	names := make([]string, 0, len(entries))
