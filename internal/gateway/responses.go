@@ -477,14 +477,20 @@ func (s *Server) sessionIdentity(r *http.Request, req responses.Request, account
 
 func prepareSessionIdentity(r *http.Request, req responses.Request, hint sessionHint, prior *state.Record) (sessionSeed, error) {
 	hint = protocol.Clone(hint)
+	// Only explicit gateway session identity is authoritative. Generic client
+	// session headers may be cache-affinity keys (for example, OpenCode's
+	// X-Session-ID), and prompt_cache_key is explicitly a cache hint in the
+	// Responses API. Treating either as a native conversation identity merges
+	// unrelated conversations and can collapse parent/child agent sessions.
+	// Clients that need stable stateless continuity may use the documented
+	// agp_session_id metadata extension or X-Agp-Session-ID header; normal
+	// Responses chains should use previous_response_id.
 	explicit := req.Metadata["agp_session_id"]
-	for _, v := range []string{r.Header.Get("X-Agp-Session-ID"), r.Header.Get("Session-ID"), r.Header.Get("X-Session-ID"), req.PromptCacheKey} {
-		if explicit == "" {
-			explicit = v
-		}
+	if explicit == "" {
+		explicit = r.Header.Get("X-Agp-Session-ID")
 	}
 	if len(explicit) > 512 {
-		return sessionSeed{}, &responses.Error{Param: "prompt_cache_key", Code: "invalid_request_error", Message: "Session identifiers cannot exceed 512 bytes."}
+		return sessionSeed{}, &responses.Error{Param: "metadata.agp_session_id", Code: "invalid_request_error", Message: "Session identifiers cannot exceed 512 bytes."}
 	}
 	if prior != nil {
 		hint = hintFrom(prior)
