@@ -309,7 +309,8 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 				replayModelMismatch = true
 				return "", nil, nil, false
 			}
-			if len(prev.NativeTurn) == 0 {
+			status, _ := prev.Response["status"].(string)
+			if len(prev.NativeTurn) == 0 || (status != "completed" && status != "incomplete") {
 				return "", nil, nil, false
 			}
 			output, _ := prev.Response["output"].([]any)
