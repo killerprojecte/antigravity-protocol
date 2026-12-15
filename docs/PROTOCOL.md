@@ -1,6 +1,6 @@
 # 协议基线与兼容边界
 
-本项目把 OpenAI Responses 转换为 Antigravity CLI **1.5.30** 的原生请求。
+本项目把 OpenAI Responses 转换为 Antigravity CLI **1.5.31** 的原生请求。
 OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关负责 OAuth、原生传输、
 请求/响应转换以及跨轮次状态。代码中的兼容声明按这个边界理解。
 
@@ -13,15 +13,15 @@ OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关�
 
 | 项目 | 固定值 |
 |---|---|
-| 原版发行包 | 官方更新源 `cli_linux_x64.tar.gz`，版本 `1.5.30` |
-| 原始来源与逐文件定位 | [1.5.30 extraction provenance](../internal/wire/schema/antigravity-1.5.30-provenance.json) |
-| 可执行文件 SHA-256 | `54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78` |
+| 原版发行包 | 官方更新源 `cli_linux_x64.tar.gz`，版本 `1.5.31` |
+| 原始来源与逐文件定位 | [1.5.31 extraction provenance](../internal/wire/schema/antigravity-1.5.31-provenance.json) |
+| 可执行文件 SHA-256 | `e7d3e36a732ab4feca4021f6443ed154999314ae6674a250c7fee2c8acb05aec` |
 | 完整 FileDescriptorSet | 178 个文件，依赖闭包完整 |
-| Descriptor SHA-256 | `c1d82f34a3b3a44d63612025bef7c10d622d56f4d2d4325f464817e9b3d76c3f` |
+| Descriptor SHA-256 | `51a82d323cbe269fb3b54aaacce94af5aaa19d42881d08e4cbbb0a04de6ee5f5` |
 
-[原版发行包](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.30-6546581994995712/linux-x64/cli_linux_x64.tar.gz)
+[原版发行包](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.31-6688508300099584/linux-x64/cli_linux_x64.tar.gz)
 是静态分析对象；原版程序还在隔离网络、本地 TLS 模拟服务下运行过。
-本轮完整闭包与 UA 生成、媒体/语音边界见 [1.5.30 核验](AUDIT_1.5.30.md)。
+本轮完整闭包与 UA 生成、媒体/语音边界见 [1.5.31 核验](AUDIT_1.5.31.md)。
 仓库的 `internal/wire/testdata/original-wire-goldens.json` 保留五份历史 1.5.28 脱敏实测请求，
 覆盖 CCPA 普通/数字枚举/工具第二轮，以及 AICode level 7/工具第二轮。
 `internal/wire/schema` 保留原始 descriptor，运行时使用 protobuf reflection 编码。
@@ -33,13 +33,13 @@ OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关�
 这些证据能够验证客户端字段结构、编码和已覆盖的执行分支。它们不能证明 Google
 生产账号的 eligibility、服务端实验、所有 enterprise 路由或者模型采样结果。
 
-后续对照还包括 16 次原版签名/工具回传实验、8 次模型目录/默认值实验，以及 15 个
+历史对照还包括 16 次原版签名/工具回传实验、8 次模型目录/默认值实验，以及 15 个
 请求的原始 HTTP/TLS 传输回放。完整覆盖矩阵、具体差异和未验证项见
 [PARITY.md](PARITY.md)；固定编译器及传输数据见
 [TRANSPORT_PARITY.md](TRANSPORT_PARITY.md)。
 1.5.28 模型、控制面、认证及流处理的详细历史证据见
 [CLI 1.5.28 审计总表](AUDIT_1.5.28.md)。新版本的变化以
-[CLI 1.5.30 核验](AUDIT_1.5.30.md)为准。旧场景的通过只覆盖
+[CLI 1.5.31 核验](AUDIT_1.5.31.md)为准。旧场景的通过只覆盖
 该场景，不能推广成所有模型、身份状态或服务端行为的证明。
 
 ## OAuth
@@ -133,7 +133,7 @@ AICode 默认 host 为 `aicode.googleapis.com`。端点可以通过配置覆盖�
 Linux amd64 的应用 UA 基线：
 
 ```text
-antigravity/cli/1.5.30 (aidev_client; os_type=linux; arch=amd64; cl=1042669935; auth_method=consumer)
+antigravity/cli/1.5.31 (aidev_client; os_type=linux; arch=amd64; cl=1044443475; auth_method=consumer)
 ```
 
 应用 UA 按原版构造顺序生成：固定原版版本和构建 CL、编译目标的 `GOOS/GOARCH`，
@@ -176,7 +176,7 @@ OAuth/STS/userinfo 等 host 不参与。415 会对同一请求未压缩重放一
 
 普通 Go 1.27.5 构建在 TLS 上缺少原版的 ECH GREASE 扩展，并多出 certificate
 signature algorithms 扩展。推荐的 Linux x64 native 构建固定 Go 公共提交
-`747bcf6f41386dd1d2338bb8a0aad2301cc614b9`、`boringcrypto` 和 Go 1.28 默认值，
+`8b66a5f5102d116d51deb9fcf0619e908ec192ac`、`boringcrypto` 和 Go 1.28 默认值，
 已匹配本次捕获提取的 ClientHello 稳定字段。这个结论排除随机材料，不覆盖连接复用、
 session resumption、时序和 Google 服务端检测逻辑。
 
@@ -242,9 +242,12 @@ Hydrogen 变体按 effort 聚合：对外公开 `gemini-4-hydrogen` 与
 Responses 的 `reasoning.effort` 在请求转换前选定具体目录变体；XHigh 的目录
 等级 `100` 在 CCPA 请求中原样保留，并触发整条请求的数字枚举序列化，不能改成 `7`。
 缺失档位或显式变体与 effort 冲突时返回错误，不静默降档。聚合也遵循通用后缀和
-原版静态兼容名称。省略 effort 时尊重该模型族的有效默认；没有 defaultAgentModelId
-时还需看 agentModelSorts，而非固定 high。跨族默认按原版 DefaultEffortForBase
-选 medium 或首个可用档位。平面目录模型 supportsThinking=true 不代表可显式调档。
+原版静态兼容名称。1.5.31 省略 effort 时，首先采用可用的
+`groupedModels[family].defaultThinkingSuffix`，再采用同族全局默认，最后才是
+medium 或原版档位顺序中的首个可用项。服务端后缀按原版去除首尾空白并转小写；
+缺失、无效或 disabled 档位不能成为默认。缺少 defaultAgentModelId 时仍需从
+agentModelSorts 恢复全局默认，而非固定 high。显式 effort / 变体仍然优先。
+平面目录模型 supportsThinking=true 不代表可显式调档。
 原版二进制隔离捕获、AICode 差异及 Sub2API 实现对照见
 [thinking compatibility](THINKING_COMPATIBILITY.md)。
 显式模型覆盖用于修正元数据，不能替代服务端账号授权。
@@ -347,6 +350,11 @@ POST /v1alpha:streamGenerateContent?alt=sse
 `experience` 是已恢复的 1.5.28 普通调用路径固定值，不能凭模型目录名称推测或改写。
 这条路由的模型选择由该 experience 和服务端 entitlement/配置决定；不能把 Responses
 的任意 model 名称当成 AICode 平铺请求中的 model 字段。
+
+1.5.31 的 AICode Part 已包含 `mediaResolution`；Responses 图片的 `detail`
+映射在两条路由中均保留，不再被旧版 AICode 兼容代码删除。新增 audio/document/
+spreadsheet metadata 与 function-response fileData 定义也已收录；这不表示网关新增
+了上传服务、实时语音或媒体输出接口。
 
 AICode 使用默认字符串枚举，丢弃不支持的 thinking level，按原版转换补齐
 `responseMimeType: ""` 以及 Schema 部分 optional 零值。其 functionCall 没有 CCPA

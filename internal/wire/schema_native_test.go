@@ -16,14 +16,14 @@ import (
 
 // This digest was produced from every exact RawDescriptor slice in the pinned
 // official executable, not from the previous bundle plus handwritten fields.
-const nativeCLI130DescriptorSHA256 = "c1d82f34a3b3a44d63612025bef7c10d622d56f4d2d4325f464817e9b3d76c3f"
+const nativeCLI131DescriptorSHA256 = "51a82d323cbe269fb3b54aaacce94af5aaa19d42881d08e4cbbb0a04de6ee5f5"
 
-func TestCLI130DescriptorProvenanceAndCompleteImports(t *testing.T) {
+func TestCLI131DescriptorProvenanceAndCompleteImports(t *testing.T) {
 	digest := sha256.Sum256(descriptorBytes)
-	if hex.EncodeToString(digest[:]) != nativeCLI130DescriptorSHA256 {
-		t.Fatal("embedded descriptor set differs from the verified 1.5.30 extraction")
+	if hex.EncodeToString(digest[:]) != nativeCLI131DescriptorSHA256 {
+		t.Fatal("embedded descriptor set differs from the verified 1.5.31 extraction")
 	}
-	raw, err := os.ReadFile("schema/antigravity-1.5.30-provenance.json")
+	raw, err := os.ReadFile("schema/antigravity-1.5.31-provenance.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,7 +49,7 @@ func TestCLI130DescriptorProvenanceAndCompleteImports(t *testing.T) {
 	if err := json.Unmarshal(raw, &manifest); err != nil {
 		t.Fatal(err)
 	}
-	if manifest.Profile.Version != "1.5.30" || manifest.Profile.SHA256 != "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78" || manifest.SHA256 != nativeCLI130DescriptorSHA256 {
+	if manifest.Profile.Version != "1.5.31" || manifest.Profile.SHA256 != "e7d3e36a732ab4feca4021f6443ed154999314ae6674a250c7fee2c8acb05aec" || manifest.SHA256 != nativeCLI131DescriptorSHA256 {
 		t.Fatal("descriptor provenance does not identify the pinned official executable and bundle")
 	}
 	files := make(map[string]*descriptorpb.FileDescriptorProto)

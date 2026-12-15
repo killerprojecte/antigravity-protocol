@@ -1,0 +1,213 @@
+{
+  "format": 1,
+  "audit_date": "2026-12-16",
+  "native_version": "1.5.31",
+  "native_binary_sha256": "e7d3e36a732ab4feca4021f6443ed154999314ae6674a250c7fee2c8acb05aec",
+  "native_go_version": "go1.28-20261211-RC00 cl/1042562424 +8b66a5f510; boringcrypto",
+  "public_go_revision": "8b66a5f5102d116d51deb9fcf0619e908ec192ac",
+  "public_go_archive_sha256": "a45d6b4196f5a7c7be8da526c709ed2b8cdc4ba1a949473b8e9b7eab33a4e30b",
+  "method": "Read-only ELF/Go function metadata and disassembly of the checksum-verified official release, with isolated local captures. No patching of the official binary.",
+  "ua": {
+    "function": "codeassistclient.userAgent",
+    "address": "0xbcff260",
+    "wrapper_function": "(*CodeAssistClient).userAgent",
+    "wrapper_address": "0xbcff140",
+    "format": "%s/%s/%s (%s)",
+    "field_joiner": "; ",
+    "ordered_direct_fields": [
+      "aidev_client",
+      "os_type",
+      "arch",
+      "cl",
+      "auth_method"
+    ],
+    "direct_field_generation": "The original executable references os_type=%s, arch=%s, cl=%d and auth_method=%s, then strings.Join with a semicolon-space and the same product/version format. The normal direct capture has the exact value above.",
+    "conditional_fields_not_used_by_this_direct_cli_profile": [
+      "datacollection_opt_in=false",
+      "telemetry_force_disabled=true",
+      "host_path",
+      "proxy_client",
+      "purpose"
+    ],
+    "new_1_5_31_condition": {
+      "field": "telemetry_force_disabled=true",
+      "literal_instruction_address": "0xbcff772",
+      "literal_length": 29,
+      "source": "The wrapper reads isTelemetryForceDisabled / telemetryForceDisabledStore.isSet and a request-context condition. A forced-disabled state also contributes to the data-collection opt-out boolean.",
+      "scope": "The persistent original-CLI telemetry policy/store and enterprise/context branches are not represented by this gateway. This flag must not be appended unconditionally."
+    }
+  },
+  "gzip_writer": {
+    "function": "gziphttp.init.func1",
+    "address": "0xb4aaae0",
+    "level_argument_instruction": "0xb4aaafc: mov rcx, 0xffffffffffffffff",
+    "constructor_call": "0xb4aab03: call compress/gzip.NewWriterLevel",
+    "go_constant": "gzip.DefaultCompression",
+    "level_argument": -1,
+    "effective_flate_level": 6,
+    "source": "https://github.com/golang/go/blob/8b66a5f5102d116d51deb9fcf0619e908ec192ac/src/compress/flate/deflate.go",
+    "compression_function": "gziphttp.compressRequestBody",
+    "compression_function_address": "0xb4a9560",
+    "threshold_function": "(*CodeAssistClient).GzipRequestMinBytes",
+    "threshold_function_address": "0xbcfbbc0"
+  },
+  "telemetry_policy_sources": [
+    {
+      "name": "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.(*CodeAssistClient).SetTelemetryForceDisabledDir",
+      "address": "0xbce3440",
+      "calls": [
+        "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.(*telemetryForceDisabledStore).setDir",
+        "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.(*CodeAssistClient).latchIfEnterpriseAuth",
+        "runtime.morestack_noctxt"
+      ]
+    },
+    {
+      "name": "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.(*CodeAssistClient).AddTelemetryForceDisabledProbeDir",
+      "address": "0xbce3540",
+      "calls": [
+        "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.(*telemetryForceDisabledStore).addProbeDir",
+        "runtime.morestack_noctxt"
+      ]
+    },
+    {
+      "name": "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.(*CodeAssistClient).PropagateTelemetryForceDisabledFromDir",
+      "address": "0xbce3620",
+      "calls": [
+        "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.(*telemetryForceDisabledStore).propagateFromDir",
+        "runtime.morestack_noctxt"
+      ]
+    },
+    {
+      "name": "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.(*CodeAssistClient).FailClosedTelemetryForceDisabled",
+      "address": "0xbce3740",
+      "calls": [
+        "runtime.morestack_noctxt"
+      ]
+    },
+    {
+      "name": "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.(*CodeAssistClient).latchTelemetryForceDisabled",
+      "address": "0xbce37c0",
+      "calls": [
+        "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.(*telemetryForceDisabledStore).latch",
+        "runtime.morestack_noctxt"
+      ]
+    },
+    {
+      "name": "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.(*CodeAssistClient).isTelemetryForceDisabled",
+      "address": "0xbce3cc0",
+      "calls": [
+        "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.(*telemetryForceDisabledStore).isSet",
+        "runtime.morestack_noctxt"
+      ]
+    },
+    {
+      "name": "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.(*CodeAssistClient).ConsumerTelemetryForceDisabled",
+      "address": "0xbce59c0",
+      "calls": [
+        "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.(*CodeAssistClient).isTelemetryForceDisabled",
+        "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.(*CodeAssistClient).isGCPTOSSession",
+        "runtime.memequal",
+        "internal/sync.(*Mutex).lockSlow",
+        "runtime.deferreturn",
+        "runtime.morestack_noctxt"
+      ]
+    },
+    {
+      "name": "google3/third_party/jetski/language_server/code_assist_client/codeassistclient.statTelemetryForceDisabledMarker",
+      "address": "0xbd3b800",
+      "calls": [
+        "google3/third_party/oneharness/internal/fs/fs.Path.Stat",
+        "errors.Is",
+        "runtime.morestack_noctxt"
+      ]
+    }
+  ],
+  "telemetry_admin_fixture": {
+    "case": "native-telemetry-policy",
+    "returncode": 0,
+    "timed_out": false,
+    "request_count": 16,
+    "capture_sha256": "33e7e92580fbcc6a7f6c595c8823a1ad02f3f5a014ac7dd4e9fc91eeeb990086",
+    "isolation": {
+      "interfaces": [
+        "lo"
+      ],
+      "external_routes": [],
+      "credentials": "synthetic fixture only",
+      "production_requests": 0
+    },
+    "control_paths": [
+      "/v1internal:fetchAdminControls",
+      "/v1internal:fetchAvailableModels",
+      "/v1internal:fetchUserInfo",
+      "/v1internal:listExperiments",
+      "/v1internal:loadCodeAssist",
+      "/v1internal:retrieveUserQuotaSummary",
+      "/v1internal:writeTrajectoryAcls"
+    ],
+    "remote_config_paths": [
+      "/v1internal:listExperiments",
+      "/v1internal:listExperiments",
+      "/v1internal:listExperiments"
+    ],
+    "inferences": [
+      {
+        "method": "POST",
+        "host": "daily-cloudcode-pa.googleapis.com",
+        "path": "/v1internal:streamGenerateContent?alt=sse",
+        "user_agent": "antigravity/cli/1.5.31 (aidev_client; os_type=linux; arch=amd64; cl=1044443475; auth_method=consumer)",
+        "content_encoding": "identity",
+        "decoded_body_bytes": 21370,
+        "wire_body_bytes": 21370,
+        "decoded_body_sha256": "f7ab2492c11f6417bf9851ccaf6b40e3c89ffc07044c33596499329b7781038c",
+        "wire_body_sha256": "f7ab2492c11f6417bf9851ccaf6b40e3c89ffc07044c33596499329b7781038c",
+        "outer_keys": [
+          "model",
+          "project",
+          "request",
+          "requestId",
+          "requestType",
+          "userAgent"
+        ],
+        "request_keys": [
+          "contents",
+          "generationConfig",
+          "labels",
+          "sessionId",
+          "systemInstruction",
+          "tools"
+        ],
+        "tool_config_present": false,
+        "http_version": "HTTP/1.1",
+        "tls_version": "TLSv1.3",
+        "tls_alpn": "http/1.1",
+        "response_status": 200
+      }
+    ],
+    "cli_results": [
+      {
+        "status": "SUCCESS",
+        "response": "FIXTURE_OK\n",
+        "num_turns": 1,
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 2,
+          "thinking_tokens": 0,
+          "cache_read_tokens": 0,
+          "total_tokens": 12
+        }
+      }
+    ],
+    "fixture_configuration": {
+      "fetchAdminControls": {
+        "disableTelemetry": true
+      }
+    },
+    "observation": "In this ordinary consumer fixture, supplying disableTelemetry in FetchAdminControls did not add either optional UA flag. This single case is not proof about all enterprise or stored-policy branches."
+  },
+  "scope_limits": [
+    "Static symbols and flag references do not establish all runtime policy branches.",
+    "Consumer direct UA and CCPA/AICode wire replay are dynamically measured; enterprise privacy-policy persistence is not implemented or claimed.",
+    "Full payloads, original prompt templates, tokens and raw binary material are excluded."
+  ]
+}
