@@ -1,6 +1,20 @@
 # Thinking 参数与原版兼容性
 
-本项目以 **Antigravity CLI 1.5.28 的实际请求**为序列化依据。Hydrogen 模型目录中的 `thinkingLevel: 100` 在原版 CCPA 请求里仍是数字 `100`，不能改写成 `7`。Sub2API 可用于参考兼容层设计，但它当前的 Responses 路径与原版存在明确差异。
+当前协议基线为 **Antigravity CLI 1.5.31**。本页保留 1.5.28 的序列化实测，新增的模型族默认选择以以下 1.5.31 结果为准。Hydrogen 模型目录中的 `thinkingLevel: 100` 在原版 CCPA 请求里仍是数字 `100`，不能改写成 `7`。本页的 Sub2API 对照也属于所列固定提交的历史分析。
+
+## 1.5.31：服务端模型族默认等级
+
+在线目录现在优先读取 `groupedModels[family].defaultThinkingSuffix`。后缀按原版
+去除首尾空白并转为小写，且必须指向当前可选、未禁用的档位；否则继续采用同族
+全局默认，再选择 medium 或原版顺序中的首个可用项。显式 `reasoning.effort`
+和显式变体 ID 保留优先级与冲突检查，静态自定义目录的已有规则不变。
+
+未修改的 1.5.31 CLI 在仅回环网络的合成服务上验证了跨族默认 XHigh/Low、
+同族全局默认被模型族默认覆盖、缺失/无效/禁用默认、缺少 Medium 时的首项回退，
+以及显式 effort/变体优先级。输入目录、输出选择和源捕获 hash 见
+[1.5.31 默认值证据](../internal/wire/testdata/native-family-defaults-1.5.31.json)。
+这个字段在旧 descriptor 中已经存在，变化在于客户端现在采用它；不能只升级 schema
+或 UA 而保留跨族一律 medium 的旧行为。
 
 ## 1. 公共 effort、目录参数与请求字段
 

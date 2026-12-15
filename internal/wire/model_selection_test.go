@@ -16,24 +16,35 @@ import (
 // Reuse the original executable's actual catalog inputs as well as its observed
 // outcomes, exercising HTTP discovery rather than constructing resolver state.
 func TestHydrogenSelectionMatchesOriginalCLI(t *testing.T) {
+	testModelSelectionFixture(t, "native-hydrogen-selection-1.5.28.json")
+}
+
+func TestFamilyDefaultsMatchOriginalCLI1531(t *testing.T) {
+	testModelSelectionFixture(t, "native-family-defaults-1.5.31.json")
+}
+
+func testModelSelectionFixture(t *testing.T, filename string) {
+	t.Helper()
 	var fixture struct {
 		Catalog map[string]protocol.Object `json:"catalog_model_metadata"`
 		Cases   []struct {
-			Name           string   `json:"name"`
-			Model          string   `json:"cli_model"`
-			Effort         string   `json:"cli_effort"`
-			CatalogIDs     []string `json:"catalog_model_ids"`
-			CatalogDefault string   `json:"catalog_default_agent_model_id"`
-			CatalogSorts   []any    `json:"catalog_agent_model_sorts"`
-			ExitCode       int      `json:"exit_code"`
-			Requests       []struct {
+			Name            string          `json:"name"`
+			Model           string          `json:"cli_model"`
+			Effort          string          `json:"cli_effort"`
+			CatalogIDs      []string        `json:"catalog_model_ids"`
+			CatalogDefault  string          `json:"catalog_default_agent_model_id"`
+			CatalogSorts    []any           `json:"catalog_agent_model_sorts"`
+			CatalogGroups   protocol.Object `json:"catalog_grouped_models"`
+			CatalogDisabled []string        `json:"catalog_disabled_model_ids"`
+			ExitCode        int             `json:"exit_code"`
+			Requests        []struct {
 				Model            string          `json:"model"`
 				ModelEnum        string          `json:"model_enum"`
 				GenerationConfig protocol.Object `json:"generationConfig"`
 			} `json:"requests"`
 		} `json:"cases"`
 	}
-	data, err := os.ReadFile("testdata/native-hydrogen-selection-1.5.28.json")
+	data, err := os.ReadFile("testdata/" + filename)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,9 +62,15 @@ func TestHydrogenSelectionMatchesOriginalCLI(t *testing.T) {
 				if !ok {
 					t.Fatalf("missing original catalog metadata for %q", id)
 				}
-				catalog[id] = metadata
+				catalog[id] = protocol.Clone(metadata)
+			}
+			for _, id := range tc.CatalogDisabled {
+				object(catalog[id])["disabled"] = true
 			}
 			body := protocol.Object{"models": catalog, "agentModelSorts": tc.CatalogSorts}
+			if tc.CatalogGroups != nil {
+				body["groupedModels"] = tc.CatalogGroups
+			}
 			if tc.CatalogDefault != "" {
 				body["defaultAgentModelId"] = tc.CatalogDefault
 			}

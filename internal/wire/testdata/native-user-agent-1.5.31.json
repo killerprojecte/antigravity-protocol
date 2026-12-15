@@ -1,0 +1,48 @@
+{
+  "native_version": "1.5.31",
+  "native_build_cl": "1044443475",
+  "native_binary_sha256": "e7d3e36a732ab4feca4021f6443ed154999314ae6674a250c7fee2c8acb05aec",
+  "platform": {
+    "goos": "linux",
+    "goarch": "amd64"
+  },
+  "inference_user_agent": "antigravity/cli/1.5.31 (aidev_client; os_type=linux; arch=amd64; cl=1044443475; auth_method=consumer)",
+  "oauth_user_agents": {
+    "/token": "Go-http-client/1.1",
+    "/oauth2/v2/userinfo": "Go-http-client/1.1"
+  },
+  "observation": "Unmodified official 1.5.31 executable against synthetic credentials in a loopback-only network namespace and isolated filesystem. No production requests.",
+  "audit_date": "2026-12-16",
+  "capture_sha256": "f0813917a68e3cd94671e18b112914e11d2b4a98d50b54720f16f3ccf54283f7",
+  "native_runtime": "go1.28-20261211-RC00 cl/1042562424 +8b66a5f510 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+  "construction": {
+    "function": "codeassistclient.userAgent",
+    "address": "0xbcff260",
+    "wrapper_function": "(*CodeAssistClient).userAgent",
+    "wrapper_address": "0xbcff140",
+    "format": "%s/%s/%s (%s)",
+    "field_joiner": "; ",
+    "ordered_direct_fields": [
+      "aidev_client",
+      "os_type",
+      "arch",
+      "cl",
+      "auth_method"
+    ],
+    "direct_field_generation": "The original executable references os_type=%s, arch=%s, cl=%d and auth_method=%s, then strings.Join with a semicolon-space and the same product/version format. The normal direct capture has the exact value above.",
+    "conditional_fields_not_used_by_this_direct_cli_profile": [
+      "datacollection_opt_in=false",
+      "telemetry_force_disabled=true",
+      "host_path",
+      "proxy_client",
+      "purpose"
+    ],
+    "new_1_5_31_condition": {
+      "field": "telemetry_force_disabled=true",
+      "literal_instruction_address": "0xbcff772",
+      "literal_length": 29,
+      "source": "The wrapper reads isTelemetryForceDisabled / telemetryForceDisabledStore.isSet and a request-context condition. A forced-disabled state also contributes to the data-collection opt-out boolean.",
+      "scope": "The persistent original-CLI telemetry policy/store and enterprise/context branches are not represented by this gateway. This flag must not be appended unconditionally."
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # Antigravity Protocol
 
 A Go gateway that translates the **OpenAI Responses API** into the native
-Antigravity CCPA or AICode wire protocol. The protocol baseline is **CLI 1.5.30**,
+Antigravity CCPA or AICode wire protocol. The protocol baseline is **CLI 1.5.31**,
 including its complete 178-file protobuf dependency closure and native
 User-Agent construction. Clients such as Codex, OpenCode, Pi, and other SDKs use
 the supported Responses subset for their agent loops and client-executed tools.
@@ -14,16 +14,18 @@ trips, opaque native-turn replay, response chains, background responses, and an
 account-management dashboard. It builds as one executable with no external
 database or JavaScript runtime requirement.
 
-**Protocol scope:** an isolated 1.5.30 transport replay matched **15/15 raw HTTP
-request headers and 15/15 wire bodies**, including gzip. The native Linux x64
+**Protocol scope:** isolated 1.5.31 transport replay matched raw HTTP headers and
+wire bodies for **CCPA 16/16 and AICode 15/15 requests**, including gzip. These
+include OAuth and control-plane requests plus one inference request per route.
+The native Linux x64
 build also matched the extracted stable TLS ClientHello fields. Replay uses the
 same captured transport inputs; external clients still supply their own
 prompts, tools, histories and scheduling. No production Google inference was
-used for these tests. See the [1.5.30 audit and capability boundary](docs/AUDIT_1.5.30.md),
+used for these tests. See the [1.5.31 audit and capability boundary](docs/AUDIT_1.5.31.md),
 [descriptor provenance](internal/wire/schema/README.md), and
 [protocol specification](docs/PROTOCOL.md).
 
-The historical [1.5.28 audit](docs/AUDIT_1.5.28.md) and
+The historical [1.5.30 audit](docs/AUDIT_1.5.30.md), [1.5.28 audit](docs/AUDIT_1.5.28.md) and
 [1.5.28 transport measurements](docs/TRANSPORT_PARITY.md) remain available as
 versioned evidence. They are not substituted for the newer measurements.
 
@@ -78,7 +80,9 @@ routes to the matching native catalog entry and uses that entry's model enum.
 Available efforts follow the account catalog: standard Hydrogen supports
 `low`, `medium`, `high`, `xhigh`; the supplied tiered catalog supports `high`
 and `xhigh`. Unsupported or missing efforts fail explicitly. An omitted effort
-uses the native catalog default when it belongs to this family. CCPA retains
+uses the family's available `groupedModels.defaultThinkingSuffix`, then the
+global catalog default when it belongs to this family, then medium or the first
+available effort in native selector order. CCPA retains
 the catalog's numeric `100` for XHigh. See the
 [original CLI / Sub2API comparison](docs/THINKING_COMPATIBILITY.md) for default
 selection, protocol evidence and replay rules. Grouping also follows the CLI's
@@ -170,13 +174,13 @@ The existing `GenerateContent` path maps image data URLs and inline file data to
 inline audio data. A model's actual media acceptance and remote-URL policy are
 still enforced upstream. OpenAI `file_id` values are not Antigravity references.
 
-The 1.5.30 schema includes `UploadMedia`, `LookupMedia`, bidirectional generation
+The 1.5.31 schema includes `UploadMedia`, `LookupMedia`, bidirectional generation
 and dictation definitions, but this gateway does not expose an upload/cache
 service or a realtime voice session. These RPCs are not needed by the existing
 text/function or direct media-input paths. Unsupported input content types, hosted tools, file IDs and upstream output
 parts fail explicitly; the gateway does not advertise an audio-output or
 bidirectional voice API. See the
-[capability table](docs/AUDIT_1.5.30.md#新增-rpc-的取舍).
+[capability boundary](docs/AUDIT_1.5.31.md#协议范围).
 
 ### Codex CLI
 

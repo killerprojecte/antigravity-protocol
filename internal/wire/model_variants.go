@@ -75,13 +75,13 @@ func SupportedThinkingEfforts(model protocol.Model) []string {
 // collapseHydrogenVariants is retained as an internal compatibility name for
 // existing callers. The implementation now follows the CLI's generic parser.
 func collapseHydrogenVariants(models []protocol.Model, defaultModelID string) []protocol.Model {
-	return collapseThinkingVariants(models, defaultModelID)
+	return collapseThinkingVariants(models, defaultModelID, nil)
 }
 
 // collapseThinkingVariants exposes a base ID while retaining exact catalog
 // entries. Effort selects an entry; it must not rewrite that entry's numeric
 // thinkingLevel, budget, model enum, or generation limits.
-func collapseThinkingVariants(models []protocol.Model, defaultModelID string) []protocol.Model {
+func collapseThinkingVariants(models []protocol.Model, defaultModelID string, groupedModels protocol.Object) []protocol.Model {
 	byID := make(map[string]protocol.Model, len(models))
 	groups := make(map[string]map[string]protocol.Model)
 	for _, model := range models {
@@ -145,6 +145,11 @@ func collapseThinkingVariants(models []protocol.Model, defaultModelID string) []
 			// Discovery supplies the effective default where recoverable; a
 			// standalone imported array has no native global default metadata.
 			defaultEffort = "high"
+		}
+		// CLI 1.5.31 prefers a family's configured default when that effort
+		// is available, before considering the global default or medium.
+		if effort := strings.ToLower(strings.TrimSpace(str(object(groupedModels[base])["defaultThinkingSuffix"]))); variants[effort] != nil {
+			defaultEffort = effort
 		}
 		if variants[defaultEffort] == nil {
 			defaultEffort = "medium"

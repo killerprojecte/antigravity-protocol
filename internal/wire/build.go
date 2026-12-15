@@ -334,20 +334,7 @@ func buildAICode(inner protocol.Object, tier string, credits bool) ([]byte, erro
 			}
 		}
 	}
-	for _, value := range array(flat["contents"]) {
-		aicodeContent(object(value))
-	}
-	if system := object(flat["systemInstruction"]); system != nil {
-		aicodeContent(system)
-	}
 	return marshalMessage(aicodeRequest, flat, false)
-}
-
-func aicodeContent(content protocol.Object) {
-	for _, value := range array(content["parts"]) {
-		// AICode Part does not define the master Part.mediaResolution field.
-		delete(object(value), "mediaResolution")
-	}
 }
 
 func aicodeSchema(schema protocol.Object) {

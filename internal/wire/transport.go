@@ -114,7 +114,7 @@ func gzipEligible(u *url.URL) bool {
 	return p == "/v1internal:streamGenerateContent" || p == "/v1internal:generateContent" || p == "/v1alpha:streamGenerateContent" || p == "/v1alpha:generateContent"
 }
 
-// CLI 1.5.30's gziphttp writer pool uses gzip.DefaultCompression (-1, flate
+// CLI 1.5.31's gziphttp writer pool uses gzip.DefaultCompression (-1, flate
 // level 6). Keep the level fixed and reuse the compressor just as the CLI does.
 var requestGzipWriters = sync.Pool{New: func() any { return gzip.NewWriter(io.Discard) }}
 

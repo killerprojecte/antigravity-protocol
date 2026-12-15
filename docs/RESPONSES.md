@@ -72,14 +72,21 @@ supplied tiered catalog advertises only `high`, `xhigh`. Missing variants and
 unsupported values (`none`, `minimal`, `max`, `extra_high`, `auto`) return a
 field-specific 400; they are never silently mapped to another effort.
 
-When effort is omitted, the effective native default in the requested family
-wins. Discovery considers both `defaultAgentModelId` and `agentModelSorts`;
-the latter also controls which enabled models the CLI can select. If the
-effective default belongs to another family, the native selection rule prefers
-`medium`, then the first available effort in `none`, `low`, `medium`, `high`,
-`xhigh`, `max` order. Static custom lists lack native global sorting/default
+When effort is omitted, CLI 1.5.31 first uses the requested family's available
+`groupedModels[family].defaultThinkingSuffix`, trimmed and lowercased. It then
+considers the effective global default when that default belongs to the same
+family, followed by `medium` and the first available effort in `none`, `low`,
+`medium`, `high`, `xhigh`, `max` order. Discovery derives the global default from
+`defaultAgentModelId` and `agentModelSorts`; the latter also controls which
+enabled models the CLI can select. Missing, invalid or disabled family defaults
+do not override an available global default. Static custom lists lack native global sorting/default
 metadata and use an explicitly documented adapter default. Missing metadata
 is not evidence that all native catalogs default to high.
+
+If this changes the selected native variant for an existing conversation that
+omitted effort, keep its previous effort/variant explicitly or start a new
+conversation. Stored response chains and reasoning capsules remain bound to
+their original model; the upgrade does not relax those replay checks.
 
 Native variant IDs and their deprecated aliases remain accepted as explicit
 model selections without adding separate public catalog rows. A conflicting
