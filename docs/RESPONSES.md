@@ -72,7 +72,7 @@ supplied tiered catalog advertises only `high`, `xhigh`. Missing variants and
 unsupported values (`none`, `minimal`, `max`, `extra_high`, `auto`) return a
 field-specific 400; they are never silently mapped to another effort.
 
-When effort is omitted, CLI 1.5.31 first uses the requested family's available
+When effort is omitted, the CLI behavior introduced in 1.5.31 first uses the requested family's available
 `groupedModels[family].defaultThinkingSuffix`, trimmed and lowercased. It then
 considers the effective global default when that default belongs to the same
 family, followed by `medium` and the first available effort in `none`, `low`,

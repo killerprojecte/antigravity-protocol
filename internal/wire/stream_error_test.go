@@ -1,11 +1,18 @@
 package wire
 
 import (
+	"context"
 	"errors"
+	"fmt"
 	"io"
+	"net/http"
+	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"testing/iotest"
+
+	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 )
 
 // CLI 1.5.31 reports a stream reset after delivering complete SSE frames,
@@ -29,5 +36,46 @@ func TestSSEReadErrorKeepsCompletedFrames(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestCLI132HardQuotaStopsCheckpointRecovery(t *testing.T) {
+	for _, tc := range []struct {
+		message  string
+		attempts int32
+	}{
+		{"third-party quota reached", 1},
+		{"Provider: THIRD-PARTY QUOTA REACHED. Try after reset.", 1},
+		{"temporary upstream outage", 2},
+	} {
+		t.Run(tc.message, func(t *testing.T) {
+			var attempts atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "text/event-stream")
+				if attempts.Add(1) == 1 {
+					writeEvent(w, `{"response":{"candidates":[{"content":{"parts":[{"text":"partial"}]},"continuationToken":"dG9rZW4="}]}}`)
+					// No HTTP error status or structured code: inBandError
+					// reports 502, which normally allows checkpoint recovery.
+					fmt.Fprintf(w, "{\"error\":{\"message\":%q}}\n\n", tc.message)
+					return
+				}
+				writeEvent(w, `{"response":{"candidates":[{"content":{"parts":[{"text":"done"}]},"finishReason":"STOP"}]}}`)
+			}))
+			defer server.Close()
+			client := NewClient(credentials(), Options{BaseURL: server.URL, SkipDiscovery: true, Models: []protocol.Model{testModel()}, MaxRetries: 1})
+			defer client.Close()
+			_, err := client.Generate(context.Background(), testRequest(), nil)
+			if attempts.Load() != tc.attempts {
+				t.Fatalf("quota classification made %d requests, want %d", attempts.Load(), tc.attempts)
+			}
+			if tc.attempts == 1 {
+				var remote *protocol.Error
+				if !errors.As(err, &remote) || remote.Status != 502 || remote.Code != "" || remote.Message != tc.message {
+					t.Fatalf("hard quota error was replaced or swallowed: %v", err)
+				}
+			} else if err != nil {
+				t.Fatalf("transient checkpoint recovery regressed: %v", err)
+			}
+		})
 	}
 }

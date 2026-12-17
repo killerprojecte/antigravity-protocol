@@ -1,0 +1,36 @@
+{
+  "audit_date": "2026-12-17",
+  "release": {
+    "tag_name": "1.5.32",
+    "published_at": "2026-12-16T06:48:42Z",
+    "prerelease": false,
+    "draft": false,
+    "html_url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.32"
+  },
+  "official_update_manifest": {
+    "version": "1.5.32",
+    "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.32-6473668667244544/linux-x64/cli_linux_x64.tar.gz",
+    "sha512": "f6ad9a71eaedf44327e9923336b5997566d2c42a960871b7dc900b38fd6a8087b37f5d2a69d155ef885292c76de655cd70d0c4c29c9e0f5592bb7f6895125545"
+  },
+  "release_asset": {
+    "name": "agy_cli_linux_x64.tar.gz",
+    "size": 126349382,
+    "digest": "sha256:e27ebe5049e0dd31d5d7340ac02375e15cacc892e879050343ad2446ffb35a5b",
+    "browser_download_url": "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.32/agy_cli_linux_x64.tar.gz"
+  },
+  "binary": {
+    "binary_size": 355177448,
+    "binary_sha256": "810cd92324540c2299b72c291ff4fb10c2f688aa7cfbd4291be5ec030aec41a0",
+    "go_version": "go1.28-20261211-RC00 cl/1042562424 +8b66a5f510 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+    "go_buildinfo_offset": 293201680,
+    "go_buildinfo_pointer_size": 8,
+    "go_buildinfo_flags": 2
+  },
+  "public_go_source": {
+    "revision": "8b66a5f5102d116d51deb9fcf0619e908ec192ac",
+    "url": "https://codeload.github.com/golang/go/tar.gz/8b66a5f5102d116d51deb9fcf0619e908ec192ac",
+    "sha256": "a45d6b4196f5a7c7be8da526c709ed2b8cdc4ba1a949473b8e9b7eab33a4e30b"
+  },
+  "verification": "Official Linux x64 archive matched both update-manifest SHA-512 and GitHub release-asset SHA-256. The extracted executable was independently hashed and its inline Go build information was parsed without executing it. The public Go source pin is unchanged from 1.5.31 because the embedded Go revision is unchanged.",
+  "manifest_url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json"
+}

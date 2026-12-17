@@ -628,10 +628,11 @@ func convertTools(tools []Object) ([]Object, error) {
 		if parameters == nil {
 			parameters = Object{"type": "object", "properties": Object{}}
 		}
+		parameters = normalizeJSONSchema(parameters)
 		if native, ok := nativeSchema(parameters); ok {
 			decl["parameters"] = native
 		} else {
-			decl["parametersJsonSchema"] = protocol.Clone(parameters)
+			decl["parametersJsonSchema"] = parameters
 		}
 		// Unmapped declaration options (including OpenAI strict) are ignored.
 		// The actual JSON Schema constraints above are preserved in full.
@@ -781,11 +782,12 @@ func generationConfig(req Request, model protocol.Model) (Object, error) {
 			if !ok {
 				return nil, invalid("text.format.schema", "A json_schema format requires schema")
 			}
+			schema = normalizeJSONSchema(schema)
 			config["responseMimeType"] = "application/json"
 			if converted, ok := nativeSchema(schema); ok {
 				config["responseSchema"] = converted
 			} else {
-				config["responseJsonSchema"] = protocol.Clone(schema)
+				config["responseJsonSchema"] = schema
 			}
 		default:
 			return nil, unsupported("text.format.type", "Unknown response text format %q", kind)

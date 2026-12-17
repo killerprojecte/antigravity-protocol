@@ -303,7 +303,9 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 				return finalUsage, nil
 			}
 			var remote *protocol.Error
-			resourceExhausted := errors.As(err, &remote) && (remote.Status == 429 || remote.Code == "RESOURCE_EXHAUSTED")
+			// CLI 1.5.32 also recognizes this hard quota message when the
+			// provider omits structured status/code metadata.
+			resourceExhausted := errors.As(err, &remote) && (remote.Status == 429 || remote.Code == "RESOURCE_EXHAUSTED" || strings.Contains(strings.ToLower(remote.Message), "third-party quota reached"))
 			terminal := finish != "" && !suppressed
 			if c.opts.Route == "ccpa" && !uncheckpointed && continuation != "" && !terminal && c.opts.MaxContinuations > 0 && continuations <= c.opts.MaxContinuations && midRetries < c.opts.MaxRetries && !resourceExhausted {
 				if delay, retry := retryDelay(err, midRetries+1); retry {

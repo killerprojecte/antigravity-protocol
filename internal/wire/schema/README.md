@@ -1,20 +1,20 @@
 # Pinned native wire descriptors
 
-The runtime embeds `antigravity-1.5.31-descriptors.pb`: the **complete recursive
+The runtime embeds `antigravity-1.5.32-descriptors.pb`: the **complete recursive
 dependency closure of 14 explicitly listed roots**, containing 178 descriptor
-files extracted from the official Linux/amd64 Antigravity CLI **1.5.31**. All
+files extracted from the official Linux/amd64 Antigravity CLI **1.5.32**. All
 members come from that executable. There are no handwritten message/field
 additions, empty placeholder messages, or fallbacks to the previous bundle.
 
 ## Provenance
 
-- Official archive: <https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.31-6688508300099584/linux-x64/cli_linux_x64.tar.gz>
-- Archive SHA-512: `b9ac5518d117a83a2e785a9d8e82f923a3b90fc2babf412fce90d374d82627a1b40e3b54896420e70b2cb2ecbdd92ba83f14b1400ca543d377da1ade3437bb9b`
-- Executable SHA-256: `e7d3e36a732ab4feca4021f6443ed154999314ae6674a250c7fee2c8acb05aec`
-- Descriptor set SHA-256: `51a82d323cbe269fb3b54aaacce94af5aaa19d42881d08e4cbbb0a04de6ee5f5`
-- Descriptor set size: 1,984,427 bytes.
-- Per-file evidence: [antigravity-1.5.31-provenance.json](antigravity-1.5.31-provenance.json).
-- Comparison with 1.5.30: [antigravity-1.5.31-diff.json](antigravity-1.5.31-diff.json).
+- Official archive: <https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.32-6473668667244544/linux-x64/cli_linux_x64.tar.gz>
+- Archive SHA-512: `f6ad9a71eaedf44327e9923336b5997566d2c42a960871b7dc900b38fd6a8087b37f5d2a69d155ef885292c76de655cd70d0c4c29c9e0f5592bb7f6895125545`
+- Executable SHA-256: `810cd92324540c2299b72c291ff4fb10c2f688aa7cfbd4291be5ec030aec41a0`
+- Descriptor set SHA-256: `58ad8374ff633e96a72731210b5d3ca00f526a03cfd686e423fbd42c36657db8`
+- Descriptor set size: 1,999,984 bytes.
+- Per-file evidence: [antigravity-1.5.32-provenance.json](antigravity-1.5.32-provenance.json).
+- Comparison with 1.5.31: [antigravity-1.5.32-diff.json](antigravity-1.5.32-diff.json).
 
 The extractor locates the original Go `TypeBuilder.RawDescriptor` slice setup
 in the ELF machine code. It verifies the pointer store and equal length/capacity
@@ -37,7 +37,7 @@ concatenation of ELF byte spans. Unknown Google descriptor options are retained.
 ## Explicit roots and scope
 
 The root list is pinned in
-[`scripts/schema/cli-1.5.31.json`](../../../scripts/schema/cli-1.5.31.json) and
+[`scripts/schema/cli-1.5.32.json`](../../../scripts/schema/cli-1.5.32.json) and
 copied into the provenance manifest. It preserves the existing reflection scope
 while refreshing every root and every import to the same native release.
 
@@ -69,42 +69,40 @@ entry point, not inferred from the presence of a descriptor.
 This is the full closure of the declared roots, not a claim to collect every
 unrelated protobuf in the executable or implement every reflected service.
 
-## Changes from 1.5.30
+## Changes from 1.5.31
 
-The same 178 files remain in the closure: 163 serialized descriptors are
-identical and 15 differ. The structural comparison records 54 added messages,
-2 removed internal messages, 62 added fields and 4 removed fields on retained
-messages, 9 added enums, and 14 added RPCs. Message and enum counts include nested
-definitions. Existing field shapes and RPC signatures do not change; oneof
-membership is compared by declaration name rather than its position in the
-descriptor. Unknown annotation bytes are also included in each file hash.
+The same 178 files remain in the closure: 160 serialized descriptors are
+identical and 18 differ. The structural comparison records 55 added messages,
+2 removed messages, 63 added fields and 3 removed fields on retained messages,
+14 added enums, 2 removed enums, one extended existing enum, and 9 added RPCs.
+Message and enum counts include nested definitions. Existing field shapes and
+RPC signatures do not change; oneof membership is compared by declaration name
+rather than its position in the descriptor. Unknown annotation bytes and known
+options are retained in each embedded descriptor and covered by each file hash.
 
 | Changed file(s) | Schema difference |
 |---|---|
-| `google/gca/aicode/v1main/prediction_service.proto` | `Part` gains media resolution, processing and document/spreadsheet/audio metadata; `FunctionResponsePart` gains `fileData` and the corresponding metadata; blobs and file data gain display names; video metadata gains content layers. |
-| `google/internal/cloud/code/v1internal/onboarding.proto`; `google/cloud/businessaicode/v1beta/management_service.proto` | `AdminControls.FeatureControls.live_voice_enabled`, boolean field 6. |
-| `google/cloud/aiplatform/master/prediction_service.proto`; `google/cloud/aiplatform/v1beta1/prediction_service.proto` | `ChatCompletionsRequest.ExtraBody.cache_control` field 12 and `ExtraPart.cache_control` field 5. These are not new `GenerateContent` controls. |
-| `google/cloud/aiplatform/v1beta1/task_events.proto`; `task_router_channel_type.proto` in the same directory | Live-session task events and the Google Slides comments channel enum. |
-| `google/cloud/aiplatform/v1beta1/task.proto` | Only unknown annotation bytes change; the descriptor is identical after unknown fields are removed from comparison copies. The embedded bytes retain those annotations. |
-| `google/gca/aicode/v1main/remote_agent_proxy.proto` | Remote-agent wait/recovery, feature flags and file/directory management definitions; 6 additional RPCs. |
-| `third_party/jetski/language_server_pb/language_server.proto` | Local-agent migration, file/directory, topic-search, UI event and session metadata definitions; 8 additional RPCs. |
-| `google/internal/cloud/code/v1internal/jetski_service.proto`; `third_party/jetski/codeium_common_pb/codeium_common.proto` | Data-collection disable-reason fields in `UserSettings` and `UserStatus`. |
-| `third_party/jetski/cortex_pb/cortex.proto` | Optional conversation-log prompt override and source auto-resume policy fields. |
-| `third_party/jetski/jetbox_state_pb/jetbox_state.proto` | Last-selected custom model label. |
-| `third_party/gemini_coder/cider/proto/trajectory_steps.proto` | Internal `TestLog`/`ToolStatus` messages and four `tool_status` fields are removed. These are not part of the gateway's inference request or response messages. |
+| `google/internal/cloud/code/v1internal/model_configs.proto` | `FetchAvailableModelsResponse.model_modes` (field 19) and `model_upgrades` (field 20), repeated references to the existing `ModelMode` and `ModelUpgrade` types. |
+| AI Platform `content.proto` and `tool.proto` in `master` and `v1beta1` | Annotation/option updates; `ExcludedDomainsSource` and its referring fields are marked deprecated. Existing content/tool field shapes are unchanged. |
+| `google/api/httpbody.proto` | Only unknown annotation bytes change. |
+| `google/cloud/aiplatform/v1beta1/task.proto` | Task completion expiration and task TTL configuration. |
+| `google/gca/aicode/v1main/remote_agent_proxy.proto`; `third_party/jetski/language_server_pb/language_server.proto` | Remote-session/follower/pairing and related local-agent definitions; 2 and 7 additional RPCs respectively. The internal workspace-turbo config types and their parent fields are removed. |
+| Five `learning/genai/api/interactions/proto/` files | Interaction behavior, media-stream steps, media/audio timing and generation configuration. `VideoContent.Processing` gains `AUTO` (3). These are separate reference types, not new GenerateContent controls. |
+| `security/credentials/proto/authenticator.proto` | Internal `DataAccessReason.tomo_id`, field 58. |
+| `third_party/jetski/codeium_common_pb/codeium_common.proto` | Orchestrator model role metadata in `CascadeModelConfigData`, with the new `OrchestratorModelRoles` type. |
+| `third_party/jetski/cortex_pb/cortex.proto`; `jetski_cortex_pb/jetski_cortex.proto` | Source-step/invocation/resume metadata; the internal optional `CodeToolConfig.run_proposal_extension_verifier` field is removed. |
 
-The CCPA inference and model-catalog descriptors, and the AICode management
-descriptor, are byte-identical to 1.5.30. The catalog's existing
-`groupedModels[family].defaultThinkingSuffix` is therefore a behavior change to
-consume, not a field that should be invented or patched into this release.
+The CCPA and AICode inference descriptors and the AICode management descriptor
+are byte-identical to 1.5.31. Their referenced AI Platform content/tool options
+changed as described above without changing wire field shapes. Existing AICode
+media metadata, image resolution and function-response file data remain intact.
 
-The AICode metadata additions are real fields in the new schema. In particular,
-`Part.mediaResolution` now has the same level names and numbers as the existing
-AI Platform part type. The adapter can retain the existing Responses image
-detail mapping instead of deleting it for AICode. Descriptor availability alone
-does not introduce a new Responses media-output, voice, remote-agent or file
-management API. The new voice policy field is retained during decoding; it does
-not establish that an account or model supports live voice.
+The newly recognized CCPA catalog metadata is retained during native decoding.
+Its presence does not itself authorize automatic model switching, override an
+explicit client model, or relax an existing conversation's model binding.
+Remote-control, interaction-media-stream and local-agent service definitions
+remain reference scope; this update does not expose those services through the
+Responses gateway.
 
 ## Reproduce and check
 
@@ -117,13 +115,13 @@ python3 -m venv /tmp/agp-schema-env
 /tmp/agp-schema-env/bin/pip install -r scripts/schema/requirements.txt
 
 /tmp/agp-schema-env/bin/python scripts/schema/extract.py \
-  --binary /absolute/path/to/official-1.5.31/antigravity \
-  --profile scripts/schema/cli-1.5.31.json \
-  --out internal/wire/schema/antigravity-1.5.31-descriptors.pb \
-  --provenance internal/wire/schema/antigravity-1.5.31-provenance.json \
+  --binary /absolute/path/to/official-1.5.32/antigravity \
+  --profile scripts/schema/cli-1.5.32.json \
+  --out internal/wire/schema/antigravity-1.5.32-descriptors.pb \
+  --provenance internal/wire/schema/antigravity-1.5.32-provenance.json \
   --check
 
-go test ./internal/wire -run 'TestCLI13[01]|TestDecodeMessage|TestSchemaAndNativeIdentity'
+go test ./internal/wire -run 'TestCLI13[012]|TestDecodeMessage|TestSchemaAndNativeIdentity'
 ```
 
 `--check` regenerates the closure and manifest in memory and requires both files
@@ -137,9 +135,10 @@ The Go gates check the pinned bundle hash, every per-file digest and native
 slice length, all recursive imports, absence of files outside the declared
 closure, successful reflection initialization, real quota override field
 numbers/types, and media/voice method input/output/streaming boundaries.
-The 1.5.31 regression cases additionally exercise strict encoding and decoding
-of the new AICode media fields, optional zero-valued metadata, and conflicting
-metadata oneof members.
+The 1.5.31 regression cases continue to exercise AICode media fields, optional
+zero-valued metadata, and conflicting metadata oneof members. The 1.5.32 catalog
+regression checks the new repeated field numbers/types and strict round-trip
+preservation of model-mode and model-upgrade metadata.
 
 ## Reflection compatibility and decode semantics
 
@@ -153,7 +152,7 @@ unchanged; native inference, content, tools, usage and control fields are not
 patched.
 
 Responses use the native `DiscardUnknown` and canonical ProtoJSON projection.
-Known additions are recognized by their actual 1.5.31 descriptors. Unknown
+Known additions are recognized by their actual 1.5.32 descriptors. Unknown
 fields are discarded, snake_case aliases are canonicalized, default-valued
 fields are omitted according to protobuf rules, and unknown-only empty model
 events retain the native skip behavior. Raw JSON is not merged back into the
@@ -161,14 +160,16 @@ normalized message. Request encoding remains strict about unknown fields.
 
 ## Historical evidence
 
-The 1.5.28 and 1.5.30 descriptor bundles remain historical references; the runtime
-does not embed or load them. The original 1.5.28
+The 1.5.28, 1.5.30 and 1.5.31 descriptor bundles remain historical references;
+the runtime does not embed or load them. The original 1.5.28
 SHA-256 is `f8c8b2964c92558da18fe595005c0fa2ddc7de8cda23cf28a75b65e8612e6d67`.
 The 1.5.30 bundle SHA-256 is
 `c1d82f34a3b3a44d63612025bef7c10d622d56f4d2d4325f464817e9b3d76c3f`, and its
-original extraction profile and provenance remain unchanged. Corresponding
+original extraction profile and provenance remain unchanged. The 1.5.31 bundle
+SHA-256 is `51a82d323cbe269fb3b54aaacce94af5aaa19d42881d08e4cbbb0a04de6ee5f5`;
+its original extraction profile and provenance are also unchanged. Corresponding
 sanitized wire goldens keep their original version labels. They provide
-regression inputs, not independent proof that every 1.5.31 branch behaves
+regression inputs, not independent proof that every 1.5.32 branch behaves
 identically.
 
 No original executable, raw authentication data, or complete native system

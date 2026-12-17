@@ -1,0 +1,1169 @@
+{
+  "format": "antigravity-descriptor-structural-diff-v1",
+  "before": {
+    "cli_version": "1.5.31",
+    "executable_sha256": "e7d3e36a732ab4feca4021f6443ed154999314ae6674a250c7fee2c8acb05aec",
+    "descriptor_set_sha256": "51a82d323cbe269fb3b54aaacce94af5aaa19d42881d08e4cbbb0a04de6ee5f5",
+    "descriptor_set_bytes": 1984427,
+    "file_count": 178
+  },
+  "after": {
+    "cli_version": "1.5.32",
+    "executable_sha256": "810cd92324540c2299b72c291ff4fb10c2f688aa7cfbd4291be5ec030aec41a0",
+    "descriptor_set_sha256": "58ad8374ff633e96a72731210b5d3ca00f526a03cfd686e423fbd42c36657db8",
+    "descriptor_set_bytes": 1999984,
+    "file_count": 178
+  },
+  "scope": "All files in the two pinned 14-root descriptor closures. Counts include nested messages and enums. New/removed messages are listed by name; their complete definitions remain in the descriptor set. Field changes cover retained messages, resolved oneof names, cardinality, type, JSON name, optional presence and defaults. Fields are matched by field number. RPC comparisons cover input/output types and streaming cardinality. File hashes also cover annotations and other metadata not expanded in this structural summary. No claim of implemented gateway routes or production behavior follows from reflected definitions.",
+  "summary": {
+    "files_added": 0,
+    "files_removed": 0,
+    "files_changed": 18,
+    "files_unchanged": 160,
+    "files_with_only_unknown_annotation_changes": 1,
+    "messages_added": 55,
+    "messages_removed": 2,
+    "fields_added_to_existing_messages": 63,
+    "fields_removed_from_existing_messages": 3,
+    "existing_field_shapes_changed": 0,
+    "enums_added": 14,
+    "enums_removed": 2,
+    "existing_enum_value_changes": 1,
+    "rpcs_added": 9,
+    "rpcs_removed": 0,
+    "existing_rpc_signatures_changed": 0
+  },
+  "files_added": [],
+  "files_removed": [],
+  "changed_files": [
+    {
+      "name": "google/api/httpbody.proto",
+      "before_descriptor_sha256": "3108f0814a1936616e855bffce28c6624b259c84987d47a5cf3317ab10682968",
+      "after_descriptor_sha256": "06ecdc8c0e0069342ee830b0baea85965e45dc918e74b9b64174e77a082532dc",
+      "before_bytes": 13051,
+      "after_bytes": 12997,
+      "only_unknown_annotation_changes": true,
+      "messages_added": [],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "google/cloud/aiplatform/master/content.proto",
+      "before_descriptor_sha256": "b1f09ba9c9c15ec9a304d9d8a483151ee2e1e9746ed6fa4f3e6b376fe1d60648",
+      "after_descriptor_sha256": "ec6f1f70dd7cc11af2380937faa9929ee1f380a5c92d65b8ca42aa8b2cfb7591",
+      "before_bytes": 37627,
+      "after_bytes": 37602,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "google/cloud/aiplatform/master/tool.proto",
+      "before_descriptor_sha256": "3ac8b93fb176557e01e9dd83c6a09e84705d3ace7de597499e361a660157335e",
+      "after_descriptor_sha256": "2517ef69f5e69dc181b45fd48cc7577653fdd22deb236f078e3dbda7c4f02256",
+      "before_bytes": 25741,
+      "after_bytes": 25726,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/content.proto",
+      "before_descriptor_sha256": "1720b7c48faefcabaf1992e65dfc54fa62e9263db75f5dd3016282a59e706a4f",
+      "after_descriptor_sha256": "ef0d4d847b99a486bebfa443c712cdac51836a84bbce5a6ff2d52c3f8159da84",
+      "before_bytes": 35641,
+      "after_bytes": 35616,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/task.proto",
+      "before_descriptor_sha256": "bf72fc890471f281dd24da6923a46ea994033a0278ed8ee33f0d2621dae0e480",
+      "after_descriptor_sha256": "3688cccb8baa53abc03b53c65c4373e803d90d3ce261aedd9416ec32e338fe5c",
+      "before_bytes": 18768,
+      "after_bytes": 19045,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [
+        "google.cloud.aiplatform.v1beta1.TaskSpec.TtlConfig"
+      ],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [
+        {
+          "message": "google.cloud.aiplatform.v1beta1.Task",
+          "name": "completion_expire_time",
+          "number": 25,
+          "json_name": "completionExpireTime",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".google.protobuf.Timestamp"
+        },
+        {
+          "message": "google.cloud.aiplatform.v1beta1.TaskSpec",
+          "name": "ttl_config",
+          "number": 28,
+          "json_name": "ttlConfig",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".google.cloud.aiplatform.v1beta1.TaskSpec.TtlConfig"
+        }
+      ],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/tool.proto",
+      "before_descriptor_sha256": "51b4d4500a23a6f8cebe3fbfc868561d44c3171f757950576eac7c41eee2752b",
+      "after_descriptor_sha256": "cf168e0476065a6f15efb19dd44d9069515252ff8554b63c57a96bf35e00b2e0",
+      "before_bytes": 24615,
+      "after_bytes": 24600,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "google/gca/aicode/v1main/remote_agent_proxy.proto",
+      "before_descriptor_sha256": "42cc13ce0b011493d78a84aba155089d4d931bd58f46972349f40d78c8a1afa1",
+      "after_descriptor_sha256": "1cb9e7bc4ccc292a7456d0ebbef7b15eb9c9bc1c26757b9ed296f8747f909b14",
+      "before_bytes": 204354,
+      "after_bytes": 209723,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [
+        "google.gca.aicode.v1main.AgentRemoteSession.ExecutionSessionTitlesEntry",
+        "google.gca.aicode.v1main.AgentRemoteSession.RefExecutionSessionsEntry",
+        "google.gca.aicode.v1main.AgentRemoteSessionLinkedTask",
+        "google.gca.aicode.v1main.AgentRemoteSessionTaskSummaryLink",
+        "google.gca.aicode.v1main.AgentRemoteSessionTaskSummaryMedia",
+        "google.gca.aicode.v1main.AgentRemoteSessionTaskSummaryPatch",
+        "google.gca.aicode.v1main.NotifyAgentRemoteSessionFollowersRequest",
+        "google.gca.aicode.v1main.NotifyAgentRemoteSessionFollowersResponse",
+        "google.gca.aicode.v1main.SetAgentRemoteSessionFollowerRequest",
+        "google.gca.aicode.v1main.SetAgentRemoteSessionFollowerResponse"
+      ],
+      "messages_removed": [
+        "google.gca.aicode.v1main.AgentWorkspaceTurboConfig"
+      ],
+      "fields_added_to_existing_messages": [
+        {
+          "message": "google.gca.aicode.v1main.AgentConfig",
+          "name": "busy_thread_policy",
+          "number": 27,
+          "json_name": "busyThreadPolicy",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_ENUM",
+          "type_name": ".google.gca.aicode.v1main.AgentBusyThreadPolicy"
+        },
+        {
+          "message": "google.gca.aicode.v1main.AgentRemoteSession",
+          "name": "ref_execution_sessions",
+          "number": 31,
+          "json_name": "refExecutionSessions",
+          "label": "LABEL_REPEATED",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".google.gca.aicode.v1main.AgentRemoteSession.RefExecutionSessionsEntry"
+        },
+        {
+          "message": "google.gca.aicode.v1main.AgentRemoteSession",
+          "name": "execution_session_titles",
+          "number": 32,
+          "json_name": "executionSessionTitles",
+          "label": "LABEL_REPEATED",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".google.gca.aicode.v1main.AgentRemoteSession.ExecutionSessionTitlesEntry"
+        },
+        {
+          "message": "google.gca.aicode.v1main.AgentRemoteSession",
+          "name": "linked_tasks",
+          "number": 33,
+          "json_name": "linkedTasks",
+          "label": "LABEL_REPEATED",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".google.gca.aicode.v1main.AgentRemoteSessionLinkedTask"
+        },
+        {
+          "message": "google.gca.aicode.v1main.AgentRemoteSession",
+          "name": "follower_usernames",
+          "number": 34,
+          "json_name": "followerUsernames",
+          "label": "LABEL_REPEATED",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "google.gca.aicode.v1main.AgentRemoteSessionMessage",
+          "name": "coordinator_origin",
+          "number": 31,
+          "json_name": "coordinatorOrigin",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL"
+        },
+        {
+          "message": "google.gca.aicode.v1main.AgentRemoteSessionSearchResult",
+          "name": "matched_message_id",
+          "number": 13,
+          "json_name": "matchedMessageId",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "google.gca.aicode.v1main.AgentRemoteSessionTaskSummary",
+          "name": "links",
+          "number": 5,
+          "json_name": "links",
+          "label": "LABEL_REPEATED",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".google.gca.aicode.v1main.AgentRemoteSessionTaskSummaryLink"
+        },
+        {
+          "message": "google.gca.aicode.v1main.AgentRemoteSessionTaskSummary",
+          "name": "media",
+          "number": 6,
+          "json_name": "media",
+          "label": "LABEL_REPEATED",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".google.gca.aicode.v1main.AgentRemoteSessionTaskSummaryMedia"
+        },
+        {
+          "message": "google.gca.aicode.v1main.AgentRemoteSessionTaskSummary",
+          "name": "authoritative",
+          "number": 7,
+          "json_name": "authoritative",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL"
+        },
+        {
+          "message": "google.gca.aicode.v1main.AgentRemoteSessionTaskSummary",
+          "name": "description",
+          "number": 8,
+          "json_name": "description",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "google.gca.aicode.v1main.AgentRemoteSessionTaskSummary",
+          "name": "status_line",
+          "number": 9,
+          "json_name": "statusLine",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "google.gca.aicode.v1main.AgentRemoteTopicRouteCandidate",
+          "name": "liveness",
+          "number": 11,
+          "json_name": "liveness",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".google.gca.aicode.v1main.AgentRemoteSessionLiveness"
+        },
+        {
+          "message": "google.gca.aicode.v1main.AgentRemoteTopicRouteCandidate",
+          "name": "task_summary",
+          "number": 12,
+          "json_name": "taskSummary",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".google.gca.aicode.v1main.AgentRemoteSessionTaskSummary"
+        },
+        {
+          "message": "google.gca.aicode.v1main.AppendAgentRemoteSessionMessageRequest",
+          "name": "coordinator_origin",
+          "number": 26,
+          "json_name": "coordinatorOrigin",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL"
+        },
+        {
+          "message": "google.gca.aicode.v1main.AppendAgentRemoteSessionMessageRequest",
+          "name": "requester_username",
+          "number": 27,
+          "json_name": "requesterUsername",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "google.gca.aicode.v1main.ClaimAgentOutboundDeliveriesRequest",
+          "name": "holder_id",
+          "number": 3,
+          "json_name": "holderId",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "google.gca.aicode.v1main.ClaimAgentOutboundDeliveriesRequest",
+          "name": "lease_mode",
+          "number": 4,
+          "json_name": "leaseMode",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_ENUM",
+          "type_name": ".google.gca.aicode.v1main.ClaimAgentOutboundDeliveriesRequest.LeaseMode"
+        },
+        {
+          "message": "google.gca.aicode.v1main.ClaimAgentOutboundDeliveriesResponse",
+          "name": "lease_acquired",
+          "number": 4,
+          "json_name": "leaseAcquired",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL"
+        },
+        {
+          "message": "google.gca.aicode.v1main.CreateAgentRemoteSessionRequest",
+          "name": "follower_usernames",
+          "number": 18,
+          "json_name": "followerUsernames",
+          "label": "LABEL_REPEATED",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "google.gca.aicode.v1main.CreateAgentRemoteSessionRequest",
+          "name": "initial_message_coordinator_origin",
+          "number": 19,
+          "json_name": "initialMessageCoordinatorOrigin",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL"
+        },
+        {
+          "message": "google.gca.aicode.v1main.CreateAgentRemoteSessionRequest",
+          "name": "initial_message_requester_username",
+          "number": 20,
+          "json_name": "initialMessageRequesterUsername",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "google.gca.aicode.v1main.SearchAgentRemoteSessionsRequest",
+          "name": "agent_id",
+          "number": 4,
+          "json_name": "agentId",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "google.gca.aicode.v1main.SearchAgentRemoteSessionsRequest",
+          "name": "visibility",
+          "number": 5,
+          "json_name": "visibility",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_ENUM",
+          "type_name": ".google.gca.aicode.v1main.AgentRemoteSessionVisibility"
+        },
+        {
+          "message": "google.gca.aicode.v1main.UpdateAgentRemoteSessionRequest",
+          "name": "task_summary_patch",
+          "number": 3,
+          "json_name": "taskSummaryPatch",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".google.gca.aicode.v1main.AgentRemoteSessionTaskSummaryPatch"
+        }
+      ],
+      "fields_removed_from_existing_messages": [
+        {
+          "message": "google.gca.aicode.v1main.AgentConfig",
+          "name": "workspace_turbo",
+          "number": 25,
+          "json_name": "workspaceTurbo",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".google.gca.aicode.v1main.AgentWorkspaceTurboConfig"
+        }
+      ],
+      "existing_field_shapes_changed": [],
+      "enums_added": [
+        "google.gca.aicode.v1main.AgentBusyThreadPolicy",
+        "google.gca.aicode.v1main.AgentRemoteSessionMilestoneKind",
+        "google.gca.aicode.v1main.ClaimAgentOutboundDeliveriesRequest.LeaseMode",
+        "google.gca.aicode.v1main.SetAgentRemoteSessionFollowerRequest.Action"
+      ],
+      "enums_removed": [
+        "google.gca.aicode.v1main.AgentWorkspaceTurboConfig.ProductMode"
+      ],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [
+        {
+          "method": "google.gca.aicode.v1main.JetskiRemoteAgentProxyService.NotifyAgentRemoteSessionFollowers",
+          "input_type": ".google.gca.aicode.v1main.NotifyAgentRemoteSessionFollowersRequest",
+          "output_type": ".google.gca.aicode.v1main.NotifyAgentRemoteSessionFollowersResponse",
+          "client_streaming": false,
+          "server_streaming": false
+        },
+        {
+          "method": "google.gca.aicode.v1main.JetskiRemoteAgentProxyService.SetAgentRemoteSessionFollower",
+          "input_type": ".google.gca.aicode.v1main.SetAgentRemoteSessionFollowerRequest",
+          "output_type": ".google.gca.aicode.v1main.SetAgentRemoteSessionFollowerResponse",
+          "client_streaming": false,
+          "server_streaming": false
+        }
+      ],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "google/internal/cloud/code/v1internal/model_configs.proto",
+      "before_descriptor_sha256": "e4f7c6da741047eb8c8676749e87ffae1ff958b3e714d48ed34c216e94f1b778",
+      "after_descriptor_sha256": "c13ccc12b82ddea4e7ff7dfaf510cd1981887a65ffbc61536104857b3d711a16",
+      "before_bytes": 7237,
+      "after_bytes": 7380,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [
+        {
+          "message": "google.internal.cloud.code.v1internal.FetchAvailableModelsResponse",
+          "name": "model_modes",
+          "number": 19,
+          "json_name": "modelModes",
+          "label": "LABEL_REPEATED",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".exa.codeium_common_pb.ModelMode"
+        },
+        {
+          "message": "google.internal.cloud.code.v1internal.FetchAvailableModelsResponse",
+          "name": "model_upgrades",
+          "number": 20,
+          "json_name": "modelUpgrades",
+          "label": "LABEL_REPEATED",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".exa.codeium_common_pb.ModelUpgrade"
+        }
+      ],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/content.proto",
+      "before_descriptor_sha256": "bc735a6396dedb339af250808871390e3cb6030c03c740bcb1acb21d4c26fcb3",
+      "after_descriptor_sha256": "1b61ea29e6be56c197f82198281149297a75b0bc19ca479a3cb0d2573030540b",
+      "before_bytes": 14020,
+      "after_bytes": 14369,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [
+        "genai.AudioTiming"
+      ],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [
+        {
+          "message": "genai.Function",
+          "name": "behavior",
+          "number": 6,
+          "json_name": "behavior",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_ENUM",
+          "type_name": ".genai.Function.Behavior"
+        },
+        {
+          "message": "genai.TextContent.Annotation",
+          "name": "audio_timing",
+          "number": 13,
+          "json_name": "audioTiming",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".genai.AudioTiming",
+          "oneof": "type"
+        }
+      ],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [
+        "genai.Function.Behavior"
+      ],
+      "enums_removed": [],
+      "existing_enum_value_changes": [
+        {
+          "enum": "genai.VideoContent.Processing",
+          "before": [
+            {
+              "name": "PROCESSING_UNSPECIFIED",
+              "number": 0
+            },
+            {
+              "name": "STATIC",
+              "number": 1
+            },
+            {
+              "name": "AGENTIC",
+              "number": 2
+            }
+          ],
+          "after": [
+            {
+              "name": "PROCESSING_UNSPECIFIED",
+              "number": 0
+            },
+            {
+              "name": "STATIC",
+              "number": 1
+            },
+            {
+              "name": "AGENTIC",
+              "number": 2
+            },
+            {
+              "name": "AUTO",
+              "number": 3
+            }
+          ]
+        }
+      ],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/interaction.proto",
+      "before_descriptor_sha256": "3231c08ba125363b5d81c720fa56e49771d6443ad9d3932492d13e2f5d577930",
+      "after_descriptor_sha256": "651a92af1723505f87c1a50b59cb187645261bfd3f12143ed49bf82bc4a703f5",
+      "before_bytes": 4124,
+      "after_bytes": 4373,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [
+        {
+          "message": "genai.Interaction.Usage",
+          "name": "total_audio_seconds",
+          "number": 29,
+          "json_name": "totalAudioSeconds",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_INT32"
+        },
+        {
+          "message": "genai.Interaction.Usage",
+          "name": "total_audio_video_seconds",
+          "number": 30,
+          "json_name": "totalAudioVideoSeconds",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_INT32"
+        },
+        {
+          "message": "genai.Interaction.Usage",
+          "name": "total_standby_seconds",
+          "number": 31,
+          "json_name": "totalStandbySeconds",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_INT32"
+        }
+      ],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [
+        "genai.InputMode"
+      ],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/media_stream_steps.proto",
+      "before_descriptor_sha256": "2d41aafdac8b35c6667027bb729a84b5cd29debec7c2a63347333ba6f9cc81d6",
+      "after_descriptor_sha256": "979a6bac0985a818fa3b581e5da6dd39bfad577359efea09b2caf4c97b3c07e3",
+      "before_bytes": 361,
+      "after_bytes": 1953,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [
+        "genai.AudioActivityEnd",
+        "genai.AudioActivityStart",
+        "genai.AudioStreamStop",
+        "genai.MediaStreamStop",
+        "genai.OutputAudioStreamAppend",
+        "genai.OutputAudioStreamStart",
+        "genai.OutputAudioStreamStop",
+        "genai.OutputMediaStreamAppend",
+        "genai.OutputMediaStreamStart",
+        "genai.OutputMediaStreamStop",
+        "genai.TranscriptEventDelta",
+        "genai.TranscriptEventStart",
+        "genai.TranscriptEventStop",
+        "genai.VideoStreamAppend"
+      ],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [
+        {
+          "message": "genai.MediaStreamAppend",
+          "name": "video",
+          "number": 3,
+          "json_name": "video",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".genai.VideoStreamAppend",
+          "oneof": "event_type"
+        }
+      ],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [
+        "genai.TranscriptEventDelta.TranscriptionType",
+        "genai.TranscriptEventStart.Source"
+      ],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": [],
+      "dependency_changes": {
+        "before": [
+          "learning/genai/api/parsing/genai_json_annotations.proto"
+        ],
+        "after": [
+          "learning/genai/api/interactions/proto/content.proto",
+          "learning/genai/api/parsing/genai_json_annotations.proto"
+        ]
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/models.proto",
+      "before_descriptor_sha256": "047a255ddec8cf8bfa5b8f2a682530f7ebc5338a82dbfd747f516e29639373a3",
+      "after_descriptor_sha256": "4f26b80a1f329c138668141e71569bbbeced5e3a06c8f52593c53db2bd2a84ae",
+      "before_bytes": 3027,
+      "after_bytes": 4474,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [
+        "genai.AudioConfig",
+        "genai.AudioConfig.AudioStream",
+        "genai.AudioConfig.StandbyConfig",
+        "genai.ProactivityConfig"
+      ],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [
+        {
+          "message": "genai.GenerationConfig",
+          "name": "audio_config",
+          "number": 28,
+          "json_name": "audioConfig",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".genai.AudioConfig"
+        },
+        {
+          "message": "genai.GenerationConfig",
+          "name": "proactivity_config",
+          "number": 30,
+          "json_name": "proactivityConfig",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".genai.ProactivityConfig"
+        }
+      ],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [
+        "genai.AudioConfig.ActivityHandling",
+        "genai.AudioConfig.EndOfSpeechSensitivity",
+        "genai.AudioConfig.StartOfSpeechSensitivity",
+        "genai.AudioConfig.VadMode"
+      ],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/tools.proto",
+      "before_descriptor_sha256": "b39a81075ef8fe3b44610c04dcf24ac4391a61ca5904970469321d13cc1042b0",
+      "after_descriptor_sha256": "7dadec33dde5bfa29d2be70c18f3b5abc617d3ecc817f0629bb408aeeb45739e",
+      "before_bytes": 3787,
+      "after_bytes": 3839,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [
+        "genai.Tools"
+      ],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "security/credentials/proto/authenticator.proto",
+      "before_descriptor_sha256": "a88d8f7844f9a7703425dd67e753faa729a18bd8330fe5685c1644973be5cc28",
+      "after_descriptor_sha256": "6bf0fb62bbbddc4b3f83e02b975462eb8a671ac1f215a9c6bd841c47a76b8435",
+      "before_bytes": 30225,
+      "after_bytes": 30348,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [
+        {
+          "message": "security.credentials.DataAccessReason",
+          "name": "tomo_id",
+          "number": 58,
+          "json_name": "tomoId",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_INT64",
+          "oneof": "reason"
+        }
+      ],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "third_party/jetski/codeium_common_pb/codeium_common.proto",
+      "before_descriptor_sha256": "1fe4cfff401df8211fcfcd2cb7c5ca6aed2f0b4fab0595d0eddcfc70860b6e34",
+      "after_descriptor_sha256": "508d8edfdf2bb24201a0aefffeec706d14329c1b040a6755b1cc6f28e6d633b0",
+      "before_bytes": 191372,
+      "after_bytes": 191571,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [
+        "exa.codeium_common_pb.OrchestratorModelRoles"
+      ],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [
+        {
+          "message": "exa.codeium_common_pb.CascadeModelConfigData",
+          "name": "orchestrator_model_roles",
+          "number": 11,
+          "json_name": "orchestratorModelRoles",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".exa.codeium_common_pb.OrchestratorModelRoles"
+        }
+      ],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "third_party/jetski/cortex_pb/cortex.proto",
+      "before_descriptor_sha256": "e4b937719864ae5c19cf450ac079541d2df7892d55748210138fdf17694ccfa5",
+      "after_descriptor_sha256": "3223fb5aaba3457e5d9d7a6228118e90df742eac25901fe7846fc455230600e5",
+      "before_bytes": 231246,
+      "after_bytes": 231569,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [
+        "exa.cortex_pb.SourceStep"
+      ],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [
+        {
+          "message": "exa.cortex_pb.CortexStepMetadata",
+          "name": "source_steps",
+          "number": 40,
+          "json_name": "sourceSteps",
+          "label": "LABEL_REPEATED",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".exa.cortex_pb.SourceStep"
+        },
+        {
+          "message": "exa.cortex_pb.SourceMetadata",
+          "name": "cli_invocation_mode",
+          "number": 11,
+          "json_name": "cliInvocationMode",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_ENUM",
+          "type_name": ".exa.cortex_pb.CliInvocationMode"
+        }
+      ],
+      "fields_removed_from_existing_messages": [
+        {
+          "message": "exa.cortex_pb.CodeToolConfig",
+          "name": "run_proposal_extension_verifier",
+          "number": 14,
+          "json_name": "runProposalExtensionVerifier",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL",
+          "oneof": "_run_proposal_extension_verifier",
+          "proto3_optional": true
+        }
+      ],
+      "existing_field_shapes_changed": [],
+      "enums_added": [
+        "exa.cortex_pb.CliInvocationMode"
+      ],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "third_party/jetski/jetski_cortex_pb/jetski_cortex.proto",
+      "before_descriptor_sha256": "59174f7fcbe3997e4767831c71b7ffa8a442af0da8b21e77cf2442ba9fb86732",
+      "after_descriptor_sha256": "caba8db8b0a55aadbfd923de2724d88a7ef3363182bbfed13b2494c2bc019255",
+      "before_bytes": 18400,
+      "after_bytes": 18484,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [
+        {
+          "message": "exa.jetski_cortex_pb.ConversationAnnotations",
+          "name": "interactively_resumed",
+          "number": 26,
+          "json_name": "interactivelyResumed",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL",
+          "oneof": "_interactively_resumed",
+          "proto3_optional": true
+        }
+      ],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "third_party/jetski/language_server_pb/language_server.proto",
+      "before_descriptor_sha256": "27435e2a56d2b766471212a69d00c32a734b0fa72da8eb41e88abef1863049d3",
+      "after_descriptor_sha256": "ee5ba4d065999610cc9bbc485a41b2d929e0cdb3ec21f8758e23b07d3c0b66a2",
+      "before_bytes": 254931,
+      "after_bytes": 260415,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [
+        "exa.language_server_pb.AgentRemoteSessionLinkedTask",
+        "exa.language_server_pb.AgentRemoteSessionTaskSummaryLink",
+        "exa.language_server_pb.AgentRemoteSessionTaskSummaryMedia",
+        "exa.language_server_pb.DisconnectRemoteControlSessionRequest",
+        "exa.language_server_pb.DisconnectRemoteControlSessionResponse",
+        "exa.language_server_pb.FetchAdminControlsResponse.OrgPolicyControls",
+        "exa.language_server_pb.FetchAdminControlsResponse.PolicyNotice",
+        "exa.language_server_pb.FetchAdminControlsResponse.ProductSkinControl",
+        "exa.language_server_pb.MintRemoteControlPairingSecretRequest",
+        "exa.language_server_pb.MintRemoteControlPairingSecretResponse",
+        "exa.language_server_pb.PauseRemoteControlRequest",
+        "exa.language_server_pb.PauseRemoteControlResponse",
+        "exa.language_server_pb.PendingRemoteControlPairing",
+        "exa.language_server_pb.RemoteControlSession",
+        "exa.language_server_pb.ResolveRemoteControlPairingRequest",
+        "exa.language_server_pb.ResolveRemoteControlPairingResponse",
+        "exa.language_server_pb.RotateRemoteControlHostIdentityRequest",
+        "exa.language_server_pb.RotateRemoteControlHostIdentityResponse",
+        "exa.language_server_pb.SubscribeRemoteControlPendingPairingsRequest",
+        "exa.language_server_pb.SubscribeRemoteControlPendingPairingsResponse",
+        "exa.language_server_pb.SubscribeRemoteControlSessionsRequest",
+        "exa.language_server_pb.SubscribeRemoteControlSessionsResponse"
+      ],
+      "messages_removed": [
+        "exa.language_server_pb.RemoteAgentWorkspaceTurboConfig"
+      ],
+      "fields_added_to_existing_messages": [
+        {
+          "message": "exa.language_server_pb.AgentRemoteSession",
+          "name": "linked_tasks",
+          "number": 33,
+          "json_name": "linkedTasks",
+          "label": "LABEL_REPEATED",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".exa.language_server_pb.AgentRemoteSessionLinkedTask"
+        },
+        {
+          "message": "exa.language_server_pb.AgentRemoteSession",
+          "name": "follower_usernames",
+          "number": 34,
+          "json_name": "followerUsernames",
+          "label": "LABEL_REPEATED",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "exa.language_server_pb.AgentRemoteSessionSearchResult",
+          "name": "matched_message_id",
+          "number": 13,
+          "json_name": "matchedMessageId",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "exa.language_server_pb.AgentRemoteSessionTaskSummary",
+          "name": "links",
+          "number": 5,
+          "json_name": "links",
+          "label": "LABEL_REPEATED",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".exa.language_server_pb.AgentRemoteSessionTaskSummaryLink"
+        },
+        {
+          "message": "exa.language_server_pb.AgentRemoteSessionTaskSummary",
+          "name": "media",
+          "number": 6,
+          "json_name": "media",
+          "label": "LABEL_REPEATED",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".exa.language_server_pb.AgentRemoteSessionTaskSummaryMedia"
+        },
+        {
+          "message": "exa.language_server_pb.AgentRemoteSessionTaskSummary",
+          "name": "authoritative",
+          "number": 7,
+          "json_name": "authoritative",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL"
+        },
+        {
+          "message": "exa.language_server_pb.AgentRemoteSessionTaskSummary",
+          "name": "description",
+          "number": 8,
+          "json_name": "description",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "exa.language_server_pb.AgentRemoteSessionTaskSummary",
+          "name": "status_line",
+          "number": 9,
+          "json_name": "statusLine",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "exa.language_server_pb.AgentRemoteTopicRouteCandidate",
+          "name": "liveness",
+          "number": 11,
+          "json_name": "liveness",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".exa.language_server_pb.AgentRemoteSessionLiveness"
+        },
+        {
+          "message": "exa.language_server_pb.AgentRemoteTopicRouteCandidate",
+          "name": "task_summary",
+          "number": 12,
+          "json_name": "taskSummary",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".exa.language_server_pb.AgentRemoteSessionTaskSummary"
+        },
+        {
+          "message": "exa.language_server_pb.FetchAdminControlsResponse",
+          "name": "org_policy_controls",
+          "number": 7,
+          "json_name": "orgPolicyControls",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".exa.language_server_pb.FetchAdminControlsResponse.OrgPolicyControls"
+        },
+        {
+          "message": "exa.language_server_pb.FetchAdminControlsResponse.AgentControls",
+          "name": "locked_deny_grants",
+          "number": 7,
+          "json_name": "lockedDenyGrants",
+          "label": "LABEL_REPEATED",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "exa.language_server_pb.FetchAdminControlsResponse.AgentControls",
+          "name": "default_permission_preset",
+          "number": 8,
+          "json_name": "defaultPermissionPreset",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_ENUM",
+          "type_name": ".exa.codeium_common_pb.AgentPermissionPreset"
+        },
+        {
+          "message": "exa.language_server_pb.FetchAdminControlsResponse.AgentControls",
+          "name": "permission_preset_frozen",
+          "number": 9,
+          "json_name": "permissionPresetFrozen",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL"
+        },
+        {
+          "message": "exa.language_server_pb.FetchUserInfoResponse",
+          "name": "telemetry_lock_relaxed",
+          "number": 2,
+          "json_name": "telemetryLockRelaxed",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL"
+        },
+        {
+          "message": "exa.language_server_pb.GetMcpAppResourceResponse",
+          "name": "server_origin",
+          "number": 4,
+          "json_name": "serverOrigin",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "exa.language_server_pb.GetRemoteControlInfoResponse",
+          "name": "enterprise_mode",
+          "number": 4,
+          "json_name": "enterpriseMode",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL"
+        },
+        {
+          "message": "exa.language_server_pb.LanguageServerConfig",
+          "name": "supports_remote_session_cancel_running_turn",
+          "number": 16,
+          "json_name": "supportsRemoteSessionCancelRunningTurn",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL"
+        },
+        {
+          "message": "exa.language_server_pb.RemoteAgentConfig",
+          "name": "busy_thread_policy",
+          "number": 27,
+          "json_name": "busyThreadPolicy",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_ENUM",
+          "type_name": ".exa.language_server_pb.RemoteAgentBusyThreadPolicy"
+        },
+        {
+          "message": "exa.language_server_pb.SearchAgentRemoteSessionsRequest",
+          "name": "agent_id",
+          "number": 5,
+          "json_name": "agentId",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "exa.language_server_pb.SearchAgentRemoteSessionsRequest",
+          "name": "visibility",
+          "number": 6,
+          "json_name": "visibility",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_ENUM",
+          "type_name": ".exa.language_server_pb.AgentRemoteSessionVisibility"
+        }
+      ],
+      "fields_removed_from_existing_messages": [
+        {
+          "message": "exa.language_server_pb.RemoteAgentConfig",
+          "name": "workspace_turbo",
+          "number": 25,
+          "json_name": "workspaceTurbo",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".exa.language_server_pb.RemoteAgentWorkspaceTurboConfig"
+        }
+      ],
+      "existing_field_shapes_changed": [],
+      "enums_added": [
+        "exa.language_server_pb.RemoteAgentBusyThreadPolicy"
+      ],
+      "enums_removed": [
+        "exa.language_server_pb.RemoteAgentWorkspaceTurboConfig.ProductMode"
+      ],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [
+        {
+          "method": "exa.language_server_pb.LanguageServerService.DisconnectRemoteControlSession",
+          "input_type": ".exa.language_server_pb.DisconnectRemoteControlSessionRequest",
+          "output_type": ".exa.language_server_pb.DisconnectRemoteControlSessionResponse",
+          "client_streaming": false,
+          "server_streaming": false
+        },
+        {
+          "method": "exa.language_server_pb.LanguageServerService.MintRemoteControlPairingSecret",
+          "input_type": ".exa.language_server_pb.MintRemoteControlPairingSecretRequest",
+          "output_type": ".exa.language_server_pb.MintRemoteControlPairingSecretResponse",
+          "client_streaming": false,
+          "server_streaming": false
+        },
+        {
+          "method": "exa.language_server_pb.LanguageServerService.PauseRemoteControl",
+          "input_type": ".exa.language_server_pb.PauseRemoteControlRequest",
+          "output_type": ".exa.language_server_pb.PauseRemoteControlResponse",
+          "client_streaming": false,
+          "server_streaming": false
+        },
+        {
+          "method": "exa.language_server_pb.LanguageServerService.ResolveRemoteControlPairing",
+          "input_type": ".exa.language_server_pb.ResolveRemoteControlPairingRequest",
+          "output_type": ".exa.language_server_pb.ResolveRemoteControlPairingResponse",
+          "client_streaming": false,
+          "server_streaming": false
+        },
+        {
+          "method": "exa.language_server_pb.LanguageServerService.RotateRemoteControlHostIdentity",
+          "input_type": ".exa.language_server_pb.RotateRemoteControlHostIdentityRequest",
+          "output_type": ".exa.language_server_pb.RotateRemoteControlHostIdentityResponse",
+          "client_streaming": false,
+          "server_streaming": false
+        },
+        {
+          "method": "exa.language_server_pb.LanguageServerService.SubscribeRemoteControlPendingPairings",
+          "input_type": ".exa.language_server_pb.SubscribeRemoteControlPendingPairingsRequest",
+          "output_type": ".exa.language_server_pb.SubscribeRemoteControlPendingPairingsResponse",
+          "client_streaming": false,
+          "server_streaming": true
+        },
+        {
+          "method": "exa.language_server_pb.LanguageServerService.SubscribeRemoteControlSessions",
+          "input_type": ".exa.language_server_pb.SubscribeRemoteControlSessionsRequest",
+          "output_type": ".exa.language_server_pb.SubscribeRemoteControlSessionsResponse",
+          "client_streaming": false,
+          "server_streaming": true
+        }
+      ],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    }
+  ]
+}
