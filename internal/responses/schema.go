@@ -9,6 +9,85 @@ import (
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 )
 
+// normalizeJSONSchema applies the CLI 1.5.32 schema fixes to schema nodes only.
+// Defaults, examples and enum/const data are never interpreted as schemas.
+func normalizeJSONSchema(value any) any {
+	value = protocol.Clone(value)
+	var nodes []Object
+	visitSchema(value, func(schema Object) { nodes = append(nodes, schema) })
+	migrateTuples := true
+	for _, schema := range nodes {
+		// Renaming a keyword can invalidate a JSON Pointer or change a declared
+		// dialect. Preserve such schemas for the lossless JSON Schema fallback;
+		// this adapter is not a general dialect or reference migration engine.
+		for _, key := range []string{"$schema", "$id", "id", "$ref", "$dynamicRef", "$recursiveRef"} {
+			if _, exists := schema[key]; exists {
+				migrateTuples = false
+			}
+		}
+		if _, tuple := schema["items"].([]any); tuple {
+			if _, mixed := schema["prefixItems"]; mixed {
+				migrateTuples = false
+			}
+		}
+	}
+	for _, schema := range nodes {
+		if required, ok := schema["required"].([]any); ok {
+			unique := make([]any, 0, len(required))
+			seen := make(map[string]bool, len(required))
+			for _, entry := range required {
+				name, ok := entry.(string)
+				if !ok {
+					unique = append(unique, entry)
+					continue
+				}
+				if !seen[name] {
+					unique = append(unique, name)
+					seen[name] = true
+				}
+			}
+			schema["required"] = unique
+		}
+		if tuple, ok := schema["items"].([]any); ok && migrateTuples {
+			schema["prefixItems"] = tuple
+			delete(schema, "items")
+			if additional, exists := schema["additionalItems"]; exists {
+				schema["items"] = additional
+				delete(schema, "additionalItems")
+			}
+		}
+	}
+	return value
+}
+
+func visitSchema(value any, visit func(Object)) {
+	schema, ok := asObject(value)
+	if !ok {
+		return
+	}
+	visit(schema)
+	for key, child := range schema {
+		switch key {
+		case "properties", "patternProperties", "$defs", "definitions", "dependentSchemas", "dependencies":
+			if children, ok := asObject(child); ok {
+				for _, item := range children {
+					visitSchema(item, visit)
+				}
+			}
+		case "allOf", "anyOf", "oneOf", "prefixItems", "items":
+			if children, ok := child.([]any); ok {
+				for _, item := range children {
+					visitSchema(item, visit)
+				}
+			} else {
+				visitSchema(child, visit)
+			}
+		case "additionalItems", "additionalProperties", "contains", "not", "if", "then", "else", "propertyNames", "unevaluatedItems", "unevaluatedProperties", "contentSchema":
+			visitSchema(child, visit)
+		}
+	}
+}
+
 // nativeSchema converts only schemas that can be represented without losing a
 // constraint. The caller uses parametersJsonSchema/responseJsonSchema otherwise.
 // Unlike removing unknown keys, the fallback also preserves recursive $defs,
@@ -112,7 +191,7 @@ func nativeSchemaAt(value any, root bool) (Object, bool) {
 				return nil, false
 			}
 			out[k] = converted
-		case "oneOf", "anyOf", "allOf", "prefixItems":
+		case "oneOf", "anyOf", "allOf":
 			list, ok := v.([]any)
 			if !ok {
 				return nil, false
@@ -152,6 +231,8 @@ func nativeSchemaAt(value any, root bool) (Object, bool) {
 		case "format", "title", "description", "nullable", "default", "required", "minItems", "maxItems", "minProperties", "maxProperties", "minimum", "maximum", "minLength", "maxLength", "pattern", "propertyOrdering", "example":
 			out[k] = protocol.Clone(v)
 		default:
+			// In particular, tuples use the JSON Schema field: AICode's
+			// smaller Schema message has no prefixItems field.
 			return nil, false
 		}
 	}

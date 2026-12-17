@@ -1,0 +1,17 @@
+{
+  "native_version": "1.5.32",
+  "native_build_cl": "1045645575",
+  "native_binary_sha256": "810cd92324540c2299b72c291ff4fb10c2f688aa7cfbd4291be5ec030aec41a0",
+  "platform": {
+    "goos": "linux",
+    "goarch": "amd64"
+  },
+  "inference_user_agent": "antigravity/cli/1.5.32 (aidev_client; os_type=linux; arch=amd64; cl=1045645575; auth_method=consumer)",
+  "oauth_user_agents": {
+    "/token": "Go-http-client/1.1",
+    "/oauth2/v2/userinfo": "Go-http-client/1.1"
+  },
+  "observation": "Expected release identity from verified official executable metadata. Fresh isolated wire observations are required by the native-profile CI audit before this upgrade can merge.",
+  "audit_date": "2026-12-17",
+  "native_runtime": "go1.28-20261211-RC00 cl/1042562424 +8b66a5f510 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego"
+}

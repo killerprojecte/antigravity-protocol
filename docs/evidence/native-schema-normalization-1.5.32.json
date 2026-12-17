@@ -1,0 +1,64 @@
+{
+  "source": "Official Linux x64 Antigravity CLI 1.5.32",
+  "binary_sha256": "810cd92324540c2299b72c291ff4fb10c2f688aa7cfbd4291be5ec030aec41a0",
+  "method": "Static Go pclntab function mapping with ELF RELATIVE relocation recovery of moduledata.text; Capstone disassembly. No execution or production traffic. These functions lie in the ELF text segment with identical file offsets and virtual addresses.",
+  "functions": [
+    {
+      "name": "ParseGeminiSchema",
+      "address": "0xb613b00",
+      "size": 640,
+      "sha256": "885957b604a9e0bca1121d6df700c8afcc91f79ba7bc9c79b8e2013f1f0c77ad"
+    },
+    {
+      "name": "normalizeGeminiSchema.func1",
+      "address": "0xb613d80",
+      "size": 1376,
+      "sha256": "67a8476069530ae05e51e1df1db28548652825797acb4270dc6a729b6bd437df"
+    },
+    {
+      "name": "walkSubschemas",
+      "address": "0xb6133a0",
+      "size": 1120,
+      "sha256": "13b4692f3a4f445137d996e6b3bb2d1f74c513ebd0af53ebb0df5ef3a418a0e1"
+    },
+    {
+      "name": "IsHardQuotaExhaustedMessage",
+      "address": "0xad93920",
+      "size": 352,
+      "sha256": "aa5d9cd9938ac595cda89f2c86a119ff2111d53bc3ba1e48046663d0d0bbc7ec"
+    }
+  ],
+  "observations": {
+    "top_level_schemas": "ParseGeminiSchema accepts map[string]any and bool. Boolean values pass through unchanged. Other non-null JSON types return an error.",
+    "tuple": "At each visited schema object, if items is []any and prefixItems is absent, assign prefixItems=items and delete items. If additionalItems is present, assign items=additionalItems and delete additionalItems. Existing prefixItems prevents this rewrite.",
+    "required": "If required is []any, retain the first occurrence of each string in order. Non-string elements are retained rather than filtered or coerced.",
+    "traversal": {
+      "schema_maps": [
+        "properties",
+        "$defs",
+        "definitions"
+      ],
+      "schema_arrays": [
+        "anyOf",
+        "oneOf",
+        "allOf",
+        "prefixItems"
+      ],
+      "schema_values": [
+        "items",
+        "additionalProperties",
+        "additionalItems",
+        "not",
+        "if",
+        "then",
+        "else"
+      ]
+    },
+    "hard_quota_message": "IsHardQuotaExhaustedMessage lowercases its input and returns true if it contains any of: per day; daily; billing account; individual quota reached; third-party quota reached; 5-hour usage limit reached; 5-hour third-party usage limit reached."
+  },
+  "limitations": [
+    "The original node normalizer does not inspect $schema or $ref. Any conservative dialect/reference guard in the gateway is a lossless gateway compatibility boundary, not an observed native guard.",
+    "This evidence covers static branches, not runtime differential samples.",
+    "Existing stripUnspecifiedTypeNode is called but its behavior was not audited in this task. Do not remove schema constraints based only on its function name."
+  ]
+}
