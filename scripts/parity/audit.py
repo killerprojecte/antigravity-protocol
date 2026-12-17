@@ -233,6 +233,9 @@ def main():
                                for name in ("audit.py", "capture.py", "compare.py", "tls_summary.py")},
             "security": "Standard Go certificate verification and TLS stack are unchanged. The fixture CA is trusted only inside the isolated test process. No custom ClientHello serializer is used.",
         }
+        # A committed fixture can include a previous CI run's provenance.
+        # Fresh captures must not inherit that run/job/commit attribution.
+        identity.pop("ci_evidence", None)
         identity.update({
             "observation": "Fresh unmodified official executable capture against synthetic credentials in a loopback-only namespace and isolated filesystem. No production requests.",
             "audit_date": report["audit_date"], "native_runtime": official_build[0],
