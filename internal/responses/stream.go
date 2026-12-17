@@ -1,6 +1,7 @@
 package responses
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/hex"
@@ -604,6 +605,9 @@ func (s *Stream) Fail(cause error) (Object, error) {
 			code = pe.Code
 		}
 		message = pe.Message
+	} else if errors.Is(cause, context.DeadlineExceeded) {
+		code = "upstream_timeout"
+		message = "Upstream request timed out."
 	} else if cause != nil {
 		message = cause.Error()
 	}

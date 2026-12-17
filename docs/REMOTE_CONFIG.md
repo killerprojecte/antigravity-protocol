@@ -144,7 +144,9 @@ that boolean, the next configuration poll returns to CCPA.
 Each account backend owns one worker and one immutable published snapshot. The
 worker starts when the prepared account is first used for discovery/inference,
 performs an immediate attempt, and refreshes every **60 seconds**. A generation
-or catalog caller waits for the first attempt to finish. The attempt need not
+or catalog caller waits for the first attempt to finish. For Responses requests,
+model validation can finish and SSE can open while the attempt runs. Generation
+still waits before sending inference. The attempt need not
 succeed before the caller proceeds; without a successful remote value or a
 local override, Gzip remains disabled.
 
@@ -171,7 +173,7 @@ The consumer migration path retains the original timing distinctions:
 
 | Operation | Budget / cache |
 |---|---|
-| Normal CCPA `listExperiments` | No additional fixed request deadline in this layer; account lifecycle context can cancel it |
+| Normal CCPA `listExperiments` | No fixed deadline observed at this layer in the CLI. The gateway caps a shared poll at 60 seconds so a stalled request cannot block future polls. |
 | First CCPA-to-AICode handoff | `1.5 seconds - time already spent in that CCPA attempt` |
 | Normal AICode configuration attempt | 10 seconds |
 | Valid AICode configuration cache | 30 seconds |

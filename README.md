@@ -321,7 +321,7 @@ Useful settings:
 | `response_ttl_hours` | `24` | Stored responses and tool replay metadata retention |
 | `max_response_records` | `10000` | Maximum live response records |
 | `request_timeout_seconds` | `1800` | Whole generation lifetime |
-| `stream_idle_timeout_seconds` | `300` | Upstream read inactivity limit |
+| `stream_idle_timeout_seconds` | `300` | Limit for dispatch through response headers, then for each blocking upstream read (CCPA and AICode) |
 | `max_retries` | `3` | Safe upstream recovery limit; `0` disables |
 | `max_continuations` | `32` | CCPA continuation limit; `0` disables |
 

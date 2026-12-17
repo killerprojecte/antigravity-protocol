@@ -281,7 +281,10 @@ func (c *Client) doOAuth(ctx context.Context, method, target string, encoded []b
 
 func responseError(resp *http.Response) error {
 	defer resp.Body.Close()
-	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if errors.Is(err, context.DeadlineExceeded) {
+		return err
+	}
 	var payload protocol.Object
 	_ = json.Unmarshal(raw, &payload)
 	errBody := object(payload["error"])
@@ -361,19 +364,15 @@ func pause(ctx context.Context, d time.Duration) error {
 
 type idleReader struct {
 	io.ReadCloser
-	idle     time.Duration
-	mu       sync.Mutex
-	timedOut bool
+	idle  time.Duration
+	timer *time.Timer
 }
 
 func (r *idleReader) Read(p []byte) (int, error) {
-	t := time.AfterFunc(r.idle, func() { r.mu.Lock(); r.timedOut = true; r.mu.Unlock(); _ = r.ReadCloser.Close() })
+	// The timer is stopped between reads, including during downstream callbacks.
+	r.timer.Reset(r.idle)
 	n, err := r.ReadCloser.Read(p)
-	t.Stop()
-	r.mu.Lock()
-	timedOut := r.timedOut
-	r.mu.Unlock()
-	if timedOut {
+	if !r.timer.Stop() {
 		return n, &idleError{}
 	}
 	return n, err
@@ -382,5 +381,6 @@ func (r *idleReader) Read(p []byte) (int, error) {
 type idleError struct{}
 
 func (*idleError) Error() string   { return "upstream stream idle timeout" }
+func (*idleError) Unwrap() error   { return context.DeadlineExceeded }
 func (*idleError) Timeout() bool   { return true }
 func (*idleError) Temporary() bool { return true }

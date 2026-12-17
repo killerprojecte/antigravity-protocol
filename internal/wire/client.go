@@ -116,10 +116,8 @@ func NewClient(credentials protocol.Credentials, opts Options) *Client {
 		c.opts.ModelCacheTTL = 5 * time.Minute
 	}
 	if opts.IdleTimeout <= 0 {
-		c.opts.IdleTimeout = 300 * time.Second
-		if c.opts.Route == "aicode" {
-			c.opts.IdleTimeout = 600 * time.Second
-		}
+		// CLI 1.5.32 passes the same duration to both stream transports.
+		c.opts.IdleTimeout = 5 * time.Minute
 	}
 	if opts.MaxRetries == 0 {
 		c.opts.MaxRetries = 3
@@ -431,14 +429,24 @@ func (c *Client) onboard(ctx context.Context, tier string) (string, error) {
 }
 
 func (c *Client) Models(ctx context.Context) ([]protocol.Model, error) {
-	models, err := c.loadModels(ctx)
-	if err != nil {
-		return nil, err
+	models, err := c.ModelsForGeneration(ctx)
+	if err != nil || c.opts.SkipDiscovery {
+		return models, err
 	}
-	if err := c.ensureRemoteConfig(ctx); err != nil {
+	if err := c.waitRemoteConfig(ctx); err != nil {
 		return nil, err
 	}
 	return models, nil
+}
+
+// ModelsForGeneration validates the catalog before the gateway commits HTTP
+// headers. Generate waits for the shared configuration attempt after SSE opens.
+func (c *Client) ModelsForGeneration(ctx context.Context) ([]protocol.Model, error) {
+	models, err := c.loadModels(ctx)
+	if err == nil && !c.opts.SkipDiscovery {
+		c.startRemoteConfig()
+	}
+	return models, err
 }
 
 func (c *Client) loadModels(ctx context.Context) ([]protocol.Model, error) {

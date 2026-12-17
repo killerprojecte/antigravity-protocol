@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 	"github.com/killerprojecte/antigravity-protocol/internal/trace"
@@ -152,15 +153,28 @@ func (c *Client) streamLeg(ctx context.Context, raw []byte, consume func(protoco
 	if c.opts.Route == "aicode" {
 		target = c.opts.AICodeURL + "/v1alpha:streamGenerateContent?alt=sse"
 	}
-	resp, err := c.do(ctx, http.MethodPost, target, raw, true)
+	// One idle budget covers dispatch through response headers, including
+	// transport replays. Each blocking body read gets a fresh budget.
+	legCtx, cancel := context.WithCancelCause(ctx)
+	defer cancel(nil)
+	idle := c.opts.IdleTimeout
+	timer := time.AfterFunc(idle, func() { cancel(&idleError{}) })
+	resp, err := c.do(legCtx, http.MethodPost, target, raw, true)
+	if !timer.Stop() {
+		if resp != nil {
+			resp.Body.Close()
+		}
+		return &idleError{}
+	}
 	if err != nil {
 		return err
 	}
+	resp.Body = &idleReader{ReadCloser: resp.Body, idle: idle, timer: timer}
 	if resp.StatusCode != 200 {
 		return responseError(resp)
 	}
 	defer resp.Body.Close()
-	err = scanSSE(&idleReader{ReadCloser: resp.Body, idle: c.opts.IdleTimeout}, c.opts.Route, func(data []byte) error {
+	err = scanSSE(resp.Body, c.opts.Route, func(data []byte) error {
 		if recorder := trace.FromContext(ctx); recorder != nil {
 			recorder.Record("gemini_response_packet", map[string]any{"url": target, "route": c.opts.Route}, data)
 		}
@@ -199,7 +213,6 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 	var priorThought, priorText, pinnedInput, pinnedCache int64
 	var finalUsage *protocol.Usage
 	inputPinned := false
-	sawCandidate := false
 	maxOutputValue, explicitMaxOutput := request.GenerationConfig["maxOutputTokens"]
 	maxOutput := number(maxOutputValue)
 	if !explicitMaxOutput {
@@ -218,12 +231,10 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 		}
 		var legThought, legText, checkpointThought, checkpointText int64
 		firstLeg := continuation == "" && continuations == 0 && midRetries == 0
-		hasCheckpoint, uncheckpointed, received := false, false, false
+		hasCheckpoint, uncheckpointed, sawCandidate := false, false, false
 		finish, suppressed := "", false
 		callbackErr := false
 		err = c.streamLeg(ctx, raw, func(chunk protocol.Chunk) error {
-			received = true
-			sawCandidate = sawCandidate || len(chunk.Candidates) > 0
 			if chunk.Usage != nil {
 				legThought = chunk.Usage.ReasoningTokens
 				legText = chunk.Usage.OutputTokens - legThought
@@ -267,6 +278,7 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 				checkpointText = legText
 			}
 			if len(chunk.Candidates) > 0 {
+				sawCandidate = true
 				candidate := &chunk.Candidates[0]
 				if candidate.FinishReason != "" {
 					finish = candidate.FinishReason
@@ -321,7 +333,7 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 			}
 			return finalUsage, err
 		}
-		if !received || !sawCandidate {
+		if !sawCandidate {
 			// Original's outer executor handles this with its empty-output
 			// hook. A protocol gateway returns an error for its caller's
 			// harness instead of inventing a completed empty result.

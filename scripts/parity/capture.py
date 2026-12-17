@@ -283,6 +283,7 @@ def main():
             if sequence is None and action == 'streamGenerateContent':
                 sequence = canned.get('__wire_sequence__')
             extra_headers, truncate = {}, False
+            chunks = []
             if sequence is not None:
                 if not sequence:
                     raise ValueError('fixture response sequence must not be empty')
@@ -290,7 +291,11 @@ def main():
                 status = spec.get('status', 200)
                 content_type = spec.get('content_type', 'application/json' if 'json' in spec else 'text/event-stream')
                 extra_headers, truncate = spec.get('headers', {}), spec.get('truncate', False)
-                if 'raw' in spec:
+                if 'chunks' in spec:
+                    # Unlike sleep_before_response, delay reads after headers have arrived.
+                    chunks = [(part.get('delay', 0), part['raw'].encode()) for part in spec['chunks']]
+                    encoded = b''.join(data for _, data in chunks)
+                elif 'raw' in spec:
                     encoded = spec['raw'].encode()
                 elif 'json' in spec:
                     encoded = json.dumps(spec['json'], separators=(',', ':')).encode()
@@ -312,7 +317,13 @@ def main():
             self.send_header('Connection', 'close')
             self.end_headers()
             try:
-                self.wfile.write(encoded)
+                for delay, data in chunks or [(0, encoded)]:
+                    if delay:
+                        time.sleep(delay)
+                    self.wfile.write(data)
+                    if chunks:
+                        with lock:
+                            entry.setdefault('chunk_times_ns', []).append(time.monotonic_ns())
             except (BrokenPipeError, ConnectionResetError):
                 pass
 

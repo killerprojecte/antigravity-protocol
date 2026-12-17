@@ -170,9 +170,13 @@ why Pi may show non-cached input separately from the Responses input total.
 
 The terminal event is sent after response state is committed, so a client can
 immediately make the next `previous_response_id` request. Failure events retain
-an explicit error. A client disconnect aborts foreground inference. Background
-tasks can be cancelled by their endpoint and their event history can be replayed
-with `starting_after` while retained.
+an explicit error. An upstream idle timeout or request deadline returns HTTP 504
+with `upstream_timeout` before streaming, or `response.failed` with the same
+error code after SSE opens. A client disconnect aborts foreground inference.
+
+Explicit background cancellation emits `response.cancelled` (a gateway extension)
+with `status: cancelled` and `error: null`. Live streams and retained replays
+with `starting_after` receive the same terminal event.
 
 ## Session boundaries
 

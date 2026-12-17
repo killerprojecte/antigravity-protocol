@@ -131,6 +131,50 @@ Go 1.27.5 全包 `go test -race -count=1 ./...` 与 `go vet ./...`、固定 nati
 普通 Go 构建不继承 native profile 一致性声明；本轮不证明所有会话恢复、代理
 改写、TCP/时序、企业流程或 Google 服务端身份判断相同。
 
+## 流式时序
+
+补充实测使用同一份已校验的 Linux/amd64 1.5.32，Ubuntu WSL2、`unshare -Urn` 与
+bubblewrap，仅开放回环。`--print`、`gemini-3-pro-high`、`stream-json`，合成
+consumer 身份，`USE_AICODE` 分别为 `false` / `true`。下表每格是一轮独立进程，
+以第一次 `streamGenerateContent` 到达测试服务的时刻为零点；8 轮均退出 0 并输出
+`FIXTURE_OK`。注释间隔是模拟服务施加的输入，不是原版发送周期。
+
+| 模拟服务行为 | CCPA 实测（秒） | AICode 实测（秒） |
+|---|---|---|
+| 响应头后每 15 秒写一次 `: keep-alive`，共 8 次，再等 5 秒发结果 | 125.005 完成，1 次推理 | 125.005 完成，1 次推理 |
+| 响应头延迟 315 秒 | 300.005 见 `fetchUserInfo`，304.014 第二次推理 | 300.006 见 `fetchUserInfo`，304.018 第二次推理 |
+| 第 4 秒发一条注释，之后静默 315 秒 | 304.019 见 `fetchUserInfo`，308.029 第二次推理 | 304.018 见 `fetchUserInfo`，308.027 第二次推理 |
+| 第 160 秒发一条注释，再等 150 秒发结果 | 310.005 完成，1 次推理 | 310.004 完成，1 次推理 |
+
+两种超时场景的第二次推理均立即返回成功。`fetchUserInfo` 是可观测的后续请求，
+不是计时器触发的精确时刻；成功行记录最后一次写入。等待期间只看到约每 60 秒一次的
+`listExperiments`，没有额外的推理心跳 RPC。以 310 秒场景为例，两路各有 5 次轮询，
+`fetchAvailableModels` 在结果返回后才再次出现。启动时还有额度、身份、许可、管理和
+轨迹相关请求，不能当成周期心跳。此结论限于上述 `--print` 路径，不覆盖远程代理或交互界面。
+
+原版 ELF 的 Go 函数表与调用点也给出相同边界：
+
+- `newCCPAHTTPTransport` (`0xbe503c7`) 和 `openSSEStreamLeg` (`0xbe9409c`)
+  从同一地址 `0x11f9f300` 读取 `300000000000` ns。`ccpahttp.New` 在参数为零时的
+  600 秒备用值不适用于此次调用。
+- `sendStreamRequestWithIdleTimeout` 两个实现分别在 `0xb638c03` / `0xbec7034`
+  启动 `AfterFunc`，在 HTTP `do` 返回时停止。`idleTimeoutReadCloser.Read` 分别在
+  `0xb638680` / `0xbe92e3a` 重置计时器，在 `0xb638734` / `0xbe92ed8` 停表。
+  `MendelStateCache.pollLoop` 在 `0xb058e31` 先创建 ticker，随后立即执行首轮配置读取。
+
+网关按每段推理分别计时，收到注释也重置读取时限，不生成输出或使用量。下游 15 秒保活
+只写当前连接，不进入可重放事件。无 checkpoint 时，原版约 4 秒后的整轮重试仍由外部
+agent 负责；网关不会在其下再重放一次。详见[恢复边界](PROTOCOL.md#流工具与签名)。
+
+复现时按 [隔离捕获流程](TRANSPORT_PARITY.md#reproduce-the-originalreplay-experiment)
+使用 1.5.32，去掉示例的 `--expired` 与 Gzip 覆盖，设置 `--timeout 336`。
+在 `--fixture-response` 的 `__wire_sequence__` 中，首项用
+`sleep_before_response` 延迟响应头，或用 `chunks` 数组逐块写入（`delay` 为相对上一块或
+响应头的秒数，`raw` 为包含 SSE 分隔符的文本）。例如先发 `{"delay":160,"raw":": keep-alive\r\n\r\n"}`，
+再以 `delay: 150` 发 `data:` 结果。按路由使用 CCPA `response` 外层或 AICode 平铺结果，
+AICode 另提供 `fetchLicenses` 合成许可；第二项始终立即返回有效结果。`time_ns` 和
+`chunk_times_ns` 共用单调时钟。原始请求仅在临时目录中处理。
+
 ## 其他发布项的边界
 
 官方的媒体 artifact 存储、24 MiB newest-first 降级、模型切换附件保留属于原版

@@ -127,7 +127,7 @@ func (t *task) emit(event protocol.Object) error {
 
 func isTerminalEvent(event protocol.Object) bool {
 	kind, _ := event["type"].(string)
-	return kind == "response.completed" || kind == "response.incomplete" || kind == "response.failed"
+	return kind == "response.completed" || kind == "response.incomplete" || kind == "response.failed" || kind == "response.cancelled"
 }
 func (t *task) snapshot() protocol.Object {
 	t.mu.Lock()
@@ -200,7 +200,21 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	}
 	identity := credentials.Identity()
 	backend := s.backend(credentials)
-	models, err := backend.Models(r.Context())
+	// Model discovery and generation share one deadline. Keep discovery tied
+	// to the HTTP caller even for a background job until it is accepted.
+	deadline := time.Now().Add(time.Duration(s.cfg.RequestTimeoutSeconds) * time.Second)
+	discovery, cancelDiscovery := context.WithDeadline(r.Context(), deadline)
+	lookup := backend.Models
+	if b, ok := backend.(interface {
+		ModelsForGeneration(context.Context) ([]protocol.Model, error)
+	}); ok {
+		lookup = b.ModelsForGeneration
+	}
+	models, err := lookup(discovery)
+	if err == nil {
+		err = discovery.Err()
+	}
+	cancelDiscovery()
 	if err != nil {
 		respondError(w, err)
 		return
@@ -427,7 +441,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	if converted.PromptBridgePrefix != nil {
 		record.PromptBridgePrefixSHA256 = converted.PromptBridgePrefix.SHA256
 	}
-	ctx, cancel := context.WithTimeout(s.ctx, time.Duration(s.cfg.RequestTimeoutSeconds)*time.Second)
+	ctx, cancel := context.WithDeadline(s.ctx, deadline)
 	ctx = trace.WithRecorder(ctx, recorder)
 	t := &task{id: id, account: identity.ID, background: req.Background, cancel: cancel, done: make(chan struct{}), changed: make(chan struct{}), response: protocol.Object{"id": id, "object": "response", "created_at": now, "model": req.Model, "status": "queued", "background": req.Background, "output": []any{}, "error": nil, "incomplete_details": nil, "usage": nil, "metadata": req.Metadata, "store": stored}}
 	s.mu.Lock()
@@ -785,8 +799,7 @@ func (s *Server) run(ctx context.Context, t *task, req responses.Request, seed s
 	defer stop()
 	var terminal protocol.Object
 	emit := func(event protocol.Object) error {
-		kind, _ := event["type"].(string)
-		if kind == "response.completed" || kind == "response.incomplete" || kind == "response.failed" {
+		if isTerminalEvent(event) {
 			terminal = protocol.Clone(event)
 			return nil
 		}
@@ -857,10 +870,15 @@ func (s *Server) run(ctx context.Context, t *task, req responses.Request, seed s
 	if cancelled {
 		result["status"] = "cancelled"
 		result["error"] = nil
+		result["incomplete_details"] = nil
+		result["completed_at"] = nil
 	}
 	result["background"] = req.Background
 	result["store"] = record.Stored
 	if terminal != nil {
+		if cancelled {
+			terminal["type"] = "response.cancelled"
+		}
 		terminal["response"] = protocol.Clone(result)
 		encoded, encodeErr := json.Marshal(terminal)
 		t.mu.Lock()

@@ -12,10 +12,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/killerprojecte/antigravity-protocol/internal/auth"
@@ -377,6 +379,8 @@ func TestBackgroundResumeCancelAndRetrieval(t *testing.T) {
 	case <-time.After(3 * time.Second):
 		t.Fatal("background did not run")
 	}
+	live := g.request(t, "GET", "/v1/responses/"+id+"?stream=true&starting_after=0", nil)
+	defer live.Body.Close()
 	cancel := g.request(t, "POST", "/v1/responses/"+id+"/cancel", protocol.Object{})
 	cancelled := objectResponse(t, cancel)
 	if cancelled["status"] != "cancelled" {
@@ -390,8 +394,20 @@ func TestBackgroundResumeCancelAndRetrieval(t *testing.T) {
 	stream := g.request(t, "GET", "/v1/responses/"+id+"?stream=true&starting_after=0", nil)
 	events, _ := io.ReadAll(stream.Body)
 	stream.Body.Close()
-	if stream.StatusCode != 200 || bytes.Contains(events, []byte("event: response.created")) {
-		t.Fatalf("stream resume: %d %s", stream.StatusCode, events)
+	liveEvents, err := io.ReadAll(live.Body)
+	if err != nil || stream.StatusCode != 200 || !bytes.Equal(events, liveEvents) || bytes.Contains(events, []byte("event: response.created")) {
+		t.Fatalf("stream resume: %d %s live=%s err=%v", stream.StatusCode, events, liveEvents, err)
+	}
+	if bytes.Count(events, []byte("event: response.cancelled\n")) != 1 || bytes.Contains(events, []byte("event: response.failed")) {
+		t.Fatalf("incorrect cancellation events: %s", events)
+	}
+	var terminal protocol.Object
+	last := bytes.Split(bytes.TrimSpace(events), []byte("\ndata: "))
+	if err := json.Unmarshal(last[len(last)-1], &terminal); err != nil {
+		t.Fatal(err)
+	}
+	if terminal["type"] != "response.cancelled" || stored["error"] != nil || !reflect.DeepEqual(terminal["response"], stored) || !reflect.DeepEqual(cancelled, stored) {
+		t.Fatalf("inconsistent cancellation: event=%v stored=%v cancel=%v", terminal, stored, cancelled)
 	}
 	deleted := g.request(t, "DELETE", "/v1/responses/"+id, nil)
 	if deleted.StatusCode != 200 {
@@ -400,20 +416,110 @@ func TestBackgroundResumeCancelAndRetrieval(t *testing.T) {
 	deleted.Body.Close()
 }
 
+func TestResponsesUpstreamTimeout(t *testing.T) {
+	for _, stage := range []string{"initial_config", "inference"} {
+		t.Run(stage, func(t *testing.T) {
+			var polls, generations atomic.Int32
+			release := make(chan struct{})
+			upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				_, _ = io.Copy(io.Discard, r.Body)
+				switch r.URL.Path {
+				case "/v1internal:loadCodeAssist":
+					fmt.Fprint(w, `{"cloudaicompanionProject":"fixture-project","currentTier":{"id":"standard-tier"}}`)
+					return
+				case "/v1internal:fetchAvailableModels":
+					fmt.Fprint(w, `{"models":{"fixture-model":{"displayName":"Fixture"}},"agentModelSorts":[{"groups":[{"modelIds":["fixture-model"]}]}]}`)
+					return
+				case "/v1internal:listExperiments":
+					polls.Add(1)
+					if stage != "initial_config" {
+						fmt.Fprint(w, `{}`)
+						return
+					}
+				case "/v1internal:streamGenerateContent":
+					if generations.Add(1) == 1 {
+						fmt.Fprint(w, ": keep-alive\n\n")
+						w.(http.Flusher).Flush()
+					}
+				default:
+					t.Errorf("unexpected request: %s", r.URL.Path)
+					http.NotFound(w, r)
+					return
+				}
+				select {
+				case <-r.Context().Done():
+				case <-release:
+				}
+			}))
+			t.Cleanup(upstream.Close)
+			defer close(release)
+			cfg := config.Defaults()
+			cfg.CloudCodeURL = upstream.URL
+			cfg.RequestTimeoutSeconds = 1
+			wantGenerations := int32(0)
+			if stage == "inference" {
+				cfg.RequestTimeoutSeconds = 10
+				cfg.StreamIdleTimeoutSeconds = 1
+				wantGenerations = 2
+			}
+			g := newTestServer(t, nil, cfg, nil)
+			g.http.Client().Timeout = 4 * time.Second
+			stream := g.request(t, "POST", "/v1/responses", protocol.Object{"model": "fixture-model", "input": "Wait", "stream": true})
+			defer stream.Body.Close()
+			unary := g.request(t, "POST", "/v1/responses", protocol.Object{"model": "fixture-model", "input": "Wait"})
+			result := objectResponse(t, unary)
+			failure, _ := result["error"].(protocol.Object)
+			if unary.StatusCode != 504 || failure["code"] != "upstream_timeout" {
+				t.Fatalf("unary: %d %v", unary.StatusCode, result)
+			}
+			events, err := io.ReadAll(stream.Body)
+			if err != nil || stream.StatusCode != 200 || !bytes.Contains(events, []byte("event: response.created")) || bytes.Count(events, []byte("event: response.failed")) != 1 || !bytes.Contains(events, []byte(`"code":"upstream_timeout"`)) {
+				t.Fatalf("stream: %d %s err=%v", stream.StatusCode, events, err)
+			}
+			if polls.Load() != 1 || generations.Load() != wantGenerations {
+				t.Fatalf("polls=%d generations=%d", polls.Load(), generations.Load())
+			}
+		})
+	}
+}
+
+func TestFollowHeartbeatIsConnectionLocal(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		job := &task{changed: make(chan struct{})}
+		for _, seconds := range []int{14, 16, 31} {
+			ctx, cancel := context.WithTimeout(t.Context(), time.Duration(seconds)*time.Second)
+			r := httptest.NewRequestWithContext(ctx, "GET", "/v1/responses/id?stream=true", nil)
+			w := httptest.NewRecorder()
+			new(Server).follow(w, r, job, -1)
+			cancel()
+			if !w.Flushed || w.Body.String() != strings.Repeat(": keep-alive\n\n", seconds/15) || len(job.events) != 0 {
+				t.Fatalf("after %ds: body=%q, replay events=%d", seconds, w.Body.String(), len(job.events))
+			}
+		}
+	})
+}
+
 func TestForegroundDisconnectCancelsUpstream(t *testing.T) {
+	started := make(chan struct{})
 	cancelled := make(chan struct{})
 	b := &mockBackend{generate: func(ctx context.Context, r *protocol.GenerateRequest, emit func(protocol.Chunk) error) (*protocol.Usage, error) {
 		if e := emit(protocol.Chunk{Candidates: []protocol.Candidate{{Parts: []protocol.Object{{"text": "start"}}}}}); e != nil {
 			return nil, e
 		}
+		close(started)
 		<-ctx.Done()
 		close(cancelled)
 		return nil, ctx.Err()
 	}}
 	g := newTestServer(t, b, config.Defaults(), nil)
 	r := g.request(t, "POST", "/v1/responses", protocol.Object{"model": "fixture-model", "input": "Wait", "stream": true})
-	buffer := make([]byte, 128)
-	_, _ = r.Body.Read(buffer)
+	// response.created can reach the client before backend dispatch.
+	select {
+	case <-started:
+	case <-time.After(3 * time.Second):
+		r.Body.Close()
+		t.Fatal("native request did not start")
+	}
 	r.Body.Close()
 	select {
 	case <-cancelled:

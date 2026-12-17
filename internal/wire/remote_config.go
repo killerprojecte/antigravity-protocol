@@ -178,7 +178,9 @@ func (c *Client) RefreshRemoteConfig(ctx context.Context) error {
 }
 
 func (c *Client) pollRemoteConfig(ctx context.Context, force bool) error {
-	return c.pollRemoteConfigWithBudget(ctx, force, 0)
+	// A stalled shared request must not block readiness and all future ticks.
+	// Bound it by one normal poll period, independently of individual waiters.
+	return c.pollRemoteConfigWithBudget(ctx, force, nativeMendelInterval)
 }
 
 func (c *Client) pollRemoteConfigWithBudget(ctx context.Context, force bool, budget time.Duration) error {
@@ -193,12 +195,8 @@ func (c *Client) pollRemoteConfigWithBudget(ctx context.Context, force bool, bud
 		fetch = &remoteConfigFetch{done: make(chan struct{})}
 		r.inFlight = fetch
 		go func() {
-			fetchCtx := r.ctx
-			if budget > 0 {
-				var cancel context.CancelFunc
-				fetchCtx, cancel = context.WithTimeout(fetchCtx, budget)
-				defer cancel()
-			}
+			fetchCtx, cancel := context.WithTimeout(r.ctx, budget)
+			defer cancel()
 			snapshot, err := c.fetchRemoteConfig(fetchCtx, force)
 			r.mu.Lock()
 			if err == nil {
