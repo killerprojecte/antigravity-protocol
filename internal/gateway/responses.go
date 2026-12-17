@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/killerprojecte/antigravity-protocol/internal/promptprofile"
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 	"github.com/killerprojecte/antigravity-protocol/internal/responses"
 	"github.com/killerprojecte/antigravity-protocol/internal/state"
@@ -47,7 +48,23 @@ type capsuleCodec struct {
 	hint           sessionHint
 	promptBinding  string
 	promptMismatch bool
+	inheritProfile func(string) bool
 }
+
+// The first authenticated replay binding can fill a missing auto-detection.
+// Every subsequent item, including a capsule, must match that same profile.
+func (c *capsuleCodec) acceptsProfile(binding string) bool {
+	if c.inheritProfile != nil {
+		inherit := c.inheritProfile
+		c.inheritProfile = nil
+		if !inherit(binding) {
+			return false
+		}
+		c.promptBinding = binding
+	}
+	return binding == c.promptBinding
+}
+
 type envelope struct {
 	Capsule             responses.Capsule `json:"capsule"`
 	Session             sessionHint       `json:"session"`
@@ -73,7 +90,7 @@ func (c *capsuleCodec) Decode(v string) (responses.Capsule, error) {
 	if env.Capsule.Version != 1 {
 		return responses.Capsule{}, errors.New("unsupported reasoning capsule version")
 	}
-	if env.PromptBridgeBinding != c.promptBinding {
+	if !c.acceptsProfile(env.PromptBridgeBinding) {
 		c.promptMismatch = true
 		return responses.Capsule{}, errors.New("reasoning state belongs to another prompt profile")
 	}
@@ -133,6 +150,41 @@ func (t *task) snapshot() protocol.Object {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	return protocol.Clone(t.response)
+}
+
+func (s *Server) selectPromptBridge(r *http.Request, req responses.Request, codec *capsuleCodec) *responses.PromptBridgeOptions {
+	if s.promptBridge == nil {
+		return nil
+	}
+	name := s.cfg.PromptBridge.Profile
+	switch name {
+	case promptprofile.ClientProfile:
+		name = strings.ToLower(strings.TrimSpace(r.Header.Get("X-Agp-Harness")))
+	case promptprofile.AutoProfile:
+		name = promptprofile.Detect(req, r.UserAgent(), r.Header.Get("Originator"))
+		if name == "" {
+			// A sealed turn can resolve during Convert. Only mutate the
+			// request's copy, never a shared preset.
+			local := *s.promptBridge
+			codec.promptBinding = local.Binding
+			codec.inheritProfile = func(binding string) bool {
+				for _, profile := range s.profiles {
+					if profile.Binding == binding {
+						local = *profile
+						return true
+					}
+				}
+				return false
+			}
+			return &local
+		}
+	}
+	bridge := s.profiles[name]
+	if bridge == nil {
+		bridge = s.promptBridge
+	}
+	codec.promptBinding = bridge.Binding
+	return bridge
 }
 
 func (s *Server) create(w http.ResponseWriter, r *http.Request) {
@@ -251,12 +303,12 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, "model_mismatch", "A response chain must retain its model so native reasoning signatures remain valid.", "model")
 		return
 	}
-	promptBinding := s.promptBridgeBinding()
-	if prior != nil && prior.PromptBridgeBinding != promptBinding {
-		writeError(w, 400, "prompt_profile_mismatch", "This response chain uses a different prompt mode or system guardrails. Start a new conversation after changing the profile.", "previous_response_id")
+	codec := &capsuleCodec{store: s.store, account: identity.ID}
+	bridge := s.selectPromptBridge(r, req, codec)
+	if prior != nil && !codec.acceptsProfile(prior.PromptBridgeBinding) {
+		writeError(w, 400, "prompt_profile_mismatch", "This response chain uses a different prompt mode, harness profile or system guardrails. Start a new conversation after changing the profile.", "previous_response_id")
 		return
 	}
-	codec := &capsuleCodec{store: s.store, account: identity.ID, promptBinding: promptBinding}
 	// An explicit gateway session extension maps to a stable native identity
 	// across requests and process restarts. It is deliberately separate from
 	// prompt_cache_key and generic client affinity headers.
@@ -270,6 +322,10 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	}
 	if prior == nil && clientSessionID != "" {
 		if existing, lookupErr := s.store.LookupSession(identity.ID, clientSessionID); lookupErr == nil {
+			if !codec.acceptsProfile(existing.PromptBridgeBinding) {
+				writeError(w, 400, "prompt_profile_mismatch", "This session uses a different prompt profile. Start a new session after changing the profile.", "metadata.agp_session_id")
+				return
+			}
 			codec.hint = hintFrom(existing)
 		} else if !errors.Is(lookupErr, state.ErrNotFound) {
 			respondError(w, lookupErr)
@@ -288,7 +344,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 			if item, ok := v.(map[string]any); ok {
 				if itemID, _ := item["id"].(string); itemID != "" {
 					if prev, found := s.store.LookupLineage(identity.ID, itemID); found {
-						if prev.PromptBridgeBinding != promptBinding {
+						if !codec.acceptsProfile(prev.PromptBridgeBinding) {
 							writeError(w, 400, "prompt_profile_mismatch", "Saved output uses another prompt profile. Start a new conversation after changing the profile.", "input")
 							return
 						}
@@ -300,10 +356,10 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	}
 	var replayModelMismatch bool
 	var replayPromptMismatch bool
-	convertOpts := responses.ConvertOptions{Model: model, History: history, Codec: codec, PromptBridge: s.promptBridge,
+	convertOpts := responses.ConvertOptions{Model: model, History: history, Codec: codec, PromptBridge: bridge,
 		ResolveItem: func(id string) (protocol.Object, bool) {
 			if prev, ok := s.store.LookupLineage(identity.ID, id); ok {
-				if prev.PromptBridgeBinding != promptBinding {
+				if !codec.acceptsProfile(prev.PromptBridgeBinding) {
 					replayPromptMismatch = true
 					return nil, false
 				}
@@ -317,7 +373,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		},
 		ResolveCall: func(id string) (protocol.Object, bool) {
 			if prev, ok := s.store.LookupLineage(identity.ID, id); ok {
-				if prev.PromptBridgeBinding != promptBinding {
+				if !codec.acceptsProfile(prev.PromptBridgeBinding) {
 					replayPromptMismatch = true
 					return nil, false
 				}
@@ -334,7 +390,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 			if !ok {
 				return responses.NativeTurn{}, false
 			}
-			if prev.PromptBridgeBinding != promptBinding {
+			if !codec.acceptsProfile(prev.PromptBridgeBinding) {
 				replayPromptMismatch = true
 				return responses.NativeTurn{}, false
 			}
@@ -364,7 +420,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	}
 	converted, err := responses.Convert(req, convertOpts)
 	if replayPromptMismatch || codec.promptMismatch {
-		writeError(w, 400, "prompt_profile_mismatch", "Saved reasoning or tools use another prompt mode or system guardrails. Start a new conversation after changing the profile.", "input")
+		writeError(w, 400, "prompt_profile_mismatch", "Saved reasoning or tools use another prompt mode, harness profile or system guardrails. Start a new conversation after changing the profile.", "input")
 		return
 	}
 	if replayModelMismatch {
@@ -437,7 +493,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	record := &state.Record{ID: id, AccountID: identity.ID, ModelID: model.ID, CreatedAt: now, Stored: stored, Input: input, SystemParts: converted.SystemParts, ConversationID: hint.ConversationID, ClientSessionID: hint.ClientSessionID, TrajectoryID: hint.TrajectoryID, RootCascadeID: hint.RootCascadeID, ParentCascadeID: hint.ParentCascadeID, SubagentType: hint.SubagentType, Invocation: hint.Invocation, Step: native.Step, ModelUsage: protocol.Clone(hint.ModelUsage)}
-	record.PromptBridgeBinding = promptBinding
+	record.PromptBridgeBinding = codec.promptBinding
 	if converted.PromptBridgePrefix != nil {
 		record.PromptBridgePrefixSHA256 = converted.PromptBridgePrefix.SHA256
 	}

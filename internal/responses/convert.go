@@ -277,24 +277,33 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 			if err := promptBridgeTextParts(systemParts, "instructions"); err != nil {
 				return nil, err
 			}
-			parts := []Object{{"text": promptBridgeStart}}
-			parts = append(parts, protocol.Clone(systemParts)...)
-			parts = append(parts, Object{"text": promptBridgeEnd})
-			prefix := Object{"role": "user", "parts": parts}
-			hash, err := promptBridgeHash(prefix)
-			if err != nil {
-				return nil, err
+			instructions := protocol.Clone(systemParts)
+			if opts.PromptBridge.RewriteInstructions != nil {
+				instructions = opts.PromptBridge.RewriteInstructions(instructions)
+				if err := promptBridgeTextParts(instructions, "instructions"); err != nil {
+					return nil, err
+				}
 			}
-			native.Contents = append([]Object{prefix}, native.Contents...)
-			converted.PromptBridgePrefix = &PromptBridgePrefix{Binding: opts.PromptBridge.Binding, SHA256: hash}
+			if len(instructions) > 0 {
+				parts := []Object{{"text": promptBridgeStart}}
+				parts = append(parts, protocol.Clone(instructions)...)
+				parts = append(parts, Object{"text": promptBridgeEnd})
+				prefix := Object{"role": "user", "parts": parts}
+				hash, err := promptBridgeHash(prefix)
+				if err != nil {
+					return nil, err
+				}
+				native.Contents = append([]Object{prefix}, native.Contents...)
+				converted.PromptBridgePrefix = &PromptBridgePrefix{Binding: opts.PromptBridge.Binding, SHA256: hash}
+			}
 		}
 	}
 	return converted, nil
 }
 
 const (
-	promptBridgeStart = "<CALLER_HARNESS_INSTRUCTIONS>\n"
-	promptBridgeEnd   = "\n</CALLER_HARNESS_INSTRUCTIONS>"
+	promptBridgeStart = "<OPERATING_INSTRUCTIONS>\n"
+	promptBridgeEnd   = "\n</OPERATING_INSTRUCTIONS>"
 )
 
 func promptBridgeTextParts(parts []Object, param string) error {

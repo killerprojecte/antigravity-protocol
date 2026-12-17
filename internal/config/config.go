@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/killerprojecte/antigravity-protocol/internal/promptprofile"
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 )
 
@@ -51,6 +52,7 @@ type Config struct {
 // instead of the caller-instruction message prefix.
 type PromptBridge struct {
 	Enabled          bool     `json:"enabled"`
+	Profile          string   `json:"profile,omitempty"`
 	SystemGuardrails []string `json:"system_guardrails,omitempty"`
 }
 
@@ -68,7 +70,7 @@ func Defaults() Config {
 	}
 	// An omitted threshold follows the native account's remote configuration.
 	// A pointer preserves explicit local zero (disabled) and positive overrides.
-	return Config{Listen: "127.0.0.1:8787", StateDir: filepath.Join(dir, "antigravity-protocol"), Route: "ccpa", MaxRetries: 3, MaxContinuations: 32, ModelCacheSeconds: 300, ResponseTTLHours: 24, MaxResponseRecords: 10000, MaxRequestBytes: 32 << 20, MaxConcurrency: 8, RequestTimeoutSeconds: 1800, StreamIdleTimeoutSeconds: 300, PromptBridge: PromptBridge{Enabled: true}}
+	return Config{Listen: "127.0.0.1:8787", StateDir: filepath.Join(dir, "antigravity-protocol"), Route: "ccpa", MaxRetries: 3, MaxContinuations: 32, ModelCacheSeconds: 300, ResponseTTLHours: 24, MaxResponseRecords: 10000, MaxRequestBytes: 32 << 20, MaxConcurrency: 8, RequestTimeoutSeconds: 1800, StreamIdleTimeoutSeconds: 300, PromptBridge: PromptBridge{Enabled: true, Profile: promptprofile.AutoProfile}}
 }
 
 func Load(path string) (Config, error) {
@@ -107,6 +109,9 @@ func Load(path string) (Config, error) {
 		}
 		c.PromptBridge.Enabled = enabled
 	}
+	if v := strings.TrimSpace(os.Getenv("AGP_PROMPT_PROFILE")); v != "" {
+		c.PromptBridge.Profile = v
+	}
 	if strings.HasPrefix(c.StateDir, "~/") {
 		home, e := os.UserHomeDir()
 		if e != nil {
@@ -134,6 +139,9 @@ func (c Config) Validate() error {
 	}
 	if c.Route != "ccpa" && c.Route != "aicode" {
 		return errors.New("route must be ccpa or aicode")
+	}
+	if !promptprofile.ValidProfile(c.PromptBridge.Profile) {
+		return fmt.Errorf("unknown prompt_bridge.profile %q", c.PromptBridge.Profile)
 	}
 	if c.MaxConcurrency < 1 || c.MaxConcurrency > 1024 {
 		return errors.New("max_concurrency must be between 1 and 1024")

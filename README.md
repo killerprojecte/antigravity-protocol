@@ -359,8 +359,10 @@ installed-app clients.
 ## Native base prompt and legacy passthrough
 
 The default `native-base` mode uses a small Antigravity-inspired system base
-and moves the caller's complete `instructions` and system/developer text
-into one leading user message. Tools, arguments, results, signed reasoning and
+and projects the caller's `instructions` and system/developer text into one
+leading user message. Recognized static prompt sections are restated with the
+same requirements and without client identity claims; unknown and dynamic text
+is preserved. Tools, arguments, results, signed reasoning and
 the Responses output format retain their existing behavior. The previous
 `passthrough` mode remains available through an explicit setting:
 
@@ -386,7 +388,10 @@ The base retains the reference's short identity sentence, restates basic
 communication preferences, and delegates actual tools/workspace/output rules to
 the caller. It does not install the original CLI's artifact, planning, subagent,
 background-task or UI rules. It is an adapted subset, not the original full
-prompt. The caller's own text is not trimmed, rewritten or automatically filtered.
+prompt. It does not inject `<caller_harness>` or a second client workflow.
+Rewrites apply only to recognized identity clauses and static rules. Commands,
+tool identifiers, paths, project instructions and new unknown requirements stay
+intact; the original caller text is retained in stored state.
 
 Moving system/developer text into a user message changes its instruction
 priority. `system_guardrails` optionally holds a small set of operator-selected
@@ -395,7 +400,21 @@ classifier deciding which caller instructions are critical. This mode has
 protocol and SDK tests, but no production-model A/B result establishing that it
 improves task quality.
 
-Changes to this mode, the base version or its guardrails require a new
+With the bridge enabled, `prompt_bridge.profile` defaults to `auto`. The gateway
+selects a historical compatibility profile from product headers or opening
+instructions; actual text matching determines each rewrite. No extra header is
+required. All profiles share the same small system base. Unrecognized new
+conversations use `generic`; continuations retain their verified profile.
+Known new and old template variants coexist, and identity matching is not gated
+on client version numbers. Unknown updates are preserved rather than replaced
+with guessed behavior. The source inventory covers current official releases
+and identifies partial coverage, including Claude Code's native prompt literals.
+
+Set `AGP_PROMPT_PROFILE` or `prompt_bridge.profile` to pin `generic`, `opencode`,
+`pi`, `ohmypi`, `deepseek-harness`, `codex` or `claude-code`. Use `client` for
+header-only selection via `X-Agp-Harness`. See [profile selection](docs/PROMPT_COMPATIBILITY.md#静态行为模板).
+
+Changes to this mode, the effective template, the base version or its guardrails require a new
 conversation. Stored response chains and encrypted reasoning are bound to their
 profile; incompatible reuse returns `prompt_profile_mismatch`. In a normal
 `previous_response_id` chain the previous generated prefix is replaced exactly

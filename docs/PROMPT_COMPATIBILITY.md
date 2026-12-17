@@ -1,7 +1,9 @@
 # 基础提示词桥接与旧版直传模式
 
-默认 `native-base` 模式使用很小的基础 system 提示，把第三方 agent 指令原文放进
-首条消息；工具、编排和 Responses 输出继续使用现有实现。旧版 `passthrough`
+默认 `native-base` 模式使用精简的基础 system 提示，识别第三方 agent 的已知静态
+指令段，按相同含义重新表述后注入首条 user 消息。不会再注入 `<caller_harness>`、
+客户端身份说明或另一套通用工作流。工具、编排和 Responses 输出继续使用现有实现。
+旧版 `passthrough`
 模式保持原有行为：将调用方 `instructions` 和 input 中的 system/developer 指令
 转换成 Google 的 `systemInstruction`，现在需要通过 `--prompt-bridge=false` 等
 配置手动启用。
@@ -44,14 +46,64 @@ communication_style、slash_commands、messaging、cli_overrides 和 user_inform
 | 计划、子代理、后台任务规则 | 不加入 | 本模式不接管第三方编排器 |
 | OS、cwd、workspace、conversation、artifact 路径 | 不注入原版或网关值 | 保留客户端提供的真实环境 |
 | USER_REQUEST / SYSTEM_MESSAGE 包装 | 不套用 | 保留客户端消息组织，避免误包工具结果 |
-| caller-harness 委托说明 | 本项目新增 | 指明真实工具、项目、执行和输出约束来自调用方 |
+| 调用方指令投影 | 已知静态段等义重述 | 实际工具、项目、权限和输出约束仍来自原指令 |
 
-生效内容在 [profile.go](../internal/promptprofile/profile.go)。除一个原版短身份句外，
-其余为本项目编写的精简兼容说明，不是原版全文。更具体的 caller 要求覆盖一般表达
-偏好；标题、摘要、压缩等辅助任务也被明确允许。
+基础 system 在 [profile.go](../internal/promptprofile/profile.go)，重构规则在
+[templates.go](../internal/promptprofile/templates.go)。已确认的身份和静态规则使用独立措辞
+重新表达，保留原规则的条件、禁止项和例外，不用行为摘要代替整份指令。不会为某个
+客户端额外添加它没有发送的计划、工具或子代理规则。
 
-不自动删除“你是 OpenCode/Pi”之类文字，不自动裁剪或改写第三方提示词。这些原文
-仍会进入 Google 请求。移动到 messages 不会让服务端看不见这些文字。
+只在已识别的身份/静态段中去除产品自称。工具名、命令、路径、项目文件名、协议标签、
+模型声明和动态上下文保留；不会对所有消息做品牌词全局替换。这不是隐藏调用来源或
+改变服务端权限的机制。
+
+## 静态行为模板
+
+桥接默认使用 `auto`，无需增加请求头。网关先根据 `User-Agent` 开头的产品名和
+`Originator` 选择历史兼容配置；没有产品信号时，检查 `instructions` 与
+system/developer 文本开头的身份。没有新信号的续轮沿用已验证的历史绑定，新会话
+使用 `generic`。识别不扫描普通用户输入、助手回复或工具结果，也不授予任何权限。
+
+**选择 profile 不等于匹配到了原模板。** 所有 profile 使用相同的精简 system。
+只有实际指令文本匹配到身份或已知静态段，才会重构首条 user 中的相应内容；请求头
+不会让网关凭空添加或删除工作流。原始请求和持久化的 system/developer 指令仍保留
+原文，每轮只变换发送副本。
+
+| `profile` | 已核验的来源与模板族 |
+|---|---|
+| `opencode` | v2.6.0 通用与模型优化模板，以及 1.14.41 运行时捕获中的已核实静态正文 |
+| `codex` | rust-v0.178.0 默认模型正文、persistent 独立模板、fallback，以及旧 GPT-5 系列 |
+| `claude-code` | 2.1.351 发布物身份字面文本、2.1.0 JS 静态规则，以及 2.1.263 运行时捕获中的已核实静态正文 |
+| `pi` | v1.10.0 与 1.0.0 捕获中的 preamble、rules、docs；project_context、skills、model、cwd 保留 |
+| `ohmypi` | v19.7.1 身份与条件模板内可核实的静态段，用户 Personality 与动态工具内容保留 |
+| `deepseek-harness` | dsh-v0.3.0-rc.4 固定身份，以及 0.1.0-rc.6 捕获中已核实的工具使用正文；未知插件贡献保留 |
+| `auto` 或省略 | 自动识别；没有新信号时继承已验证的会话 profile |
+| `generic` | 固定通用历史绑定；仍按实际指令文本识别和重构已知段 |
+| `client` | 每轮通过 `X-Agp-Harness` 选择历史兼容配置，未知值使用通用配置 |
+
+核验日期为 2026-12-17。Claude Code 最新发布物的字面文本核验不是完整运行时模板
+捕获；DeepSeek Harness 尚未确认有正式 stable release，不能把 rc.4 称为稳定版。
+具体来源和可复现版本记录在 [templates.go](../internal/promptprofile/templates.go)。
+
+### 升级后的兼容方式
+
+- 不用客户端版本号限制识别。保留已核验旧变体，并匹配稳定的开场身份语法；若新版
+  延长身份描述，只改已确认的身份子句，新增限定和正文保留。
+- 静态段按完整规则匹配，支持 CRLF 及 text part 拆分。标题后的空行和段落间隔保持
+  当前章节，不会使正文规则退回开头。无身份句的已知独立模板按独特完整开头识别，
+  不凭通用标题或请求头选择正文规则。
+- 重构覆盖已核实的任务推进、工具使用、编辑、沟通、规划等正文要求，而非仅替换
+  客户端名称。未识别的新段、用户追加内容、代码引用和项目上下文不裁剪，不用猜测
+  的默认值代替。
+- 新增规则只需扩展版本化规则库，不必为每个客户端版本新增协议分支。Codex 远端
+  模型目录也能改变正文，不能把 CLI 版本当作永久固定模板；全新语义仍需核验后才能
+  等义重构，不能保证穷举尚未发布的提示词。
+
+可用 `{"prompt_bridge":{"enabled":true,"profile":"codex"}}` 固定 profile，
+非空 `AGP_PROMPT_PROFILE` 覆盖 JSON。固定配置忽略请求中的 profile 选择；配置文件
+或环境变量里拼错的名称会导致启动验证失败。关闭桥接时不应用重构。
+`/admin/status` 的 `prompt_harness` 显示配置的选择方式；`auto` 和 `client` 模式的
+`prompt_profile` 显示通用绑定，每个响应按实际生效的 profile 绑定。
 
 ## 实际请求布局
 
@@ -61,19 +113,19 @@ systemInstruction
   可选 system_guardrails
 
 contents[0]，仅存在调用方指令时生成
-  <CALLER_HARNESS_INSTRUCTIONS>
-  当前请求 instructions 原文
-  继承的 input system/developer 原文
-  本轮 input system/developer 原文
-  </CALLER_HARNESS_INSTRUCTIONS>
+  <OPERATING_INSTRUCTIONS>
+  当前请求 instructions：已知静态段重构，其余保留
+  继承的 input system/developer：从保存原文重新投影
+  本轮 input system/developer：已知静态段重构，其余保留
+  </OPERATING_INSTRUCTIONS>
 
 contents[1...]
   真实用户输入、模型历史、工具调用和结果
 ```
 
-这是字段布局，不是新的网络协议。指令仍逐 part 保存，包括空白、换行和 Unicode。
-首尾 marker 是独立 text parts，所有 caller 指令组成一条前置 user content。没有
-caller 指令时不生成空前缀。
+这是字段布局，不是新的网络协议。text part 顺序保持，只有匹配范围重构；其余内容
+的空白、换行和 Unicode 保留。首尾 marker 是独立 text parts，所有 caller 指令
+组成一条前置 user content。没有 caller 指令时不生成空前缀。
 
 systemInstruction 内部的 role=user 来自原版 schema，并不使整个字段变成普通
 contents 消息。新模式的层级变化发生在调用方指令从 systemInstruction 移入 contents。
@@ -120,8 +172,9 @@ system/developer 按原有规则持久化。合成指令前缀不计入兼容 st
 原指令重建。store:false 仍不保存完整输入/历史，保留必要工具回放元数据及 profile
 binding；客户端仍应保留 encrypted_content。
 
-Binding 对基础提示版本、内容和 guardrails 取哈希。启停模式、升级 base 或更改
-guardrails 后，旧 response chain、capsule、item reference 和工具回放不能混用，
+Binding 覆盖基础提示版本、生效 profile、静态重构规则、身份语法和 guardrails。
+升级本次重构版本后需新开会话，旧绑定不会静默迁移。启停模式、升级 base、切换模板或更改
+guardrails 后，旧 response chain、显式网关会话、capsule、item reference 和工具回放不能混用，
 会返回 prompt_profile_mismatch，应新开会话。相同配置、相同状态目录和密钥下重启
 可以继续会话。没有任何原 ID/opaque 状态的纯文本旧聊天无法识别来源。
 

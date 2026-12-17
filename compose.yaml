@@ -22,6 +22,7 @@ services:
       AGP_STATE_DIR: /data
       AGP_ROUTE: ${AGP_ROUTE:-ccpa}
       AGP_PROMPT_BRIDGE: ${AGP_PROMPT_BRIDGE:-true}
+      AGP_PROMPT_PROFILE: ${AGP_PROMPT_PROFILE:-}
       AGP_PROXY_URL: ${AGP_PROXY_URL:-}
     volumes:
       - antigravity-state:/data

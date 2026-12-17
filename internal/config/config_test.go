@@ -75,6 +75,26 @@ func TestGzipDefaultsAndConfigurationPrecedence(t *testing.T) {
 	}
 }
 
+func TestPromptBridgeProfile(t *testing.T) {
+	if got := Defaults().PromptBridge.Profile; got != "auto" {
+		t.Fatalf("default profile = %q, want auto", got)
+	}
+	path := filepath.Join(t.TempDir(), "profile.json")
+	if err := os.WriteFile(path, []byte(`{"prompt_bridge":{"profile":"codex"}}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for env, want := range map[string]string{"": "codex", "auto": "auto", " client ": "client", "generic": "generic", "invalid": "invalid"} {
+		t.Setenv("AGP_PROMPT_PROFILE", env)
+		cfg, err := Load(path)
+		if err != nil || cfg.PromptBridge.Profile != want {
+			t.Fatalf("env=%q profile=%q err=%v", env, cfg.PromptBridge.Profile, err)
+		}
+		if err := cfg.Validate(); (err != nil) != (want == "invalid") {
+			t.Fatalf("profile=%q validation=%v", want, err)
+		}
+	}
+}
+
 func TestPromptBridgeDefaultsAndConfigurationPrecedence(t *testing.T) {
 	if !Defaults().PromptBridge.Enabled {
 		t.Fatal("new configurations must default to the native-base prompt mode")

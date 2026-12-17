@@ -143,9 +143,9 @@ func sdkReplayImport(t *testing.T, client, env string) {
 				if !schemasEqual(converted.Native.SystemInstruction, Object{"role": "user", "parts": baseParts}) {
 					t.Fatalf("native base is not the only system instruction: %#v", converted.Native.SystemInstruction)
 				}
-				wantPrefixParts := []Object{{"text": "<CALLER_HARNESS_INSTRUCTIONS>\n"}}
+				wantPrefixParts := []Object{{"text": "<OPERATING_INSTRUCTIONS>\n"}}
 				wantPrefixParts = append(wantPrefixParts, callerParts...)
-				wantPrefixParts = append(wantPrefixParts, Object{"text": "\n</CALLER_HARNESS_INSTRUCTIONS>"})
+				wantPrefixParts = append(wantPrefixParts, Object{"text": "\n</OPERATING_INSTRUCTIONS>"})
 				if len(converted.Native.Contents) == 0 || !schemasEqual(converted.Native.Contents[0], Object{"role": "user", "parts": wantPrefixParts}) {
 					t.Fatalf("caller instructions were not preserved in one leading user content: %#v", converted.Native.Contents)
 				}

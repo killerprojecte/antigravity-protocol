@@ -61,6 +61,7 @@ independent of Google OAuth and is not a Google AI Studio key.
 | `AGP_CONFIG_FILE` | `./config.docker.json` | Advanced settings file on the host |
 | `AGP_ROUTE` | `ccpa` | Native inference route |
 | `AGP_PROMPT_BRIDGE` | `true` | Set `false` for explicit legacy prompt passthrough |
+| `AGP_PROMPT_PROFILE` | empty | Keep the JSON setting (default `auto`), pin a [harness profile](PROMPT_COMPATIBILITY.md#静态行为模板), or set `client` for header-only selection |
 | `AGP_PROXY_URL` | empty | Outbound HTTP/HTTPS/SOCKS proxy for OAuth and inference |
 
 The container always uses `AGP_LISTEN=0.0.0.0:8787` and `AGP_STATE_DIR=/data`.

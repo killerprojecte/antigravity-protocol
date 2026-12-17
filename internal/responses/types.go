@@ -4,6 +4,7 @@ package responses
 
 import (
 	"fmt"
+	"iter"
 
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 )
@@ -32,6 +33,40 @@ type Request struct {
 	PromptCacheKey     string            `json:"prompt_cache_key,omitempty"`
 	User               string            `json:"user,omitempty"`
 	SafetyIdentifier   string            `json:"safety_identifier,omitempty"`
+}
+
+// InstructionTexts yields only explicit caller instructions. It does not resolve
+// stored history, interpret tools or treat plain input as a system message.
+func (r Request) InstructionTexts() iter.Seq[string] {
+	return func(yield func(string) bool) {
+		if r.Instructions != "" && !yield(r.Instructions) {
+			return
+		}
+		items, _ := objects(r.Input)
+		for _, item := range items {
+			if kind := str(item["type"]); kind != "" && kind != "message" {
+				continue
+			}
+			if role := str(item["role"]); role != "system" && role != "developer" {
+				continue
+			}
+			if text, ok := item["content"].(string); ok {
+				if !yield(text) {
+					return
+				}
+				continue
+			}
+			parts, _ := objects(item["content"])
+			for _, part := range parts {
+				switch str(part["type"]) {
+				case "input_text", "output_text", "text":
+					if !yield(str(part["text"])) {
+						return
+					}
+				}
+			}
+		}
+	}
 }
 
 // responseOptions prevents ignored options from being echoed as effective
@@ -96,12 +131,17 @@ type Codec interface {
 }
 
 // PromptBridgeOptions explicitly selects a different upstream prompt layout.
-// SystemParts is the trusted base prompt. Caller instructions are preserved in
-// one leading user message instead of retaining the upstream system role.
+// SystemParts is the trusted base prompt. Caller instructions are placed in one
+// leading user message instead of retaining the upstream system role.
 // It does not alter the client's tools, execution capabilities or signed turns.
 type PromptBridgeOptions struct {
 	SystemParts []Object
 	Binding     string
+	// RewriteInstructions receives a deep copy of all caller text parts in order,
+	// after validation. A nil callback preserves them exactly. Its result must
+	// contain only text parts; an empty result omits the prefix. Stored persistent
+	// instructions remain original, and requests without instructions skip it.
+	RewriteInstructions func([]Object) []Object
 }
 
 // PromptBridgePrefix identifies exactly one leading user message created by

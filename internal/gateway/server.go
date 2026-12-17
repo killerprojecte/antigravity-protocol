@@ -54,6 +54,7 @@ type Server struct {
 	wg             sync.WaitGroup
 	closed         bool
 	promptBridge   *responses.PromptBridgeOptions
+	profiles       map[string]*responses.PromptBridgeOptions
 	traces         *trace.Manager
 }
 
@@ -75,7 +76,14 @@ func New(cfg config.Config, accounts *auth.Manager, store *state.Store, opts Opt
 		s.logger = slog.Default()
 	}
 	if cfg.PromptBridge.Enabled {
-		s.promptBridge = promptprofile.Build(cfg.PromptBridge.SystemGuardrails)
+		if cfg.PromptBridge.Profile == "" {
+			s.cfg.PromptBridge.Profile = promptprofile.AutoProfile
+		}
+		s.profiles = promptprofile.Profiles(cfg.PromptBridge.SystemGuardrails)
+		s.promptBridge = s.profiles[cfg.PromptBridge.Profile]
+		if s.promptBridge == nil {
+			s.promptBridge = s.profiles["generic"]
+		}
 	}
 	if s.factory == nil {
 		wireOptions := WireOptions(cfg)
@@ -164,7 +172,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method == http.MethodOptions {
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Agp-Admin, X-Agp-Account, X-Agp-Session-ID, Session-ID, X-Session-ID, X-Client-Request-ID, Last-Event-ID")
+		w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Agp-Admin, X-Agp-Account, X-Agp-Harness, X-Agp-Session-ID, Session-ID, X-Session-ID, X-Client-Request-ID, Last-Event-ID")
 		w.Header().Set("Access-Control-Max-Age", "600")
 		w.WriteHeader(204)
 		return
