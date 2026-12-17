@@ -11,7 +11,14 @@
     "/token": "Go-http-client/1.1",
     "/oauth2/v2/userinfo": "Go-http-client/1.1"
   },
-  "observation": "Expected release identity from verified official executable metadata. Fresh isolated wire observations are required by the native-profile CI audit before this upgrade can merge.",
+  "observation": "Fresh unmodified official executable capture against synthetic credentials in a loopback-only namespace and isolated filesystem. No production requests.",
   "audit_date": "2026-12-17",
-  "native_runtime": "go1.28-20261211-RC00 cl/1042562424 +8b66a5f510 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego"
+  "native_runtime": "go1.28-20261211-RC00 cl/1042562424 +8b66a5f510 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+  "capture_sha256": "02970513878ab336044af4478d25abc2be06c57b48c1ddc95c40a563b1e22aa2",
+  "ci_evidence": {
+    "run_url": "https://github.com/killerprojecte/antigravity-protocol/actions/runs/50012241569",
+    "run_id": 50012241569,
+    "job_id": 154164493396,
+    "head_sha": "7c33cb5c9e2195c9ad7309072e3b3984e0c90f87"
+  }
 }

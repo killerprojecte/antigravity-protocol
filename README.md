@@ -14,15 +14,15 @@ trips, opaque native-turn replay, response chains, background responses, and an
 account-management dashboard. It builds as one executable with no external
 database or JavaScript runtime requirement.
 
-**Protocol scope:** the release checks run the unmodified, checksum-pinned CLI
-against synthetic services in loopback-only namespaces, then replay the captured
-inputs through the production transport. The gate requires one completed
-inference per CCPA/AICode route, matching raw ordered HTTP headers and wire
-bodies (including gzip), and matching stable TLS ClientHello fields. It also
-checks the original application and OAuth User-Agents. This does not reproduce
-an external agent's prompts, tools, history or scheduling, and never contacts
-Google production inference services. See the [1.5.32 audit and verification
-status](docs/AUDIT_1.5.32.md), [descriptor provenance](internal/wire/schema/README.md),
+**Protocol scope:** fresh CLI 1.5.32 captures matched all 30 raw ordered HTTP
+headers and wire bodies (CCPA 15/15, AICode 15/15), including gzip, and the stable
+TLS ClientHello fields. These include OAuth/control requests and one completed
+synthetic inference per route; application and OAuth User-Agents also matched.
+The CI gate runs the checksum-pinned original against loopback-only synthetic
+services, then replays the same inputs through the production transport. This
+does not reproduce an external agent's prompts, tools, history or scheduling,
+and never contacts Google production inference services. See the [1.5.32 audit](docs/AUDIT_1.5.32.md),
+[descriptor provenance](internal/wire/schema/README.md),
 and [protocol specification](docs/PROTOCOL.md).
 
 The historical [1.5.31 audit](docs/AUDIT_1.5.31.md), [1.5.30 audit](docs/AUDIT_1.5.30.md),

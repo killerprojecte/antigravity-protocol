@@ -20,7 +20,7 @@ OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关�
 | Descriptor SHA-256 | `58ad8374ff633e96a72731210b5d3ca00f526a03cfd686e423fbd42c36657db8` |
 
 [原版发行包](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.32-6473668667244544/linux-x64/cli_linux_x64.tar.gz)
-是静态分析对象；本轮 CI 还要求原版程序在隔离网络、本地 TLS 模拟服务下通过通讯核验。
+是静态分析对象；本轮 CI 的原版程序也已在隔离网络、本地 TLS 模拟服务下通过通讯核验。
 本轮完整闭包与 UA 生成、媒体/语音边界见 [1.5.32 核验](AUDIT_1.5.32.md)。
 仓库的 `internal/wire/testdata/original-wire-goldens.json` 保留五份历史 1.5.28 脱敏实测请求，
 覆盖 CCPA 普通/数字枚举/工具第二轮，以及 AICode level 7/工具第二轮。

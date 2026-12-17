@@ -100,13 +100,32 @@ antigravity/cli/1.5.32 (aidev_client; os_type=linux; arch=amd64; cl=1045645575; 
 路径、header 名称、构建元数据及稳定 TLS 字段。相同输入的传输回放不能推导
 外部 agent 的提示词、工具、调度或完整行为与原版相同。
 
-### 核验状态
+### 实测结果与核验状态
+
+[CI 第 166 次运行](https://github.com/killerprojecte/antigravity-protocol/actions/runs/50012241569)
+的 `native-profile` 已完成本轮原版捕获与生产传输回放：
+
+| 路由 | 有序原始 HTTP headers | Wire body | 合成推理完成 | 稳定 ClientHello |
+|---|---:|---:|---:|---|
+| CCPA | 15/15 一致 | 15/15 一致 | 1 次 | 一致 |
+| AICode | 15/15 一致 | 15/15 一致 | 1 次 | 一致 |
+
+30 条请求包括 OAuth、控制面和推理，不是 30 次推理。两条路由实际观测到
+HTTP/1.1、TLS 1.3 和上述新版应用 UA，token/userinfo UA 仍为 `Go-http-client/1.1`。
+显式压缩阈值 1 的 CCPA 推理为 21,370 → 7,830 bytes，AICode 为
+25,706 → 7,945 bytes，生产传输回放的 gzip 字节完全一致。压缩级别继续使用
+Go `gzip.DefaultCompression`（内部 level 6）。本轮未重新覆盖所有远端配置分支。
+
+完整逐请求摘要、辅助二进制与 harness hash、CI 来源、排除项保存在
+[1.5.32 传输证据](../internal/wire/testdata/transport-parity-1.5.32.json)；
+新版实际 UA 观测见 [UA 证据](../internal/wire/testdata/native-user-agent-1.5.32.json)。
+新原版和回放握手均匹配已有 native TLS fixture，未为版本号变化修改指纹内容。
 
 官方发行物双重摘要、descriptor `--check`、新增 schema/tuple/boolean/额度回归、
 Go 1.27.5 全包 `go test -race -count=1 ./...` 与 `go vet ./...`、固定 native
 编译器全包测试及实际 emitted ClientHello gate 均已在本地通过。
-本轮新原版动态传输结果由 CI gate 生成；完成后收录相应的 1.5.32
-脱敏报告。历史 1.5.31 测量不替代该 gate。
+发布前仍须最终提交通过测试、SDK、native/原版通讯与容器 CI 门禁。
+历史 1.5.31 测量没有被重标为新版本结果。
 
 稳定 TLS 比较排除 random、临时公钥、session ID 内容及 GREASE 随机材料。
 普通 Go 构建不继承 native profile 一致性声明；本轮不证明所有会话恢复、代理
