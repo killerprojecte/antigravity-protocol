@@ -20,7 +20,8 @@
   --color-destructive: #f47c83;
   --color-border: #283548;
   --color-input: #36465d;
-  --color-ring: #80afff;
+  /* Keep the focus ring in OKLab so opacity utilities compile identically on Windows and Linux. */
+  --color-ring: oklab(75.3274% -0.0206355 -0.124949);
   --color-sidebar: #101723;
   --color-sidebar-foreground: #dce6f6;
   --color-sidebar-primary: #94c1ff;
