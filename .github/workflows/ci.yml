@@ -15,7 +15,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  console:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.17.1'
+          cache: npm
+          cache-dependency-path: console/package-lock.json
+      - run: npm ci --prefix console
+      - name: Type-check and build the embedded console
+        run: npm run build --prefix console
+      - name: Check embedded console matches sources
+        run: test -z "$(git status --porcelain -- internal/gateway/web)"
+
   test:
+    needs: console
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -155,6 +171,7 @@ jobs:
           retention-days: 7
 
   native-profile:
+    needs: console
     # Build CGO against an older glibc than the Debian runtime. Pinning the
     # runner also prevents a moving ubuntu-latest ABI from breaking the image.
     runs-on: ubuntu-22.04

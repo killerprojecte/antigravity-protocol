@@ -24,11 +24,35 @@ type webSearcher interface {
 	SearchWeb(context.Context, string) (protocol.Chunk, error)
 }
 
+// A backend folds retries and continuations into one result. Retain just the
+// latest snapshot from this call if the stream aborts without a final result.
+func (s *Stream) generateOnce(ctx context.Context, backend protocol.Backend, req *protocol.GenerateRequest) (*protocol.Usage, error) {
+	s.usage = nil
+	model := req.Model.ID
+	usage, err := backend.Generate(ctx, req, func(chunk protocol.Chunk) error {
+		if chunk.RoutedModel != "" {
+			model = chunk.RoutedModel
+		} else if chunk.ModelVersion != "" {
+			model = chunk.ModelVersion
+		}
+		return s.Push(chunk)
+	})
+	if usage == nil {
+		usage = s.usage
+	} else {
+		s.usage = usage // Fail, unlike Finish, takes no final usage argument.
+	}
+	if s.opts.OnUsage != nil {
+		s.opts.OnUsage(model, usage)
+	}
+	return usage, err
+}
+
 // Generate completes hosted searches inside this response. A client function
 // always ends the run: the next turn must wait for its function_call_output.
 func (s *Stream) Generate(ctx context.Context, backend protocol.Backend, native *protocol.GenerateRequest) (*protocol.Usage, error) {
 	if native.HostedSearchName == "" {
-		return backend.Generate(ctx, native, s.Push)
+		return s.generateOnce(ctx, backend, native)
 	}
 	s.searchName = native.HostedSearchName
 	s.searchIDs = make(map[string]bool)
@@ -37,7 +61,7 @@ func (s *Stream) Generate(ctx context.Context, backend protocol.Backend, native 
 	const maxSearches = 8
 	remaining := maxSearches
 	for {
-		usage, err := backend.Generate(ctx, &req, s.Push)
+		usage, err := s.generateOnce(ctx, backend, &req)
 		total = addUsage(total, usage)
 		s.usage = total
 		if err != nil {
@@ -94,7 +118,14 @@ func addUsage(total, next *protocol.Usage) *protocol.Usage {
 		return total
 	}
 	if total == nil {
-		total = &protocol.Usage{}
+		first := *next
+		return &first
+	}
+	if total.CacheWriteTokens != nil && next.CacheWriteTokens != nil {
+		written := *total.CacheWriteTokens + *next.CacheWriteTokens
+		total.CacheWriteTokens = &written
+	} else {
+		total.CacheWriteTokens = nil
 	}
 	total.InputTokens += next.InputTokens
 	total.CachedTokens += next.CachedTokens
@@ -118,8 +149,15 @@ func (s *Stream) runSearch(ctx context.Context, backend protocol.Backend, call O
 		return nil, nil, fmt.Errorf("backend does not support web search")
 	}
 	chunk, err := searcher.SearchWeb(ctx, query)
+	if s.opts.OnUsage != nil {
+		model := chunk.RoutedModel
+		if model == "" {
+			model = chunk.ModelVersion
+		}
+		s.opts.OnUsage(model, chunk.Usage)
+	}
 	if err != nil {
-		return nil, nil, err
+		return nil, chunk.Usage, err
 	}
 	if len(chunk.Candidates) != 1 {
 		return nil, chunk.Usage, fmt.Errorf("web search expected one result")

@@ -123,13 +123,14 @@ func TestMidstreamCheckpointResumeAndUncheckpointedGuard(t *testing.T) {
 				requestBodies = append(requestBodies, decode(t, b))
 				if requests == 1 {
 					w.Header().Set("Content-Length", "100000")
+					writeEvent(w, `{"response":{"usageMetadata":{"promptTokenCount":10,"cacheWriteTokensDetails":[{"modality":"TEXT","tokenCount":2},{"modality":"IMAGE","tokenCount":3}]}}}`)
 					writeEvent(w, `{"response":{"candidates":[{"content":{"parts":[{"text":"committed"}]},"continuationToken":"dG9rZW4="}],"usageMetadata":{"promptTokenCount":10,"candidatesTokenCount":2,"thoughtsTokenCount":1}}}`)
 					if uncheckpointed {
 						writeEvent(w, `{"response":{"candidates":[{"content":{"parts":[{"text":"uncommitted"}]}}]}}`)
 					}
 					return // Content-Length mismatch deliberately produces UnexpectedEOF.
 				}
-				writeEvent(w, `{"response":{"candidates":[{"content":{"parts":[{"text":"resumed"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":99,"candidatesTokenCount":3,"thoughtsTokenCount":2}}}`)
+				writeEvent(w, `{"response":{"candidates":[{"content":{"parts":[{"text":"resumed"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":99,"cacheWriteTokensDetails":[{"tokenCount":83}],"candidatesTokenCount":3,"thoughtsTokenCount":2}}}`)
 			}))
 			defer s.Close()
 			c := staticClient(s.URL, nil)
@@ -145,6 +146,9 @@ func TestMidstreamCheckpointResumeAndUncheckpointedGuard(t *testing.T) {
 				}
 				return nil
 			})
+			if u == nil || u.CacheWriteTokens == nil || *u.CacheWriteTokens != 5 {
+				t.Fatalf("lost original prompt writes: %+v", u)
+			}
 			if uncheckpointed {
 				if err == nil || requests != 1 || !reflect.DeepEqual(texts, []string{"committed", "uncommitted"}) {
 					t.Fatalf("unsafe retry: requests=%d texts=%v err=%v", requests, texts, err)

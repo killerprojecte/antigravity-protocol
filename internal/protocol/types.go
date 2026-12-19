@@ -72,11 +72,12 @@ type GenerateRequest struct {
 }
 
 type Usage struct {
-	InputTokens     int64 `json:"input_tokens"`
-	CachedTokens    int64 `json:"cached_tokens"`
-	OutputTokens    int64 `json:"output_tokens"`
-	ReasoningTokens int64 `json:"reasoning_tokens"`
-	TotalTokens     int64 `json:"total_tokens"`
+	InputTokens      int64  `json:"input_tokens"`
+	CachedTokens     int64  `json:"cached_tokens"`
+	CacheWriteTokens *int64 `json:"-"` // Subset of InputTokens; nil when not reported.
+	OutputTokens     int64  `json:"output_tokens"`
+	ReasoningTokens  int64  `json:"reasoning_tokens"`
+	TotalTokens      int64  `json:"total_tokens"`
 }
 
 type Candidate struct {
@@ -92,6 +93,7 @@ type Chunk struct {
 	Usage        *Usage
 	ResponseID   string
 	ModelVersion string
+	RoutedModel  string // Actual model used for accounting; separate from public aliases.
 	Raw          Object
 }
 

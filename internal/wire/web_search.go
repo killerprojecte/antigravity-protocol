@@ -65,5 +65,6 @@ func (c *Client) SearchWeb(ctx context.Context, query string) (chunk protocol.Ch
 		return protocol.Chunk{}, err
 	}
 	chunk, _, err = parseChunk(raw, c.opts.Route)
+	chunk.RoutedModel = c.routedModel(model, chunk.ModelVersion)
 	return chunk, err
 }

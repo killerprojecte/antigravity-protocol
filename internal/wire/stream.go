@@ -129,6 +129,15 @@ func parseChunk(raw []byte, route string) (protocol.Chunk, bool, error) {
 		}
 		thoughts, text := nonnegative(usage["thoughtsTokenCount"]), nonnegative(usage["candidatesTokenCount"])
 		chunk.Usage = &protocol.Usage{InputTokens: prompt, CachedTokens: cache, OutputTokens: thoughts + text, ReasoningTokens: thoughts, TotalTokens: prompt + thoughts + text}
+		// Writes are a breakdown of the prompt, not additional input. A
+		// reported zero (proto3 omits tokenCount) differs from no details.
+		if details := array(usage["cacheWriteTokensDetails"]); len(details) > 0 {
+			var written int64
+			for _, detail := range details {
+				written += nonnegative(object(detail)["tokenCount"])
+			}
+			chunk.Usage.CacheWriteTokens = &written
+		}
 	}
 	if feedback := object(resp["promptFeedback"]); len(chunk.Candidates) == 0 && feedback != nil {
 		reason := enumString(feedback["blockReason"])
@@ -198,6 +207,18 @@ func (c *Client) streamLeg(ctx context.Context, raw []byte, consume func(protoco
 	return err
 }
 
+// CCPA bills the routed model, which can differ from the public alias.
+// AICode sends only an experience; prefer its actual returned model version.
+func (c *Client) routedModel(model, version string) string {
+	if c.opts.Route != "aicode" {
+		return model
+	}
+	if version != "" {
+		return version
+	}
+	return aicodeExperience
+}
+
 // Generate maintains checkpoints without replaying uncheckpointed emitted
 // content. Normal EOF closes a leg; [DONE] is deliberately not an Antigravity
 // sentinel. Downstream is free to use the OpenAI Responses completion lifecycle.
@@ -214,10 +235,12 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 	continuation := ""
 	continuations, midRetries := 0, 0
 	var priorThought, priorText, pinnedInput, pinnedCache int64
+	var pinnedWrite *int64
+	model := ccpaModelID(request.Model)
 	var modelVersion string
 	for _, tool := range request.Tools {
 		if tool["googleSearch"] != nil {
-			ctx = c.withSearchTrace(ctx, "inline", ccpaModelID(request.Model))
+			ctx = c.withSearchTrace(ctx, "inline", model)
 			defer func() { logSearch(ctx, modelVersion, finalUsage, resultErr) }()
 			break
 		}
@@ -248,18 +271,23 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 			if chunk.ModelVersion != "" {
 				modelVersion = chunk.ModelVersion
 			}
+			chunk.RoutedModel = c.routedModel(model, modelVersion)
 			if chunk.Usage != nil {
 				legThought = chunk.Usage.ReasoningTokens
 				legText = chunk.Usage.OutputTokens - legThought
 				if firstLeg {
 					pinnedInput = chunk.Usage.InputTokens
 					pinnedCache = chunk.Usage.CachedTokens
+					if chunk.Usage.CacheWriteTokens != nil {
+						pinnedWrite = chunk.Usage.CacheWriteTokens
+					}
 					inputPinned = true
 				}
 				usage := *chunk.Usage
 				if inputPinned {
 					usage.InputTokens = pinnedInput
 					usage.CachedTokens = pinnedCache
+					usage.CacheWriteTokens = pinnedWrite
 				}
 				usage.ReasoningTokens = priorThought + legThought
 				usage.OutputTokens = priorThought + priorText + legThought + legText

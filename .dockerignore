@@ -8,6 +8,8 @@ client-configs
 *.key
 *.db
 node_modules
+console/
+.narrafork
 .env
 .env.*
 !.env.example

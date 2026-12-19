@@ -36,6 +36,23 @@ func (c *Client) withSearchTrace(ctx context.Context, mode, model string) contex
 	return context.WithValue(ctx, searchTraceKey{}, attrs)
 }
 
+// UsageLogAttrs keeps the search and response summaries content-free. A
+// missing cache_write_tokens means unknown; an explicit zero is meaningful.
+func UsageLogAttrs(usage *protocol.Usage) []slog.Attr {
+	if usage == nil {
+		return nil
+	}
+	attrs := []slog.Attr{
+		slog.Int64("input_tokens", usage.InputTokens), slog.Int64("output_tokens", usage.OutputTokens),
+		slog.Int64("total_tokens", usage.TotalTokens), slog.Int64("reasoning_tokens", usage.ReasoningTokens),
+		slog.Int64("cache_read_tokens", usage.CachedTokens),
+	}
+	if usage.CacheWriteTokens != nil {
+		attrs = append(attrs, slog.Int64("cache_write_tokens", *usage.CacheWriteTokens))
+	}
+	return attrs
+}
+
 // Keep query text in the opt-in trace. Log one summary per logical request,
 // not one per retry or SSE packet.
 func logSearch(ctx context.Context, version string, usage *protocol.Usage, err error) {
@@ -47,9 +64,7 @@ func logSearch(ctx context.Context, version string, usage *protocol.Usage, err e
 	if version != "" {
 		attrs = append(attrs, slog.String("model_version", version))
 	}
-	if usage != nil {
-		attrs = append(attrs, slog.Int64("input_tokens", usage.InputTokens), slog.Int64("output_tokens", usage.OutputTokens), slog.Int64("total_tokens", usage.TotalTokens))
-	}
+	attrs = append(attrs, UsageLogAttrs(usage)...)
 	if err != nil {
 		if e, ok := err.(*protocol.Error); ok {
 			attrs = append(attrs, slog.Int("status", e.Status))

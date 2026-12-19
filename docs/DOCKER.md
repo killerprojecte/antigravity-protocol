@@ -95,13 +95,13 @@ if a changed setting appears not to apply.
 
 Open the dashboard at `http://127.0.0.1:8787` (or your configured host address).
 
-1. Copy `AGP_API_KEY` from `.env` into **Gateway connection** and select
-   **Connect / refresh**.
-2. Select **Start Google login**, then open the authorization link.
-3. Sign in with your Google account, copy the final callback URL back into the
-   dashboard, and select **Complete login**.
+1. Enter `AGP_API_KEY` from `.env` in **控制密钥** and select **登录控制台**.
+   The management session survives restarts for up to seven days.
+2. Select **添加账号**, then **开始授权** and **打开授权页面**.
+3. Sign in with Google, paste the final callback URL into the dashboard, and
+   select **完成授权**.
 
-The default consumer route does not require the Unified checkbox. Unified
+The default consumer route does not require **统一登录**. Unified
 business/GCP discovery does not imply full enterprise BAIC/Vertex routing;
 the supported routes and limits are described in the protocol audit.
 

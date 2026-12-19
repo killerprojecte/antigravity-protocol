@@ -96,11 +96,16 @@ The default server address is `http://127.0.0.1:8787` and the API base URL is
 `http://127.0.0.1:8787/v1`. Open the server URL for the account dashboard.
 The API is ready after login; no API key from Google AI Studio is needed.
 
-The dashboard shows each signed-in account's native quota groups, a separate
-remaining-balance progress bar for each reported period (such as `5h` and `7d`),
-percentages or counts, and reset countdowns. **Refresh quotas** retrieves a fresh
-snapshot. For protocol debugging, **Start trace**, reproduce the requests, then
-**Stop trace** and **Download ZIP**. Each Responses connection has one numbered
+Sign in with the gateway key once per device. The management session lasts seven
+days, survives restarts, and ends on logout or a key change. Loopback-only
+gateways with no key open directly. Account selection filters the dashboard;
+only **设为默认** changes the default account for existing accounts.
+
+**账号与额度** shows usage and resets separately for each Claude and Gemini
+pool. **用量分析** compares cache hit rate and API-equivalent cost, not actual
+billing. **价格与重算** shows the models.dev price snapshot and lets you retry
+unpriced records. For protocol debugging, open **网关与追踪**, select **开始追踪**,
+reproduce the requests, then select **停止追踪** and **下载 ZIP**. Each Responses connection has one numbered
 file containing both sides of the Responses ↔ Gemini conversion, including
 streaming bytes and retry attempts. See [quota and trace controls](docs/ADMIN_TRACE.md)
 and the [original CLI quota verification](docs/AUDIT_QUOTA.md).
@@ -532,6 +537,11 @@ signed conversation state are still validated. See the complete mapping in
 ## Development and tests
 
 ```sh
+# Only when changing the console: rebuild and commit internal/gateway/web
+# alongside the sources. CI checks this before building the Go binaries.
+npm ci --prefix console
+npm run build --prefix console
+
 go test -race ./...
 go vet ./...
 go build ./cmd/antigravity-protocol

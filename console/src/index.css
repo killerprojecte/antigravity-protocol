@@ -1,0 +1,44 @@
+@import "tailwindcss" source("./");
+@import "tw-animate-css";
+@custom-variant dark (&:is(.dark *));
+@theme inline {
+  --font-sans: Inter, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  --color-background: #0b1019;
+  --color-foreground: #ebf1fc;
+  --color-card: #121b29;
+  --color-card-foreground: #ebf1fc;
+  --color-popover: #172233;
+  --color-popover-foreground: #ebf1fc;
+  --color-primary: #8abbff;
+  --color-primary-foreground: #08192e;
+  --color-secondary: #24354a;
+  --color-secondary-foreground: #dfeaff;
+  --color-muted: #1c293b;
+  --color-muted-foreground: #a3b4cb;
+  --color-accent: #22334b;
+  --color-accent-foreground: #ebf1fc;
+  --color-destructive: #f47c83;
+  --color-border: #283548;
+  --color-input: #36465d;
+  --color-ring: #80afff;
+  --color-sidebar: #101723;
+  --color-sidebar-foreground: #dce6f6;
+  --color-sidebar-primary: #94c1ff;
+  --color-sidebar-primary-foreground: #101c2f;
+  --color-sidebar-accent: #1e3555;
+  --color-sidebar-accent-foreground: #a6cfff;
+  --color-sidebar-border: #253144;
+  --color-sidebar-ring: #80afff;
+}
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased tabular-nums;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}

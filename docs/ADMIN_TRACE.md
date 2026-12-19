@@ -2,40 +2,39 @@
 
 ## Account quota
 
-The dashboard's Accounts table fetches the native CCPA quota summary from
-`POST /v1internal:retrieveUserQuotaSummary` for each logged-in account, using
-that account's credentials and discovered project. It preserves the server's
-group names, descriptions, bucket order, window labels and reset times. Model
-families and windows are not hard-coded or inferred from token usage. Two
-buckets with the same window label remain separate and retain their values.
+**账号与额度** fetches `POST /v1internal:retrieveUserQuotaSummary` with each
+account's own credentials and project. Cards show **used** percentages and
+reset countdowns. **额度详情** shows native remaining balances, including exact
+count strings, disabled buckets and missing values. `1w`, `weekly` and `7d` are
+one weekly period per bucket; distinct bucket IDs remain separate. See the
+[quota audit](AUDIT_QUOTA.md) for the upstream representation.
 
-The response is decoded using the extracted original protobuf descriptors.
-Percentage balances use the native float32 fraction, with the original
-interactive display's two decimal places. Count balances remain exact decimal
-strings and display as `N remaining`. Disabled balances display `Disabled`;
-missing balances display `Quota info unavailable`; an explicit zero remains `0.00%` or
-`0 remaining`. These distinctions follow the native response semantics and the
-official CLI's later fix for missing/count presentation. See the executable
-captures, version boundaries and source provenance in
-[the quota audit](AUDIT_QUOTA.md).
+The server samples accounts in the background and stores snapshots independently
+of response retention. **刷新全部额度** and **刷新所选** bypass the upstream
+cache. A refresh error is reported on the affected account. A passed reset time
+requires a fresh observation; the dashboard does not assume replenishment.
 
-Each percentage bucket has its own remaining-balance progress bar and period
-label, so a 5-hour balance and weekly balance are visible separately. Known
-labels are shortened for display (for example, `weekly` becomes `7d`), with the
-original service label retained in the label's tooltip. Other labels remain
-unchanged. Reset times show both the local date/time and a live countdown from
-the server's `resetTime`; updating the countdown does not fetch new quota data.
-When a reset time passes, the panel asks for a quota refresh instead of assuming
-the balance is replenished. Missing, disabled and count-only balances are never
-assigned an invented percentage bar.
+A dollar limit is an API-equivalent estimate from observed usage and percentage
+changes within a reset period. Claude and Gemini are separate pools. Neither
+percentages nor overlapping short and weekly windows should be added. When a
+price is missing, the estimate can use prior observations of the same account,
+pool, bucket and period type. Without enough evidence the dashboard displays
+usage in tokens and leaves the dollar estimate unavailable.
 
-Snapshots are cached per account for the native client's 300-second TTL.
-**Refresh quotas** bypasses the cache, and concurrent refresh requests share
-one upstream fetch. The panel shows each snapshot's update time. Account
-management and trace controls load independently of quota requests, and errors
-are displayed against the affected account. The panel does not run the CLI's
-interactive streaming quota-refresh scheduler; refresh explicitly when a newer
-balance is needed.
+## Usage and pricing
+
+**用量分析** filters by account, pool and local time range. The hit rate is total
+cache reads divided by total input, not an average of model rates. Unknown cache
+writes are shown as a dash. Standalone search calls count separately. Only calls
+metered since the upgrade appear; the gateway does not backfill old responses.
+
+**价格与重算** shows API-equivalent USD prices per million tokens. The server
+requests the public models.dev catalog at startup and hourly, retaining the last
+valid snapshot on errors. Price changes trigger a resumable job for unpriced
+calls. **手动重算** retries these records without changing previously priced
+calls. Skipped records remain in the usage totals. Usage, aggregates, quota
+history, prices and progress live in the gateway state database; deleting a
+stored response does not remove its usage.
 
 ## Find a web search request
 
@@ -57,8 +56,8 @@ Queries, prompts and results are excluded from the normal search log.
 
 ## Capture an interval
 
-Connection tracing is disabled by default. In the dashboard, select **Start
-trace** to begin a temporary capture interval. Every accepted
+Connection tracing is disabled by default. In **网关与追踪**, select
+**开始追踪** to begin a temporary capture interval. Every accepted
 Responses HTTP request during the interval gets one file named `000000.jsonl`,
 `000001.jsonl`, and so on, numbered when it arrives rather than when it
 finishes. This includes `POST /v1/responses`, response retrieval and stream
@@ -101,9 +100,9 @@ wrapper when compression is used; it does not include HTTP headers or TLS
 records. Retries preserve their own lengths and encoding, so a 415 fallback is
 visible as an uncompressed attempt with equal JSON and wire lengths.
 
-Select **Stop trace**. New requests stop joining the capture immediately.
+Select **停止追踪**. New requests stop joining the capture immediately.
 Existing foreground and background requests keep recording until they finish;
-the panel displays their remaining count and enables **Download ZIP** once all
+the panel displays their remaining count and enables **下载 ZIP** once all
 files close. Downloads attempted before that return HTTP 409 without holding
 the HTTP request open. Cancelling a download cancels archive generation.
 

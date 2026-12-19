@@ -429,6 +429,16 @@ func (c *Client) onboard(ctx context.Context, tier string) (string, error) {
 	return project, nil
 }
 
+// CachedModels lets background quota sampling use model-to-bucket bindings
+// without triggering discovery or waiting on an ongoing network request.
+func (c *Client) CachedModels() []protocol.Model {
+	if !c.mu.TryLock() {
+		return nil
+	}
+	defer c.mu.Unlock()
+	return protocol.Clone(c.models)
+}
+
 func (c *Client) Models(ctx context.Context) ([]protocol.Model, error) {
 	models, err := c.ModelsForGeneration(ctx)
 	if err != nil || c.opts.SkipDiscovery {

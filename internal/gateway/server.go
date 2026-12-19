@@ -31,8 +31,9 @@ import (
 const NativeVersion = wire.Version
 
 type Options struct {
-	BackendFactory func(protocol.Credentials) protocol.Backend
-	Logger         *slog.Logger
+	BackendFactory    func(protocol.Credentials) protocol.Backend
+	Logger            *slog.Logger
+	BackgroundWorkers bool
 }
 
 type Server struct {
@@ -52,6 +53,8 @@ type Server struct {
 	limiter        *concurrencyLimiter
 	admission      chan struct{}
 	wg             sync.WaitGroup
+	workers        sync.WaitGroup
+	usageTasks     usageTasks
 	closed         bool
 	promptBridge   *responses.PromptBridgeOptions
 	profiles       map[string]*responses.PromptBridgeOptions
@@ -64,6 +67,9 @@ func New(cfg config.Config, accounts *auth.Manager, store *state.Store, opts Opt
 	}
 	if accounts == nil || store == nil {
 		return nil, errors.New("account manager and response store are required")
+	}
+	if err := store.BindConsoleKey(cfg.APIKey); err != nil {
+		return nil, err
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	traces, err := trace.NewManager(cfg.StateDir)
@@ -91,6 +97,10 @@ func New(cfg config.Config, accounts *auth.Manager, store *state.Store, opts Opt
 		wireOptions := WireOptions(cfg)
 		wireOptions.Context = s.ctx
 		s.factory = func(c protocol.Credentials) protocol.Backend { return wire.NewClient(c, wireOptions) }
+	}
+	if opts.BackgroundWorkers {
+		s.startUsageWorker()
+		s.startQuotaWorker()
 	}
 	return s, nil
 }
@@ -136,6 +146,7 @@ func (s *Server) Shutdown(ctx context.Context) error {
 	s.mu.Unlock()
 	done := make(chan error, 1)
 	go func() {
+		s.workers.Wait()
 		closeErr := closeBackends(backends)
 		s.wg.Wait()
 		done <- closeErr
@@ -179,13 +190,15 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(204)
 		return
 	}
-	if r.URL.Path == "/" && r.Method == http.MethodGet {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
-		_, _ = io.WriteString(w, dashboard)
+	if r.Method == http.MethodGet && (r.URL.Path == "/" || strings.HasPrefix(r.URL.Path, "/assets/")) {
+		serveDashboard(w, r)
 		return
 	}
-	if !s.authorized(r) {
+	if r.URL.Path == "/admin/session" {
+		s.consoleSession(w, r)
+		return
+	}
+	if !s.authorized(r) && !s.consoleAuthorized(r) {
 		w.Header().Set("WWW-Authenticate", "Bearer")
 		writeError(w, 401, "invalid_api_key", "A valid gateway API key is required.", "")
 		return

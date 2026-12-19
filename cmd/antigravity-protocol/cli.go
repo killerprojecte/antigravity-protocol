@@ -231,7 +231,7 @@ func serveCommand(ctx context.Context, args []string, out, errOut io.Writer) err
 	}
 	defer store.Close()
 	logger := slog.New(slog.NewTextHandler(errOut, &slog.HandlerOptions{Level: slog.LevelInfo}))
-	app, err := gateway.New(c, accounts, store, gateway.Options{Logger: logger})
+	app, err := gateway.New(c, accounts, store, gateway.Options{Logger: logger, BackgroundWorkers: true})
 	if err != nil {
 		return err
 	}

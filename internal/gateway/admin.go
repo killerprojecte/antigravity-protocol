@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/killerprojecte/antigravity-protocol/internal/auth"
@@ -15,6 +14,8 @@ import (
 func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 	path := strings.TrimPrefix(r.URL.Path, "/admin/")
 	switch {
+	case path == "usage" || path == "pricing" || path == "pricing/refresh" || path == "pricing/reprice":
+		s.usageAdmin(w, r, path)
 	case path == "status" && r.Method == http.MethodGet:
 		s.mu.Lock()
 		active := len(s.tasks)
@@ -275,51 +276,19 @@ func (s *Server) adminQuotas(w http.ResponseWriter, r *http.Request, force bool)
 		respondError(w, err)
 		return
 	}
-	results := make([]any, len(accounts))
-	sem := make(chan struct{}, 4)
-	var wg sync.WaitGroup
-	for i, account := range accounts {
-		wg.Add(1)
-		go func(i int, account auth.Account) {
-			defer wg.Done()
-			result := protocol.Object{"account_id": account.ID, "email": account.Email}
-			select {
-			case sem <- struct{}{}:
-			case <-r.Context().Done():
-				result["error"] = "request cancelled"
-				results[i] = result
-				return
+	if ids := r.URL.Query()["account"]; len(ids) != 0 {
+		selected := make(map[string]bool, len(ids))
+		for _, id := range ids {
+			selected[id] = true
+		}
+		filtered := accounts[:0]
+		for _, account := range accounts {
+			if selected[account.ID] {
+				filtered = append(filtered, account)
 			}
-			defer func() {
-				<-sem
-			}()
-			ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
-			defer cancel()
-			credentials, err := s.accounts.Credentials(account.ID)
-			if err == nil {
-				backend := s.backend(credentials)
-				if quotaBackend, ok := backend.(interface {
-					QuotaWithRefresh(context.Context, bool) (protocol.Object, error)
-				}); ok {
-					var quota protocol.Object
-					quota, err = quotaBackend.QuotaWithRefresh(ctx, force)
-					if err == nil {
-						for key, value := range quota {
-							result[key] = value
-						}
-						result["account_id"] = account.ID
-						result["email"] = account.Email
-					}
-				} else {
-					err = fmt.Errorf("quota endpoint is not supported by this backend")
-				}
-			}
-			if err != nil {
-				result["error"] = err.Error()
-			}
-			results[i] = result
-		}(i, account)
+		}
+		accounts = filtered
 	}
-	wg.Wait()
+	results := s.sampleQuotas(r.Context(), accounts, force)
 	writeJSON(w, 200, protocol.Object{"accounts": results})
 }

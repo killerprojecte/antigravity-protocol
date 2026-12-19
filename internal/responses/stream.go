@@ -23,6 +23,9 @@ type StreamOptions struct {
 	Model string
 	Codec Codec
 	Emit  func(Object) error
+	// OnUsage runs once per logical Generate or SearchWeb, even on failure.
+	// A nil snapshot means the backend reported no usage for this call.
+	OnUsage func(model string, usage *protocol.Usage)
 }
 
 type outputItem struct {

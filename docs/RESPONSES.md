@@ -234,5 +234,8 @@ Those values are gateway extensions. They are translated into native identity
 fields/labels and are not forwarded as invented Google request headers.
 
 The dashboard's `/admin/*` mutation routes require `X-Agp-Admin: 1` in addition to
-normal gateway authentication. The dashboard uses the same-origin API and does
-not store the gateway API key in browser local storage.
+authentication. The same-origin dashboard sends the gateway key as a Bearer
+credential once to `POST /admin/session`. It keeps only an HttpOnly, SameSite=Strict
+management cookie, valid for seven days. `GET /admin/session` checks the login;
+`DELETE /admin/session` revokes it. The cookie cannot authorize `/v1` requests.
+Existing API clients can continue to send Bearer credentials directly.

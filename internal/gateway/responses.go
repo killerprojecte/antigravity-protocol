@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -914,7 +915,10 @@ func (s *Server) run(ctx context.Context, t *task, req responses.Request, seed s
 		recordResponseEvent(ctx, event)
 		return nil
 	}
-	stream := responses.NewStream(req, responses.StreamOptions{ID: t.id, CreatedAt: record.CreatedAt, Model: model, Codec: codec, Emit: emit})
+	stream := responses.NewStream(req, responses.StreamOptions{
+		ID: t.id, CreatedAt: record.CreatedAt, Model: model, Codec: codec, Emit: emit,
+		OnUsage: s.usageRecorder(t.account, t.id),
+	})
 	var result protocol.Object
 	var usage *protocol.Usage
 	var err error
@@ -1059,7 +1063,7 @@ func (s *Server) run(ctx context.Context, t *task, req responses.Request, seed s
 	if native.HostedSearchName != "" {
 		logger = logger.With("hosted_search_tool", native.HostedSearchName)
 	}
-	logger.Info("response finished", "response_id", t.id, "model", model, "status", status)
+	logger.With("response_id", t.id, "model", model, "status", status).LogAttrs(ctx, slog.LevelInfo, "response finished", wire.UsageLogAttrs(usage)...)
 }
 
 func (s *Server) follow(w http.ResponseWriter, r *http.Request, t *task, after int) {
