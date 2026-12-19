@@ -203,6 +203,12 @@ func (s *Stream) pushPart(part Object) error {
 	if fc, ok := asObject(part["functionCall"]); ok {
 		return s.pushCall(part, fc)
 	}
+	if tc, ok := asObject(part["toolCall"]); ok {
+		return s.pushServerToolCall(tc)
+	}
+	if _, ok := asObject(part["toolResponse"]); ok {
+		return s.ensureWebSearch()
+	}
 	text, hasText := part["text"].(string)
 	if hasText {
 		if len(signature) > 0 {
@@ -327,6 +333,15 @@ func (s *Stream) ensureReasoning() error {
 	}
 	s.reasoning = i
 	return nil
+}
+
+func (s *Stream) pushServerToolCall(tc Object) error {
+	if args, ok := asObject(tc["args"]); ok {
+		if queries := stringSlice(args["queries"]); len(queries) > 0 {
+			return s.mergeGrounding(Object{"webSearchQueries": queries})
+		}
+	}
+	return s.ensureWebSearch()
 }
 
 func (s *Stream) mergeGrounding(gm Object) error {

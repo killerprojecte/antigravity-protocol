@@ -189,7 +189,11 @@ func TestGroundingMetadataTranslatesToWebSearchCallAndCitations(t *testing.T) {
 		return nil
 	}})
 	err := s.Push(protocol.Chunk{Candidates: []protocol.Candidate{{
-		Parts: []Object{{"text": "Go 1.24 was released in February 2025."}},
+		Parts: []Object{
+			{"toolCall": Object{"toolType": "GOOGLE_SEARCH_WEB", "args": Object{"queries": []any{"go 1.24 release date"}}}},
+			{"toolResponse": Object{"toolType": "GOOGLE_SEARCH_WEB", "response": Object{}}},
+			{"text": "Go 1.24 was released in February 2025."},
+		},
 		GroundingMetadata: Object{
 			"webSearchQueries": []any{"go 1.24 release date"},
 			"groundingChunks": []any{

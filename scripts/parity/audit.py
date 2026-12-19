@@ -109,13 +109,50 @@ def capture(target, directory, flags, arguments):
     return meta
 
 
+def capture_official(official, work, route, flags, arguments, expected_ua):
+    for attempt in (1, 2):
+        directory = work / f"{route}-official-{attempt}"
+        meta = capture(official, directory, flags, arguments)
+        # Inspect unfiltered paths: a different route or User-Agent must never
+        # turn an actual inference into a retryable empty startup.
+        raw = json.loads((directory / "requests-raw.json").read_text())
+        paths = [r["path"].split("?", 1)[0] for r in raw]
+        generated = [path for path in paths if "generatecontent" in path.lower()]
+        lines = (directory / "stdout.txt").read_bytes().splitlines()
+        event = json.loads(lines[-1]) if lines else {}
+        result = event.get("result", {}) if event.get("event") == "result" else {}
+        success = result.get("status") == "SUCCESS"
+        fixture_ok = success and result.get("response", "").strip() == "FIXTURE_OK"
+        if len(generated) == 1 and fixture_ok:
+            observation = native_observation(directory, route, expected_ua)
+            observation.update(target_args=meta["target_args"], capture_attempts=attempt)
+            return directory, observation
+
+        # CLI 1.5.32 can exit 0 after user_input with no model turn. Restart
+        # once with a fresh home and network namespace only for that signature.
+        empty_start = (not generated and success and result.get("response") == ""
+                       and result.get("usage", {}).get("total_tokens") == 0
+                       and b"warning: run ended with no output and no recorded error"
+                       in (directory / "stderr.txt").read_bytes())
+        print("AGP_PARITY_DIAGNOSTIC=" + json.dumps({
+            "case": directory.name, "inference_count": len(generated),
+            "result_success": success, "fixture_ok": fixture_ok,
+            "empty_start": empty_start, "retrying": empty_start and attempt == 1,
+            "requests": [{"path": path, "response_status": r.get("response_status")}
+                         for path, r in zip(paths, raw)],
+        }, separators=(",", ":")), flush=True)
+        if not empty_start or attempt == 2:
+            raise RuntimeError(f"{route} expected one inference and final FIXTURE_OK; "
+                               f"got {len(generated)} inference(s), fixture_ok={fixture_ok}")
+
+
 def native_observation(directory, route, expected_ua):
     selected = records(directory)
     prefix = "/v1internal:" if route == "ccpa" else "/v1alpha:"
     inferences = [record for record in selected if record["method"] == "POST"
                   and record["path"].split("?", 1)[0] == prefix + "streamGenerateContent"]
-    if len(inferences) != 1 or b"FIXTURE_OK" not in (directory / "stdout.txt").read_bytes():
-        raise RuntimeError(f"{route} must complete one real synthetic inference with FIXTURE_OK")
+    if len(inferences) != 1:
+        raise RuntimeError(f"{route} expected exactly one POST to {prefix}streamGenerateContent; got {len(inferences)}")
     oauth = {}
     for record in selected:
         headers = dict(record["headers"])
@@ -176,17 +213,16 @@ def main():
         official, archive_sha256 = download(profile, work)
         official_build, gateway_build = official_build_info(official), build_info(args.go, probe)
         for route in ("ccpa", "aicode"):
-            native_dir, replay_dir = work / (route + "-official"), work / (route + "-gateway")
+            replay_dir = work / (route + "-gateway")
             flags = ["--expired", "--env", "AGY_GZIP_REQUEST_MIN_BYTES=1"]
             if route == "aicode":
                 flags += ["--env", "USE_AICODE=true", "--fixture-response",
                           str(ROOT / "internal/wire/testdata/native-inference-wire-1.5.28.json"),
                           "--fixture-case", "aicode-baseline"]
-            native_meta = capture(official, native_dir, flags,
-                                  ["--print", "Return FIXTURE_OK.", "--model", "gemini-3-pro-high",
-                                   "--output-format", "stream-json"])
-            observations[route] = native_observation(native_dir, route, identity["inference_user_agent"])
-            observations[route]["target_args"] = native_meta["target_args"]
+            native_dir, observations[route] = capture_official(
+                official, work, route, flags,
+                ["--print", "Return FIXTURE_OK.", "--model", "gemini-3-pro-high", "--output-format", "stream-json"],
+                identity["inference_user_agent"])
             observations[route]["fixture_configuration"] = {
                 "AGY_GZIP_REQUEST_MIN_BYTES": "1", "USE_AICODE": str(route == "aicode").lower(),
                 "expired_synthetic_credentials": True,

@@ -207,6 +207,24 @@ func nativeInner(req *protocol.GenerateRequest) protocol.Object {
 	return inner
 }
 
+// hasBuiltInAndFunctionTools reports whether tools mixes server-side built-in
+// tools (such as googleSearch) with functionDeclarations, which requires
+// toolConfig.includeServerSideToolInvocations on the CCPA route.
+func hasBuiltInAndFunctionTools(tools []protocol.Object) bool {
+	hasFunction := false
+	hasBuiltIn := false
+	for _, tool := range tools {
+		for key := range tool {
+			if key == "functionDeclarations" {
+				hasFunction = true
+			} else if key != "" {
+				hasBuiltIn = true
+			}
+		}
+	}
+	return hasFunction && hasBuiltIn
+}
+
 // nativeContents applies the pinned formatter's missing-signature default only
 // after the harness has restored real message/call signatures. This is a fixed
 // native protocol placeholder, not a signature generated from a user summary.
@@ -262,6 +280,16 @@ func (c *Client) buildRequest(req *protocol.GenerateRequest, continuation string
 			return nil, fmt.Errorf("AICode does not support CCPA continuation tokens")
 		}
 		return buildAICode(inner, tier, req.EnableCredits || c.opts.EnableCredits)
+	}
+	if hasBuiltInAndFunctionTools(req.Tools) {
+		tc := protocol.Object{}
+		if existing, ok := inner["toolConfig"].(protocol.Object); ok && existing != nil {
+			tc = protocol.Clone(existing)
+		}
+		if _, set := tc["includeServerSideToolInvocations"]; !set {
+			tc["includeServerSideToolInvocations"] = true
+		}
+		inner["toolConfig"] = tc
 	}
 	model := req.Model.ID
 	if nativeID := str(req.Model.Raw[nativeModelIDKey]); nativeID != "" {
