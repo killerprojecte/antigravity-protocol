@@ -1,7 +1,9 @@
 package responses
 
 import (
+	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
@@ -167,8 +169,112 @@ func TestOpaqueReasoningRoundTripPreservesSignedNativeTurn(t *testing.T) {
 	}
 	wrong := testModel()
 	wrong.ID = "another-model"
-	if _, e := Convert(r, ConvertOptions{Model: wrong, Codec: testCodec{}}); e == nil {
-		t.Fatal("cross-model capsule accepted")
+	degraded, e := Convert(r, ConvertOptions{Model: wrong, Codec: testCodec{}})
+	if e != nil {
+		t.Fatalf("cross-model capsule should degrade without failing: %v", e)
+	}
+	rawDegraded, err := json.Marshal(degraded.Native.Contents)
+	if err != nil || strings.Contains(string(rawDegraded), "thoughtSignature") {
+		t.Fatalf("cross-model degraded contents must strip thoughtSignature: contents=%s err=%v", rawDegraded, err)
+	}
+	if !strings.Contains(string(rawDegraded), "functionCall") || !strings.Contains(string(rawDegraded), "functionResponse") {
+		t.Fatalf("cross-model degraded contents should retain visible tool exchange: %s", rawDegraded)
+	}
+}
+
+func TestGroundingMetadataTranslatesToWebSearchCallAndCitations(t *testing.T) {
+	var events []Object
+	s := NewStream(testRequest(), StreamOptions{Model: testModel().ID, Emit: func(e Object) error {
+		events = append(events, e)
+		return nil
+	}})
+	err := s.Push(protocol.Chunk{Candidates: []protocol.Candidate{{
+		Parts: []Object{{"text": "Go 1.24 was released in February 2025."}},
+		GroundingMetadata: Object{
+			"webSearchQueries": []any{"go 1.24 release date"},
+			"groundingChunks": []any{
+				Object{"web": Object{"uri": "https://go.dev/doc/go1.24", "title": "Go 1.24 Release Notes"}},
+			},
+			"groundingSupports": []any{
+				Object{
+					"segment":               Object{"startIndex": 0, "endIndex": 38, "text": "Go 1.24 was released in February 2025."},
+					"groundingChunkIndices": []any{0},
+				},
+			},
+		},
+		FinishReason: "STOP",
+	}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp, err := s.Finish(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	output, _ := objects(resp["output"])
+	var wsItem, msgItem Object
+	for _, item := range output {
+		switch item["type"] {
+		case "web_search_call":
+			wsItem = item
+		case "message":
+			msgItem = item
+		}
+	}
+	if wsItem == nil {
+		t.Fatalf("expected web_search_call item in output: %#v", output)
+	}
+	if wsItem["status"] != "completed" {
+		t.Fatalf("expected completed web_search_call, got %#v", wsItem)
+	}
+	action, _ := asObject(wsItem["action"])
+	if action["type"] != "search" || action["query"] != "go 1.24 release date" {
+		t.Fatalf("unexpected web_search_call action: %#v", action)
+	}
+	sources, _ := objects(action["sources"])
+	if len(sources) != 1 || sources[0]["url"] != "https://go.dev/doc/go1.24" {
+		t.Fatalf("unexpected web_search_call sources: %#v", sources)
+	}
+	if msgItem == nil {
+		t.Fatalf("expected message item in output: %#v", output)
+	}
+	content, _ := objects(msgItem["content"])
+	annotations, _ := objects(content[0]["annotations"])
+	if len(annotations) != 1 {
+		t.Fatalf("expected 1 url_citation annotation, got %#v", annotations)
+	}
+	ann := annotations[0]
+	if ann["type"] != "url_citation" || ann["url"] != "https://go.dev/doc/go1.24" || ann["title"] != "Go 1.24 Release Notes" || intFromAny(ann["start_index"]) != 0 || intFromAny(ann["end_index"]) != 38 {
+		t.Fatalf("unexpected annotation: %#v", ann)
+	}
+	wantEvents := map[string]bool{
+		"response.web_search_call.in_progress": false,
+		"response.web_search_call.searching":   false,
+		"response.web_search_call.completed":   false,
+		"response.output_text.annotation.added": false,
+	}
+	for _, ev := range events {
+		if typ, ok := ev["type"].(string); ok {
+			if _, tracked := wantEvents[typ]; tracked {
+				wantEvents[typ] = true
+			}
+		}
+	}
+	for typ, seen := range wantEvents {
+		if !seen {
+			t.Fatalf("missing expected SSE event %s", typ)
+		}
+	}
+	// Multi-turn replay echoing web_search_call must succeed.
+	next := Request{
+		Model: testModel().ID,
+		Input: []any{
+			map[string]any{"type": "web_search_call", "id": wsItem["id"], "status": "completed", "action": action},
+			map[string]any{"role": "user", "content": "tell me more"},
+		},
+	}
+	if _, err := Convert(next, ConvertOptions{Model: testModel()}); err != nil {
+		t.Fatalf("echoed web_search_call should be accepted on next turn: %v", err)
 	}
 }
 

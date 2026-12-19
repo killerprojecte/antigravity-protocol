@@ -162,8 +162,13 @@ func TestHydrogenNativeModelBindsHTTPReplay(t *testing.T) {
 				r := g.request(t, "POST", "/v1/responses", next)
 				second := objectResponse(t, r)
 				if efforts[0] != efforts[1] {
-					if r.StatusCode != http.StatusBadRequest || count.Load() != 1 {
-						t.Fatalf("cross-variant signatures reached inference: status=%d calls=%d response=%#v", r.StatusCode, count.Load(), second)
+					if r.StatusCode != http.StatusOK || count.Load() != 2 || second["model"] != publicModel {
+						t.Fatalf("cross-variant replay should degrade and succeed: status=%d calls=%d response=%#v", r.StatusCode, count.Load(), second)
+					}
+					replay := <-requests
+					raw, err := json.Marshal(replay.Contents)
+					if err != nil || strings.Contains(string(raw), signature) || !strings.Contains(string(raw), "functionResponse") {
+						t.Fatalf("cross-variant replay must strip foreign signature while keeping tool response: contents=%s error=%v", raw, err)
 					}
 					return
 				}

@@ -79,9 +79,10 @@ type Usage struct {
 }
 
 type Candidate struct {
-	Index        int
-	Parts        []Object
-	FinishReason string
+	Index             int
+	Parts             []Object
+	FinishReason      string
+	GroundingMetadata Object
 }
 
 // Chunk is one upstream data event. Usage is a cumulative snapshot, not a delta.

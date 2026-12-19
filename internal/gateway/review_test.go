@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -145,8 +146,11 @@ func (*reviewModelBackend) Models(context.Context) ([]protocol.Model, error) {
 
 func TestReviewCachedNativeSignatureIsBoundToItsModel(t *testing.T) {
 	var calls atomic.Int32
-	b := &reviewModelBackend{mockBackend: mockBackend{generate: func(_ context.Context, _ *protocol.GenerateRequest, emit func(protocol.Chunk) error) (*protocol.Usage, error) {
-		calls.Add(1)
+	var secondReq *protocol.GenerateRequest
+	b := &reviewModelBackend{mockBackend: mockBackend{generate: func(_ context.Context, req *protocol.GenerateRequest, emit func(protocol.Chunk) error) (*protocol.Usage, error) {
+		if calls.Add(1) == 2 {
+			secondReq = req
+		}
 		return nil, emit(protocol.Chunk{Candidates: []protocol.Candidate{{Parts: []protocol.Object{{"functionCall": protocol.Object{"id": "call_model_a", "name": "echo", "args": protocol.Object{"text": "hello"}}, "thoughtSignature": "c2ln"}}, FinishReason: "STOP"}}})
 	}}}
 	g := newTestServer(t, b, config.Defaults(), nil)
@@ -164,7 +168,11 @@ func TestReviewCachedNativeSignatureIsBoundToItsModel(t *testing.T) {
 	input = append(input, protocol.Object{"type": "function_call_output", "call_id": "call_model_a", "output": "hello"})
 	r = g.request(t, "POST", "/v1/responses", protocol.Object{"model": "model-b", "input": input, "tools": fixtureTools(), "store": false})
 	second := objectResponse(t, r)
-	if r.StatusCode != http.StatusBadRequest || calls.Load() != 1 {
-		t.Fatalf("another model's cached Google signature reached inference: status=%d calls=%d response=%v", r.StatusCode, calls.Load(), second)
+	if r.StatusCode != http.StatusOK || calls.Load() != 2 {
+		t.Fatalf("cross-model replay should degrade and succeed: status=%d calls=%d response=%v", r.StatusCode, calls.Load(), second)
+	}
+	raw, err := json.Marshal(secondReq.Contents)
+	if err != nil || strings.Contains(string(raw), "c2ln") || !strings.Contains(string(raw), "functionResponse") {
+		t.Fatalf("another model's cached Google signature must be stripped: contents=%s err=%v", raw, err)
 	}
 }

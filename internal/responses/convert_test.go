@@ -153,7 +153,6 @@ func TestNamedToolChoiceWithoutFunctionToolsStillFails(t *testing.T) {
 
 func TestUnsupportedConversationAndToolStructureFailClearly(t *testing.T) {
 	cases := []string{
-		`{"model":"gemini-native","input":"x","tools":[{"type":"web_search"}]}`,
 		`{"model":"gemini-native","input":[{"type":"function_call_output","call_id":"missing","output":"x"}]}`,
 		`{"model":"gemini-native","input":[{"role":"user","content":[{"type":"input_image","file_id":"file_123"}]}]}`,
 	}
@@ -165,6 +164,51 @@ func TestUnsupportedConversationAndToolStructureFailClearly(t *testing.T) {
 				t.Fatalf("want actionable Error, got %v", e)
 			}
 		})
+	}
+}
+
+func TestHostedToolsMappingAndDrop(t *testing.T) {
+	// web_search and web_search_preview translate to native googleSearch, while
+	// unsupported hosted tools like image_generation are dropped.
+	r := jsonRequest(t, `{"model":"gemini-native","input":"hi","tools":[{"type":"image_generation"},{"type":"web_search"},{"type":"function","name":"lookup","parameters":{"type":"object","properties":{}}}]}`)
+	c, e := Convert(r, ConvertOptions{Model: testModel()})
+	if e != nil {
+		t.Fatalf("unexpected error: %v", e)
+	}
+	if len(c.Native.Tools) != 2 {
+		t.Fatalf("want 2 tool entries (functionDeclarations + googleSearch), got %d: %#v", len(c.Native.Tools), c.Native.Tools)
+	}
+	if _, ok := c.Native.Tools[0]["functionDeclarations"]; !ok {
+		t.Fatalf("want functionDeclarations first, got %#v", c.Native.Tools[0])
+	}
+	if gs, ok := c.Native.Tools[1]["googleSearch"].(Object); !ok || len(gs) != 0 {
+		t.Fatalf("want empty googleSearch object, got %#v", c.Native.Tools[1])
+	}
+
+	// Only unsupported hosted tools: tools and hosted/required tool_choice are omitted.
+	r2 := jsonRequest(t, `{"model":"gemini-native","input":"hi","tools":[{"type":"image_generation"}],"tool_choice":{"type":"image_generation"}}`)
+	c2, e := Convert(r2, ConvertOptions{Model: testModel()})
+	if e != nil {
+		t.Fatalf("unexpected error for dropped hosted tool: %v", e)
+	}
+	if len(c2.Native.Tools) != 0 {
+		t.Fatalf("want no tools after dropping unsupported hosted tools, got %#v", c2.Native.Tools)
+	}
+	if c2.Native.ToolConfig != nil {
+		t.Fatalf("want nil toolConfig when hosted tool_choice is dropped, got %#v", c2.Native.ToolConfig)
+	}
+
+	// web_search_preview with required tool_choice omits functionCallingConfig.
+	r3 := jsonRequest(t, `{"model":"gemini-native","input":"hi","tools":[{"type":"web_search_preview"}],"tool_choice":"required"}`)
+	c3, e := Convert(r3, ConvertOptions{Model: testModel()})
+	if e != nil {
+		t.Fatalf("unexpected error for web_search_preview: %v", e)
+	}
+	if len(c3.Native.Tools) != 1 || c3.Native.Tools[0]["googleSearch"] == nil {
+		t.Fatalf("want single googleSearch tool, got %#v", c3.Native.Tools)
+	}
+	if c3.Native.ToolConfig != nil {
+		t.Fatalf("want nil toolConfig without function declarations, got %#v", c3.Native.ToolConfig)
 	}
 }
 

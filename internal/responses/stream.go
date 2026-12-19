@@ -57,6 +57,8 @@ type Stream struct {
 	finishReason     string
 	pendingSignature []byte
 	hasSignature     bool
+	grounding        Object
+	webSearch        *outputItem
 }
 
 func NewStream(req Request, opts StreamOptions) *Stream {
@@ -162,6 +164,11 @@ func (s *Stream) Push(chunk protocol.Chunk) error {
 	for _, candidate := range chunk.Candidates {
 		if candidate.FinishReason != "" {
 			s.finishReason = candidate.FinishReason
+		}
+		if len(candidate.GroundingMetadata) > 0 {
+			if err := s.mergeGrounding(candidate.GroundingMetadata); err != nil {
+				return err
+			}
 		}
 		for _, part := range candidate.Parts {
 			if err := s.pushPart(protocol.Clone(part)); err != nil {
@@ -322,13 +329,222 @@ func (s *Stream) ensureReasoning() error {
 	return nil
 }
 
+func (s *Stream) mergeGrounding(gm Object) error {
+	if s.grounding == nil {
+		s.grounding = Object{}
+	}
+	if queries := stringSlice(gm["webSearchQueries"]); len(queries) > 0 {
+		existing := stringSlice(s.grounding["webSearchQueries"])
+		seen := map[string]bool{}
+		for _, q := range existing {
+			seen[q] = true
+		}
+		for _, q := range queries {
+			if q != "" && !seen[q] {
+				existing = append(existing, q)
+				seen[q] = true
+			}
+		}
+		s.grounding["webSearchQueries"] = existing
+	}
+	if chunks, ok := objects(gm["groundingChunks"]); ok && len(chunks) > 0 {
+		prev, _ := objects(s.grounding["groundingChunks"])
+		if len(chunks) >= len(prev) {
+			s.grounding["groundingChunks"] = protocol.Clone(chunks)
+		}
+	}
+	if supports, ok := objects(gm["groundingSupports"]); ok && len(supports) > 0 {
+		prev, _ := objects(s.grounding["groundingSupports"])
+		if len(supports) >= len(prev) {
+			s.grounding["groundingSupports"] = protocol.Clone(supports)
+		}
+	}
+	if len(stringSlice(s.grounding["webSearchQueries"])) > 0 || len(s.groundingChunks()) > 0 {
+		return s.ensureWebSearch()
+	}
+	return nil
+}
+
+func (s *Stream) ensureWebSearch() error {
+	if s.webSearch != nil {
+		return nil
+	}
+	i, err := s.addItem(Object{"id": newID("ws_"), "type": "web_search_call", "status": "in_progress"})
+	if err != nil {
+		return err
+	}
+	s.webSearch = i
+	if err := s.emit("response.web_search_call.in_progress", Object{"item_id": i.object["id"], "output_index": i.index}); err != nil {
+		return err
+	}
+	return s.emit("response.web_search_call.searching", Object{"item_id": i.object["id"], "output_index": i.index})
+}
+
+func (s *Stream) groundingChunks() []Object {
+	if s.grounding == nil {
+		return nil
+	}
+	chunks, _ := objects(s.grounding["groundingChunks"])
+	return chunks
+}
+
+func (s *Stream) groundingAction() Object {
+	if s.grounding == nil {
+		return nil
+	}
+	queries := stringSlice(s.grounding["webSearchQueries"])
+	sources := []Object{}
+	seenURL := map[string]bool{}
+	for _, chunk := range s.groundingChunks() {
+		web, _ := asObject(chunk["web"])
+		uri := str(web["uri"])
+		if uri == "" || seenURL[uri] {
+			continue
+		}
+		seenURL[uri] = true
+		sources = append(sources, Object{"type": "url", "url": uri})
+	}
+	if len(queries) == 0 && len(sources) == 0 {
+		return nil
+	}
+	action := Object{"type": "search"}
+	if len(queries) > 0 {
+		action["query"] = queries[0]
+		action["queries"] = queries
+	}
+	if len(sources) > 0 {
+		action["sources"] = sources
+	}
+	return action
+}
+
+func (s *Stream) urlCitations() []Object {
+	if s.grounding == nil {
+		return nil
+	}
+	chunks := s.groundingChunks()
+	if len(chunks) == 0 {
+		return nil
+	}
+	annotations := []Object{}
+	seen := map[string]bool{}
+	add := func(idx int, start, end int) {
+		if idx < 0 || idx >= len(chunks) {
+			return
+		}
+		web, _ := asObject(chunks[idx]["web"])
+		uri := str(web["uri"])
+		if uri == "" {
+			return
+		}
+		key := fmt.Sprintf("%s|%d|%d", uri, start, end)
+		if seen[key] {
+			return
+		}
+		seen[key] = true
+		title := str(web["title"])
+		if title == "" {
+			title = str(web["domain"])
+		}
+		annotations = append(annotations, Object{
+			"type":        "url_citation",
+			"url":         uri,
+			"title":       title,
+			"start_index": start,
+			"end_index":   end,
+		})
+	}
+	if supports, ok := objects(s.grounding["groundingSupports"]); ok && len(supports) > 0 {
+		for _, support := range supports {
+			seg, _ := asObject(support["segment"])
+			start := intFromAny(seg["startIndex"])
+			end := intFromAny(seg["endIndex"])
+			for _, rawIdx := range sliceAny(support["groundingChunkIndices"]) {
+				add(intFromAny(rawIdx), start, end)
+			}
+		}
+	}
+	if len(annotations) == 0 {
+		for i := range chunks {
+			add(i, 0, 0)
+		}
+	}
+	return annotations
+}
+
+func stringSlice(v any) []string {
+	switch list := v.(type) {
+	case []string:
+		return append([]string(nil), list...)
+	case []any:
+		out := make([]string, 0, len(list))
+		for _, item := range list {
+			if s, ok := item.(string); ok {
+				out = append(out, s)
+			}
+		}
+		return out
+	default:
+		return nil
+	}
+}
+
+func sliceAny(v any) []any {
+	switch list := v.(type) {
+	case []any:
+		return list
+	case []int:
+		out := make([]any, len(list))
+		for i, n := range list {
+			out[i] = n
+		}
+		return out
+	default:
+		return nil
+	}
+}
+
+func intFromAny(v any) int {
+	switch n := v.(type) {
+	case int:
+		return n
+	case int32:
+		return int(n)
+	case int64:
+		return int(n)
+	case float64:
+		return int(n)
+	case json.Number:
+		i, _ := n.Int64()
+		return int(i)
+	default:
+		return 0
+	}
+}
+
 func (s *Stream) closeText() error {
 	if s.text == nil || s.text.contentDone {
 		return nil
 	}
 	i := s.text
 	i.contentDone = true
-	part := Object{"type": "output_text", "text": i.text.String(), "annotations": []any{}, "logprobs": []any{}}
+	annotations := []any{}
+	if citations := s.urlCitations(); len(citations) > 0 {
+		annotations = make([]any, 0, len(citations))
+		for idx, ann := range citations {
+			annotations = append(annotations, ann)
+			if err := s.emit("response.output_text.annotation.added", Object{
+				"item_id":          i.object["id"],
+				"output_index":     i.index,
+				"content_index":    0,
+				"annotation_index": idx,
+				"annotation":       protocol.Clone(ann),
+			}); err != nil {
+				return err
+			}
+		}
+	}
+	part := Object{"type": "output_text", "text": i.text.String(), "annotations": annotations, "logprobs": []any{}}
 	i.object["content"] = []Object{part}
 	if err := s.emit("response.output_text.done", Object{"item_id": i.object["id"], "output_index": i.index, "content_index": 0, "text": i.text.String(), "logprobs": []any{}}); err != nil {
 		return err
@@ -507,6 +723,14 @@ func (s *Stream) Finish(usage *protocol.Usage) (Object, error) {
 	if err := s.closeText(); err != nil {
 		return nil, err
 	}
+	if s.webSearch != nil {
+		if action := s.groundingAction(); action != nil {
+			s.webSearch.object["action"] = action
+		}
+		if err := s.emit("response.web_search_call.completed", Object{"item_id": s.webSearch.object["id"], "output_index": s.webSearch.index}); err != nil {
+			return nil, err
+		}
+	}
 	s.normalizeNativeHistory()
 	s.applyPendingSignatures()
 	status := "completed"
@@ -551,6 +775,9 @@ func (s *Stream) Finish(usage *protocol.Usage) (Object, error) {
 		if s.opts.Codec != nil {
 			capsule := Capsule{Version: 1, TurnID: s.opts.ID, Model: s.opts.Model, Contents: s.NativeOutput(), ItemContentHashes: map[string]string{}}
 			for _, item := range s.items {
+				if str(item.object["type"]) == "web_search_call" {
+					continue
+				}
 				capsule.ItemIDs = append(capsule.ItemIDs, str(item.object["id"]))
 				if hash, err := semanticItemHash(item.object); err != nil {
 					return nil, err

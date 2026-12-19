@@ -117,6 +117,9 @@ func parseChunk(raw []byte, route string) (protocol.Chunk, bool, error) {
 				c.Parts = append(c.Parts, p)
 			}
 		}
+		if gm := object(candidate["groundingMetadata"]); gm != nil {
+			c.GroundingMetadata = gm
+		}
 		chunk.Candidates = append(chunk.Candidates, c)
 	}
 	if usage := object(resp["usageMetadata"]); usage != nil {

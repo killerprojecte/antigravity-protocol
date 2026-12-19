@@ -101,6 +101,30 @@ func hintFrom(r *state.Record) sessionHint {
 	return sessionHint{ConversationID: r.ConversationID, ClientSessionID: r.ClientSessionID, TrajectoryID: r.TrajectoryID, RootCascadeID: r.RootCascadeID, ParentCascadeID: r.ParentCascadeID, SubagentType: r.SubagentType, Invocation: r.Invocation, ModelUsage: protocol.Clone(r.ModelUsage)}
 }
 
+func stripEncryptedReasoningItem(item protocol.Object) protocol.Object {
+	copied := protocol.Clone(item)
+	if kind, _ := copied["type"].(string); kind == "reasoning" {
+		delete(copied, "encrypted_content")
+	}
+	return copied
+}
+
+func stripEncryptedReasoning(items []protocol.Object) []protocol.Object {
+	out := make([]protocol.Object, 0, len(items))
+	for _, item := range items {
+		cleaned := stripEncryptedReasoningItem(item)
+		if kind, _ := cleaned["type"].(string); kind == "reasoning" {
+			summary, _ := cleaned["summary"].([]any)
+			content, _ := cleaned["content"].([]any)
+			if len(summary) == 0 && len(content) == 0 {
+				continue
+			}
+		}
+		out = append(out, cleaned)
+	}
+	return out
+}
+
 type task struct {
 	mu             sync.Mutex
 	id             string
@@ -299,10 +323,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, "unsupported_parameter", err.Error(), "reasoning.effort")
 		return
 	}
-	if prior != nil && prior.ModelID != model.ID {
-		writeError(w, 400, "model_mismatch", "A response chain must retain its model so native reasoning signatures remain valid.", "model")
-		return
-	}
+	priorModelMismatch := prior != nil && prior.ModelID != model.ID
 	codec := &capsuleCodec{store: s.store, account: identity.ID}
 	bridge := s.selectPromptBridge(r, req, codec)
 	if prior != nil && !codec.acceptsProfile(prior.PromptBridgeBinding) {
@@ -333,8 +354,34 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	var history []protocol.Object
+	convertReq := req
 	if prior != nil {
-		history = protocol.Clone(prior.NativeContents)
+		if priorModelMismatch {
+			// Cross-model continuations cannot reuse the prior model's native
+			// reasoning/tool signatures. Rebuild visible history from the
+			// stored Responses items with encrypted reasoning stripped.
+			rebuilt := stripEncryptedReasoning(append(protocol.Clone(prior.Input), responseItems(prior.Response)...))
+			current := req.Input
+			switch v := current.(type) {
+			case string:
+				if v != "" {
+					rebuilt = append(rebuilt, protocol.Object{"type": "message", "role": "user", "content": v})
+				}
+			case []any:
+				for _, item := range v {
+					if m, ok := item.(map[string]any); ok {
+						rebuilt = append(rebuilt, protocol.Clone(m))
+					}
+				}
+			}
+			raw := make([]any, len(rebuilt))
+			for i, item := range rebuilt {
+				raw[i] = item
+			}
+			convertReq.Input = raw
+		} else {
+			history = protocol.Clone(prior.NativeContents)
+		}
 		codec.hint = hintFrom(prior)
 	}
 	// Plain assistant messages retain their Responses item IDs even when the
@@ -354,10 +401,10 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	var replayModelMismatch bool
 	var replayPromptMismatch bool
 	convertOpts := responses.ConvertOptions{Model: model, History: history, Codec: codec, PromptBridge: bridge,
 		ResolveItem: func(id string) (protocol.Object, bool) {
+			crossModel := false
 			if prev, ok := s.store.LookupLineage(identity.ID, id); ok {
 				if !codec.acceptsProfile(prev.PromptBridgeBinding) {
 					replayPromptMismatch = true
@@ -365,11 +412,14 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 				}
 				codec.hint = hintFrom(prev)
 				if prev.ModelID != model.ID {
-					replayModelMismatch = true
-					return nil, false
+					crossModel = true
 				}
 			}
-			return s.store.LookupItem(identity.ID, id)
+			item, ok := s.store.LookupItem(identity.ID, id)
+			if !ok || !crossModel {
+				return item, ok
+			}
+			return stripEncryptedReasoningItem(item), true
 		},
 		ResolveCall: func(id string) (protocol.Object, bool) {
 			if prev, ok := s.store.LookupLineage(identity.ID, id); ok {
@@ -379,7 +429,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 				}
 				codec.hint = hintFrom(prev)
 				if prev.ModelID != model.ID {
-					replayModelMismatch = true
+					// Do not attach another model's signed functionCall part.
 					return nil, false
 				}
 			}
@@ -396,7 +446,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 			}
 			codec.hint = hintFrom(prev)
 			if prev.ModelID != model.ID {
-				replayModelMismatch = true
+				// Skip whole-turn native replay so visible items continue unsigned.
 				return responses.NativeTurn{}, false
 			}
 			status, _ := prev.Response["status"].(string)
@@ -418,13 +468,9 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 			convertOpts.PromptBridgeHistory = &responses.PromptBridgePrefix{Binding: prior.PromptBridgeBinding, SHA256: prior.PromptBridgePrefixSHA256}
 		}
 	}
-	converted, err := responses.Convert(req, convertOpts)
+	converted, err := responses.Convert(convertReq, convertOpts)
 	if replayPromptMismatch || codec.promptMismatch {
 		writeError(w, 400, "prompt_profile_mismatch", "Saved reasoning or tools use another prompt mode, harness profile or system guardrails. Start a new conversation after changing the profile.", "input")
-		return
-	}
-	if replayModelMismatch {
-		writeError(w, 400, "model_mismatch", "Saved native tool and reasoning signatures belong to another model. Start a new model context.", "model")
 		return
 	}
 	if err != nil {
@@ -479,7 +525,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	now := time.Now().Unix()
 	stored := req.Store == nil || *req.Store
 	input := converted.Input
-	if prior != nil {
+	if prior != nil && !priorModelMismatch {
 		input = append(protocol.Clone(prior.Input), responseItems(prior.Response)...)
 		input = append(input, converted.Input...)
 	}
@@ -869,11 +915,8 @@ func (s *Server) run(ctx context.Context, t *task, req responses.Request, seed s
 	var result protocol.Object
 	var usage *protocol.Usage
 	var err error
-	select {
-	case s.semaphore <- struct{}{}:
-		defer func() { <-s.semaphore }()
-	case <-ctx.Done():
-		err = ctx.Err()
+	if err = s.limiter.Acquire(ctx); err == nil {
+		defer s.limiter.Release()
 	}
 	if err == nil {
 		err = stream.Start()

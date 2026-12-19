@@ -49,7 +49,7 @@ type Server struct {
 	logins         map[string]*auth.LoginSession
 	sessions       map[string]sessionState
 	clientSessions map[string]string
-	semaphore      chan struct{}
+	limiter        *concurrencyLimiter
 	admission      chan struct{}
 	wg             sync.WaitGroup
 	closed         bool
@@ -71,7 +71,9 @@ func New(cfg config.Config, accounts *auth.Manager, store *state.Store, opts Opt
 		cancel()
 		return nil, err
 	}
-	s := &Server{cfg: cfg, accounts: accounts, store: store, factory: opts.BackendFactory, logger: opts.Logger, ctx: ctx, cancel: cancel, backends: map[string]protocol.Backend{}, tasks: map[string]*task{}, logins: map[string]*auth.LoginSession{}, sessions: map[string]sessionState{}, semaphore: make(chan struct{}, cfg.MaxConcurrency), admission: make(chan struct{}, cfg.MaxConcurrency*8), traces: traces}
+	initialMaxConcurrency := loadMaxConcurrency(cfg.StateDir, cfg.MaxConcurrency)
+	cfg.MaxConcurrency = initialMaxConcurrency
+	s := &Server{cfg: cfg, accounts: accounts, store: store, factory: opts.BackendFactory, logger: opts.Logger, ctx: ctx, cancel: cancel, backends: map[string]protocol.Backend{}, tasks: map[string]*task{}, logins: map[string]*auth.LoginSession{}, sessions: map[string]sessionState{}, limiter: newConcurrencyLimiter(initialMaxConcurrency), admission: make(chan struct{}, cfg.MaxConcurrency*8), traces: traces}
 	if s.logger == nil {
 		s.logger = slog.Default()
 	}

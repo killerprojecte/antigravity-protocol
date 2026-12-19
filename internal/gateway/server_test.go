@@ -558,7 +558,12 @@ func TestHTTPAuthenticationOriginsAndValidation(t *testing.T) {
 	}
 	r.Body.Close()
 	r = g.request(t, "POST", "/v1/responses", protocol.Object{"model": "fixture-model", "input": "hello", "tools": []protocol.Object{{"type": "web_search"}}})
-	if r.StatusCode != 400 {
+	if r.StatusCode != 200 {
+		t.Fatal(objectResponse(t, r))
+	}
+	r.Body.Close()
+	r = g.request(t, "POST", "/v1/responses", protocol.Object{"model": "fixture-model", "input": "hello", "tools": []protocol.Object{{"type": "image_generation"}}})
+	if r.StatusCode != 200 {
 		t.Fatal(objectResponse(t, r))
 	}
 	r.Body.Close()

@@ -20,11 +20,45 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 		active := len(s.tasks)
 		s.mu.Unlock()
 		id, _ := s.accounts.DefaultID()
-		status := protocol.Object{"protocol_version": NativeVersion, "route": s.cfg.Route, "active_responses": active, "default_account": id, "max_concurrency": s.cfg.MaxConcurrency, "response_retention_hours": s.cfg.ResponseTTLHours, "prompt_mode": s.promptMode(), "prompt_profile": s.promptBridgeBinding()}
+		stats := s.limiter.Stats()
+		status := protocol.Object{"protocol_version": NativeVersion, "route": s.cfg.Route, "active_responses": active, "default_account": id, "max_concurrency": stats.Limit, "concurrency": stats, "response_retention_hours": s.cfg.ResponseTTLHours, "prompt_mode": s.promptMode(), "prompt_profile": s.promptBridgeBinding()}
 		if s.promptBridge != nil && s.cfg.PromptBridge.Profile != "" {
 			status["prompt_harness"] = s.cfg.PromptBridge.Profile
 		}
 		writeJSON(w, 200, status)
+	case path == "concurrency" && r.Method == http.MethodGet:
+		writeJSON(w, 200, s.limiter.Stats())
+	case path == "concurrency" && (r.Method == http.MethodPost || r.Method == http.MethodPut):
+		var body struct {
+			MaxConcurrency *int `json:"max_concurrency"`
+			Limit          *int `json:"limit"`
+		}
+		if err := decodeBody(w, r, 1<<16, &body); err != nil {
+			respondError(w, err)
+			return
+		}
+		var target *int
+		if body.MaxConcurrency != nil {
+			target = body.MaxConcurrency
+		} else if body.Limit != nil {
+			target = body.Limit
+		}
+		if target == nil {
+			writeError(w, 400, "invalid_request_error", "max_concurrency is required.", "max_concurrency")
+			return
+		}
+		if err := s.limiter.SetLimit(*target); err != nil {
+			writeError(w, 400, "invalid_request_error", err.Error(), "max_concurrency")
+			return
+		}
+		if err := saveMaxConcurrency(s.cfg.StateDir, *target); err != nil {
+			respondError(w, err)
+			return
+		}
+		s.mu.Lock()
+		s.cfg.MaxConcurrency = *target
+		s.mu.Unlock()
+		writeJSON(w, 200, s.limiter.Stats())
 	case path == "accounts" && r.Method == http.MethodGet:
 		accounts, err := s.accounts.List()
 		if err != nil {

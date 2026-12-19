@@ -7,6 +7,7 @@ const dashboard = `<!doctype html>
 </style></head><body><main>
 <p class="eyebrow">OpenCode · Pi · Responses API</p><h1>Antigravity Protocol</h1><p class="muted">Connect your Google account, then point your agent to this gateway. Native protocol profile: CLI ` + NativeVersion + `.</p>
 <section><h2>Gateway connection</h2><div class="row"><input class="fill" id="key" type="password" autocomplete="off" aria-label="Gateway API key" placeholder="Gateway API key (if configured)"><button id="refresh">Connect / refresh</button></div><p>API base URL: <code id="base"></code></p><div id="status" class="muted" role="status">Enter your gateway key to load accounts. Local gateways without a key can connect directly.</div></section>
+<section><div class="row section-heading"><h2 class="fill">Concurrency window</h2><span id="concurrencyValue" class="badge">— / —</span></div><p id="concurrencyStatus" class="muted" role="status">Connect to inspect active and queued model requests.</p><progress id="concurrencyMeter" max="8" value="0" style="width:100%;height:10px;margin:8px 0 14px"></progress><div class="row"><label for="concurrencyLimit" style="margin:0">Max concurrent requests</label><input id="concurrencyLimit" type="number" min="1" max="1024" step="1" style="width:120px" disabled><button id="concurrencySave" disabled>Update limit</button></div></section>
 <section><h2>Google login</h2><p class="muted">Open the authorization page, sign in, then paste the final callback URL below. The CLI also supports automatic localhost callbacks.</p><div class="row"><button id="login" disabled>Start Google login</button><label><input type="checkbox" id="unified"> Unified login</label><label><input type="checkbox" id="default" checked> Set as default</label></div><p id="authorize" hidden><a id="authlink" target="_blank" rel="noopener noreferrer">Open Google authorization</a></p><div id="paste" hidden><label for="callback">Callback URL or authorization code</label><textarea id="callback" autocomplete="off" spellcheck="false"></textarea><div class="row"><button id="complete">Complete login</button><button class="secondary" id="cancel">Cancel login</button></div></div></section>
 <section><div class="row section-heading"><h2 class="fill">Accounts</h2><button class="secondary" id="quotaRefresh" disabled>Refresh quotas</button><button class="secondary" id="models" disabled>Load models</button></div><p id="quotaStatus" class="muted">Quota is reported by Antigravity for each signed-in account.</p><div class="table"><table><thead><tr><th>Account</th><th>Quota remaining</th><th>Actions</th></tr></thead><tbody id="accounts"><tr><td colspan="3" class="muted">Connect to load accounts.</td></tr></tbody></table></div><details id="modeldetails"><summary>Model catalog</summary><pre id="modellist"></pre></details></section>
 <section><div class="row section-heading"><h2 class="fill">Connection tracing</h2><span id="traceBadge" class="badge">Off</span></div><p class="muted">Capture a temporary interval of Responses ↔ Gemini traffic. Each connection has one file, numbered from 0 in connection order. Stop the capture to download a ZIP.</p><div class="row"><button id="traceStart" disabled>Start trace</button><button id="traceStop" class="secondary" disabled>Stop trace</button><button id="traceDownload" class="secondary" disabled>Download ZIP</button></div><p id="traceStatus" class="muted" role="status">Connect to check trace status.</p><p id="traceArchive" class="muted" hidden></p><p id="traceError" role="status" hidden></p><p class="muted trace-note">Includes request and response bodies, prompts, tool arguments, and model output.</p></section>
@@ -16,6 +17,7 @@ const $=id=>document.getElementById(id);
 let loginID='',connected=false,connectionVersion=0,quotaVersion=0,quotaController=null,quotaLoading=false;
 let accountList=[],quotaByAccount=new Map(),quotaCells=new Map();
 let traceState={},traceBusy=false,downloadBusy=false,tracePollTimer=null,traceRequestVersion=0;
+let concurrencyPollTimer=null,concurrencyRequestVersion=0,concurrencyBusy=false;
 $('base').textContent=location.origin+'/v1';
 $('example').textContent='curl '+location.origin+'/v1/responses \\\n  -H "Authorization: Bearer $AGP_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"model":"MODEL_FROM_CATALOG","input":"Hello","stream":true}\'';
 
@@ -132,21 +134,48 @@ async function changeTrace(operation){
   finally{traceBusy=false;if(connected){renderTrace();scheduleTracePoll(0)}}
 }
 
+function renderConcurrency(stats,syncInput=false){
+  if(!connected||!stats){$('concurrencyValue').textContent='— / —';$('concurrencyStatus').textContent='Connect to inspect active and queued model requests.';$('concurrencyMeter').value=0;$('concurrencyLimit').disabled=true;$('concurrencySave').disabled=true;return}
+  const inUse=Number(stats.in_use)||0,limit=Math.max(1,Number(stats.limit)||8),queued=Number(stats.queued)||0;
+  $('concurrencyValue').textContent=inUse+' / '+limit;
+  $('concurrencyStatus').textContent=inUse+' / '+limit+' slots in use'+(queued?' · '+queued+' queued':' · 0 queued');
+  $('concurrencyMeter').max=limit;$('concurrencyMeter').value=Math.min(inUse,limit);
+  $('concurrencyLimit').disabled=concurrencyBusy;$('concurrencySave').disabled=concurrencyBusy;
+  if(syncInput||document.activeElement!==$('concurrencyLimit'))$('concurrencyLimit').value=String(limit);
+}
+function scheduleConcurrencyPoll(delay){clearTimeout(concurrencyPollTimer);if(connected)concurrencyPollTimer=setTimeout(pollConcurrency,delay)}
+async function pollConcurrency(){
+  if(!connected||concurrencyBusy)return;const connection=connectionVersion,version=++concurrencyRequestVersion;
+  try{const stats=await api('/admin/concurrency');if(connection!==connectionVersion||version!==concurrencyRequestVersion)return;renderConcurrency(stats)}
+  catch(e){if(connection===connectionVersion&&version===concurrencyRequestVersion)$('concurrencyStatus').textContent='Could not refresh concurrency status: '+e.message}
+  finally{if(connection===connectionVersion&&version===concurrencyRequestVersion)scheduleConcurrencyPoll(2000)}
+}
+async function saveConcurrency(){
+  if(!connected||concurrencyBusy)return;
+  const value=Number($('concurrencyLimit').value);
+  if(!Number.isInteger(value)||value<1||value>1024){$('message').textContent='Max concurrent requests must be an integer between 1 and 1024.';return}
+  clearTimeout(concurrencyPollTimer);++concurrencyRequestVersion;const connection=connectionVersion;concurrencyBusy=true;$('concurrencyLimit').disabled=true;$('concurrencySave').disabled=true;
+  try{const stats=await api('/admin/concurrency','POST',{max_concurrency:value});if(connection===connectionVersion){renderConcurrency(stats,true);$('message').textContent='Saved max concurrency '+stats.limit+' (persisted across restarts).'}}
+  finally{concurrencyBusy=false;if(connected){$('concurrencyLimit').disabled=false;$('concurrencySave').disabled=false;scheduleConcurrencyPoll(2000)}}
+}
+
 async function refresh(){
-  const version=++connectionVersion;++quotaVersion;++traceRequestVersion;clearTimeout(tracePollTimer);if(quotaController)quotaController.abort();quotaLoading=false;quotaByAccount=new Map();traceState={};
-  connected=false;$('refresh').disabled=true;$('status').textContent='Connecting…';$('login').disabled=true;$('models').disabled=true;$('quotaRefresh').disabled=true;renderTrace();
+  const version=++connectionVersion;++quotaVersion;++traceRequestVersion;++concurrencyRequestVersion;clearTimeout(tracePollTimer);clearTimeout(concurrencyPollTimer);if(quotaController)quotaController.abort();quotaLoading=false;quotaByAccount=new Map();traceState={};
+  connected=false;$('refresh').disabled=true;$('status').textContent='Connecting…';$('login').disabled=true;$('models').disabled=true;$('quotaRefresh').disabled=true;renderTrace();renderConcurrency();
   try{
     const [status,accounts]=await Promise.all([api('/admin/status'),api('/admin/accounts')]);
     if(version!==connectionVersion)return;
     connected=true;$('status').textContent='Connected · '+String(status.route||'').toUpperCase()+' · '+status.active_responses+' active responses';$('login').disabled=false;$('models').disabled=!accounts.accounts?.length;
+    renderConcurrency(status.concurrency||{in_use:0,limit:status.max_concurrency||8,queued:0},true);
     quotaLoading=!!accounts.accounts?.length;renderAccounts(accounts.accounts||[]);
     if(accountList.length)void loadQuotas();else $('quotaStatus').textContent='Quota will appear after an account is added.';
     void pollTrace();
+    scheduleConcurrencyPoll(2000);
   }catch(e){if(version===connectionVersion){$('status').textContent='Connection failed: '+e.message;accountText('Connect to load accounts.');throw e}}
   finally{if(version===connectionVersion)$('refresh').disabled=false}
 }
 
-$('key').addEventListener('input',()=>{connected=false;++connectionVersion;++quotaVersion;++traceRequestVersion;clearTimeout(tracePollTimer);if(quotaController)quotaController.abort();quotaLoading=false;quotaByAccount=new Map();accountList=[];quotaCells=new Map();traceState={};renderTrace();$('login').disabled=true;$('models').disabled=true;$('quotaRefresh').disabled=true;$('refresh').disabled=false;accountText('Connect to load accounts.');$('status').textContent='Key changed. Connect to load this gateway.';loginID='';$('callback').value='';$('paste').hidden=true;$('authorize').hidden=true;$('modellist').textContent='';$('modeldetails').open=false});
+$('key').addEventListener('input',()=>{connected=false;++connectionVersion;++quotaVersion;++traceRequestVersion;++concurrencyRequestVersion;clearTimeout(tracePollTimer);clearTimeout(concurrencyPollTimer);if(quotaController)quotaController.abort();quotaLoading=false;quotaByAccount=new Map();accountList=[];quotaCells=new Map();traceState={};renderTrace();renderConcurrency();$('login').disabled=true;$('models').disabled=true;$('quotaRefresh').disabled=true;$('refresh').disabled=false;accountText('Connect to load accounts.');$('status').textContent='Key changed. Connect to load this gateway.';loginID='';$('callback').value='';$('paste').hidden=true;$('authorize').hidden=true;$('modellist').textContent='';$('modeldetails').open=false});
 $('key').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('refresh').disabled)void action(refresh)});
 $('refresh').onclick=()=>action(refresh);
 $('quotaRefresh').onclick=()=>action(()=>loadQuotas(true));
@@ -156,6 +185,8 @@ $('cancel').onclick=()=>action(async()=>{if(loginID)await api('/admin/login/'+en
 $('models').onclick=()=>action(async()=>{$('models').disabled=true;try{const result=await api('/admin/models');$('modellist').textContent=result.models.map(m=>m.id+'  '+(m.name||'')).join('\n');$('modeldetails').open=true}finally{$('models').disabled=!connected||!accountList.length}});
 $('traceStart').onclick=()=>action(()=>changeTrace('start'));
 $('traceStop').onclick=()=>action(()=>changeTrace('stop'));
+$('concurrencySave').onclick=()=>action(saveConcurrency);
+$('concurrencyLimit').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('concurrencySave').disabled)void action(saveConcurrency)});
 $('traceDownload').onclick=()=>action(async()=>{
   const stopped=stoppedTrace();if(downloadBusy||!stopped?.ready)return;const id=stopped.session_id,connection=connectionVersion;downloadBusy=true;renderTrace();
   try{const response=await fetch('/admin/trace/download/'+encodeURIComponent(id),{headers:headers()});if(!response.ok){let data;try{data=await response.json()}catch{}throw new Error(data?.error?.message||'Trace download failed ('+response.status+').')}
@@ -163,5 +194,5 @@ $('traceDownload').onclick=()=>action(async()=>{
   }finally{downloadBusy=false;renderTrace();scheduleTracePoll(0)}
 });
 setInterval(()=>{if(connected&&!document.hidden)updateQuotaCountdowns()},1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&connected){updateQuotaCountdowns();if(!traceBusy)scheduleTracePoll(0)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&connected){updateQuotaCountdowns();if(!traceBusy)scheduleTracePoll(0);if(!concurrencyBusy)scheduleConcurrencyPoll(0)}});
 </script></body></html>`

@@ -76,7 +76,10 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 			return nil, invalid("input", "Unsupported reasoning state version")
 		}
 		if capsule.Model != opts.Model.ID {
-			return nil, invalid("model", "Reasoning state belongs to model %q, not %q; start a new conversation when changing models", capsule.Model, opts.Model.ID)
+			// Cross-model replay cannot reuse another model's encrypted native
+			// signatures. Drop the capsule and let visible messages and unsigned
+			// tool items in the transcript continue normally.
+			continue
 		}
 		capsules[i] = capsule
 		indexCalls(capsule.Contents, capsuleNativeCalls)
@@ -247,6 +250,11 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 			}
 			// This is intentionally model, matching original CLI 1.5.28.
 			contents = append(contents, Object{"role": "model", "parts": []Object{{"functionResponse": fr}}})
+		case "web_search_call":
+			// Hosted googleSearch/web_search execution is server-side; ignore
+			// echoed web_search_call items on subsequent turns so multi-turn
+			// transcripts continue cleanly.
+			continue
 		default:
 			return nil, unsupported(param+".type", "Input item type %q is not implemented; use client-executed function tools", kind)
 		}
@@ -616,10 +624,18 @@ func convertTools(tools []Object) ([]Object, error) {
 	}
 	decls := make([]Object, 0, len(tools))
 	seen := map[string]bool{}
+	hasGoogleSearch := false
 	for i, t := range tools {
 		param := fmt.Sprintf("tools[%d]", i)
-		if str(t["type"]) != "function" {
-			return nil, unsupported(param+".type", "Hosted tool %q is not executed by this gateway; expose it as a function tool in OpenCode/Pi", str(t["type"]))
+		switch str(t["type"]) {
+		case "function":
+		case "web_search", "web_search_preview":
+			hasGoogleSearch = true
+			continue
+		default:
+			// Drop unsupported hosted tools (e.g. image_generation) rather than
+			// failing the entire request.
+			continue
 		}
 		name := str(t["name"])
 		if name == "" {
@@ -647,7 +663,17 @@ func convertTools(tools []Object) ([]Object, error) {
 		// The actual JSON Schema constraints above are preserved in full.
 		decls = append(decls, decl)
 	}
-	return []Object{{"functionDeclarations": decls}}, nil
+	result := make([]Object, 0, 2)
+	if len(decls) > 0 {
+		result = append(result, Object{"functionDeclarations": decls})
+	}
+	if hasGoogleSearch {
+		result = append(result, Object{"googleSearch": Object{}})
+	}
+	if len(result) == 0 {
+		return nil, nil
+	}
+	return result, nil
 }
 
 func convertToolChoice(choice any, tools []Object) (Object, error) {
@@ -675,7 +701,9 @@ func convertToolChoice(choice any, tools []Object) (Object, error) {
 		}
 	case map[string]any:
 		if str(c["type"]) != "function" {
-			return nil, unsupported("tool_choice", "Only function tool_choice is supported")
+			// Hosted tool_choice entries (e.g. image_generation, web_search)
+			// cannot force a native function call; omit toolConfig (auto).
+			return nil, nil
 		}
 		name := str(c["name"])
 		if name == "" {
@@ -697,10 +725,18 @@ func convertToolChoice(choice any, tools []Object) (Object, error) {
 		return nil, invalid("tool_choice", "tool_choice must be a string or a function selection object")
 	}
 	// OpenAI clients may send a default tool_choice even when no function
-	// tools are available. With no declarations, native tool configuration
-	// has no effect and must be omitted. Named choices were validated above
-	// and still fail when the selected function is not declared.
-	if len(tools) == 0 {
+	// tools are available (or after unsupported hosted tools are dropped).
+	// With no function declarations, native functionCallingConfig has no effect
+	// and must be omitted. Named choices were validated above and still fail
+	// when the selected function is not declared.
+	hasFunction := false
+	for _, t := range tools {
+		if str(t["type"]) == "function" {
+			hasFunction = true
+			break
+		}
+	}
+	if !hasFunction {
 		return nil, nil
 	}
 	config := Object{"mode": mode}
