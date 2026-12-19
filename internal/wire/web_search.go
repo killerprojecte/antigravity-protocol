@@ -7,6 +7,14 @@ import (
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 )
 
+// WebSearchAvailable reports whether the account catalog loaded for generation
+// advertises an enabled model for standalone search.
+func (c *Client) WebSearchAvailable() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.webSearchModel != ""
+}
+
 // SearchWeb runs the CLI's standalone, non-streaming search. It must not
 // inherit the agent's function declarations, labels or conversation history.
 func (c *Client) SearchWeb(ctx context.Context, query string) (chunk protocol.Chunk, err error) {

@@ -29,8 +29,12 @@ func TestMixedWebSearchNativeRoundTrip(t *testing.T) {
 	if err := json.Unmarshal(raw, &fixture); err != nil {
 		t.Fatal(err)
 	}
-	for _, route := range []string{"ccpa", "aicode"} {
-		t.Run(route, func(t *testing.T) {
+	for _, tc := range []struct{ route, kind string }{
+		{"ccpa", "web_search"}, {"aicode", "web_search_preview"},
+		{"ccpa", "functions-only"}, {"aicode", "functions-only"},
+	} {
+		route := tc.route
+		t.Run(route+"/"+tc.kind, func(t *testing.T) {
 			var cases []protocol.Object
 			for _, row := range fixture.Cases {
 				if row["route"] == route {
@@ -133,18 +137,17 @@ func TestMixedWebSearchNativeRoundTrip(t *testing.T) {
 			cfg.AICodeURL = upstream.URL
 			cfg.Route = route
 			g := newTestServer(t, nil, cfg, nil)
-			logFile, err := os.CreateTemp(t.TempDir(), "gateway-log")
-			if err != nil {
-				t.Fatal(err)
-			}
-			t.Cleanup(func() { logFile.Close() })
-			g.server.logger = slog.New(slog.NewJSONHandler(logFile, nil))
+			var logBuffer bytes.Buffer
+			g.server.logger = slog.New(slog.NewJSONHandler(&logBuffer, nil))
 			started := objectResponse(t, g.request(t, http.MethodPost, "/admin/trace/start", nil))
-			kind := "web_search"
-			if route == "aicode" {
-				kind = "web_search_preview"
+			tools := fixtureTools()
+			if tc.kind != "functions-only" {
+				tools = append(tools, protocol.Object{"type": tc.kind})
 			}
-			result := objectResponse(t, g.request(t, "POST", "/v1/responses", protocol.Object{"model": "fixture-model", "input": "hi", "tools": append(fixtureTools(), protocol.Object{"type": kind}), "tool_choice": "auto"}))
+			result := objectResponse(t, g.request(t, "POST", "/v1/responses", protocol.Object{"model": "fixture-model", "input": "hi", "tools": tools, "tool_choice": "auto"}))
+			if !bridgeJSONEqual(result["tools"], tools) {
+				t.Fatalf("gateway changed the client tool list: %v", result["tools"])
+			}
 			encoded, _ := json.Marshal(result["output"])
 			if result["status"] != "completed" || legs.Load() != 3 || !strings.Contains(string(encoded), `"type":"web_search_call"`) || strings.Contains(string(encoded), `"type":"function_call"`) || !strings.Contains(string(encoded), `"text":"answer"`) || result["usage"].(protocol.Object)["total_tokens"] != float64(27) {
 				t.Fatalf("legs=%d, response=%v", legs.Load(), result)
@@ -160,9 +163,11 @@ func TestMixedWebSearchNativeRoundTrip(t *testing.T) {
 			if len(searches) != 1 || searches[0].Metadata["search_mode"] != "standalone" || !bytes.Equal(traceBody(t, searches, "gemini_request"), <-searchBody) {
 				t.Fatalf("expected exactly one standalone search request in trace: %v", searches)
 			}
-			logs, err := os.ReadFile(logFile.Name())
-			if err != nil {
-				t.Fatal(err)
+			// The HTTP response can arrive before the final summary is logged.
+			g.server.wg.Wait()
+			logs := logBuffer.Bytes()
+			if !bytes.Contains(logs, []byte(`"hosted_search_tool":"search_web"`)) {
+				t.Fatalf("missing hosted search declaration: %s", logs)
 			}
 			var entry protocol.Object
 			if err := json.NewDecoder(bytes.NewReader(logs)).Decode(&entry); err != nil {

@@ -262,7 +262,8 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 	if len(contents) == 0 {
 		return nil, invalid("input", "Input must contain at least one user message, tool result, or prior conversation item")
 	}
-	tools, searchName, err := convertTools(req.Tools)
+	autoChoice := req.ToolChoice == nil || req.ToolChoice == "" || req.ToolChoice == "auto"
+	tools, searchName, err := convertTools(req.Tools, opts.OfferWebSearch && autoChoice)
 	if err != nil {
 		return nil, err
 	}
@@ -623,7 +624,7 @@ func toolOutput(output any, param string) (Object, []Object, error) {
 	return Object{"output": strings.Join(textParts, "\n")}, media, nil
 }
 
-func convertTools(tools []Object) ([]Object, string, error) {
+func convertTools(tools []Object, offerSearch bool) ([]Object, string, error) {
 	if len(tools) == 0 {
 		return nil, "", nil
 	}
@@ -677,6 +678,11 @@ func convertTools(tools []Object) ([]Object, string, error) {
 	// CLI 1.6.1 declares search_web alongside local functions. Only the
 	// separate search request carries googleSearch, never the agent request.
 	searchName := ""
+	// Never compete with a harness's own search implementation. An explicit
+	// hosted tool is independent and still gets a unique name on collision.
+	if offerSearch && !seen["search_web"] && !seen["web_search"] {
+		hasGoogleSearch = true
+	}
 	if hasGoogleSearch {
 		searchName = "search_web"
 		for n := 2; seen[searchName]; n++ {

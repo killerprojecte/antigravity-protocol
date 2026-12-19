@@ -66,8 +66,15 @@ are omitted because there is nothing to select.
 
 ### Web search with functions
 
-When a request includes both search and client functions, the agent sees only
-function declarations. The gateway executes `search_web` internally and uses a
+For harnesses that send client functions but omit hosted search, the gateway
+adds `search_web` to the model's function declarations when the account has
+an enabled search model and `tool_choice` is `auto` or omitted. It skips this
+addition if the client defines `search_web` or `web_search`. Requests without
+functions and requests that constrain tool selection do not get implicit search.
+The harness's local registry and the Responses `tools` echo stay unchanged.
+
+When a request explicitly includes both search and client functions, the agent
+also sees only function declarations. The gateway executes `search_web` internally and uses a
 unique name if the client already defines it. Only the separate non-streaming
 `generateContent` request carries `googleSearch`. The gateway then sends the
 search summary back as a `functionResponse`. Client functions still require a

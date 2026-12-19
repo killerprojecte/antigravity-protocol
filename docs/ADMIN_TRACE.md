@@ -39,7 +39,9 @@ balance is needed.
 
 ## Find a web search request
 
-Filter the server log for `web search request` and match `response_id` to the
+In `response finished`, `hosted_search_tool=search_web` identifies the hosted
+function declared to the model, even if the model never called it. To see an
+actual request, filter for `web search request` and match `response_id` to the
 agent response. `search_mode=standalone` is a separate `generateContent` call;
 its token counts cover only that search. `search_mode=inline` means the main
 request offered `googleSearch`; it does not prove a search ran, and its usage

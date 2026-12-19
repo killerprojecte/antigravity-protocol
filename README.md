@@ -515,7 +515,10 @@ tokens, prompts, outputs, signatures, and response records are encrypted at rest
 Expired/deleted database pages are reused by bbolt; the physical database file
 does not automatically shrink after pruning.
 
-`web_search` and `web_search_preview` can be used alongside client functions.
+For function-only harnesses using automatic tool selection, the gateway offers
+`search_web` to the model when the account supports it and the client does not
+already supply `search_web` or `web_search`. This does not install a local tool.
+Clients can also explicitly request `web_search` or `web_search_preview`.
 The gateway executes [hosted searches](docs/RESPONSES.md#web-search-with-functions)
 through Antigravity. Other hosted tools (`file_search`, `computer`, hosted MCP),
 WebSocket transport and OpenAI conversation objects are not provided.

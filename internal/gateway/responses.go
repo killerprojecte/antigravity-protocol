@@ -468,6 +468,9 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 			convertOpts.PromptBridgeHistory = &responses.PromptBridgePrefix{Binding: prior.PromptBridgeBinding, SHA256: prior.PromptBridgePrefixSHA256}
 		}
 	}
+	if catalog, ok := backend.(interface{ WebSearchAvailable() bool }); ok {
+		convertOpts.OfferWebSearch = catalog.WebSearchAvailable()
+	}
 	converted, err := responses.Convert(convertReq, convertOpts)
 	if replayPromptMismatch || codec.promptMismatch {
 		writeError(w, 400, "prompt_profile_mismatch", "Saved reasoning or tools use another prompt mode, harness profile or system guardrails. Start a new conversation after changing the profile.", "input")
@@ -1052,7 +1055,11 @@ func (s *Server) run(ctx context.Context, t *task, req responses.Request, seed s
 	delete(s.tasks, t.id)
 	s.mu.Unlock()
 	status, _ := result["status"].(string)
-	s.logger.Info("response finished", "response_id", t.id, "model", model, "status", status)
+	logger := s.logger
+	if native.HostedSearchName != "" {
+		logger = logger.With("hosted_search_tool", native.HostedSearchName)
+	}
+	logger.Info("response finished", "response_id", t.id, "model", model, "status", status)
 }
 
 func (s *Server) follow(w http.ResponseWriter, r *http.Request, t *task, after int) {

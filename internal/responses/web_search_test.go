@@ -92,3 +92,46 @@ func TestHostedSearchHonorsExplicitClientChoice(t *testing.T) {
 		}
 	}
 }
+
+func TestFunctionOnlyHarnessSearch(t *testing.T) {
+	for _, tc := range []struct {
+		name            string
+		function        string
+		choice          any
+		available, want bool
+	}{
+		{"omitted", "lookup", nil, true, true},
+		{"auto", "lookup", "auto", true, true},
+		{"unavailable", "lookup", nil, false, false},
+		{"no functions", "", nil, true, false},
+		{"client search", "search_web", nil, true, false},
+		{"client web search", "web_search", nil, true, false},
+		{"disabled", "lookup", "none", true, false},
+		{"required client function", "lookup", "required", true, false},
+		{"named", "lookup", Object{"type": "function", "name": "lookup"}, true, false},
+		{"restricted", "lookup", Object{"type": "allowed_tools"}, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			req := testRequest()
+			req.ToolChoice = tc.choice
+			if tc.function != "" {
+				req.Tools = []Object{{"type": "function", "name": tc.function}}
+			}
+			converted, err := Convert(req, ConvertOptions{Model: testModel(), OfferWebSearch: tc.available})
+			if err != nil {
+				t.Fatal(err)
+			}
+			var decls []Object
+			if len(converted.Native.Tools) > 0 {
+				decls, _ = objects(converted.Native.Tools[0]["functionDeclarations"])
+			}
+			if tc.want {
+				if converted.Native.HostedSearchName != "search_web" || len(decls) != 2 || decls[1]["name"] != "search_web" {
+					t.Fatalf("missing hosted search: %v", decls)
+				}
+			} else if converted.Native.HostedSearchName != "" || len(decls) != len(req.Tools) {
+				t.Fatalf("unexpected hosted search: %v", decls)
+			}
+		})
+	}
+}

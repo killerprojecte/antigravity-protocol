@@ -165,6 +165,8 @@ type NativeTurn struct {
 type ConvertOptions struct {
 	Model   protocol.Model
 	History []Object
+	// OfferWebSearch lets function-only harnesses use the account's hosted search.
+	OfferWebSearch bool
 	// SystemParts persists only system/developer messages supplied in input.
 	// Request.Instructions is deliberately not carried into subsequent turns.
 	SystemParts []Object
