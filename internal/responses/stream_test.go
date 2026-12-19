@@ -248,9 +248,9 @@ func TestGroundingMetadataTranslatesToWebSearchCallAndCitations(t *testing.T) {
 		t.Fatalf("unexpected annotation: %#v", ann)
 	}
 	wantEvents := map[string]bool{
-		"response.web_search_call.in_progress": false,
-		"response.web_search_call.searching":   false,
-		"response.web_search_call.completed":   false,
+		"response.web_search_call.in_progress":  false,
+		"response.web_search_call.searching":    false,
+		"response.web_search_call.completed":    false,
 		"response.output_text.annotation.added": false,
 	}
 	for _, ev := range events {
