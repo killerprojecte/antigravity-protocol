@@ -944,7 +944,8 @@ func (s *Server) run(ctx context.Context, t *task, req responses.Request, seed s
 			record.SubagentType = hint.SubagentType
 			record.Invocation = hint.Invocation
 			record.ModelUsage = protocol.Clone(hint.ModelUsage)
-			usage, err = backend.Generate(ctx, native, stream.Push)
+			ctx = wire.WithRequestLogger(ctx, s.logger.With("response_id", t.id))
+			usage, err = stream.Generate(ctx, backend, native)
 		}
 	}
 	if err == nil {

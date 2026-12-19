@@ -262,7 +262,7 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 	if len(contents) == 0 {
 		return nil, invalid("input", "Input must contain at least one user message, tool result, or prior conversation item")
 	}
-	tools, err := convertTools(req.Tools)
+	tools, searchName, err := convertTools(req.Tools)
 	if err != nil {
 		return nil, err
 	}
@@ -274,7 +274,7 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 	if err != nil {
 		return nil, err
 	}
-	native := &protocol.GenerateRequest{Model: opts.Model, Contents: contents, Tools: tools, ToolConfig: toolConfig, GenerationConfig: generation, RequestType: "agent"}
+	native := &protocol.GenerateRequest{Model: opts.Model, Contents: contents, Tools: tools, HostedSearchName: searchName, ToolConfig: toolConfig, GenerationConfig: generation, RequestType: "agent"}
 	if len(systemParts) > 0 {
 		native.SystemInstruction = Object{"role": "user", "parts": systemParts}
 	}
@@ -418,6 +418,11 @@ func indexCalls(contents []Object, dst map[string]Object) {
 				if id := str(fc["id"]); id != "" {
 					dst[id] = protocol.Clone(part)
 				}
+			}
+			// A restored hosted call already has its result. Only outstanding
+			// calls can receive a new function_call_output from the client.
+			if result, ok := asObject(part["functionResponse"]); ok {
+				delete(dst, str(result["id"]))
 			}
 		}
 	}
@@ -618,9 +623,9 @@ func toolOutput(output any, param string) (Object, []Object, error) {
 	return Object{"output": strings.Join(textParts, "\n")}, media, nil
 }
 
-func convertTools(tools []Object) ([]Object, error) {
+func convertTools(tools []Object) ([]Object, string, error) {
 	if len(tools) == 0 {
-		return nil, nil
+		return nil, "", nil
 	}
 	decls := make([]Object, 0, len(tools))
 	seen := map[string]bool{}
@@ -639,10 +644,10 @@ func convertTools(tools []Object) ([]Object, error) {
 		}
 		name := str(t["name"])
 		if name == "" {
-			return nil, invalid(param+".name", "Function name is required")
+			return nil, "", invalid(param+".name", "Function name is required")
 		}
 		if seen[name] {
-			return nil, invalid(param+".name", "Duplicate function name %q", name)
+			return nil, "", invalid(param+".name", "Duplicate function name %q", name)
 		}
 		seen[name] = true
 		decl := Object{"name": name}
@@ -663,17 +668,23 @@ func convertTools(tools []Object) ([]Object, error) {
 		// The actual JSON Schema constraints above are preserved in full.
 		decls = append(decls, decl)
 	}
-	result := make([]Object, 0, 2)
-	if len(decls) > 0 {
-		result = append(result, Object{"functionDeclarations": decls})
+	if len(decls) == 0 {
+		if hasGoogleSearch {
+			return []Object{{"googleSearch": Object{}}}, "", nil
+		}
+		return nil, "", nil
 	}
+	// CLI 1.6.1 declares search_web alongside local functions. Only the
+	// separate search request carries googleSearch, never the agent request.
+	searchName := ""
 	if hasGoogleSearch {
-		result = append(result, Object{"googleSearch": Object{}})
+		searchName = "search_web"
+		for n := 2; seen[searchName]; n++ {
+			searchName = fmt.Sprintf("search_web_%d", n)
+		}
+		decls = append(decls, searchDeclaration(searchName))
 	}
-	if len(result) == 0 {
-		return nil, nil
-	}
-	return result, nil
+	return []Object{{"functionDeclarations": decls}}, searchName, nil
 }
 
 func convertToolChoice(choice any, tools []Object) (Object, error) {

@@ -1,7 +1,7 @@
 # Antigravity Protocol
 
 A Go gateway that translates the **OpenAI Responses API** into the native
-Antigravity CCPA or AICode wire protocol. The protocol baseline is **CLI 1.5.32**,
+Antigravity CCPA or AICode wire protocol. The protocol baseline is **CLI 1.6.1**,
 including its complete 178-file protobuf dependency closure and native
 User-Agent construction. Clients such as Codex, OpenCode, Pi, and other SDKs use
 the supported Responses subset for their agent loops and client-executed tools.
@@ -14,16 +14,19 @@ trips, opaque native-turn replay, response chains, background responses, and an
 account-management dashboard. It builds as one executable with no external
 database or JavaScript runtime requirement.
 
-**Protocol scope:** fresh CLI 1.5.32 captures matched all 30 raw ordered HTTP
-headers and wire bodies (CCPA 15/15, AICode 15/15), including gzip, and the stable
-TLS ClientHello fields. These include OAuth/control requests and one completed
-synthetic inference per route; application and OAuth User-Agents also matched.
-The CI gate runs the checksum-pinned original against loopback-only synthetic
-services, then replays the same inputs through the production transport. This
-does not reproduce an external agent's prompts, tools, history or scheduling,
-and never contacts Google production inference services. See the [1.5.32 audit](docs/AUDIT_1.5.32.md),
-[descriptor provenance](internal/wire/schema/README.md),
-and [protocol specification](docs/PROTOCOL.md).
+**Protocol scope:** isolated [CLI 1.6.1 captures](internal/wire/testdata/native-user-agent-1.6.1.json)
+confirmed the application User-Agent on both routes (BuildCL `1048171266`) and
+the separate OAuth User-Agent. The [descriptor comparison](internal/wire/schema/README.md)
+shows no change to the CCPA or AICode inference service definitions since 1.5.32.
+See the [protocol specification](docs/PROTOCOL.md) for the scope of these checks.
+
+The [1.5.32 transport audit](docs/AUDIT_1.5.32.md) matched ordered HTTP headers
+and wire bodies for all 30 requests (CCPA 15/15, AICode 15/15), including gzip,
+and the stable TLS ClientHello fields. Those measurements apply to 1.5.32 only.
+The CI gate runs the pinned CLI against loopback-only synthetic services, then
+replays the inputs through the gateway transport. It does not reproduce an
+external agent's prompts, tools, history or scheduling, or contact Google
+production inference services.
 
 The historical [1.5.31 audit](docs/AUDIT_1.5.31.md), [1.5.30 audit](docs/AUDIT_1.5.30.md),
 [1.5.28 audit](docs/AUDIT_1.5.28.md) and [1.5.28 transport measurements](docs/TRANSPORT_PARITY.md)
@@ -175,7 +178,7 @@ The existing `GenerateContent` path maps image data URLs and inline file data to
 inline audio data. A model's actual media acceptance and remote-URL policy are
 still enforced upstream. OpenAI `file_id` values are not Antigravity references.
 
-The 1.5.32 schema includes `UploadMedia`, `LookupMedia`, bidirectional generation
+The 1.6.1 schema includes `UploadMedia`, `LookupMedia`, bidirectional generation
 and dictation definitions, but this gateway does not expose an upload/cache
 service or a realtime voice session. These RPCs are not needed by the existing
 text/function or direct media-input paths. Unsupported input content types, hosted tools, file IDs and upstream output
@@ -512,9 +515,11 @@ tokens, prompts, outputs, signatures, and response records are encrypted at rest
 Expired/deleted database pages are reused by bbolt; the physical database file
 does not automatically shrink after pruning.
 
-Hosted OpenAI tools (`web_search`, `file_search`, `computer`, hosted MCP, etc.),
-WebSocket transport, server-side agent execution, and OpenAI conversation objects
-are not provided. Your agent can expose web, filesystem, terminal, MCP, or
+`web_search` and `web_search_preview` can be used alongside client functions.
+The gateway executes [hosted searches](docs/RESPONSES.md#web-search-with-functions)
+through Antigravity. Other hosted tools (`file_search`, `computer`, hosted MCP),
+WebSocket transport and OpenAI conversation objects are not provided.
+Your agent can expose filesystem, terminal, MCP, or
 subagent operations as ordinary function tools. Optional parameters without an
 implemented mapping are silently discarded, including `client_metadata` and
 other unknown SDK fields. Implemented controls, tool/message structure, and

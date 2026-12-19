@@ -37,6 +37,22 @@ are displayed against the affected account. The panel does not run the CLI's
 interactive streaming quota-refresh scheduler; refresh explicitly when a newer
 balance is needed.
 
+## Find a web search request
+
+Filter the server log for `web search request` and match `response_id` to the
+agent response. `search_mode=standalone` is a separate `generateContent` call;
+its token counts cover only that search. `search_mode=inline` means the main
+request offered `googleSearch`; it does not prove a search ran, and its usage
+covers the entire request. A function declaration alone emits no search log.
+
+CCPA logs the outbound `model`. AICode sends `experience`, not a model ID;
+`catalog_model` is the catalog selection for standalone searches. When present,
+`model_version` and token counts come from the upstream response.
+
+To inspect the query, capture an interval and filter the JSONL for
+`direction=gemini_request` with `metadata.search_mode` set. Read `body_text`.
+Queries, prompts and results are excluded from the normal search log.
+
 ## Capture an interval
 
 Connection tracing is disabled by default. In the dashboard, select **Start

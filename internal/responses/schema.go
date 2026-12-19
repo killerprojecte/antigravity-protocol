@@ -257,6 +257,8 @@ func semanticItemHash(item Object) (string, error) {
 			return "", err
 		}
 		semantic = Object{"type": "message", "role": item["role"], "parts": parts}
+	case "web_search_call":
+		semantic = Object{"type": kind, "action": item["action"]}
 	case "function_call":
 		args, err := arguments(item["arguments"], "input.arguments")
 		if err != nil {

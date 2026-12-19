@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -373,7 +374,12 @@ func TestStreamUsageSnapshotsAndAICodeLicenses(t *testing.T) {
 			c := NewClient(credentials(), Options{BaseURL: s.URL, AICodeURL: s.URL, Route: route, MaxRetries: -1})
 			defer c.Close()
 			var snapshots []protocol.Usage
-			usage, err := c.Generate(context.Background(), testRequest(), func(ch protocol.Chunk) error {
+			var logs bytes.Buffer
+			ctx := WithRequestLogger(context.Background(), slog.New(slog.NewJSONHandler(&logs, nil)))
+			req := testRequest()
+			req.Tools = []protocol.Object{{"googleSearch": protocol.Object{}}}
+			req.Model.Raw = protocol.Object{"chatModelName": "wire-model"}
+			usage, err := c.Generate(ctx, req, func(ch protocol.Chunk) error {
 				if ch.Usage != nil {
 					snapshots = append(snapshots, *ch.Usage)
 				}
@@ -384,6 +390,13 @@ func TestStreamUsageSnapshotsAndAICodeLicenses(t *testing.T) {
 			}
 			if usage.InputTokens != 10 || usage.CachedTokens != 3 || usage.OutputTokens != 4 || usage.ReasoningTokens != 2 || usage.TotalTokens != 14 || len(snapshots) != 2 {
 				t.Fatalf("usage=%+v snapshots=%v", usage, snapshots)
+			}
+			entry := decode(t, logs.Bytes()) // Exactly one summary for both SSE events.
+			if entry["search_mode"] != "inline" || entry["route"] != route || entry["total_tokens"] != float64(14) {
+				t.Fatalf("wrong inline search usage: %v", entry)
+			}
+			if route == "ccpa" && entry["model"] != "wire-model" || route == "aicode" && (entry["experience"] != aicodeExperience || entry["model"] != nil || entry["catalog_model"] != nil) {
+				t.Fatalf("wrong inline model: %v", entry)
 			}
 			if route == "aicode" && (licenses != 1 || loads != 0 || c.tier != "paid-tier") {
 				t.Fatalf("AICode native eligibility: licenses=%d loads=%d tier=%s", licenses, loads, c.tier)

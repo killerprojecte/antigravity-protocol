@@ -135,6 +135,11 @@ func prepareNativeTurnReplay(items []Object, resolve func(string) (NativeTurn, b
 			}
 			g.seen[id] = true
 			g.next[kind]++
+		} else if itemKind(original) == "web_search_call" && itemKind(item) == "web_search_call" {
+			// Optional hosted output is already represented by the native turn.
+			if !schemasEqual(original["action"], item["action"]) {
+				return plan, invalid(fmt.Sprintf("input[%d]", i), "Stored web search action was modified")
+			}
 		} else if itemKind(original) != "reasoning" || itemKind(item) != "reasoning" || str(item["encrypted_content"]) != "" {
 			return plan, invalid(fmt.Sprintf("input[%d]", i), "Stored native turn output item type was modified")
 		}

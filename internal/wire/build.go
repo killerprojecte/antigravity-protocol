@@ -291,13 +291,7 @@ func (c *Client) buildRequest(req *protocol.GenerateRequest, continuation string
 		}
 		inner["toolConfig"] = tc
 	}
-	model := req.Model.ID
-	if nativeID := str(req.Model.Raw[nativeModelIDKey]); nativeID != "" {
-		model = nativeID
-	}
-	if name := str(req.Model.Raw["chatModelName"]); name != "" {
-		model = name
-	}
+	model := ccpaModelID(req.Model)
 	requestType := req.RequestType
 	if requestType == "" {
 		requestType = "agent"
@@ -310,9 +304,21 @@ func (c *Client) buildRequest(req *protocol.GenerateRequest, continuation string
 	return marshalMessage(ccpaRequest, outer, level > 4)
 }
 
+func ccpaModelID(model protocol.Model) string {
+	if name := str(model.Raw["chatModelName"]); name != "" {
+		return name
+	}
+	if nativeID := str(model.Raw[nativeModelIDKey]); nativeID != "" {
+		return nativeID
+	}
+	return model.ID
+}
+
+const aicodeExperience = "chat-gemini-3.1-pro-low"
+
 func buildAICode(inner protocol.Object, tier string, credits bool) ([]byte, error) {
 	flat := protocol.Clone(inner)
-	flat["aicode"] = protocol.Object{"experience": "chat-gemini-3.1-pro-low"}
+	flat["aicode"] = protocol.Object{"experience": aicodeExperience}
 	if credits {
 		object(flat["aicode"])["enabledCredits"] = []int{1}
 	}

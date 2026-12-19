@@ -1,6 +1,6 @@
 # 协议基线与兼容边界
 
-本项目把 OpenAI Responses 转换为 Antigravity CLI **1.5.32** 的原生请求。
+本项目把 OpenAI Responses 转换为 Antigravity CLI **1.6.1** 的原生请求。
 OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关负责 OAuth、原生传输、
 请求/响应转换以及跨轮次状态。代码中的兼容声明按这个边界理解。
 
@@ -13,15 +13,21 @@ OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关�
 
 | 项目 | 固定值 |
 |---|---|
-| 原版发行包 | 官方更新源 `cli_linux_x64.tar.gz`，版本 `1.5.32` |
-| 原始来源与逐文件定位 | [1.5.32 extraction provenance](../internal/wire/schema/antigravity-1.5.32-provenance.json) |
-| 可执行文件 SHA-256 | `810cd92324540c2299b72c291ff4fb10c2f688aa7cfbd4291be5ec030aec41a0` |
-| 完整 FileDescriptorSet | 178 个文件，依赖闭包完整 |
-| Descriptor SHA-256 | `58ad8374ff633e96a72731210b5d3ca00f526a03cfd686e423fbd42c36657db8` |
+| 原版发行包 | 官方更新源 `cli_linux_x64.tar.gz`，[1.6.1 发行及构建信息](evidence/official-release-1.6.1.json) |
+| 原始来源与逐文件定位 | [1.6.1 extraction provenance](../internal/wire/schema/antigravity-1.6.1-provenance.json) |
+| 可执行文件 SHA-256 | `93a2c733b736b700109b4efe9455e553fd97727d69f3dd3974cda0229b899a57` |
+| 完整 FileDescriptorSet | 14 个显式根，178 个文件，2,033,721 字节，依赖闭包完整 |
+| Descriptor SHA-256 | `49276c8d0d5f7e53062f6abfb1631f0ac37a4ff3b6ecf3b7aac32370e382a0a3` |
 
-[原版发行包](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.32-6473668667244544/linux-x64/cli_linux_x64.tar.gz)
-是静态分析对象；本轮 CI 的原版程序也已在隔离网络、本地 TLS 模拟服务下通过通讯核验。
-本轮完整闭包与 UA 生成、媒体/语音边界见 [1.5.32 核验](AUDIT_1.5.32.md)。
+[原版发行包](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.1-5833254750781440/linux-x64/cli_linux_x64.tar.gz)
+通过更新清单 SHA-512 和 GitHub 发行附件 SHA-256 校验。1.6.1 沿用 1.5.32 的 Go 修订，
+应用 BuildCL 为 `1048171266`。隔离回环抓包确认了 [CCPA、AICode 和 OAuth 的 UA](../internal/wire/testdata/native-user-agent-1.6.1.json)。
+[1.5.32 的 HTTP、Gzip 和 TLS 传输核验](AUDIT_1.5.32.md)仍是历史结果，未在 1.6.1 重跑。
+
+与 1.5.32 的[结构差异](../internal/wire/schema/antigravity-1.6.1-diff.json)显示，159 个文件逐字节相同，19 个变化。
+CCPA 和 AICode 的推理服务定义未变；新增的 18 个 RPC 均属于远程代理或语言服务，
+不代表新增 Responses 接口。字段和枚举变化详见 [descriptor 说明](../internal/wire/schema/README.md)。
+
 仓库的 `internal/wire/testdata/original-wire-goldens.json` 保留五份历史 1.5.28 脱敏实测请求，
 覆盖 CCPA 普通/数字枚举/工具第二轮，以及 AICode level 7/工具第二轮。
 `internal/wire/schema` 保留原始 descriptor，运行时使用 protobuf reflection 编码。
@@ -38,8 +44,7 @@ OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关�
 [PARITY.md](PARITY.md)；固定编译器及传输数据见
 [TRANSPORT_PARITY.md](TRANSPORT_PARITY.md)。
 1.5.28 模型、控制面、认证及流处理的详细历史证据见
-[CLI 1.5.28 审计总表](AUDIT_1.5.28.md)。新版本的变化以
-[CLI 1.5.32 核验](AUDIT_1.5.32.md)为准。旧场景的通过只覆盖
+[CLI 1.5.28 审计总表](AUDIT_1.5.28.md)。旧场景的通过只覆盖
 该场景，不能推广成所有模型、身份状态或服务端行为的证明。
 
 ## OAuth
@@ -133,7 +138,7 @@ AICode 默认 host 为 `aicode.googleapis.com`。端点可以通过配置覆盖�
 Linux amd64 的应用 UA 基线：
 
 ```text
-antigravity/cli/1.5.32 (aidev_client; os_type=linux; arch=amd64; cl=1045645575; auth_method=consumer)
+antigravity/cli/1.6.1 (aidev_client; os_type=linux; arch=amd64; cl=1048171266; auth_method=consumer)
 ```
 
 应用 UA 按原版构造顺序生成：固定原版版本和构建 CL、编译目标的 `GOOS/GOARCH`，

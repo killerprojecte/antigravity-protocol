@@ -35,6 +35,7 @@ type outputItem struct {
 	arguments    strings.Builder
 	nativeIndex  int
 	callClosed   bool
+	hosted       bool
 }
 
 // Stream serially consumes native chunks. The gateway should call it from the
@@ -52,6 +53,10 @@ type Stream struct {
 	openCall         *outputItem
 	lastKind         string
 	nativeParts      []Object
+	nativeHistory    []Object
+	searchName       string
+	searchCalls      []Object
+	searchIDs        map[string]bool
 	calls            map[string]Object
 	usage            *protocol.Usage
 	finishReason     string
@@ -590,6 +595,9 @@ func (s *Stream) pushCall(part, fc Object) error {
 		}
 		if delta.Len() > 0 {
 			s.openCall.arguments.WriteString(delta.String())
+			if s.openCall.hosted {
+				return nil
+			}
 			return s.emit("response.function_call_arguments.delta", Object{"item_id": s.openCall.object["id"], "output_index": s.openCall.index, "delta": delta.String()})
 		}
 		return nil
@@ -608,21 +616,37 @@ func (s *Stream) pushCall(part, fc Object) error {
 		id = newNativeCallID()
 		fc["id"] = id
 	}
-	if _, exists := s.calls[id]; exists {
+	if _, exists := s.calls[id]; exists || s.searchIDs[id] {
 		return &protocol.Error{Status: 502, Code: "duplicate_tool_call", Message: "Upstream reused a function call ID within one response"}
 	}
 	name := str(fc["name"])
 	if name == "" {
 		return &protocol.Error{Status: 502, Code: "invalid_tool_call", Message: "Upstream function call has no name"}
 	}
-	i, err := s.addItem(Object{"id": newID("fc_"), "type": "function_call", "status": "in_progress", "call_id": id, "name": name, "arguments": ""})
-	if err != nil {
-		return err
+	var i *outputItem
+	if name == s.searchName {
+		choice, _ := asObject(s.req.ToolChoice)
+		if s.req.ToolChoice == "none" || str(choice["type"]) == "function" {
+			return &protocol.Error{Status: 502, Code: "unexpected_tool_call", Message: "Upstream requested a search excluded by tool_choice"}
+		}
+		if err := s.ensureWebSearch(); err != nil {
+			return err
+		}
+		i = &outputItem{hosted: true}
+		s.searchIDs[id] = true
+	} else {
+		var err error
+		i, err = s.addItem(Object{"id": newID("fc_"), "type": "function_call", "status": "in_progress", "call_id": id, "name": name, "arguments": ""})
+		if err != nil {
+			return err
+		}
 	}
 	i.nativeIndex = len(s.nativeParts)
 	s.nativeParts = append(s.nativeParts, part)
 	s.openCall = i
-	s.calls[id] = part
+	if !i.hosted {
+		s.calls[id] = part
+	}
 	s.lastKind = "function_call"
 	if args, present := fc["args"]; present {
 		if _, ok := asObject(args); !ok {
@@ -633,6 +657,9 @@ func (s *Stream) pushCall(part, fc Object) error {
 			return err
 		}
 		i.arguments.Write(data)
+		if i.hosted {
+			return s.closeCall()
+		}
 		if err := s.emit("response.function_call_arguments.delta", Object{"item_id": i.object["id"], "output_index": i.index, "delta": string(data)}); err != nil {
 			return err
 		}
@@ -654,6 +681,11 @@ func (s *Stream) closeCall() error {
 	fc["args"] = args
 	delete(fc, "partialArgs")
 	delete(fc, "willContinue")
+	if i.hosted {
+		s.searchCalls = append(s.searchCalls, fc)
+		s.openCall = nil
+		return nil
+	}
 	i.object["arguments"] = i.arguments.String()
 	i.callClosed = true
 	s.openCall = nil
@@ -770,7 +802,7 @@ func (s *Stream) Finish(usage *protocol.Usage) (Object, error) {
 	}
 	// Even an unsigned text/function result has a native turn boundary. Preserve
 	// it for store:false/full-transcript clients without inventing thought text.
-	if s.opts.Codec != nil && len(s.nativeParts) > 0 {
+	if s.opts.Codec != nil && (len(s.nativeParts) > 0 || len(s.nativeHistory) > 0) {
 		if err := s.ensureReasoning(); err != nil {
 			return nil, err
 		}
@@ -790,9 +822,6 @@ func (s *Stream) Finish(usage *protocol.Usage) (Object, error) {
 		if s.opts.Codec != nil {
 			capsule := Capsule{Version: 1, TurnID: s.opts.ID, Model: s.opts.Model, Contents: s.NativeOutput(), ItemContentHashes: map[string]string{}}
 			for _, item := range s.items {
-				if str(item.object["type"]) == "web_search_call" {
-					continue
-				}
 				capsule.ItemIDs = append(capsule.ItemIDs, str(item.object["id"]))
 				if hash, err := semanticItemHash(item.object); err != nil {
 					return nil, err
@@ -910,10 +939,12 @@ func (s *Stream) snapshot() Object {
 
 func (s *Stream) Response() Object { return s.snapshot() }
 func (s *Stream) NativeOutput() []Object {
-	if len(s.nativeParts) == 0 {
-		return []Object{}
+	out := make([]Object, 0, len(s.nativeHistory)+1)
+	out = append(out, s.nativeHistory...)
+	if len(s.nativeParts) != 0 {
+		out = append(out, Object{"role": "model", "parts": s.nativeParts})
 	}
-	return []Object{{"role": "model", "parts": protocol.Clone(s.nativeParts)}}
+	return protocol.Clone(out)
 }
 func (s *Stream) Calls() map[string]Object { return protocol.Clone(s.calls) }
 

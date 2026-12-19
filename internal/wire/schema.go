@@ -30,7 +30,7 @@ const (
 // is intentionally complete so Any, Struct, optional presence and enums retain
 // their actual wire semantics, including future enum numbers.
 //
-//go:embed schema/antigravity-1.5.32-descriptors.pb
+//go:embed schema/antigravity-1.6.1-descriptors.pb
 var descriptorBytes []byte
 
 var schemaOnce sync.Once
@@ -133,7 +133,7 @@ func decodeMessage(name string, raw []byte) (protocol.Object, bool, error) {
 	if err != nil {
 		return nil, false, err
 	}
-	// The native decoder ignores unknown protobuf fields. The verified 1.5.32
+	// The native decoder ignores unknown protobuf fields. The verified 1.6.1
 	// descriptor recognizes current additions; unknown fields and JSON aliases
 	// must not be merged back into its canonical message projection.
 	if err = (protojson.UnmarshalOptions{DiscardUnknown: true, Resolver: schemaTypes}).Unmarshal(raw, m); err != nil {

@@ -90,11 +90,16 @@ antigravity/cli/1.5.32 (aidev_client; os_type=linux; arch=amd64; cl=1045645575; 
 在仅回环网络和隔离文件系统中执行固定官方发行物，再通过生产传输回放：
 
 1. 先校验归档 SHA-512 和可执行文件 SHA-256。
-2. CCPA/AICode 各必须实际发出一次合成推理，正常退出并得到 `FIXTURE_OK`。
+2. CCPA/AICode 各必须实际发出一次合成推理，正常退出且最终 `result` 为 `SUCCESS`、答复为 `FIXTURE_OK`。
 3. 实际覆盖 token/userinfo、控制面、推理 UA、HTTP/1.1 和 gzip。
 4. 比较原始有序 HTTP headers、wire body 和稳定 TLS ClientHello 字段；空捕获
    或没有推理输出不计为成功。
 5. 新观测还必须匹配 native 构建的既有 TLS reference fixture。
+
+在受限 CPU 的 Linux 回环中，原版 AICode 偶尔在用户输入后退出 0，报告 `SUCCESS`，
+但未发出推理请求、答复为空、总用量为零，并警告 `run ended with no output and no recorded error`。
+仅在这些条件同时满足时，审计会在全新隔离目录中重启一次，报告用 `capture_attempts` 记录次数。
+第二次仍为空、路由错误、推理次数异常或已发送推理但结果不符均失败。只有通过检查的捕获进入回放。
 
 原始请求和完整原版提示词仅留在临时目录，结束即清理。CI 仅上传 hash、长度、
 路径、header 名称、构建元数据及稳定 TLS 字段。相同输入的传输回放不能推导

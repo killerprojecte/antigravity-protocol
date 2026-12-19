@@ -3,7 +3,7 @@ The original Go gateway implementation in this repository is MIT licensed.
 The embedded FileDescriptorSet in internal/wire/schema and sanitized native
 request/replay fixtures in internal/wire/testdata and internal/responses/testdata
 were extracted from or observed using
-Google's publicly distributed Antigravity CLI 1.5.28, 1.5.30 and 1.5.31
+Google's publicly distributed Antigravity CLI 1.5.28, 1.5.30, 1.5.31, 1.5.32 and 1.6.1
 executables. Their provenance
 and hashes are documented in internal/wire/schema/README.md, the fixture files,
 and docs/TRANSPORT_PARITY.md. This repository's

@@ -12,8 +12,8 @@ import (
 
 // Version and BuildCL are the paired native CLI release identifiers observed in
 // the audited executable. Keep them separate from this gateway's build version.
-const Version = "1.5.32"
-const BuildCL = "1045645575"
+const Version = "1.6.1"
+const BuildCL = "1048171266"
 
 // HashSessionID hashes the raw UTF-8 conversation ID, before normalization.
 func HashSessionID(conversationID string) string {

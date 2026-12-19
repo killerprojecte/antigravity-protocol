@@ -25,6 +25,7 @@ client; generated Pi/OpenCode configurations do this explicitly.
 | reasoning `encrypted_content` | Account/model-bound native turn restoration and deduplication |
 | `item_reference` | Resolve a retained output/input item in the same account/model context |
 | function tools | Native functionDeclarations; lossless schema mapping |
+| `web_search`, `web_search_preview` | Hosted search; returns `web_search_call` rather than a client function |
 | complex JSON Schema | `parametersJsonSchema` if the native Schema type cannot represent it losslessly |
 | `tool_choice: required` | Native ANY |
 | named function choice | ANY plus allowedFunctionNames |
@@ -62,6 +63,26 @@ Explicit Responses controls remain effective: `"required"` maps to `ANY`,
 claim that the ordinary CLI always emits those configurations. A named
 function must be declared. With no functions, the scalar tool-choice defaults
 are omitted because there is nothing to select.
+
+### Web search with functions
+
+When a request includes both search and client functions, the agent sees only
+function declarations. The gateway executes `search_web` internally and uses a
+unique name if the client already defines it. Only the separate non-streaming
+`generateContent` request carries `googleSearch`. The gateway then sends the
+search summary back as a `functionResponse`. Client functions still require a
+client-supplied `function_call_output`. Search alone keeps the direct
+`googleSearch` path.
+
+[Six isolated CLI 1.6.1 requests](../internal/wire/testdata/native-web-search-1.6.1.json)
+show that both routes omit `toolConfig` throughout an automatic search. CCPA
+has `includeServerSideToolInvocations` (field 4), but AICode does not. Neither
+route needs that flag when built-ins and functions are sent separately.
+
+Mixed-mode searches require a model advertised in `webSearchModelIds`. A
+response can run up to eight hosted searches and includes usage from the
+search and agent requests. A search satisfies `tool_choice: required`; the
+follow-up agent request can answer normally.
 
 ### Native thinking variants
 
@@ -140,8 +161,7 @@ behavior described above.
 Implemented fields still receive type, range, native thinking-variant, and
 output-format validation. Required message and tool structure, function
 arguments, media references, and signed conversation state remain validated.
-Unsupported hosted tool kinds such as `web_search` still return a field-specific
-400; the calling agent can expose those capabilities as ordinary function tools.
+Hosted tool kinds without a mapping are ignored.
 
 ## Streaming
 
@@ -154,6 +174,7 @@ families include:
 - `response.output_text.delta`, `response.output_text.done`.
 - `response.reasoning_summary_part.added/done` and reasoning summary text deltas.
 - `response.function_call_arguments.delta`, `response.function_call_arguments.done`.
+- `response.web_search_call.in_progress`, `.searching`, `.completed`.
 - `response.completed`, `response.incomplete`, `response.failed`.
 
 Function IDs remain the native IDs. Arguments use JSON object encoding with

@@ -1,4 +1,4 @@
-// Package wire implements the observed Antigravity CLI 1.5.32 consumer wire
+// Package wire implements the observed Antigravity CLI 1.6.1 consumer wire
 // protocol. It contains no agent loop or tool executor.
 package wire
 
@@ -59,6 +59,7 @@ type Client struct {
 	project             string
 	tier                string
 	models              []protocol.Model
+	webSearchModel      string
 	modelsAt            time.Time
 	tierSource          string
 	gzipMu              sync.Mutex
@@ -523,6 +524,14 @@ func (c *Client) loadModels(ctx context.Context) ([]protocol.Model, error) {
 	sort.Slice(models, func(i, j int) bool { return models[i].ID < models[j].ID })
 	if len(models) == 0 {
 		return nil, &protocol.Error{Status: 503, Code: "NO_MODELS", Message: "upstream returned no enabled models; configure explicit model metadata if the account catalog is unavailable"}
+	}
+	c.webSearchModel = ""
+	for _, value := range array(resp["webSearchModelIds"]) {
+		id := str(value)
+		if id != "" && !truth(object(object(resp["models"])[id])["disabled"]) {
+			c.webSearchModel = id
+			break
+		}
 	}
 	c.models = models
 	c.modelsAt = time.Now()

@@ -1,0 +1,18 @@
+{
+  "native_version": "1.6.1",
+  "native_build_cl": "1048171266",
+  "native_binary_sha256": "93a2c733b736b700109b4efe9455e553fd97727d69f3dd3974cda0229b899a57",
+  "platform": {
+    "goos": "linux",
+    "goarch": "amd64"
+  },
+  "inference_user_agent": "antigravity/cli/1.6.1 (aidev_client; os_type=linux; arch=amd64; cl=1048171266; auth_method=consumer)",
+  "oauth_user_agents": {
+    "/token": "Go-http-client/1.1",
+    "/oauth2/v2/userinfo": "Go-http-client/1.1"
+  },
+  "observation": "The unmodified official executable sent the same inference User-Agent on CCPA and AICode against loopback-only services with synthetic credentials. The capture digest refers to the AICode baseline. No production requests.",
+  "audit_date": "2026-12-19",
+  "native_runtime": "go1.28-20261211-RC00 cl/1042562424 +8b66a5f510 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+  "capture_sha256": "fdec369d6858608f69c1a4fb070be0b369cc4b67c32e21f4b020dc2d5ebf6210"
+}

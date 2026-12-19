@@ -201,7 +201,7 @@ func (c *Client) streamLeg(ctx context.Context, raw []byte, consume func(protoco
 // Generate maintains checkpoints without replaying uncheckpointed emitted
 // content. Normal EOF closes a leg; [DONE] is deliberately not an Antigravity
 // sentinel. Downstream is free to use the OpenAI Responses completion lifecycle.
-func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest, consume func(protocol.Chunk) error) (*protocol.Usage, error) {
+func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest, consume func(protocol.Chunk) error) (finalUsage *protocol.Usage, resultErr error) {
 	if request == nil {
 		return nil, fmt.Errorf("missing generation request")
 	}
@@ -214,7 +214,14 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 	continuation := ""
 	continuations, midRetries := 0, 0
 	var priorThought, priorText, pinnedInput, pinnedCache int64
-	var finalUsage *protocol.Usage
+	var modelVersion string
+	for _, tool := range request.Tools {
+		if tool["googleSearch"] != nil {
+			ctx = c.withSearchTrace(ctx, "inline", ccpaModelID(request.Model))
+			defer func() { logSearch(ctx, modelVersion, finalUsage, resultErr) }()
+			break
+		}
+	}
 	inputPinned := false
 	maxOutputValue, explicitMaxOutput := request.GenerationConfig["maxOutputTokens"]
 	maxOutput := number(maxOutputValue)
@@ -238,6 +245,9 @@ func (c *Client) Generate(ctx context.Context, request *protocol.GenerateRequest
 		finish, suppressed := "", false
 		callbackErr := false
 		err = c.streamLeg(ctx, raw, func(chunk protocol.Chunk) error {
+			if chunk.ModelVersion != "" {
+				modelVersion = chunk.ModelVersion
+			}
 			if chunk.Usage != nil {
 				legThought = chunk.Usage.ReasoningTokens
 				legText = chunk.Usage.OutputTokens - legThought

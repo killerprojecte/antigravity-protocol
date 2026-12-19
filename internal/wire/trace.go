@@ -1,14 +1,64 @@
 package wire
 
 import (
+	"context"
 	"io"
+	"log/slog"
 	"net/http"
 	"sync"
 
+	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 	"github.com/killerprojecte/antigravity-protocol/internal/trace"
 )
 
 type inferenceTraceKey struct{}
+type requestLoggerKey struct{}
+type searchTraceKey struct{}
+
+// WithRequestLogger keeps response correlation local to one request, even
+// when many responses share the same account client.
+func WithRequestLogger(ctx context.Context, logger *slog.Logger) context.Context {
+	return context.WithValue(ctx, requestLoggerKey{}, logger)
+}
+
+// The AICode model from the catalog is not a wire model ID: only the
+// experience is sent. Report model_version separately if upstream returns it.
+func (c *Client) withSearchTrace(ctx context.Context, mode, model string) context.Context {
+	attrs := []slog.Attr{slog.String("search_mode", mode), slog.String("route", c.opts.Route)}
+	if c.opts.Route == "aicode" {
+		attrs = append(attrs, slog.String("experience", aicodeExperience))
+		if mode == "standalone" {
+			attrs = append(attrs, slog.String("catalog_model", model))
+		}
+	} else {
+		attrs = append(attrs, slog.String("model", model))
+	}
+	return context.WithValue(ctx, searchTraceKey{}, attrs)
+}
+
+// Keep query text in the opt-in trace. Log one summary per logical request,
+// not one per retry or SSE packet.
+func logSearch(ctx context.Context, version string, usage *protocol.Usage, err error) {
+	logger, _ := ctx.Value(requestLoggerKey{}).(*slog.Logger)
+	if logger == nil {
+		return
+	}
+	attrs := ctx.Value(searchTraceKey{}).([]slog.Attr)
+	if version != "" {
+		attrs = append(attrs, slog.String("model_version", version))
+	}
+	if usage != nil {
+		attrs = append(attrs, slog.Int64("input_tokens", usage.InputTokens), slog.Int64("output_tokens", usage.OutputTokens), slog.Int64("total_tokens", usage.TotalTokens))
+	}
+	if err != nil {
+		if e, ok := err.(*protocol.Error); ok {
+			attrs = append(attrs, slog.Int("status", e.Status))
+		}
+		logger.LogAttrs(ctx, slog.LevelWarn, "web search request failed", attrs...)
+		return
+	}
+	logger.LogAttrs(ctx, slog.LevelInfo, "web search request", attrs...)
+}
 
 func cloneTraceMetadata(metadata map[string]any) map[string]any {
 	copy := make(map[string]any, len(metadata)+2)
@@ -34,6 +84,10 @@ func (c *Client) traceRequest(req *http.Request, encoded []byte) (*trace.Recorde
 		"content_encoding": req.Header.Get("Content-Encoding"),
 		"body_bytes":       len(raw),
 		"wire_body_bytes":  len(encoded),
+	}
+	searchAttrs, _ := req.Context().Value(searchTraceKey{}).([]slog.Attr)
+	for _, attr := range searchAttrs {
+		metadata[attr.Key] = attr.Value.Any()
 	}
 	// The serialized JSON remains readable even when native compression is in
 	// use. A separate event preserves the exact compressed bytes sent.

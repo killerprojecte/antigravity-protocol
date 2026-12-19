@@ -10,7 +10,7 @@ import (
 )
 
 func TestNativeUserAgentMatchesReleasedCLI(t *testing.T) {
-	data, err := os.ReadFile("testdata/native-user-agent-1.5.32.json")
+	data, err := os.ReadFile("testdata/native-user-agent-" + Version + ".json")
 	if err != nil {
 		t.Fatal(err)
 	}

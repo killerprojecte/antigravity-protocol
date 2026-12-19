@@ -57,6 +57,7 @@ type GenerateRequest struct {
 	SystemInstruction Object
 	Tools             []Object
 	ToolConfig        Object
+	HostedSearchName  string // Internal function handled by the gateway, never a client tool.
 	GenerationConfig  Object
 	Labels            map[string]string
 	ConversationID    string

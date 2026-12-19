@@ -168,21 +168,19 @@ func TestUnsupportedConversationAndToolStructureFailClearly(t *testing.T) {
 }
 
 func TestHostedToolsMappingAndDrop(t *testing.T) {
-	// web_search and web_search_preview translate to native googleSearch, while
-	// unsupported hosted tools like image_generation are dropped.
+	// Mixed requests use the CLI's hosted search function. Search alone
+	// still uses googleSearch directly.
 	r := jsonRequest(t, `{"model":"gemini-native","input":"hi","tools":[{"type":"image_generation"},{"type":"web_search"},{"type":"function","name":"lookup","parameters":{"type":"object","properties":{}}}]}`)
 	c, e := Convert(r, ConvertOptions{Model: testModel()})
 	if e != nil {
 		t.Fatalf("unexpected error: %v", e)
 	}
-	if len(c.Native.Tools) != 2 {
-		t.Fatalf("want 2 tool entries (functionDeclarations + googleSearch), got %d: %#v", len(c.Native.Tools), c.Native.Tools)
+	if len(c.Native.Tools) != 1 || c.Native.HostedSearchName != "search_web" {
+		t.Fatalf("mixed request must use hosted search: %#v", c.Native.Tools)
 	}
-	if _, ok := c.Native.Tools[0]["functionDeclarations"]; !ok {
-		t.Fatalf("want functionDeclarations first, got %#v", c.Native.Tools[0])
-	}
-	if gs, ok := c.Native.Tools[1]["googleSearch"].(Object); !ok || len(gs) != 0 {
-		t.Fatalf("want empty googleSearch object, got %#v", c.Native.Tools[1])
+	decls, _ := objects(c.Native.Tools[0]["functionDeclarations"])
+	if len(decls) != 2 || decls[0]["name"] != "lookup" || decls[1]["name"] != "search_web" {
+		t.Fatalf("wrong function declarations: %#v", decls)
 	}
 
 	// Only unsupported hosted tools: tools and hosted/required tool_choice are omitted.

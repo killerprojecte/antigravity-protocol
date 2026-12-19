@@ -1,0 +1,4301 @@
+{
+  "format": "antigravity-native-descriptor-closure-v1",
+  "profile": {
+    "cli_version": "1.6.1",
+    "platform": "linux-amd64",
+    "executable_sha256": "93a2c733b736b700109b4efe9455e553fd97727d69f3dd3974cda0229b899a57",
+    "archive_url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.1-5833254750781440/linux-x64/cli_linux_x64.tar.gz",
+    "archive_sha512": "30b9f46b8d3574f6b264ea4599d98ef026e32b46e0bcb1605221d8e2796968adf7ab5e5fafefde73719bca5fc3cc481fdc2716061d0463c76961533e3ebcf2c0",
+    "roots": [
+      "google/cloud/aiplatform/v1beta1/agent_service.proto",
+      "google/cloud/aiplatform/v1beta1/prediction_service.proto",
+      "google/cloud/aiplatform/v1beta1/task_service.proto",
+      "google/cloud/businessaicode/v1beta/management_service.proto",
+      "google/cloud/businessaicode/v1beta/prediction_service.proto",
+      "google/cloud/businessaicode/v1beta/telemetry_service.proto",
+      "google/cloud/businessaicode/v1main/prediction_service.proto",
+      "google/gca/aicode/v1main/management_service.proto",
+      "google/gca/aicode/v1main/prediction_service.proto",
+      "google/gca/aicode/v1main/remote_agent_proxy.proto",
+      "google/internal/cloud/code/v1internal/cloudcode.proto",
+      "google/internal/cloud/code/v1internal/prediction_service.proto",
+      "third_party/gemini_coder/framework/executor/agentexecutor/proto/inputs.proto",
+      "third_party/gemini_coder/proto/service.proto"
+    ]
+  },
+  "extraction_method": "Go TypeBuilder RawDescriptor slice pointer, length and capacity recovered from native x86-64 instructions; exact protobuf bytes parsed without field patches or old-schema fallback",
+  "file_count": 178,
+  "descriptor_set_sha256": "49276c8d0d5f7e53062f6abfb1631f0ac37a4ff3b6ecf3b7aac32370e382a0a3",
+  "descriptor_set_bytes": 2033721,
+  "all_imports_resolved": true,
+  "scope": "Dependency-complete closure of the explicitly listed gateway and existing reference roots; not every unrelated protobuf embedded in the native executable or a claim that the gateway implements every included RPC",
+  "files": [
+    {
+      "name": "net/proto2/proto/descriptor.proto",
+      "package": "proto2",
+      "raw_offset": 157010288,
+      "raw_address": "0x95bc970",
+      "raw_bytes": 17665,
+      "raw_sha256": "daea785bd9d84140628b90b56a08cf91020bf42e7199bffa62c39b19dbc31eb7",
+      "descriptor_sha256": "c29e00e23bfd307e9c432a99cca7a90e8c97cf5a755bcd5c41f38e7131ddf2da",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa20ad04",
+        "length_instruction_address": "0xa20ad10",
+        "capacity_instruction_address": "0xa20ad19",
+        "slice_stack_offset": 16,
+        "length": 17665,
+        "capacity": 17665
+      }
+    },
+    {
+      "name": "google/api/visibility.proto",
+      "package": "google.api",
+      "raw_offset": 153487558,
+      "raw_address": "0x92608c6",
+      "raw_bytes": 1086,
+      "raw_sha256": "99ec15593f28d29c8c9435f967bd72c412eda93e74d470060ba47aceb3ebead4",
+      "descriptor_sha256": "99ec15593f28d29c8c9435f967bd72c412eda93e74d470060ba47aceb3ebead4",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa242fbf",
+        "length_instruction_address": "0xa242fcb",
+        "capacity_instruction_address": "0xa242fd4",
+        "slice_stack_offset": 16,
+        "length": 1086,
+        "capacity": 1086
+      }
+    },
+    {
+      "name": "google/api/inclusion.proto",
+      "package": "google.api",
+      "raw_offset": 153178869,
+      "raw_address": "0x92152f5",
+      "raw_bytes": 392,
+      "raw_sha256": "1214c019ad2a70b90a474b813b38ef11aa9301a1847ee2190a4426004186f4c7",
+      "descriptor_sha256": "1214c019ad2a70b90a474b813b38ef11aa9301a1847ee2190a4426004186f4c7",
+      "dependencies": [
+        "google/api/visibility.proto",
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa2437a2",
+        "length_instruction_address": "0xa2437ae",
+        "capacity_instruction_address": "0xa2437b7",
+        "slice_stack_offset": 16,
+        "length": 392,
+        "capacity": 392
+      }
+    },
+    {
+      "name": "google/api/authz.proto",
+      "package": "google.api",
+      "raw_offset": 153180045,
+      "raw_address": "0x921578d",
+      "raw_bytes": 392,
+      "raw_sha256": "2ea30b2aaf73c7938b03aa7e1eae61446d43c2970cb678eb353c40ddc6fbfb98",
+      "descriptor_sha256": "c45c52d39f4034a2d524d1d696128cb0bf61c42bf2f0db5ce7466e525d9bbb6c",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa243dc2",
+        "length_instruction_address": "0xa243dce",
+        "capacity_instruction_address": "0xa243dd7",
+        "slice_stack_offset": 16,
+        "length": 392,
+        "capacity": 392
+      }
+    },
+    {
+      "name": "google/api/media.proto",
+      "package": "google.api",
+      "raw_offset": 153480042,
+      "raw_address": "0x925eb6a",
+      "raw_bytes": 1066,
+      "raw_sha256": "2c4a35b0bf9268d0b017d914bc312a10d7cc85059cdab0d33f5a99333737599b",
+      "descriptor_sha256": "ba83f031e737193a2029d57bc3288f1259e2421b3e5bba7b02b75b9716e6fca2",
+      "dependencies": [
+        "google/api/inclusion.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa245b45",
+        "length_instruction_address": "0xa245b51",
+        "capacity_instruction_address": "0xa245b5a",
+        "slice_stack_offset": 16,
+        "length": 1066,
+        "capacity": 1066
+      }
+    },
+    {
+      "name": "google/api/http.proto",
+      "package": "google.api",
+      "raw_offset": 153693050,
+      "raw_address": "0x9292b7a",
+      "raw_bytes": 1693,
+      "raw_sha256": "b9f332f95042a8dff9b79c535c5cf9b9397d7a27f8b0c7316f8a8c77974cd39d",
+      "descriptor_sha256": "b46da7f40dc0d369eadbbc9b453cfe99a874eaba6818d79b2ce7f4b9965da14a",
+      "dependencies": [
+        "google/api/authz.proto",
+        "google/api/inclusion.proto",
+        "google/api/media.proto",
+        "google/api/visibility.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa245235",
+        "length_instruction_address": "0xa245241",
+        "capacity_instruction_address": "0xa24524a",
+        "slice_stack_offset": 16,
+        "length": 1693,
+        "capacity": 1693
+      }
+    },
+    {
+      "name": "google/api/annotations.proto",
+      "package": "google.api",
+      "raw_offset": 153110990,
+      "raw_address": "0x92049ce",
+      "raw_bytes": 291,
+      "raw_sha256": "8bdb0ed345a9ce9188dd630d5922dfa2fb8fefb4a6a709b41e6375ae9118865f",
+      "descriptor_sha256": "8bdb0ed345a9ce9188dd630d5922dfa2fb8fefb4a6a709b41e6375ae9118865f",
+      "dependencies": [
+        "google/api/http.proto",
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa244175",
+        "length_instruction_address": "0xa244181",
+        "capacity_instruction_address": "0xa24418a",
+        "slice_stack_offset": 16,
+        "length": 291,
+        "capacity": 291
+      }
+    },
+    {
+      "name": "google/api/launch_stage.proto",
+      "package": "google.api",
+      "raw_offset": 153379834,
+      "raw_address": "0x92463fa",
+      "raw_bytes": 829,
+      "raw_sha256": "fd8e6b68ec932c48866e3e159c747fd39c288a6c436cbbef7036f99c5f99f9dd",
+      "descriptor_sha256": "b1b67fc34bcdefceb60a70bc81cb7349921da645e67c3d79d8c000e93afb4c5b",
+      "dependencies": [
+        "google/api/inclusion.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa27d845",
+        "length_instruction_address": "0xa27d851",
+        "capacity_instruction_address": "0xa27d85a",
+        "slice_stack_offset": 16,
+        "length": 829,
+        "capacity": 829
+      }
+    },
+    {
+      "name": "google/protobuf/struct.proto",
+      "package": "google.protobuf",
+      "raw_offset": 153347130,
+      "raw_address": "0x923e43a",
+      "raw_bytes": 742,
+      "raw_sha256": "a3e68342f4efc03c12bd8132d2fc4c824816a6624f5d2df667cd7b8c775a2b44",
+      "descriptor_sha256": "b4a8c414a947d6f7bb6ea08c1b9e54172cab548fb2d1cf55fda02570c0d57c74",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa217a52",
+        "length_instruction_address": "0xa217a5e",
+        "capacity_instruction_address": "0xa217a67",
+        "slice_stack_offset": 16,
+        "length": 742,
+        "capacity": 742
+      }
+    },
+    {
+      "name": "google/api/policy.proto",
+      "package": "google.api",
+      "raw_offset": 154279932,
+      "raw_address": "0x9321ffc",
+      "raw_bytes": 3382,
+      "raw_sha256": "677bb7dd05d7a0b97169104b2b25439d8c9be90785e99eca3cac0fd6a5074ed9",
+      "descriptor_sha256": "a35bb76407ee688111e1fd67c4c6bbd31bccf351dcd4164779fe7d12631e6ff1",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "google/api/visibility.proto",
+        "google/protobuf/struct.proto",
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa24925f",
+        "length_instruction_address": "0xa24926b",
+        "capacity_instruction_address": "0xa249274",
+        "slice_stack_offset": 16,
+        "length": 3382,
+        "capacity": 3382
+      }
+    },
+    {
+      "name": "google/protobuf/duration.proto",
+      "package": "google.protobuf",
+      "raw_offset": 153076431,
+      "raw_address": "0x91fc2cf",
+      "raw_bytes": 254,
+      "raw_sha256": "d74f874b3dcc707fa971ad4ce7543ac7de5eec47836b70565eafc85296d2f00b",
+      "descriptor_sha256": "6f714401c93e1ab70edc12722b940687bfc749e5a19040d9a5273cb2d24bde2a",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa214de5",
+        "length_instruction_address": "0xa214df1",
+        "capacity_instruction_address": "0xa214dfa",
+        "slice_stack_offset": 16,
+        "length": 254,
+        "capacity": 254
+      }
+    },
+    {
+      "name": "storage/datapol/annotations/proto/datapol_classification.proto",
+      "package": "datapol.classification",
+      "raw_offset": 153146162,
+      "raw_address": "0x920d332",
+      "raw_bytes": 341,
+      "raw_sha256": "ed1308259a418c00167eb95737a45d6e1ab81d702a0a696488053ed4913871c7",
+      "descriptor_sha256": "ed1308259a418c00167eb95737a45d6e1ab81d702a0a696488053ed4913871c7",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa210a82",
+        "length_instruction_address": "0xa210a8e",
+        "capacity_instruction_address": "0xa210a97",
+        "slice_stack_offset": 16,
+        "length": 341,
+        "capacity": 341
+      }
+    },
+    {
+      "name": "storage/datapol/annotations/proto/retention_annotations.proto",
+      "package": "datapol",
+      "raw_offset": 153238726,
+      "raw_address": "0x9223cc6",
+      "raw_bytes": 500,
+      "raw_sha256": "5ff5f43d8d82f8da48b2a698a503b385f5b734bd727bdcb627bde38e61a0908b",
+      "descriptor_sha256": "fa3e6fb313964cb84360d389c53fb50b953dc8f0928512ce11a19f8c5d954f97",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa210fe2",
+        "length_instruction_address": "0xa210fee",
+        "capacity_instruction_address": "0xa210ff7",
+        "slice_stack_offset": 16,
+        "length": 500,
+        "capacity": 500
+      }
+    },
+    {
+      "name": "storage/datapol/annotations/proto/semantic_annotations.proto",
+      "package": "datapol",
+      "raw_offset": 157330496,
+      "raw_address": "0x960ac40",
+      "raw_bytes": 20255,
+      "raw_sha256": "04051869ad6baebdcf46e4c3470f0dc62552d8b114d46f15a7a5a11483781781",
+      "descriptor_sha256": "626e524ead24fedf7f78dcbe028a8e3206f1cc3bdff86928a06f4dc586afb8d1",
+      "dependencies": [
+        "storage/datapol/annotations/proto/retention_annotations.proto",
+        "storage/datapol/annotations/proto/datapol_classification.proto",
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa21229f",
+        "length_instruction_address": "0xa2122ab",
+        "capacity_instruction_address": "0xa2122b4",
+        "slice_stack_offset": 16,
+        "length": 20255,
+        "capacity": 20255
+      }
+    },
+    {
+      "name": "google/api/client.proto",
+      "package": "google.api",
+      "raw_offset": 155429606,
+      "raw_address": "0x943aae6",
+      "raw_bytes": 6840,
+      "raw_sha256": "622fa6437146910b4755755424cca450470ae503449da08fe9223ae37feca0aa",
+      "descriptor_sha256": "b55a94e89b67d983bc27e63325b496028841860428d386e60cf1719d336a4336",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "google/api/launch_stage.proto",
+        "google/api/policy.proto",
+        "google/api/visibility.proto",
+        "google/protobuf/duration.proto",
+        "net/proto2/proto/descriptor.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa2812df",
+        "length_instruction_address": "0xa2812eb",
+        "capacity_instruction_address": "0xa2812f4",
+        "slice_stack_offset": 16,
+        "length": 6840,
+        "capacity": 6840
+      }
+    },
+    {
+      "name": "google/api/field_behavior.proto",
+      "package": "google.api",
+      "raw_offset": 153313922,
+      "raw_address": "0x9236282",
+      "raw_bytes": 671,
+      "raw_sha256": "47d711456f9d2bdadd1a56ee1234db1a9dbe6bb60b377c24879016ab12f8c5d8",
+      "descriptor_sha256": "47d711456f9d2bdadd1a56ee1234db1a9dbe6bb60b377c24879016ab12f8c5d8",
+      "dependencies": [
+        "google/api/visibility.proto",
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa246922",
+        "length_instruction_address": "0xa24692e",
+        "capacity_instruction_address": "0xa246937",
+        "slice_stack_offset": 16,
+        "length": 671,
+        "capacity": 671
+      }
+    },
+    {
+      "name": "google/api/resource.proto",
+      "package": "google.api",
+      "raw_offset": 153918067,
+      "raw_address": "0x92c9a73",
+      "raw_bytes": 2264,
+      "raw_sha256": "e79d6afb177cfef198aa51e232af32b72892405f16c82820c48c3dd88d9589a6",
+      "descriptor_sha256": "4a78e81fbfc3939bde6d66dc04a46468900815b7844ab44e90c9572db20562f1",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "google/api/visibility.proto",
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa24a9bf",
+        "length_instruction_address": "0xa24a9cb",
+        "capacity_instruction_address": "0xa24a9d4",
+        "slice_stack_offset": 16,
+        "length": 2264,
+        "capacity": 2264
+      }
+    },
+    {
+      "name": "google/api/versioning.proto",
+      "package": "google.api",
+      "raw_offset": 153522832,
+      "raw_address": "0x9269290",
+      "raw_bytes": 1192,
+      "raw_sha256": "92b8faa1524fd886678d1ce23f332908f3a97f5456b4154364b5b294ccf66a2b",
+      "descriptor_sha256": "92b8faa1524fd886678d1ce23f332908f3a97f5456b4154364b5b294ccf66a2b",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa24be62",
+        "length_instruction_address": "0xa24be6e",
+        "capacity_instruction_address": "0xa24be77",
+        "slice_stack_offset": 16,
+        "length": 1192,
+        "capacity": 1192
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/common/proto_field_options.proto",
+      "package": "google.cloud.aiplatform.common",
+      "raw_offset": 153634179,
+      "raw_address": "0x9284583",
+      "raw_bytes": 1502,
+      "raw_sha256": "7e860a16ca81ab97d46c84df1c6af5c09e5e0388f059e172aa5066eb864fc968",
+      "descriptor_sha256": "7e860a16ca81ab97d46c84df1c6af5c09e5e0388f059e172aa5066eb864fc968",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8a497f",
+        "length_instruction_address": "0xa8a498b",
+        "capacity_instruction_address": "0xa8a4994",
+        "slice_stack_offset": 16,
+        "length": 1502,
+        "capacity": 1502
+      }
+    },
+    {
+      "name": "cloud/security/kms/boq/keytracking/proto/key_tracking_annotations.proto",
+      "package": "keytracking",
+      "raw_offset": 153001850,
+      "raw_address": "0x91e9f7a",
+      "raw_bytes": 194,
+      "raw_sha256": "d8c1b8a6f7ec074526b0e3b623fba4407eb04e5d542d0f1d47010271cc61be34",
+      "descriptor_sha256": "d8c1b8a6f7ec074526b0e3b623fba4407eb04e5d542d0f1d47010271cc61be34",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8a5065",
+        "length_instruction_address": "0xa8a5071",
+        "capacity_instruction_address": "0xa8a507a",
+        "slice_stack_offset": 16,
+        "length": 194,
+        "capacity": 194
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/encryption_spec.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 153289678,
+      "raw_address": "0x92303ce",
+      "raw_bytes": 614,
+      "raw_sha256": "675860f70d36bdae66fd5850e4487a879976645cee4baa5085c9107df71cf8e6",
+      "descriptor_sha256": "675860f70d36bdae66fd5850e4487a879976645cee4baa5085c9107df71cf8e6",
+      "dependencies": [
+        "cloud/security/kms/boq/keytracking/proto/key_tracking_annotations.proto",
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/versioning.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbd921a5",
+        "length_instruction_address": "0xbd921b1",
+        "capacity_instruction_address": "0xbd921ba",
+        "slice_stack_offset": 16,
+        "length": 614,
+        "capacity": 614
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/memory_write_mode.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 153257980,
+      "raw_address": "0x92287fc",
+      "raw_bytes": 543,
+      "raw_sha256": "1618b9d7db89b5e04a8745c63b1a78044b26eba475b1c10c0a2be2f082a95c99",
+      "descriptor_sha256": "1618b9d7db89b5e04a8745c63b1a78044b26eba475b1c10c0a2be2f082a95c99",
+      "dependencies": [
+        "google/api/versioning.proto",
+        "google/api/visibility.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xe41e285",
+        "length_instruction_address": "0xe41e291",
+        "capacity_instruction_address": "0xe41e29a",
+        "slice_stack_offset": 16,
+        "length": 543,
+        "capacity": 543
+      }
+    },
+    {
+      "name": "google/cloud/automl/common/proto_field_options.proto",
+      "package": "google.cloud.automl.common",
+      "raw_offset": 153310608,
+      "raw_address": "0x9235590",
+      "raw_bytes": 657,
+      "raw_sha256": "c2fb7d272b8e1a52620e3e136d578f3ddfdbe9349e538c7620ca1f147a02bf22",
+      "descriptor_sha256": "c2fb7d272b8e1a52620e3e136d578f3ddfdbe9349e538c7620ca1f147a02bf22",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8a9eff",
+        "length_instruction_address": "0xa8a9f0b",
+        "capacity_instruction_address": "0xa8a9f14",
+        "slice_stack_offset": 16,
+        "length": 657,
+        "capacity": 657
+      }
+    },
+    {
+      "name": "google/protobuf/timestamp.proto",
+      "package": "google.protobuf",
+      "raw_offset": 153082316,
+      "raw_address": "0x91fd9cc",
+      "raw_bytes": 258,
+      "raw_sha256": "677ffd2bf8f2b78cd407039ddf76d8033df80f0a885e23a793c99298b926895f",
+      "descriptor_sha256": "38987b3948735bf22eb3919ba858dd15d55ae0e7639428bdd07d6928d11c2f64",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa218505",
+        "length_instruction_address": "0xa218511",
+        "capacity_instruction_address": "0xa21851a",
+        "slice_stack_offset": 16,
+        "length": 258,
+        "capacity": 258
+      }
+    },
+    {
+      "name": "learning/genai/api/parsing/genai_json_annotations.proto",
+      "package": "gaos.parsing",
+      "raw_offset": 153613508,
+      "raw_address": "0x927f4c4",
+      "raw_bytes": 1457,
+      "raw_sha256": "887dd7e8aefbeea3f6703cad83973314445c7f3c32c2da486058a0283f1453d4",
+      "descriptor_sha256": "887dd7e8aefbeea3f6703cad83973314445c7f3c32c2da486058a0283f1453d4",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa21917f",
+        "length_instruction_address": "0xa21918b",
+        "capacity_instruction_address": "0xa219194",
+        "slice_stack_offset": 16,
+        "length": 1457,
+        "capacity": 1457
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/environment.proto",
+      "package": "genai",
+      "raw_offset": 154026221,
+      "raw_address": "0x92e40ed",
+      "raw_bytes": 2642,
+      "raw_sha256": "08d4b329bc6876543aa69b0051962b453b0e2172a2c03d3b5650bb76416359a2",
+      "descriptor_sha256": "08d4b329bc6876543aa69b0051962b453b0e2172a2c03d3b5650bb76416359a2",
+      "dependencies": [
+        "google/protobuf/struct.proto",
+        "learning/genai/api/parsing/genai_json_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xb411d72",
+        "length_instruction_address": "0xb411d7e",
+        "capacity_instruction_address": "0xb411d87",
+        "slice_stack_offset": 16,
+        "length": 2642,
+        "capacity": 2642
+      }
+    },
+    {
+      "name": "net/proto2/contrib/validator/annotations.proto",
+      "package": "validator",
+      "raw_offset": 153413700,
+      "raw_address": "0x924e844",
+      "raw_bytes": 908,
+      "raw_sha256": "fc69e3877c8f4109c365d38e355a3b0607a28ebc278933af5c682df06fdda1a3",
+      "descriptor_sha256": "fc69e3877c8f4109c365d38e355a3b0607a28ebc278933af5c682df06fdda1a3",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa24cc32",
+        "length_instruction_address": "0xa24cc3e",
+        "capacity_instruction_address": "0xa24cc47",
+        "slice_stack_offset": 16,
+        "length": 908,
+        "capacity": 908
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/agent.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 156217048,
+      "raw_address": "0x94faed8",
+      "raw_bytes": 11331,
+      "raw_sha256": "ea491d1e1232701264b318637e57e1bb0611d977275310b704c89f691bc09330",
+      "descriptor_sha256": "ea491d1e1232701264b318637e57e1bb0611d977275310b704c89f691bc09330",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/common/proto_field_options.proto",
+        "google/cloud/aiplatform/v1beta1/encryption_spec.proto",
+        "google/cloud/aiplatform/v1beta1/memory_write_mode.proto",
+        "google/cloud/automl/common/proto_field_options.proto",
+        "google/protobuf/struct.proto",
+        "google/protobuf/timestamp.proto",
+        "learning/genai/api/interactions/proto/environment.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xe424ff5",
+        "length_instruction_address": "0xe425001",
+        "capacity_instruction_address": "0xe42500a",
+        "slice_stack_offset": 16,
+        "length": 11331,
+        "capacity": 11331
+      }
+    },
+    {
+      "name": "google/protobuf/any.proto",
+      "package": "google.protobuf",
+      "raw_offset": 153062411,
+      "raw_address": "0x91f8c0b",
+      "raw_bytes": 239,
+      "raw_sha256": "8cecc69c704f10297309f48a2cbcfde28c1915e32d9c3b71e08ae643424189cb",
+      "descriptor_sha256": "aa3a9d49feccb2a5292d196289f684a0d18f1fb557bf43d67307ed046c0e296c",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa214565",
+        "length_instruction_address": "0xa214571",
+        "capacity_instruction_address": "0xa21457a",
+        "slice_stack_offset": 16,
+        "length": 239,
+        "capacity": 239
+      }
+    },
+    {
+      "name": "google/rpc/status.proto",
+      "package": "google.rpc",
+      "raw_offset": 153119301,
+      "raw_address": "0x9206a45",
+      "raw_bytes": 304,
+      "raw_sha256": "e9047858f6dc69da6c060264039145457e3d0d0d198246010525757a6fee6147",
+      "descriptor_sha256": "d4d1218440c81038db4f327a66dd4b01c3593c084a4ab0758538c97e641c80d4",
+      "dependencies": [
+        "google/protobuf/any.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa2823a5",
+        "length_instruction_address": "0xa2823b1",
+        "capacity_instruction_address": "0xa2823ba",
+        "slice_stack_offset": 16,
+        "length": 304,
+        "capacity": 304
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/operation.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 153401178,
+      "raw_address": "0x924b75a",
+      "raw_bytes": 881,
+      "raw_sha256": "ece3bac6aca212451d23fc10066d65de609d89c6795721e848efcf2e1d6d4aad",
+      "descriptor_sha256": "ece3bac6aca212451d23fc10066d65de609d89c6795721e848efcf2e1d6d4aad",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/versioning.proto",
+        "google/protobuf/timestamp.proto",
+        "google/rpc/status.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbdc5922",
+        "length_instruction_address": "0xbdc592e",
+        "capacity_instruction_address": "0xbdc5937",
+        "slice_stack_offset": 16,
+        "length": 881,
+        "capacity": 881
+      }
+    },
+    {
+      "name": "google/protobuf/empty.proto",
+      "package": "google.protobuf",
+      "raw_offset": 153001268,
+      "raw_address": "0x91e9d34",
+      "raw_bytes": 194,
+      "raw_sha256": "393b872ce2dcd29d5329454213cc4862e79ec0bb7c3236760e3178b0cfeb9ed1",
+      "descriptor_sha256": "c238160e25ad1c0625f0ca3bd43357e0d1838fc5b3e4e4ec04f9dcf432b03f1f",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa215325",
+        "length_instruction_address": "0xa215331",
+        "capacity_instruction_address": "0xa21533a",
+        "slice_stack_offset": 16,
+        "length": 194,
+        "capacity": 194
+      }
+    },
+    {
+      "name": "google/longrunning/operations.proto",
+      "package": "google.longrunning",
+      "raw_offset": 153850172,
+      "raw_address": "0x92b913c",
+      "raw_bytes": 2114,
+      "raw_sha256": "5b9294aa9a7c216b076b44e1d4e7338cbf1cba8a224be67807e951c01ed434de",
+      "descriptor_sha256": "06b9767c1cdc089347969377d5ac6357d366763477794c6e99046888765a6085",
+      "dependencies": [
+        "google/api/annotations.proto",
+        "google/api/client.proto",
+        "google/api/field_behavior.proto",
+        "google/protobuf/any.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/empty.proto",
+        "google/rpc/status.proto",
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa5805db",
+        "length_instruction_address": "0xa5805e7",
+        "capacity_instruction_address": "0xa5805f0",
+        "slice_stack_offset": 16,
+        "length": 2114,
+        "capacity": 2114
+      }
+    },
+    {
+      "name": "google/protobuf/field_mask.proto",
+      "package": "google.protobuf",
+      "raw_offset": 153106942,
+      "raw_address": "0x92039fe",
+      "raw_bytes": 288,
+      "raw_sha256": "ee740dbc4f52f562d62162b6a60dd92d6646488c76fced11a899a8727199d7b8",
+      "descriptor_sha256": "62e6fed7ce3e73c64b22b8af712b9b162eb8c156c0bd15a2be6b520ac70915f3",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbcf0345",
+        "length_instruction_address": "0xbcf0351",
+        "capacity_instruction_address": "0xbcf035a",
+        "slice_stack_offset": 16,
+        "length": 288,
+        "capacity": 288
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/agent_service.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 156298542,
+      "raw_address": "0x950ed2e",
+      "raw_bytes": 12204,
+      "raw_sha256": "1cddaa4f5dfd1f7da8f474f9d940457f619b56c75aeedb18b0151a8c16229f78",
+      "descriptor_sha256": "1cddaa4f5dfd1f7da8f474f9d940457f619b56c75aeedb18b0151a8c16229f78",
+      "dependencies": [
+        "google/api/annotations.proto",
+        "google/api/client.proto",
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/common/proto_field_options.proto",
+        "google/cloud/aiplatform/v1beta1/agent.proto",
+        "google/cloud/aiplatform/v1beta1/operation.proto",
+        "google/cloud/automl/common/proto_field_options.proto",
+        "google/longrunning/operations.proto",
+        "google/protobuf/field_mask.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xe429de7",
+        "length_instruction_address": "0xe429df3",
+        "capacity_instruction_address": "0xe429dfc",
+        "slice_stack_offset": 16,
+        "length": 12204,
+        "capacity": 12204
+      }
+    },
+    {
+      "name": "cloud/ai/platform/dataplane/cardolan/proto/compliance_annotation.proto",
+      "package": "cloud_aiplatform.dataplane.cardolan",
+      "raw_offset": 153277111,
+      "raw_address": "0x922d2b7",
+      "raw_bytes": 581,
+      "raw_sha256": "e57a7d415e650e1a1d0fe7f806acd109a5b1511e8f0fa322d8ed5b80e8a1526d",
+      "descriptor_sha256": "e57a7d415e650e1a1d0fe7f806acd109a5b1511e8f0fa322d8ed5b80e8a1526d",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8a2fa2",
+        "length_instruction_address": "0xa8a2fae",
+        "capacity_instruction_address": "0xa8a2fb7",
+        "slice_stack_offset": 16,
+        "length": 581,
+        "capacity": 581
+      }
+    },
+    {
+      "name": "google/api/httpbody.proto",
+      "package": "google.api",
+      "raw_offset": 156437116,
+      "raw_address": "0x9530a7c",
+      "raw_bytes": 13010,
+      "raw_sha256": "e5e3426d6f9893a63522f813da9fdb260f288565c52229c379fa093008ae0b5c",
+      "descriptor_sha256": "290032f159aced3c6358780b426aff197a79a5892acacf96e570d43d306f70b9",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "google/protobuf/any.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8a3665",
+        "length_instruction_address": "0xa8a3671",
+        "capacity_instruction_address": "0xa8a367a",
+        "slice_stack_offset": 16,
+        "length": 13010,
+        "capacity": 13010
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/media_metadata.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 153837651,
+      "raw_address": "0x92b6053",
+      "raw_bytes": 2069,
+      "raw_sha256": "74869b51025aed13be89d9cbf899970f58666074f8f8ddf9961325939f1f2afb",
+      "descriptor_sha256": "607d0100ba487a6903e85a76995007b2c9321dbfdbb79e8843299012cd501f2a",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/versioning.proto",
+        "google/protobuf/duration.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbd7db5b",
+        "length_instruction_address": "0xbd7db67",
+        "capacity_instruction_address": "0xbd7db70",
+        "slice_stack_offset": 16,
+        "length": 2069,
+        "capacity": 2069
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/openapi.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 154036821,
+      "raw_address": "0x92e6a55",
+      "raw_bytes": 2678,
+      "raw_sha256": "b1522a99a35747b9eea32ed83a18a3dad3332ea90a4cdd465080b4e1e5b7e95d",
+      "descriptor_sha256": "c7d2224768bd7eeb9e00fa3803bcf3642da39ee2d45b3a05b9514b3821aa1f07",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/visibility.proto",
+        "google/protobuf/struct.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbd7ea82",
+        "length_instruction_address": "0xbd7ea8e",
+        "capacity_instruction_address": "0xbd7ea97",
+        "slice_stack_offset": 16,
+        "length": 2678,
+        "capacity": 2678
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/api_auth.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 153451435,
+      "raw_address": "0x9257bab",
+      "raw_bytes": 978,
+      "raw_sha256": "9be1b696161695087abdadedc058f562ab2d389b3ee6f15bb0fda659680aaf9e",
+      "descriptor_sha256": "b2f4c1164b2437911c7a7515e5ce1309febc8f09539a048dea51dbdd7031d28c",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/resource.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbd7f5f5",
+        "length_instruction_address": "0xbd7f601",
+        "capacity_instruction_address": "0xbd7f60a",
+        "slice_stack_offset": 16,
+        "length": 978,
+        "capacity": 978
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/auth.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 154548869,
+      "raw_address": "0x9363a85",
+      "raw_bytes": 4061,
+      "raw_sha256": "e0cbc7eaea6fe7af1fb2454a0f7a8d782305e6e6bfdb45da132f2e23796ac213",
+      "descriptor_sha256": "cf59f3ad50edab2e7bf4511b8673107540dd0ead214b84cc28c4b8b656b024e3",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbd81333",
+        "length_instruction_address": "0xbd8133f",
+        "capacity_instruction_address": "0xbd81348",
+        "slice_stack_offset": 16,
+        "length": 4061,
+        "capacity": 4061
+      }
+    },
+    {
+      "name": "google/type/interval.proto",
+      "package": "google.type",
+      "raw_offset": 153183198,
+      "raw_address": "0x92163de",
+      "raw_bytes": 399,
+      "raw_sha256": "f95b855b29d92a18254aed9aac730bb6e4780772dfcd4b16f9349bb522769796",
+      "descriptor_sha256": "af23cb6140ce3a5198ea5c40250f52d364387dd03c95736693d5a14b26a78781",
+      "dependencies": [
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa2527c5",
+        "length_instruction_address": "0xa2527d1",
+        "capacity_instruction_address": "0xa2527da",
+        "slice_stack_offset": 16,
+        "length": 399,
+        "capacity": 399
+      }
+    },
+    {
+      "name": "google/type/latlng.proto",
+      "package": "google.type",
+      "raw_offset": 153066511,
+      "raw_address": "0x91f9c0f",
+      "raw_bytes": 243,
+      "raw_sha256": "8451a36b9c80d82f065c3a234d84b6cb01a8a94f22530ae312e0e8abe2e7b914",
+      "descriptor_sha256": "1c40d3a855490ca57dccadba5419f6fbb0db810c0c565d0431411c184b4f3a42",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa252d45",
+        "length_instruction_address": "0xa252d51",
+        "capacity_instruction_address": "0xa252d5a",
+        "slice_stack_offset": 16,
+        "length": 243,
+        "capacity": 243
+      }
+    },
+    {
+      "name": "net/proto2/bridge/proto/message_set.proto",
+      "package": "proto2.bridge",
+      "raw_offset": 152918416,
+      "raw_address": "0x91d5990",
+      "raw_bytes": 147,
+      "raw_sha256": "39defb26e1385ce0fc4f6e4cb215fdad79d221d545cd2afd014c6fb1f2359544",
+      "descriptor_sha256": "0f52bbd1ea1012af66233d03b88c4357d97eedd6a32bc65cc55a9f3f99bd6fd8",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa2531e5",
+        "length_instruction_address": "0xa2531f1",
+        "capacity_instruction_address": "0xa2531fa",
+        "slice_stack_offset": 16,
+        "length": 147,
+        "capacity": 147
+      }
+    },
+    {
+      "name": "identity/ubermint/proto/platform_options.proto",
+      "package": "ubermint.options",
+      "raw_offset": 153498599,
+      "raw_address": "0x92633e7",
+      "raw_bytes": 1116,
+      "raw_sha256": "b853b9170a46174428df0454414c8b252213a110b4e457d87f29adc5363d89af",
+      "descriptor_sha256": "6edaa7b06a17d9e17cb9f792d30cceac529c9ec1bcae809617ad920e6c7084fb",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa253665",
+        "length_instruction_address": "0xa253671",
+        "capacity_instruction_address": "0xa25367a",
+        "slice_stack_offset": 16,
+        "length": 1116,
+        "capacity": 1116
+      }
+    },
+    {
+      "name": "identity/ubermint/proto/universe.proto",
+      "package": "ubermint",
+      "raw_offset": 154259759,
+      "raw_address": "0x931d12f",
+      "raw_bytes": 3326,
+      "raw_sha256": "43fa371b0a57e6d16314f85e3041406dbe7d9a5138fb3f7808cded76211158ba",
+      "descriptor_sha256": "c1d9aaede0757b9a53331f02afa8bae95fe16f0127ee716ca501ac77d3591c11",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "identity/ubermint/proto/platform_options.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa253cc2",
+        "length_instruction_address": "0xa253cce",
+        "capacity_instruction_address": "0xa253cd7",
+        "slice_stack_offset": 16,
+        "length": 3326,
+        "capacity": 3326
+      }
+    },
+    {
+      "name": "security/credentials/proto/data_access_token_scope.proto",
+      "package": "security.credentials",
+      "raw_offset": 153436014,
+      "raw_address": "0x9253f6e",
+      "raw_bytes": 950,
+      "raw_sha256": "d797888a35798419d532ba5db3ccb84f49bd80404347bf34c1ef6ca8e1f3da1b",
+      "descriptor_sha256": "c644b0e7ff10fb8d95215a08246bdb013ed2cd05e1fe9a2a59b3724d25d0c1c2",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "net/proto2/bridge/proto/message_set.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa254702",
+        "length_instruction_address": "0xa25470e",
+        "capacity_instruction_address": "0xa254717",
+        "slice_stack_offset": 16,
+        "length": 950,
+        "capacity": 950
+      }
+    },
+    {
+      "name": "security/credentials/proto/justification.proto",
+      "package": "security.credentials",
+      "raw_offset": 153469558,
+      "raw_address": "0x925c276",
+      "raw_bytes": 1028,
+      "raw_sha256": "78bd148cc92532a83a36cb7c778e2761f25b2d6739dd335f20ef3849cede724e",
+      "descriptor_sha256": "350f05a62e955169f9779208ad9fc87176115d13a9ab584468ec6d04f6d405c9",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa25545f",
+        "length_instruction_address": "0xa25546b",
+        "capacity_instruction_address": "0xa255474",
+        "slice_stack_offset": 16,
+        "length": 1028,
+        "capacity": 1028
+      }
+    },
+    {
+      "name": "third_party/boundary_proxy/proto_compare/annotation.proto",
+      "package": "proto_compare",
+      "raw_offset": 153989923,
+      "raw_address": "0x92db323",
+      "raw_bytes": 2533,
+      "raw_sha256": "5f8edf6709558045eb6984b5764bb4eda9604151684b3496ac272979915e6dc6",
+      "descriptor_sha256": "5f8edf6709558045eb6984b5764bb4eda9604151684b3496ac272979915e6dc6",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa256d7f",
+        "length_instruction_address": "0xa256d8b",
+        "capacity_instruction_address": "0xa256d94",
+        "slice_stack_offset": 16,
+        "length": 2533,
+        "capacity": 2533
+      }
+    },
+    {
+      "name": "security/credentials/proto/principal.proto",
+      "package": "security.credentials",
+      "raw_offset": 156477092,
+      "raw_address": "0x953a6a4",
+      "raw_bytes": 13614,
+      "raw_sha256": "d17b5a750c258fa3d618eba0cef2263fbf4a0cb23f75a454a771c1e2b0d6d65e",
+      "descriptor_sha256": "edd5bb24527126aeacdaacf1fec4bd1cbf489a18c19ff060973462df688bbe94",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/boundary_proxy/proto_compare/annotation.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa25c932",
+        "length_instruction_address": "0xa25c93e",
+        "capacity_instruction_address": "0xa25c947",
+        "slice_stack_offset": 16,
+        "length": 13614,
+        "capacity": 13614
+      }
+    },
+    {
+      "name": "security/data_access/proto/standard_dat_scope.proto",
+      "package": "security.data_access",
+      "raw_offset": 153865034,
+      "raw_address": "0x92bcb4a",
+      "raw_bytes": 2138,
+      "raw_sha256": "4978c8091e8569c2896d40f577e544d829d68783735d3b753fbb5f4bc42cc95d",
+      "descriptor_sha256": "ba0bd6323cd3cde5fc48ac795bd3cf1e3a099a5bdca803a168bed689050ef83f",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "security/credentials/proto/data_access_token_scope.proto",
+        "security/credentials/proto/principal.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/boundary_proxy/proto_compare/annotation.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa25e29f",
+        "length_instruction_address": "0xa25e2ab",
+        "capacity_instruction_address": "0xa25e2b4",
+        "slice_stack_offset": 16,
+        "length": 2138,
+        "capacity": 2138
+      }
+    },
+    {
+      "name": "security/thinmint/proto/core/thinmint_core.proto",
+      "package": "thinmint",
+      "raw_offset": 154303943,
+      "raw_address": "0x9327dc7",
+      "raw_bytes": 3482,
+      "raw_sha256": "9a1c1fb26e6f1574b67f27e452e86287cbf94dfec27b05f1e53e2c7a6d74ebfe",
+      "descriptor_sha256": "9e98e0a96867cdc38b8e80c61f5a4d815813385064b78e8f3b6715e60e38db78",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "third_party/boundary_proxy/proto_compare/annotation.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa25eae5",
+        "length_instruction_address": "0xa25eaf1",
+        "capacity_instruction_address": "0xa25eafa",
+        "slice_stack_offset": 16,
+        "length": 3482,
+        "capacity": 3482
+      }
+    },
+    {
+      "name": "security/credentials/proto/authenticator.proto",
+      "package": "security.credentials",
+      "raw_offset": 157992416,
+      "raw_address": "0x96ac5e0",
+      "raw_bytes": 30348,
+      "raw_sha256": "a02c972112b13b7404b5ce28a837686fd6cc07c42ac71adabd568bdcf9656c4d",
+      "descriptor_sha256": "6bf0fb62bbbddc4b3f83e02b975462eb8a671ac1f215a9c6bd841c47a76b8435",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "google/protobuf/any.proto",
+        "identity/ubermint/proto/universe.proto",
+        "net/proto2/bridge/proto/message_set.proto",
+        "security/credentials/proto/data_access_token_scope.proto",
+        "security/credentials/proto/justification.proto",
+        "security/credentials/proto/principal.proto",
+        "security/data_access/proto/standard_dat_scope.proto",
+        "security/thinmint/proto/core/thinmint_core.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/boundary_proxy/proto_compare/annotation.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa268a42",
+        "length_instruction_address": "0xa268a4e",
+        "capacity_instruction_address": "0xa268a57",
+        "slice_stack_offset": 16,
+        "length": 30348,
+        "capacity": 30348
+      }
+    },
+    {
+      "name": "security/credentials/proto/iam_request_attributes.proto",
+      "package": "security.credentials",
+      "raw_offset": 154103083,
+      "raw_address": "0x92f6d2b",
+      "raw_bytes": 2865,
+      "raw_sha256": "8e092d5d9fc72e90d32edd1f167bec40f06f4090fe8ea4ad2af843f3b3fea55c",
+      "descriptor_sha256": "f386e2f35ddd9f0b2afd45e16df9bbd11698feff5cc11aa58b2c2c4daf6aab55",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "net/proto2/bridge/proto/message_set.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa26b5e2",
+        "length_instruction_address": "0xa26b5ee",
+        "capacity_instruction_address": "0xa26b5f7",
+        "slice_stack_offset": 16,
+        "length": 2865,
+        "capacity": 2865
+      }
+    },
+    {
+      "name": "security/credentials/proto/end_user_credentials.proto",
+      "package": "security.credentials",
+      "raw_offset": 154966491,
+      "raw_address": "0x93c99db",
+      "raw_bytes": 5121,
+      "raw_sha256": "8e4d21c266191d707373b201237b81d6b2e8439c54ecefa8a3336457cedef1f9",
+      "descriptor_sha256": "2f7b7809403cdcaa4a0f9a87767d0503af9a26bf9ca1b9bba109a46a55565fbd",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "net/proto2/bridge/proto/message_set.proto",
+        "security/credentials/proto/authenticator.proto",
+        "security/credentials/proto/iam_request_attributes.proto",
+        "security/credentials/proto/principal.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/boundary_proxy/proto_compare/annotation.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa26cadf",
+        "length_instruction_address": "0xa26caeb",
+        "capacity_instruction_address": "0xa26caf4",
+        "slice_stack_offset": 16,
+        "length": 5121,
+        "capacity": 5121
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/tool.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 157719191,
+      "raw_address": "0x9669a97",
+      "raw_bytes": 24600,
+      "raw_sha256": "063ae1629e88ceb60ba426fa4b7f732172103a11fb5c5dd78efbcbc3d0ac1674",
+      "descriptor_sha256": "cf168e0476065a6f15efb19dd44d9069515252ff8554b63c57a96bf35e00b2e0",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/v1beta1/api_auth.proto",
+        "google/cloud/aiplatform/v1beta1/auth.proto",
+        "google/cloud/aiplatform/v1beta1/media_metadata.proto",
+        "google/cloud/aiplatform/v1beta1/openapi.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/struct.proto",
+        "google/type/interval.proto",
+        "google/type/latlng.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "security/credentials/proto/end_user_credentials.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbd8e4c1",
+        "length_instruction_address": "0xbd8e4cd",
+        "capacity_instruction_address": "0xbd8e4d6",
+        "slice_stack_offset": 16,
+        "length": 24600,
+        "capacity": 24600
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/io.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 154508521,
+      "raw_address": "0x9359ce9",
+      "raw_bytes": 3995,
+      "raw_sha256": "33a077bdadf68d6d82810fe0490bcf21e55dc504b2174a3287876338a17107e2",
+      "descriptor_sha256": "33a077bdadf68d6d82810fe0490bcf21e55dc504b2174a3287876338a17107e2",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/cloud/aiplatform/v1beta1/api_auth.proto",
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbd95bf2",
+        "length_instruction_address": "0xbd95bfe",
+        "capacity_instruction_address": "0xbd95c07",
+        "slice_stack_offset": 16,
+        "length": 3995,
+        "capacity": 3995
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/vertex_rag_data.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 157232809,
+      "raw_address": "0x95f2ea9",
+      "raw_bytes": 19308,
+      "raw_sha256": "42858eb8c193922f37ece282e2d51d19b3fbd53c4f4efe99f9bf6a3e5cc449da",
+      "descriptor_sha256": "f84c0572aa5e319c41cac55d23d00a8f49bc8ef124d0b2a7c786f912194828a3",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/common/proto_field_options.proto",
+        "google/cloud/aiplatform/v1beta1/api_auth.proto",
+        "google/cloud/aiplatform/v1beta1/encryption_spec.proto",
+        "google/cloud/aiplatform/v1beta1/io.proto",
+        "google/cloud/automl/common/proto_field_options.proto",
+        "google/protobuf/timestamp.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbd9fdd2",
+        "length_instruction_address": "0xbd9fdde",
+        "capacity_instruction_address": "0xbd9fde7",
+        "slice_stack_offset": 16,
+        "length": 19308,
+        "capacity": 19308
+      }
+    },
+    {
+      "name": "google/type/date.proto",
+      "package": "google.type",
+      "raw_offset": 153061221,
+      "raw_address": "0x91f8765",
+      "raw_bytes": 238,
+      "raw_sha256": "d650df16c9109904b2a3720a4b9cef28a4cfb135237d25c7666d2c31d728d19e",
+      "descriptor_sha256": "64bbc4602f7352ebae943ee9e32f654ea2b980a5a7c9c86eb533a0ba17497d94",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8b5d65",
+        "length_instruction_address": "0xa8b5d71",
+        "capacity_instruction_address": "0xa8b5d7a",
+        "slice_stack_offset": 16,
+        "length": 238,
+        "capacity": 238
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/content.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 158411485,
+      "raw_address": "0x9712add",
+      "raw_bytes": 35572,
+      "raw_sha256": "949aff3ac709ccca621d2e0fd831adeda2a5cca624999af8418d96ffc64c470d",
+      "descriptor_sha256": "44f6ea0656b2dc9953ad677d96a4737a09e018a0c3cf7c5b781ad0ee4ea4c66f",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/v1beta1/media_metadata.proto",
+        "google/cloud/aiplatform/v1beta1/openapi.proto",
+        "google/cloud/aiplatform/v1beta1/tool.proto",
+        "google/cloud/aiplatform/v1beta1/vertex_rag_data.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/struct.proto",
+        "google/type/date.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbdb4421",
+        "length_instruction_address": "0xbdb442d",
+        "capacity_instruction_address": "0xbdb4436",
+        "slice_stack_offset": 16,
+        "length": 35572,
+        "capacity": 35572
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/cached_content.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 154069307,
+      "raw_address": "0x92ee93b",
+      "raw_bytes": 2757,
+      "raw_sha256": "47232e4282f6c456a77a02a5f87768d4964f233cb51c76b7fa8e8342a354785c",
+      "descriptor_sha256": "d3fb106ba97e0e2407cb44d1eb3ee3396ead3982f7faf07295a422751a0e3f44",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/common/proto_field_options.proto",
+        "google/cloud/aiplatform/v1beta1/content.proto",
+        "google/cloud/aiplatform/v1beta1/encryption_spec.proto",
+        "google/cloud/aiplatform/v1beta1/tool.proto",
+        "google/cloud/automl/common/proto_field_options.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/timestamp.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbdbcfb5",
+        "length_instruction_address": "0xbdbcfc1",
+        "capacity_instruction_address": "0xbdbcfca",
+        "slice_stack_offset": 16,
+        "length": 2757,
+        "capacity": 2757
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/explanation_metadata.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 154665366,
+      "raw_address": "0x9380196",
+      "raw_bytes": 4268,
+      "raw_sha256": "04f5f94244cf09d10de690defeda2c64cbf3e8709b4f78c06a721801269e9a76",
+      "descriptor_sha256": "04f5f94244cf09d10de690defeda2c64cbf3e8709b4f78c06a721801269e9a76",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/versioning.proto",
+        "google/protobuf/struct.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbdbecd2",
+        "length_instruction_address": "0xbdbecde",
+        "capacity_instruction_address": "0xbdbece7",
+        "slice_stack_offset": 16,
+        "length": 4268,
+        "capacity": 4268
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/explanation.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 155335933,
+      "raw_address": "0x9423cfd",
+      "raw_bytes": 6602,
+      "raw_sha256": "cfd4f6b8d55a044390ecedc48fa5297c238a5c5a9404eff3301c51a839f9f9d7",
+      "descriptor_sha256": "cfd4f6b8d55a044390ecedc48fa5297c238a5c5a9404eff3301c51a839f9f9d7",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/v1beta1/explanation_metadata.proto",
+        "google/cloud/aiplatform/v1beta1/io.proto",
+        "google/protobuf/struct.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbdc45a1",
+        "length_instruction_address": "0xbdc45ad",
+        "capacity_instruction_address": "0xbdc45b6",
+        "slice_stack_offset": 16,
+        "length": 6602,
+        "capacity": 6602
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/service_tier.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 153207568,
+      "raw_address": "0x921c310",
+      "raw_bytes": 443,
+      "raw_sha256": "2780b133692104489952095ca7b29e6c3ce225644fd4b6927ccdf4e69e4cb846",
+      "descriptor_sha256": "b4e3afc3805e8751f9a305bf65bf2fd1044421b410cc6a96af1a6a10462d71a6",
+      "dependencies": [
+        "google/api/inclusion.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbdc6145",
+        "length_instruction_address": "0xbdc6151",
+        "capacity_instruction_address": "0xbdc615a",
+        "slice_stack_offset": 16,
+        "length": 443,
+        "capacity": 443
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/types.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 153622288,
+      "raw_address": "0x9281710",
+      "raw_bytes": 1470,
+      "raw_sha256": "f133d2aee607e27e6263ead5ab68e91be901076ad5940c253ff142981c052937",
+      "descriptor_sha256": "f133d2aee607e27e6263ead5ab68e91be901076ad5940c253ff142981c052937",
+      "dependencies": [
+        "google/api/versioning.proto",
+        "google/api/visibility.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbdc7482",
+        "length_instruction_address": "0xbdc748e",
+        "capacity_instruction_address": "0xbdc7497",
+        "slice_stack_offset": 16,
+        "length": 1470,
+        "capacity": 1470
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/aai_live_messages.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 154126166,
+      "raw_address": "0x92fc756",
+      "raw_bytes": 2912,
+      "raw_sha256": "b234daf903e26b8a75a1739d410c38e51371f828ef62e5a7c5a1de78460ee7b4",
+      "descriptor_sha256": "76b46498550026505dfabe176ae6e2bac293ea559c5a119601027770eb454d27",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/v1beta1/content.proto",
+        "google/protobuf/any.proto",
+        "google/protobuf/duration.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbdc937d",
+        "length_instruction_address": "0xbdc9389",
+        "capacity_instruction_address": "0xbdc9392",
+        "slice_stack_offset": 16,
+        "length": 2912,
+        "capacity": 2912
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/usage_metadata.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 153965111,
+      "raw_address": "0x92d5237",
+      "raw_bytes": 2427,
+      "raw_sha256": "43df2f16353fd2440ab4f1e66f4de78983d859e24874d195de75842aae320173",
+      "descriptor_sha256": "d623af8f39d84b31846cb30984deb8d2210ab1cfa132421a202bcccac806190c",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/v1beta1/aai_live_messages.proto",
+        "google/cloud/aiplatform/v1beta1/content.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbdca282",
+        "length_instruction_address": "0xbdca28e",
+        "capacity_instruction_address": "0xbdca297",
+        "slice_stack_offset": 16,
+        "length": 2427,
+        "capacity": 2427
+      }
+    },
+    {
+      "name": "google/api/auditing.proto",
+      "package": "google.api",
+      "raw_offset": 153344178,
+      "raw_address": "0x923d8b2",
+      "raw_bytes": 736,
+      "raw_sha256": "94fac48cd32470bb81e88a34479015832b2615acb7df19add8c7ce3c191bfb46",
+      "descriptor_sha256": "21581b5e3ce69139e19852a31d823ed3ab8e3ff32bd28cb45894a0547af3ec92",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "net/proto2/proto/descriptor.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa246462",
+        "length_instruction_address": "0xa24646e",
+        "capacity_instruction_address": "0xa246477",
+        "slice_stack_offset": 16,
+        "length": 736,
+        "capacity": 736
+      }
+    },
+    {
+      "name": "google/cloud/speech/v1p1beta1/resource.proto",
+      "package": "google.cloud.speech.v1p1beta1",
+      "raw_offset": 154520513,
+      "raw_address": "0x935cbc1",
+      "raw_bytes": 4010,
+      "raw_sha256": "fef400cb20e493f23aaa232e59935e630e36e8f9410a384e0d1ee315f84420fd",
+      "descriptor_sha256": "8542434fb596c6ef3ad8c99a8d0d764ef5e05a97e525d7e4dab44bbe7c366434",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/visibility.proto",
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8e2e62",
+        "length_instruction_address": "0xa8e2e6e",
+        "capacity_instruction_address": "0xa8e2e77",
+        "slice_stack_offset": 16,
+        "length": 4010,
+        "capacity": 4010
+      }
+    },
+    {
+      "name": "google/protobuf/wrappers.proto",
+      "package": "google.protobuf",
+      "raw_offset": 153251555,
+      "raw_address": "0x9226ee3",
+      "raw_bytes": 525,
+      "raw_sha256": "c45256449490f594c76051582a323cbb7c858657db274e780ade1a5ffc1aa1a6",
+      "descriptor_sha256": "429d26361898d3609834d6bfa9934f59536961fd50d7153a67ee87f144cf8302",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8e49a5",
+        "length_instruction_address": "0xa8e49b1",
+        "capacity_instruction_address": "0xa8e49ba",
+        "slice_stack_offset": 16,
+        "length": 525,
+        "capacity": 525
+      }
+    },
+    {
+      "name": "google/cloud/speech/v1p1beta1/cloud_speech.proto",
+      "package": "google.cloud.speech.v1p1beta1",
+      "raw_offset": 156335498,
+      "raw_address": "0x9517d8a",
+      "raw_bytes": 12433,
+      "raw_sha256": "1ca9691dd95d6a862d5aefed33a2f54a63b42dfde784c4866c4ee5e653b2fab3",
+      "descriptor_sha256": "475c95baa1a798654c67c9445e12ea41e6e3c494b3884106c7b6aed760f4f6ab",
+      "dependencies": [
+        "google/api/annotations.proto",
+        "google/api/auditing.proto",
+        "google/api/client.proto",
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/policy.proto",
+        "google/api/visibility.proto",
+        "google/cloud/speech/v1p1beta1/resource.proto",
+        "google/longrunning/operations.proto",
+        "google/protobuf/any.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/timestamp.proto",
+        "google/protobuf/wrappers.proto",
+        "google/rpc/status.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8ea2f2",
+        "length_instruction_address": "0xa8ea2fe",
+        "capacity_instruction_address": "0xa8ea307",
+        "slice_stack_offset": 16,
+        "length": 12433,
+        "capacity": 12433
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/prediction_service.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 158873575,
+      "raw_address": "0x97837e7",
+      "raw_bytes": 42867,
+      "raw_sha256": "5479f01dc03d172d107306287e244e57f81940d19d613792945d1ae997e604cc",
+      "descriptor_sha256": "98df7a6285f0f4e37244e3554a16512f26a2eb5d2dc509790489166b23e05af2",
+      "dependencies": [
+        "cloud/ai/platform/dataplane/cardolan/proto/compliance_annotation.proto",
+        "google/api/annotations.proto",
+        "google/api/client.proto",
+        "google/api/field_behavior.proto",
+        "google/api/httpbody.proto",
+        "google/api/inclusion.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/common/proto_field_options.proto",
+        "google/cloud/aiplatform/v1beta1/cached_content.proto",
+        "google/cloud/aiplatform/v1beta1/content.proto",
+        "google/cloud/aiplatform/v1beta1/explanation.proto",
+        "google/cloud/aiplatform/v1beta1/operation.proto",
+        "google/cloud/aiplatform/v1beta1/service_tier.proto",
+        "google/cloud/aiplatform/v1beta1/tool.proto",
+        "google/cloud/aiplatform/v1beta1/types.proto",
+        "google/cloud/aiplatform/v1beta1/usage_metadata.proto",
+        "google/cloud/automl/common/proto_field_options.proto",
+        "google/cloud/speech/v1p1beta1/cloud_speech.proto",
+        "google/longrunning/operations.proto",
+        "google/protobuf/any.proto",
+        "google/protobuf/struct.proto",
+        "google/protobuf/timestamp.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbdd58a1",
+        "length_instruction_address": "0xbdd58ad",
+        "capacity_instruction_address": "0xbdd58b6",
+        "slice_stack_offset": 16,
+        "length": 42867,
+        "capacity": 42867
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/accelerator_type.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 153375729,
+      "raw_address": "0x92453f1",
+      "raw_bytes": 814,
+      "raw_sha256": "bb79903ebb1ec4589a623595daa3c1904610066ad64897cb2306f813712cdbfe",
+      "descriptor_sha256": "bb79903ebb1ec4589a623595daa3c1904610066ad64897cb2306f813712cdbfe",
+      "dependencies": [
+        "google/api/versioning.proto",
+        "google/api/visibility.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xe4326a5",
+        "length_instruction_address": "0xe4326b1",
+        "capacity_instruction_address": "0xe4326ba",
+        "slice_stack_offset": 16,
+        "length": 814,
+        "capacity": 814
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/environment.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 156398558,
+      "raw_address": "0x95273de",
+      "raw_bytes": 12788,
+      "raw_sha256": "a89c71406908034aa26de979804a4e6013dfaeafdd34dc6cd6b97f8bdb128f7b",
+      "descriptor_sha256": "a89c71406908034aa26de979804a4e6013dfaeafdd34dc6cd6b97f8bdb128f7b",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/v1beta1/accelerator_type.proto",
+        "google/cloud/automl/common/proto_field_options.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/timestamp.proto",
+        "google/rpc/status.proto",
+        "learning/genai/api/interactions/proto/environment.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xe439176",
+        "length_instruction_address": "0xe439182",
+        "capacity_instruction_address": "0xe43918b",
+        "slice_stack_offset": 16,
+        "length": 12788,
+        "capacity": 12788
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/task_router_channel_type.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 153464441,
+      "raw_address": "0x925ae79",
+      "raw_bytes": 1020,
+      "raw_sha256": "406d862671cee58acf34ce8f03c04607b75e7eed53c9b0c2241930f1537d0c1c",
+      "descriptor_sha256": "406d862671cee58acf34ce8f03c04607b75e7eed53c9b0c2241930f1537d0c1c",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xe43d4a5",
+        "length_instruction_address": "0xe43d4b1",
+        "capacity_instruction_address": "0xe43d4ba",
+        "slice_stack_offset": 16,
+        "length": 1020,
+        "capacity": 1020
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/content.proto",
+      "package": "genai",
+      "raw_offset": 156686339,
+      "raw_address": "0x956d803",
+      "raw_bytes": 14254,
+      "raw_sha256": "38f41e2bce77e4cb0f328ae24b9a55af4c0dc8ff04dd06700c1cc50bea37ee98",
+      "descriptor_sha256": "38f41e2bce77e4cb0f328ae24b9a55af4c0dc8ff04dd06700c1cc50bea37ee98",
+      "dependencies": [
+        "google/protobuf/duration.proto",
+        "google/protobuf/struct.proto",
+        "learning/genai/api/parsing/genai_json_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa225992",
+        "length_instruction_address": "0xa22599e",
+        "capacity_instruction_address": "0xa2259a7",
+        "slice_stack_offset": 16,
+        "length": 14254,
+        "capacity": 14254
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/response_format.proto",
+      "package": "genai",
+      "raw_offset": 154411913,
+      "raw_address": "0x9342389",
+      "raw_bytes": 3725,
+      "raw_sha256": "3e5792925da3569001b49dfe4c321ac87453cc0247dea6e01884cd08b69e1851",
+      "descriptor_sha256": "3e5792925da3569001b49dfe4c321ac87453cc0247dea6e01884cd08b69e1851",
+      "dependencies": [
+        "google/protobuf/duration.proto",
+        "learning/genai/api/interactions/proto/content.proto",
+        "learning/genai/api/parsing/genai_json_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xb41fe92",
+        "length_instruction_address": "0xb41fe9e",
+        "capacity_instruction_address": "0xb41fea7",
+        "slice_stack_offset": 16,
+        "length": 3725,
+        "capacity": 3725
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/agent_tools.proto",
+      "package": "genai",
+      "raw_offset": 153766152,
+      "raw_address": "0x92a4908",
+      "raw_bytes": 1865,
+      "raw_sha256": "88cba06f3abecc2107db671fa57843c09cbafcd7ad3f854be467d7fea036293d",
+      "descriptor_sha256": "88cba06f3abecc2107db671fa57843c09cbafcd7ad3f854be467d7fea036293d",
+      "dependencies": [
+        "learning/genai/api/interactions/proto/content.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa22a652",
+        "length_instruction_address": "0xa22a65e",
+        "capacity_instruction_address": "0xa22a667",
+        "slice_stack_offset": 16,
+        "length": 1865,
+        "capacity": 1865
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/elicitation.proto",
+      "package": "genai",
+      "raw_offset": 153793089,
+      "raw_address": "0x92ab241",
+      "raw_bytes": 1963,
+      "raw_sha256": "71cf592a5f9cdc2266f005ddbd634878828533b8d0fae8c55900817b2e9ce9ae",
+      "descriptor_sha256": "71cf592a5f9cdc2266f005ddbd634878828533b8d0fae8c55900817b2e9ce9ae",
+      "dependencies": [
+        "google/protobuf/duration.proto",
+        "learning/genai/api/interactions/proto/content.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa22cb1b",
+        "length_instruction_address": "0xa22cb27",
+        "capacity_instruction_address": "0xa22cb30",
+        "slice_stack_offset": 16,
+        "length": 1963,
+        "capacity": 1963
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/tools.proto",
+      "package": "genai",
+      "raw_offset": 154445617,
+      "raw_address": "0x934a731",
+      "raw_bytes": 3839,
+      "raw_sha256": "7dadec33dde5bfa29d2be70c18f3b5abc617d3ecc817f0629bb408aeeb45739e",
+      "descriptor_sha256": "7dadec33dde5bfa29d2be70c18f3b5abc617d3ecc817f0629bb408aeeb45739e",
+      "dependencies": [
+        "google/protobuf/duration.proto",
+        "learning/genai/api/interactions/proto/content.proto",
+        "learning/genai/api/parsing/genai_json_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa22fd52",
+        "length_instruction_address": "0xa22fd5e",
+        "capacity_instruction_address": "0xa22fd67",
+        "slice_stack_offset": 16,
+        "length": 3839,
+        "capacity": 3839
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/user_steps.proto",
+      "package": "genai",
+      "raw_offset": 153281814,
+      "raw_address": "0x922e516",
+      "raw_bytes": 597,
+      "raw_sha256": "e79b34eb2f2e214a73f14f7d23f69c59567cf96b387ab378b6bb08225fd3e021",
+      "descriptor_sha256": "e79b34eb2f2e214a73f14f7d23f69c59567cf96b387ab378b6bb08225fd3e021",
+      "dependencies": [
+        "learning/genai/api/interactions/proto/content.proto",
+        "learning/genai/api/parsing/genai_json_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa231539",
+        "length_instruction_address": "0xa231545",
+        "capacity_instruction_address": "0xa23154e",
+        "slice_stack_offset": 16,
+        "length": 597,
+        "capacity": 597
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/steps.proto",
+      "package": "genai",
+      "raw_offset": 156504381,
+      "raw_address": "0x954113d",
+      "raw_bytes": 13723,
+      "raw_sha256": "ef91a5d790a531226c332d00f4651ae1eb69a2760c8fe5d721cb55a1886b6432",
+      "descriptor_sha256": "ef91a5d790a531226c332d00f4651ae1eb69a2760c8fe5d721cb55a1886b6432",
+      "dependencies": [
+        "learning/genai/api/interactions/proto/agent_tools.proto",
+        "learning/genai/api/interactions/proto/content.proto",
+        "learning/genai/api/interactions/proto/elicitation.proto",
+        "learning/genai/api/interactions/proto/tools.proto",
+        "learning/genai/api/interactions/proto/user_steps.proto",
+        "learning/genai/api/parsing/genai_json_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa240eb2",
+        "length_instruction_address": "0xa240ebe",
+        "capacity_instruction_address": "0xa240ec7",
+        "slice_stack_offset": 16,
+        "length": 13723,
+        "capacity": 13723
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/task.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 157213764,
+      "raw_address": "0x95ee444",
+      "raw_bytes": 19045,
+      "raw_sha256": "9a9b9a39399ef46c93960802c383317211a40f219d903179b9f141ce3d2a6f9d",
+      "descriptor_sha256": "3688cccb8baa53abc03b53c65c4373e803d90d3ce261aedd9416ec32e338fe5c",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/v1beta1/environment.proto",
+        "google/cloud/aiplatform/v1beta1/memory_write_mode.proto",
+        "google/cloud/aiplatform/v1beta1/task_router_channel_type.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/struct.proto",
+        "google/protobuf/timestamp.proto",
+        "google/rpc/status.proto",
+        "learning/genai/api/interactions/proto/environment.proto",
+        "learning/genai/api/interactions/proto/response_format.proto",
+        "learning/genai/api/interactions/proto/steps.proto",
+        "learning/genai/api/interactions/proto/tools.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xe447b12",
+        "length_instruction_address": "0xe447b1e",
+        "capacity_instruction_address": "0xe447b27",
+        "slice_stack_offset": 16,
+        "length": 19045,
+        "capacity": 19045
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/client_context.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 153607741,
+      "raw_address": "0x927de3d",
+      "raw_bytes": 1433,
+      "raw_sha256": "8191a44230f82ae7cbad2893896747cb58aa1d39f0e255a2d386a7e6c30b60fd",
+      "descriptor_sha256": "8191a44230f82ae7cbad2893896747cb58aa1d39f0e255a2d386a7e6c30b60fd",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/versioning.proto",
+        "google/protobuf/struct.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xe432225",
+        "length_instruction_address": "0xe432231",
+        "capacity_instruction_address": "0xe43223a",
+        "slice_stack_offset": 16,
+        "length": 1433,
+        "capacity": 1433
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/thinking.proto",
+      "package": "genai",
+      "raw_offset": 153162467,
+      "raw_address": "0x92112e3",
+      "raw_bytes": 369,
+      "raw_sha256": "df8f6931c6ed5f896b33b43256389b433440e27059e9bcb0ff20144df67bb60d",
+      "descriptor_sha256": "df8f6931c6ed5f896b33b43256389b433440e27059e9bcb0ff20144df67bb60d",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xb412c25",
+        "length_instruction_address": "0xb412c31",
+        "capacity_instruction_address": "0xb412c3a",
+        "slice_stack_offset": 16,
+        "length": 369,
+        "capacity": 369
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/agents.proto",
+      "package": "genai",
+      "raw_offset": 155657392,
+      "raw_address": "0x94724b0",
+      "raw_bytes": 7934,
+      "raw_sha256": "aa79891617ffa46659b7d060558c86e51eff12e6dd533560a531cdd6fade58ce",
+      "descriptor_sha256": "aa79891617ffa46659b7d060558c86e51eff12e6dd533560a531cdd6fade58ce",
+      "dependencies": [
+        "learning/genai/api/interactions/proto/content.proto",
+        "learning/genai/api/interactions/proto/environment.proto",
+        "learning/genai/api/interactions/proto/thinking.proto",
+        "learning/genai/api/interactions/proto/tools.proto",
+        "learning/genai/api/parsing/genai_json_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xb4180f5",
+        "length_instruction_address": "0xb418101",
+        "capacity_instruction_address": "0xb41810a",
+        "slice_stack_offset": 16,
+        "length": 7934,
+        "capacity": 7934
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/error.proto",
+      "package": "genai",
+      "raw_offset": 152973863,
+      "raw_address": "0x91e3227",
+      "raw_bytes": 178,
+      "raw_sha256": "23a6ea8f5de7718b46c6558addc7244c1c853b48f6eea37590b5ae672a4bd4d9",
+      "descriptor_sha256": "23a6ea8f5de7718b46c6558addc7244c1c853b48f6eea37590b5ae672a4bd4d9",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xb40f8e5",
+        "length_instruction_address": "0xb40f8f1",
+        "capacity_instruction_address": "0xb40f8fa",
+        "slice_stack_offset": 16,
+        "length": 178,
+        "capacity": 178
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/cache_control.proto",
+      "package": "genai",
+      "raw_offset": 153002044,
+      "raw_address": "0x91ea03c",
+      "raw_bytes": 194,
+      "raw_sha256": "351c631d85607cdf5bd88496e0f2dc3be21ee6a7f7255608dc0b7a3f6d393327",
+      "descriptor_sha256": "351c631d85607cdf5bd88496e0f2dc3be21ee6a7f7255608dc0b7a3f6d393327",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xb419c42",
+        "length_instruction_address": "0xb419c4e",
+        "capacity_instruction_address": "0xb419c57",
+        "slice_stack_offset": 16,
+        "length": 194,
+        "capacity": 194
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/models.proto",
+      "package": "genai",
+      "raw_offset": 154669634,
+      "raw_address": "0x9381242",
+      "raw_bytes": 4282,
+      "raw_sha256": "8fc39fcb47314431ce63fd1b3ab6f9d07fdc0b8bd9e4845b1fa6d8af476c2cbd",
+      "descriptor_sha256": "8fc39fcb47314431ce63fd1b3ab6f9d07fdc0b8bd9e4845b1fa6d8af476c2cbd",
+      "dependencies": [
+        "learning/genai/api/interactions/proto/cache_control.proto",
+        "learning/genai/api/interactions/proto/thinking.proto",
+        "learning/genai/api/interactions/proto/tools.proto",
+        "learning/genai/api/parsing/genai_json_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xb41d712",
+        "length_instruction_address": "0xb41d71e",
+        "capacity_instruction_address": "0xb41d727",
+        "slice_stack_offset": 16,
+        "length": 4282,
+        "capacity": 4282
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/safety_settings.proto",
+      "package": "genai",
+      "raw_offset": 153330369,
+      "raw_address": "0x923a2c1",
+      "raw_bytes": 714,
+      "raw_sha256": "1f0a3eb916891412fa6bf1eb16cdae50dc38c18712ab912abede48ba59072cb5",
+      "descriptor_sha256": "1f0a3eb916891412fa6bf1eb16cdae50dc38c18712ab912abede48ba59072cb5",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xb422d62",
+        "length_instruction_address": "0xb422d6e",
+        "capacity_instruction_address": "0xb422d77",
+        "slice_stack_offset": 16,
+        "length": 714,
+        "capacity": 714
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/interaction.proto",
+      "package": "genai",
+      "raw_offset": 154682604,
+      "raw_address": "0x93844ec",
+      "raw_bytes": 4373,
+      "raw_sha256": "651a92af1723505f87c1a50b59cb187645261bfd3f12143ed49bf82bc4a703f5",
+      "descriptor_sha256": "651a92af1723505f87c1a50b59cb187645261bfd3f12143ed49bf82bc4a703f5",
+      "dependencies": [
+        "learning/genai/api/interactions/proto/agents.proto",
+        "learning/genai/api/interactions/proto/content.proto",
+        "learning/genai/api/interactions/proto/environment.proto",
+        "learning/genai/api/interactions/proto/error.proto",
+        "learning/genai/api/interactions/proto/models.proto",
+        "learning/genai/api/interactions/proto/response_format.proto",
+        "learning/genai/api/interactions/proto/safety_settings.proto",
+        "learning/genai/api/interactions/proto/steps.proto",
+        "learning/genai/api/interactions/proto/tools.proto",
+        "learning/genai/api/parsing/genai_json_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xb424e41",
+        "length_instruction_address": "0xb424e4d",
+        "capacity_instruction_address": "0xb424e56",
+        "slice_stack_offset": 16,
+        "length": 4373,
+        "capacity": 4373
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/media_stream_steps.proto",
+      "package": "genai",
+      "raw_offset": 153751342,
+      "raw_address": "0x92a0f2e",
+      "raw_bytes": 1843,
+      "raw_sha256": "6560ef5acda95a5acdca340d356f52643bdf4bfc9872ea2449218bd95c2fe317",
+      "descriptor_sha256": "6560ef5acda95a5acdca340d356f52643bdf4bfc9872ea2449218bd95c2fe317",
+      "dependencies": [
+        "learning/genai/api/parsing/genai_json_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xe35b932",
+        "length_instruction_address": "0xe35b93e",
+        "capacity_instruction_address": "0xe35b947",
+        "slice_stack_offset": 16,
+        "length": 1843,
+        "capacity": 1843
+      }
+    },
+    {
+      "name": "learning/genai/api/interactions/proto/sse_events.proto",
+      "package": "genai",
+      "raw_offset": 156150855,
+      "raw_address": "0x94eac47",
+      "raw_bytes": 10758,
+      "raw_sha256": "67c395a96d006b449458029c4b8e22db2818b4e3875241c25d3774e5cbb6a1f5",
+      "descriptor_sha256": "67c395a96d006b449458029c4b8e22db2818b4e3875241c25d3774e5cbb6a1f5",
+      "dependencies": [
+        "learning/genai/api/interactions/proto/content.proto",
+        "learning/genai/api/interactions/proto/error.proto",
+        "learning/genai/api/interactions/proto/interaction.proto",
+        "learning/genai/api/interactions/proto/steps.proto",
+        "learning/genai/api/parsing/genai_json_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xb42f5b2",
+        "length_instruction_address": "0xb42f5be",
+        "capacity_instruction_address": "0xb42f5c7",
+        "slice_stack_offset": 16,
+        "length": 10758,
+        "capacity": 10758
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/task_events.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 156172504,
+      "raw_address": "0x94f00d8",
+      "raw_bytes": 11051,
+      "raw_sha256": "354942a7de826fbf73645c86dde6748a5a26e0e797026a24f7c882eed119a5f4",
+      "descriptor_sha256": "c777a631f8c86336cd358ad59194b0121422822a83da1980b3d181f95371b478",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/common/proto_field_options.proto",
+        "google/cloud/aiplatform/v1beta1/client_context.proto",
+        "google/cloud/aiplatform/v1beta1/task.proto",
+        "google/protobuf/timestamp.proto",
+        "learning/genai/api/interactions/proto/interaction.proto",
+        "learning/genai/api/interactions/proto/media_stream_steps.proto",
+        "learning/genai/api/interactions/proto/sse_events.proto",
+        "learning/genai/api/interactions/proto/steps.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xe4526b2",
+        "length_instruction_address": "0xe4526be",
+        "capacity_instruction_address": "0xe4526c7",
+        "slice_stack_offset": 16,
+        "length": 11051,
+        "capacity": 11051
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/v1beta1/task_service.proto",
+      "package": "google.cloud.aiplatform.v1beta1",
+      "raw_offset": 157604068,
+      "raw_address": "0x964d8e4",
+      "raw_bytes": 22589,
+      "raw_sha256": "bff5a551d8000cfd505489d759be16dd287b51ea4a16c92bca304fd2d60eb2a0",
+      "descriptor_sha256": "a14e5c5790e56d2f9dae757c9f26232d94d002893ba761d44b5201d13859c8a6",
+      "dependencies": [
+        "cloud/ai/platform/dataplane/cardolan/proto/compliance_annotation.proto",
+        "google/api/annotations.proto",
+        "google/api/client.proto",
+        "google/api/field_behavior.proto",
+        "google/api/httpbody.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/common/proto_field_options.proto",
+        "google/cloud/aiplatform/v1beta1/operation.proto",
+        "google/cloud/aiplatform/v1beta1/task.proto",
+        "google/cloud/aiplatform/v1beta1/task_events.proto",
+        "google/longrunning/operations.proto",
+        "google/protobuf/field_mask.proto",
+        "google/protobuf/timestamp.proto",
+        "learning/genai/api/interactions/proto/steps.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xe45a681",
+        "length_instruction_address": "0xe45a68d",
+        "capacity_instruction_address": "0xe45a696",
+        "slice_stack_offset": 16,
+        "length": 22589,
+        "capacity": 22589
+      }
+    },
+    {
+      "name": "google/cloud/businessaicode/v1main/content.proto",
+      "package": "google.cloud.businessaicode.v1main",
+      "raw_offset": 157137994,
+      "raw_address": "0x95dbc4a",
+      "raw_bytes": 18821,
+      "raw_sha256": "77ce39e81d2382f5e631efc5173ef2402adff6f25ffbea24937a8e7c5d464560",
+      "descriptor_sha256": "ac8a01cd571ab8e6a8697935c55ac5632d152d106c17ea1a2d0554ae16d37dfd",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/struct.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xb7ec316",
+        "length_instruction_address": "0xb7ec322",
+        "capacity_instruction_address": "0xb7ec32b",
+        "slice_stack_offset": 16,
+        "length": 18821,
+        "capacity": 18821
+      }
+    },
+    {
+      "name": "google/cloud/businessaicode/v1main/entitlement.proto",
+      "package": "google.cloud.businessaicode.v1main",
+      "raw_offset": 153208455,
+      "raw_address": "0x921c687",
+      "raw_bytes": 445,
+      "raw_sha256": "2757a164090768688267a46724291e39acbcf5b85f993cee2f0430656b355c1d",
+      "descriptor_sha256": "2757a164090768688267a46724291e39acbcf5b85f993cee2f0430656b355c1d",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/visibility.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xb7e0545",
+        "length_instruction_address": "0xb7e0551",
+        "capacity_instruction_address": "0xb7e055a",
+        "slice_stack_offset": 16,
+        "length": 445,
+        "capacity": 445
+      }
+    },
+    {
+      "name": "google/cloud/businessaicode/v1beta/management_service.proto",
+      "package": "google.cloud.businessaicode.v1beta",
+      "raw_offset": 156922862,
+      "raw_address": "0x95a73ee",
+      "raw_bytes": 17321,
+      "raw_sha256": "a2f55d46629a272704bf6ad6ff15920d23bbe713e9dde816b1d05016956f75ef",
+      "descriptor_sha256": "724957f7117b39425d910d1bd3ba7e46a9aa0e1af316d95923edce2bb54fc208",
+      "dependencies": [
+        "google/api/annotations.proto",
+        "google/api/client.proto",
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/businessaicode/v1main/content.proto",
+        "google/cloud/businessaicode/v1main/entitlement.proto",
+        "google/protobuf/struct.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xb7f9a74",
+        "length_instruction_address": "0xb7f9a80",
+        "capacity_instruction_address": "0xb7f9a89",
+        "slice_stack_offset": 16,
+        "length": 17321,
+        "capacity": 17321
+      }
+    },
+    {
+      "name": "google/cloud/businessaicode/v1beta/prediction_service.proto",
+      "package": "google.cloud.businessaicode.v1beta",
+      "raw_offset": 155832556,
+      "raw_address": "0x949d0ec",
+      "raw_bytes": 8789,
+      "raw_sha256": "a27c9d0ea22498b33aadf1db19f4520615c237fdcd376523c177a16326deeb28",
+      "descriptor_sha256": "578b81d12cd2d9853a9614067609d6c7314cd687e893be9e6ac31248c2df9520",
+      "dependencies": [
+        "google/api/annotations.proto",
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/cloud/businessaicode/v1main/content.proto",
+        "google/cloud/businessaicode/v1main/entitlement.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbd1fc52",
+        "length_instruction_address": "0xbd1fc5e",
+        "capacity_instruction_address": "0xbd1fc67",
+        "slice_stack_offset": 16,
+        "length": 8789,
+        "capacity": 8789
+      }
+    },
+    {
+      "name": "google/cloud/businessaicode/v1beta/telemetry_service.proto",
+      "package": "google.cloud.businessaicode.v1beta",
+      "raw_offset": 154971612,
+      "raw_address": "0x93caddc",
+      "raw_bytes": 5126,
+      "raw_sha256": "25f102f5265c14a305923743454ee6377973590c6b8fa8cb155f0c3dc81122b7",
+      "descriptor_sha256": "49fdaccbf0716bc5e31cfdefcf336ce3e525d697dde1751bf5bac975cb5d7205",
+      "dependencies": [
+        "google/api/annotations.proto",
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/cloud/businessaicode/v1main/entitlement.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbd19932",
+        "length_instruction_address": "0xbd1993e",
+        "capacity_instruction_address": "0xbd19947",
+        "slice_stack_offset": 16,
+        "length": 5126,
+        "capacity": 5126
+      }
+    },
+    {
+      "name": "google/cloud/businessaicode/v1main/prediction_service.proto",
+      "package": "google.cloud.businessaicode.v1main",
+      "raw_offset": 155797762,
+      "raw_address": "0x9494902",
+      "raw_bytes": 8656,
+      "raw_sha256": "492686a12f0a4efc848e2a452d6a7a7bde68d456af80d89f76e210e545052fac",
+      "descriptor_sha256": "492686a12f0a4efc848e2a452d6a7a7bde68d456af80d89f76e210e545052fac",
+      "dependencies": [
+        "google/api/annotations.proto",
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/cloud/businessaicode/v1main/content.proto",
+        "google/cloud/businessaicode/v1main/entitlement.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbdf3952",
+        "length_instruction_address": "0xbdf395e",
+        "capacity_instruction_address": "0xbdf3967",
+        "slice_stack_offset": 16,
+        "length": 8656,
+        "capacity": 8656
+      }
+    },
+    {
+      "name": "google/gca/aicode/v1main/management_service.proto",
+      "package": "google.gca.aicode.v1main",
+      "raw_offset": 155841345,
+      "raw_address": "0x949f341",
+      "raw_bytes": 8841,
+      "raw_sha256": "d4e9394bd5d97a5ed753a2b9609fec454ef7478d970170316717219e10206782",
+      "descriptor_sha256": "0934cd2acd83a834ca71c95037b8c5880e11e4f56d144bf651d15de39c9ec236",
+      "dependencies": [
+        "google/api/annotations.proto",
+        "google/api/client.proto",
+        "google/api/field_behavior.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/protobuf/field_mask.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbcf4a12",
+        "length_instruction_address": "0xbcf4a1e",
+        "capacity_instruction_address": "0xbcf4a27",
+        "slice_stack_offset": 16,
+        "length": 8841,
+        "capacity": 8841
+      }
+    },
+    {
+      "name": "google/api/field_info.proto",
+      "package": "google.api",
+      "raw_offset": 153313253,
+      "raw_address": "0x9235fe5",
+      "raw_bytes": 669,
+      "raw_sha256": "531845bdc6594a3e3341f3f13af68a375b051ee1289811c527a9c8470e7faba4",
+      "descriptor_sha256": "8933e0d38a048e07621ad2dd781cd4ee6dd78353719fd207f0137726c17621b1",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "google/api/visibility.proto",
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa24789f",
+        "length_instruction_address": "0xa2478ab",
+        "capacity_instruction_address": "0xa2478b4",
+        "slice_stack_offset": 16,
+        "length": 669,
+        "capacity": 669
+      }
+    },
+    {
+      "name": "google/gca/aicode/v1main/aicode_content.proto",
+      "package": "google.gca.aicode.v1main",
+      "raw_offset": 153718903,
+      "raw_address": "0x9299077",
+      "raw_bytes": 1774,
+      "raw_sha256": "ca9bb57fa8659ef0c4de9664ad79ec41f4cbb445b2583dde454bc37487cbe7d0",
+      "descriptor_sha256": "ca9bb57fa8659ef0c4de9664ad79ec41f4cbb445b2583dde454bc37487cbe7d0",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbcf9072",
+        "length_instruction_address": "0xbcf907e",
+        "capacity_instruction_address": "0xbcf9087",
+        "slice_stack_offset": 16,
+        "length": 1774,
+        "capacity": 1774
+      }
+    },
+    {
+      "name": "google/gca/aicode/v1main/quota_status.proto",
+      "package": "google.gca.aicode.v1main",
+      "raw_offset": 153831457,
+      "raw_address": "0x92b4821",
+      "raw_bytes": 2064,
+      "raw_sha256": "bc369487e84e737489d7392430b28363a863b6dc7a488cd5f38be84bc7843301",
+      "descriptor_sha256": "bc369487e84e737489d7392430b28363a863b6dc7a488cd5f38be84bc7843301",
+      "dependencies": [
+        "google/api/versioning.proto",
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbd0e3e2",
+        "length_instruction_address": "0xbd0e3ee",
+        "capacity_instruction_address": "0xbd0e3f7",
+        "slice_stack_offset": 16,
+        "length": 2064,
+        "capacity": 2064
+      }
+    },
+    {
+      "name": "google/gca/aicode/v1main/prediction_service.proto",
+      "package": "google.gca.aicode.v1main",
+      "raw_offset": 157932510,
+      "raw_address": "0x969dbde",
+      "raw_bytes": 29889,
+      "raw_sha256": "44e1321c5cbbdbec3a40dc9db707df4abdd8b8f7fb02a9b0450684f9ee512af3",
+      "descriptor_sha256": "44e1321c5cbbdbec3a40dc9db707df4abdd8b8f7fb02a9b0450684f9ee512af3",
+      "dependencies": [
+        "google/api/annotations.proto",
+        "google/api/field_behavior.proto",
+        "google/api/field_info.proto",
+        "google/api/versioning.proto",
+        "google/gca/aicode/v1main/aicode_content.proto",
+        "google/gca/aicode/v1main/quota_status.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/struct.proto",
+        "google/protobuf/timestamp.proto",
+        "google/type/interval.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xbd0b3d6",
+        "length_instruction_address": "0xbd0b3e2",
+        "capacity_instruction_address": "0xbd0b3eb",
+        "slice_stack_offset": 16,
+        "length": 29889,
+        "capacity": 29889
+      }
+    },
+    {
+      "name": "logs/proto/logs_annotations/logs_annotations.proto",
+      "package": "logs_proto",
+      "raw_offset": 153582702,
+      "raw_address": "0x9277c6e",
+      "raw_bytes": 1364,
+      "raw_sha256": "9ebc4f6c726cb92ee2841a83276ea2b87390d628dbbe33b7bc17f0da54e444dc",
+      "descriptor_sha256": "8227f184717d30f16682e3e5e68852dfe1c94108d6a8c7da053b1e131caa17c5",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa89e03f",
+        "length_instruction_address": "0xa89e04b",
+        "capacity_instruction_address": "0xa89e054",
+        "slice_stack_offset": 16,
+        "length": 1364,
+        "capacity": 1364
+      }
+    },
+    {
+      "name": "blobstore2/public/request_class.proto",
+      "package": "blobstore2",
+      "raw_offset": 154713611,
+      "raw_address": "0x938be0b",
+      "raw_bytes": 4470,
+      "raw_sha256": "a038442f4020827d34a5e241575723dc83e8504738c2ec9fb1fc618bbef29dce",
+      "descriptor_sha256": "ff8b76e9995c4a545173a37035de084b389386a7a925e09b995947968c5e2eb9",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "logs/proto/logs_annotations/logs_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa89e785",
+        "length_instruction_address": "0xa89e791",
+        "capacity_instruction_address": "0xa89e79a",
+        "slice_stack_offset": 16,
+        "length": 4470,
+        "capacity": 4470
+      }
+    },
+    {
+      "name": "gdata/rosy/proto/data.proto",
+      "package": "gdata",
+      "raw_offset": 154661102,
+      "raw_address": "0x937f0ee",
+      "raw_bytes": 4264,
+      "raw_sha256": "6b8e22a2e02e50293620d833ed789190ad0559779d9b836a63ef6ec973806391",
+      "descriptor_sha256": "e36139a07e57c82171d435e2b8b3fc21b7fa20f300ee6e2c28b5ff60168d4c16",
+      "dependencies": [
+        "google/api/inclusion.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8a0d64",
+        "length_instruction_address": "0xa8a0d70",
+        "capacity_instruction_address": "0xa8a0d79",
+        "slice_stack_offset": 16,
+        "length": 4264,
+        "capacity": 4264
+      }
+    },
+    {
+      "name": "net/base/qos.proto",
+      "package": "net_base.qos",
+      "raw_offset": 153116588,
+      "raw_address": "0x9205fac",
+      "raw_bytes": 299,
+      "raw_sha256": "6d3b80d425670bd4943f55d46ba7fe9dde90dcf694a063f7890162992b53f671",
+      "descriptor_sha256": "ee60e7d16bcf720c1a27997d6a5829fc6e8f5fe07c441987b48ce452708dabea",
+      "dependencies": [
+        "google/api/inclusion.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8a1862",
+        "length_instruction_address": "0xa8a186e",
+        "capacity_instruction_address": "0xa8a1877",
+        "slice_stack_offset": 16,
+        "length": 299,
+        "capacity": 299
+      }
+    },
+    {
+      "name": "apiserving/proto/media.proto",
+      "package": "apiserving",
+      "raw_offset": 153668223,
+      "raw_address": "0x928ca7f",
+      "raw_bytes": 1622,
+      "raw_sha256": "1176df2d7bb48bda8d6e04f4b007a672ba5feaf5921642aca66ea2975b63131b",
+      "descriptor_sha256": "ef0414a7df81209cb4570ec171574ba090ea0fa48919275ca47cb1c8c4d5e295",
+      "dependencies": [
+        "blobstore2/public/request_class.proto",
+        "gdata/rosy/proto/data.proto",
+        "google/api/inclusion.proto",
+        "net/base/qos.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8a2822",
+        "length_instruction_address": "0xa8a282e",
+        "capacity_instruction_address": "0xa8a2837",
+        "slice_stack_offset": 16,
+        "length": 1622,
+        "capacity": 1622
+      }
+    },
+    {
+      "name": "google/internal/cloud/code/v1internal/credits.proto",
+      "package": "google.internal.cloud.code.v1internal",
+      "raw_offset": 153249460,
+      "raw_address": "0x92266b4",
+      "raw_bytes": 523,
+      "raw_sha256": "bf362b0c3d49ff7c15bc4c77e1f70a5ad02b39e52ea10813c170fa95831bfa7b",
+      "descriptor_sha256": "bf362b0c3d49ff7c15bc4c77e1f70a5ad02b39e52ea10813c170fa95831bfa7b",
+      "dependencies": [
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa213402",
+        "length_instruction_address": "0xa21340e",
+        "capacity_instruction_address": "0xa213417",
+        "slice_stack_offset": 16,
+        "length": 523,
+        "capacity": 523
+      }
+    },
+    {
+      "name": "google/rpc/error_details.proto",
+      "package": "google.rpc",
+      "raw_offset": 153806970,
+      "raw_address": "0x92ae87a",
+      "raw_bytes": 2012,
+      "raw_sha256": "b5695e05912d5f2c2f596b9d1214f67f5cf8b741852a042796db00e2b16ea9ef",
+      "descriptor_sha256": "b5695e05912d5f2c2f596b9d1214f67f5cf8b741852a042796db00e2b16ea9ef",
+      "dependencies": [
+        "google/protobuf/duration.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa585335",
+        "length_instruction_address": "0xa585341",
+        "capacity_instruction_address": "0xa58534a",
+        "slice_stack_offset": 16,
+        "length": 2012,
+        "capacity": 2012
+      }
+    },
+    {
+      "name": "google/internal/cloud/code/v1internal/onboarding.proto",
+      "package": "google.internal.cloud.code.v1internal",
+      "raw_offset": 156490706,
+      "raw_address": "0x953dbd2",
+      "raw_bytes": 13675,
+      "raw_sha256": "3723a0704f6d369c0a52acdf8c38a58cd756200858af2d44246a19c66d873f05",
+      "descriptor_sha256": "52c873c94afdfca12d70854fd6fe47cdf58ffb700f8874ec18dadc7bf355b65b",
+      "dependencies": [
+        "google/api/auditing.proto",
+        "google/api/field_behavior.proto",
+        "google/internal/cloud/code/v1internal/credits.proto",
+        "google/protobuf/struct.proto",
+        "google/rpc/error_details.proto",
+        "google/rpc/status.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa5a7e98",
+        "length_instruction_address": "0xa5a7ea4",
+        "capacity_instruction_address": "0xa5a7ead",
+        "slice_stack_offset": 16,
+        "length": 13675,
+        "capacity": 13675
+      }
+    },
+    {
+      "name": "third_party/jetski/codeium_common_pb/codeium_common.proto",
+      "package": "exa.codeium_common_pb",
+      "raw_offset": 160732785,
+      "raw_address": "0x9949671",
+      "raw_bytes": 191658,
+      "raw_sha256": "9394df50a70def3f7f19ca17c24ed1f9de49d620f35cfa1c0987660e5f900ec8",
+      "descriptor_sha256": "75e1423438e7ae21354c384e60f77ad22b538a2d479731532beb33cef5ffb57d",
+      "dependencies": [
+        "google/internal/cloud/code/v1internal/credits.proto",
+        "google/internal/cloud/code/v1internal/onboarding.proto",
+        "google/protobuf/any.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa5e8bb2",
+        "length_instruction_address": "0xa5e8bbe",
+        "capacity_instruction_address": "0xa5e8bc7",
+        "slice_stack_offset": 16,
+        "length": 191658,
+        "capacity": 191658
+      }
+    },
+    {
+      "name": "third_party/jetski/browser_pb/browser.proto",
+      "package": "exa.browser_pb",
+      "raw_offset": 153541131,
+      "raw_address": "0x926da0b",
+      "raw_bytes": 1253,
+      "raw_sha256": "92dec0ad126d8c91cb4bdab1b0358728c1059154a75d82c0c5912e796b1e5ba8",
+      "descriptor_sha256": "92dec0ad126d8c91cb4bdab1b0358728c1059154a75d82c0c5912e796b1e5ba8",
+      "dependencies": [
+        "google/protobuf/timestamp.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa5fc522",
+        "length_instruction_address": "0xa5fc52e",
+        "capacity_instruction_address": "0xa5fc537",
+        "slice_stack_offset": 16,
+        "length": 1253,
+        "capacity": 1253
+      }
+    },
+    {
+      "name": "third_party/jetski/chat_client_server_pb/chat_client_server.proto",
+      "package": "exa.chat_client_server_pb",
+      "raw_offset": 153657106,
+      "raw_address": "0x9289f12",
+      "raw_bytes": 1565,
+      "raw_sha256": "30fe0eeabaf4bf2401641c9cbed92b4ed3d3eacd32f54ce5a63c5c5cd7791228",
+      "descriptor_sha256": "30fe0eeabaf4bf2401641c9cbed92b4ed3d3eacd32f54ce5a63c5c5cd7791228",
+      "dependencies": [
+        "third_party/jetski/codeium_common_pb/codeium_common.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa5fdd72",
+        "length_instruction_address": "0xa5fdd7e",
+        "capacity_instruction_address": "0xa5fdd87",
+        "slice_stack_offset": 16,
+        "length": 1565,
+        "capacity": 1565
+      }
+    },
+    {
+      "name": "third_party/jetski/cortex_pb/model_native_tool_type.proto",
+      "package": "exa.cortex_pb",
+      "raw_offset": 153270790,
+      "raw_address": "0x922ba06",
+      "raw_bytes": 570,
+      "raw_sha256": "982f97d3bc39ab0a32fe1d728c6f2c115f9e69319c1c165398e71628f93d4d16",
+      "descriptor_sha256": "982f97d3bc39ab0a32fe1d728c6f2c115f9e69319c1c165398e71628f93d4d16",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa5feee5",
+        "length_instruction_address": "0xa5feef1",
+        "capacity_instruction_address": "0xa5feefa",
+        "slice_stack_offset": 16,
+        "length": 570,
+        "capacity": 570
+      }
+    },
+    {
+      "name": "third_party/jetski/diff_action_pb/diff_action.proto",
+      "package": "exa.diff_action_pb",
+      "raw_offset": 153711872,
+      "raw_address": "0x9297500",
+      "raw_bytes": 1731,
+      "raw_sha256": "c1fcbe0513956872241e5252e0b27843a312b01493f9dc65cc5c75970cc6e613",
+      "descriptor_sha256": "c1fcbe0513956872241e5252e0b27843a312b01493f9dc65cc5c75970cc6e613",
+      "dependencies": [
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa600f82",
+        "length_instruction_address": "0xa600f8e",
+        "capacity_instruction_address": "0xa600f97",
+        "slice_stack_offset": 16,
+        "length": 1731,
+        "capacity": 1731
+      }
+    },
+    {
+      "name": "third_party/jetski/chat_pb/chat.proto",
+      "package": "exa.chat_pb",
+      "raw_offset": 156286494,
+      "raw_address": "0x950be1e",
+      "raw_bytes": 12048,
+      "raw_sha256": "978b8cb89805608247b3fc2910de4eedb5c155bf56be62d3bccab15fd32ce34d",
+      "descriptor_sha256": "259d14dbd2ab8151bc3e8bf4b38056e2474be503187f1c9e5f69dac086548b59",
+      "dependencies": [
+        "google/protobuf/any.proto",
+        "google/protobuf/timestamp.proto",
+        "learning/genai/api/interactions/proto/content.proto",
+        "learning/genai/api/interactions/proto/steps.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto",
+        "third_party/jetski/cortex_pb/model_native_tool_type.proto",
+        "third_party/jetski/diff_action_pb/diff_action.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa608252",
+        "length_instruction_address": "0xa60825e",
+        "capacity_instruction_address": "0xa608267",
+        "slice_stack_offset": 16,
+        "length": 12048,
+        "capacity": 12048
+      }
+    },
+    {
+      "name": "third_party/jetski/context_module_pb/context_module.proto",
+      "package": "exa.context_module_pb",
+      "raw_offset": 155436446,
+      "raw_address": "0x943c59e",
+      "raw_bytes": 6863,
+      "raw_sha256": "39ed340ed595cd88197b1f302e2647b1096c8e08af751995fe30f8b2d31e3708",
+      "descriptor_sha256": "39ed340ed595cd88197b1f302e2647b1096c8e08af751995fe30f8b2d31e3708",
+      "dependencies": [
+        "third_party/jetski/chat_pb/chat.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa60bf52",
+        "length_instruction_address": "0xa60bf5e",
+        "capacity_instruction_address": "0xa60bf67",
+        "slice_stack_offset": 16,
+        "length": 6863,
+        "capacity": 6863
+      }
+    },
+    {
+      "name": "third_party/jetski/cortex_pb/options.proto",
+      "package": "exa.cortex_pb",
+      "raw_offset": 153010363,
+      "raw_address": "0x91ec0bb",
+      "raw_bytes": 201,
+      "raw_sha256": "b979535711106e15203adfcb987bf65db3a683c70f2b32e30c56066e78387104",
+      "descriptor_sha256": "b979535711106e15203adfcb987bf65db3a683c70f2b32e30c56066e78387104",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa60c905",
+        "length_instruction_address": "0xa60c911",
+        "capacity_instruction_address": "0xa60c91a",
+        "slice_stack_offset": 16,
+        "length": 201,
+        "capacity": 201
+      }
+    },
+    {
+      "name": "third_party/jetski/hooks_pb/hooks.proto",
+      "package": "exa.hooks_pb",
+      "raw_offset": 155127723,
+      "raw_address": "0x93f0fab",
+      "raw_bytes": 5702,
+      "raw_sha256": "246ee56fd9abb348f6462bf01731d8609ee3efe7b4d04e0daafb8e8a5a80af7d",
+      "descriptor_sha256": "c2d466768be3058aedc3c63d99c41e9ddaf724799933b7c9483e1401a9ed8225",
+      "dependencies": [
+        "google/protobuf/struct.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto",
+        "third_party/jetski/cortex_pb/options.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa6112d5",
+        "length_instruction_address": "0xa6112e1",
+        "capacity_instruction_address": "0xa6112ea",
+        "slice_stack_offset": 16,
+        "length": 5702,
+        "capacity": 5702
+      }
+    },
+    {
+      "name": "third_party/jetski/index_pb/index.proto",
+      "package": "exa.index_pb",
+      "raw_offset": 156531867,
+      "raw_address": "0x9547c9b",
+      "raw_bytes": 13787,
+      "raw_sha256": "46d7e0cc04983c0481dfb4eabb9b3fb2980949116f7c19e5b92241a8012df6c5",
+      "descriptor_sha256": "46d7e0cc04983c0481dfb4eabb9b3fb2980949116f7c19e5b92241a8012df6c5",
+      "dependencies": [
+        "google/protobuf/duration.proto",
+        "google/protobuf/timestamp.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa61a752",
+        "length_instruction_address": "0xa61a75e",
+        "capacity_instruction_address": "0xa61a767",
+        "slice_stack_offset": 16,
+        "length": 13787,
+        "capacity": 13787
+      }
+    },
+    {
+      "name": "third_party/jetski/opensearch_clients_pb/opensearch_clients.proto",
+      "package": "exa.opensearch_clients_pb",
+      "raw_offset": 156730431,
+      "raw_address": "0x957843f",
+      "raw_bytes": 15072,
+      "raw_sha256": "9c3e0f7f62349bb603de67c2ba0890ed626fecfbc21595a7d5acfb52d4da2e36",
+      "descriptor_sha256": "9c3e0f7f62349bb603de67c2ba0890ed626fecfbc21595a7d5acfb52d4da2e36",
+      "dependencies": [
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/jetski/chat_pb/chat.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto",
+        "third_party/jetski/index_pb/index.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa62e4c1",
+        "length_instruction_address": "0xa62e4cd",
+        "capacity_instruction_address": "0xa62e4d6",
+        "slice_stack_offset": 16,
+        "length": 15072,
+        "capacity": 15072
+      }
+    },
+    {
+      "name": "third_party/jetski/project_pb/project.proto",
+      "package": "exa.project_pb",
+      "raw_offset": 154635740,
+      "raw_address": "0x9378ddc",
+      "raw_bytes": 4219,
+      "raw_sha256": "a446d95d029709494d83ed2bd1f123c81b4a89721afe5974de28593d7ce80efd",
+      "descriptor_sha256": "a446d95d029709494d83ed2bd1f123c81b4a89721afe5974de28593d7ce80efd",
+      "dependencies": [
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa63d0e3",
+        "length_instruction_address": "0xa63d0ef",
+        "capacity_instruction_address": "0xa63d0f8",
+        "slice_stack_offset": 16,
+        "length": 4219,
+        "capacity": 4219
+      }
+    },
+    {
+      "name": "third_party/jetski/cortex_pb/cortex.proto",
+      "package": "exa.cortex_pb",
+      "raw_offset": 160924443,
+      "raw_address": "0x997831b",
+      "raw_bytes": 233167,
+      "raw_sha256": "7543031ba3668369948ae9cb59c4b929277fd1486cf9b42f9e30a6a72d336482",
+      "descriptor_sha256": "ee58a26a8d9a7a8de4bfcc151c3f55aa0f9d0a9e8b310197f948868e22fe79ef",
+      "dependencies": [
+        "google/internal/cloud/code/v1internal/credits.proto",
+        "google/protobuf/any.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/empty.proto",
+        "google/protobuf/struct.proto",
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/jetski/browser_pb/browser.proto",
+        "third_party/jetski/hooks_pb/hooks.proto",
+        "third_party/jetski/chat_client_server_pb/chat_client_server.proto",
+        "third_party/jetski/chat_pb/chat.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto",
+        "third_party/jetski/context_module_pb/context_module.proto",
+        "third_party/jetski/diff_action_pb/diff_action.proto",
+        "third_party/jetski/opensearch_clients_pb/opensearch_clients.proto",
+        "third_party/jetski/project_pb/project.proto",
+        "learning/genai/api/interactions/proto/content.proto",
+        "learning/genai/api/interactions/proto/steps.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa6a9592",
+        "length_instruction_address": "0xa6a959e",
+        "capacity_instruction_address": "0xa6a95a7",
+        "slice_stack_offset": 16,
+        "length": 233167,
+        "capacity": 233167
+      }
+    },
+    {
+      "name": "third_party/golang/protobuf/v2/src/google/protobuf/go_features.proto",
+      "package": "pb",
+      "raw_offset": 153514581,
+      "raw_address": "0x9267255",
+      "raw_bytes": 1168,
+      "raw_sha256": "7748765609d72a6e21a64a53d066951a92ecd432b12bac9d71863baa7c351bfe",
+      "descriptor_sha256": "7748765609d72a6e21a64a53d066951a92ecd432b12bac9d71863baa7c351bfe",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa3c6f1f",
+        "length_instruction_address": "0xa3c6f2b",
+        "capacity_instruction_address": "0xa3c6f34",
+        "slice_stack_offset": 16,
+        "length": 1168,
+        "capacity": 1168
+      }
+    },
+    {
+      "name": "third_party/gemini_coder/cider/proto/trajectory_steps.proto",
+      "package": "devtools.cider.agent.trajectory_steps",
+      "raw_offset": 156118830,
+      "raw_address": "0x94e2f2e",
+      "raw_bytes": 10598,
+      "raw_sha256": "6eb1daef78d654ec05e4dc962b256dc7c38eb7d37065d413d6c6ee736eb51a75",
+      "descriptor_sha256": "6eb1daef78d654ec05e4dc962b256dc7c38eb7d37065d413d6c6ee736eb51a75",
+      "dependencies": [
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/golang/protobuf/v2/src/google/protobuf/go_features.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa868913",
+        "length_instruction_address": "0xa86891f",
+        "capacity_instruction_address": "0xa868928",
+        "slice_stack_offset": 16,
+        "length": 10598,
+        "capacity": 10598
+      }
+    },
+    {
+      "name": "third_party/jetski/cortex_pb/custom_extensions.proto",
+      "package": "exa.cortex_pb",
+      "raw_offset": 152812785,
+      "raw_address": "0x91bbcf1",
+      "raw_bytes": 112,
+      "raw_sha256": "8d450f469ee8768e5a9b60b340d3b4c145ba1602fed3013f90e912ead60dde6c",
+      "descriptor_sha256": "8d450f469ee8768e5a9b60b340d3b4c145ba1602fed3013f90e912ead60dde6c",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa869022",
+        "length_instruction_address": "0xa86902e",
+        "capacity_instruction_address": "0xa869037",
+        "slice_stack_offset": 16,
+        "length": 112,
+        "capacity": 112
+      }
+    },
+    {
+      "name": "third_party/gemini_coder/proto/trajectory.proto",
+      "package": "gemini_coder",
+      "raw_offset": 156587519,
+      "raw_address": "0x95555ff",
+      "raw_bytes": 14027,
+      "raw_sha256": "55b0efc695fa6e955fa93c2e948164a815c0c39c0a26393639405115d1e6bed8",
+      "descriptor_sha256": "2dd5bc68799088d5081c0a8baa1620c81a9fbf4b74c37852dc0c95def863a27d",
+      "dependencies": [
+        "third_party/gemini_coder/cider/proto/trajectory_steps.proto",
+        "google/protobuf/any.proto",
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/jetski/cortex_pb/cortex.proto",
+        "third_party/jetski/cortex_pb/custom_extensions.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa874b72",
+        "length_instruction_address": "0xa874b7e",
+        "capacity_instruction_address": "0xa874b87",
+        "slice_stack_offset": 16,
+        "length": 14027,
+        "capacity": 14027
+      }
+    },
+    {
+      "name": "third_party/jetski/jetski_cortex_pb/jetski_cortex.proto",
+      "package": "exa.jetski_cortex_pb",
+      "raw_offset": 157082286,
+      "raw_address": "0x95ce2ae",
+      "raw_bytes": 18484,
+      "raw_sha256": "caba8db8b0a55aadbfd923de2724d88a7ef3363182bbfed13b2494c2bc019255",
+      "descriptor_sha256": "caba8db8b0a55aadbfd923de2724d88a7ef3363182bbfed13b2494c2bc019255",
+      "dependencies": [
+        "google/internal/cloud/code/v1internal/credits.proto",
+        "google/protobuf/timestamp.proto",
+        "third_party/gemini_coder/proto/trajectory.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto",
+        "third_party/jetski/cortex_pb/cortex.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa887ec1",
+        "length_instruction_address": "0xa887ecd",
+        "capacity_instruction_address": "0xa887ed6",
+        "slice_stack_offset": 16,
+        "length": 18484,
+        "capacity": 18484
+      }
+    },
+    {
+      "name": "apps/framework/data/service_annotations.proto",
+      "package": "af.data",
+      "raw_offset": 153329663,
+      "raw_address": "0x9239fff",
+      "raw_bytes": 706,
+      "raw_sha256": "3d4e3c9cd7cfc868d92f392dd695022d9e1163afec7ecb191b2a3c3a3e03011f",
+      "descriptor_sha256": "4f6b117dd09171b322ade4504b8a73c64d05c28ff6b0567c5ab45dcfea74c362",
+      "dependencies": [
+        "net/proto2/proto/descriptor.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa242182",
+        "length_instruction_address": "0xa24218e",
+        "capacity_instruction_address": "0xa242197",
+        "slice_stack_offset": 16,
+        "length": 706,
+        "capacity": 706
+      }
+    },
+    {
+      "name": "google/internal/cloud/code/v1internal/entitlement.proto",
+      "package": "google.internal.cloud.code.v1internal",
+      "raw_offset": 153133964,
+      "raw_address": "0x920a38c",
+      "raw_bytes": 321,
+      "raw_sha256": "46549667c3cc4390d772178f069900149f99fa37e2b46881c9b2ae011905b079",
+      "descriptor_sha256": "46549667c3cc4390d772178f069900149f99fa37e2b46881c9b2ae011905b079",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa89d425",
+        "length_instruction_address": "0xa89d431",
+        "capacity_instruction_address": "0xa89d43a",
+        "slice_stack_offset": 16,
+        "length": 321,
+        "capacity": 321
+      }
+    },
+    {
+      "name": "google/internal/cloud/code/v1internal/model_configs.proto",
+      "package": "google.internal.cloud.code.v1internal",
+      "raw_offset": 155542626,
+      "raw_address": "0x9456462",
+      "raw_bytes": 7380,
+      "raw_sha256": "b8ea80e6b33dfaf1dc0940e0d4b7e117b416d6ad2283a28935a3540d13f59721",
+      "descriptor_sha256": "c13ccc12b82ddea4e7ff7dfaf510cd1981887a65ffbc61536104857b3d711a16",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/internal/cloud/code/v1internal/entitlement.proto",
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa90f275",
+        "length_instruction_address": "0xa90f281",
+        "capacity_instruction_address": "0xa90f28a",
+        "slice_stack_offset": 16,
+        "length": 7380,
+        "capacity": 7380
+      }
+    },
+    {
+      "name": "third_party/jetski/prompt_pb/prompt.proto",
+      "package": "exa.prompt_pb",
+      "raw_offset": 154441832,
+      "raw_address": "0x9349868",
+      "raw_bytes": 3785,
+      "raw_sha256": "5a5e22dbfdc42a167e58b6437ab0884c7eab586cda83a20820e3d737fe72f9a8",
+      "descriptor_sha256": "5a5e22dbfdc42a167e58b6437ab0884c7eab586cda83a20820e3d737fe72f9a8",
+      "dependencies": [
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/gemini_coder/proto/trajectory.proto",
+        "third_party/jetski/chat_pb/chat.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto",
+        "third_party/jetski/context_module_pb/context_module.proto",
+        "third_party/jetski/cortex_pb/cortex.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa91add5",
+        "length_instruction_address": "0xa91ade1",
+        "capacity_instruction_address": "0xa91adea",
+        "slice_stack_offset": 16,
+        "length": 3785,
+        "capacity": 3785
+      }
+    },
+    {
+      "name": "third_party/jetski/analytics_pb/analytics.proto",
+      "package": "exa.analytics_pb",
+      "raw_offset": 155105181,
+      "raw_address": "0x93eb79d",
+      "raw_bytes": 5609,
+      "raw_sha256": "e1154100dc753800c04d53f013daf679d43623e639fc50dee546ad26b3b70906",
+      "descriptor_sha256": "e1154100dc753800c04d53f013daf679d43623e639fc50dee546ad26b3b70906",
+      "dependencies": [
+        "google/protobuf/timestamp.proto",
+        "third_party/gemini_coder/proto/trajectory.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto",
+        "third_party/jetski/context_module_pb/context_module.proto",
+        "third_party/jetski/cortex_pb/cortex.proto",
+        "third_party/jetski/prompt_pb/prompt.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa91d107",
+        "length_instruction_address": "0xa91d113",
+        "capacity_instruction_address": "0xa91d11c",
+        "slice_stack_offset": 16,
+        "length": 5609,
+        "capacity": 5609
+      }
+    },
+    {
+      "name": "third_party/jetski/api_server_pb/api_server.proto",
+      "package": "exa.api_server_pb",
+      "raw_offset": 159341128,
+      "raw_address": "0x97f5a48",
+      "raw_bytes": 53912,
+      "raw_sha256": "d0a13588a1f3e23397e03efce321491537a82068166d219acf79c02f98b6f331",
+      "descriptor_sha256": "d0a13588a1f3e23397e03efce321491537a82068166d219acf79c02f98b6f331",
+      "dependencies": [
+        "google/internal/cloud/code/v1internal/credits.proto",
+        "google/protobuf/timestamp.proto",
+        "third_party/gemini_coder/proto/trajectory.proto",
+        "third_party/jetski/analytics_pb/analytics.proto",
+        "third_party/jetski/chat_pb/chat.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto",
+        "third_party/jetski/context_module_pb/context_module.proto",
+        "third_party/jetski/cortex_pb/cortex.proto",
+        "third_party/jetski/cortex_pb/custom_extensions.proto",
+        "third_party/jetski/jetski_cortex_pb/jetski_cortex.proto",
+        "third_party/jetski/prompt_pb/prompt.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa93ec3a",
+        "length_instruction_address": "0xa93ec46",
+        "capacity_instruction_address": "0xa93ec4f",
+        "slice_stack_offset": 16,
+        "length": 53912,
+        "capacity": 53912
+      }
+    },
+    {
+      "name": "google/internal/cloud/code/v1internal/jetski_service.proto",
+      "package": "google.internal.cloud.code.v1internal",
+      "raw_offset": 157432521,
+      "raw_address": "0x9623ac9",
+      "raw_bytes": 20632,
+      "raw_sha256": "1624b56e2ece3b914c6b0b0201bc89a5b874d5178e3b02d5c73bc20a863662d2",
+      "descriptor_sha256": "2eb2566cb0ad2a0b3efec1602cd3054721b7fee16fac1f5964e66de9e808ebe5",
+      "dependencies": [
+        "apps/framework/data/service_annotations.proto",
+        "google/api/annotations.proto",
+        "google/api/client.proto",
+        "google/api/field_behavior.proto",
+        "google/api/field_info.proto",
+        "google/api/inclusion.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/internal/cloud/code/v1internal/model_configs.proto",
+        "google/protobuf/struct.proto",
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/jetski/api_server_pb/api_server.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa97ceb6",
+        "length_instruction_address": "0xa97cec2",
+        "capacity_instruction_address": "0xa97cecb",
+        "slice_stack_offset": 16,
+        "length": 20632,
+        "capacity": 20632
+      }
+    },
+    {
+      "name": "google/internal/cloud/code/v1internal/quota_summary.proto",
+      "package": "google.internal.cloud.code.v1internal",
+      "raw_offset": 154158735,
+      "raw_address": "0x930468f",
+      "raw_bytes": 3000,
+      "raw_sha256": "7cef5a84df73d7c903f605b4f8da61d2c1ec7031a59e4492300e401732614961",
+      "descriptor_sha256": "7cef5a84df73d7c903f605b4f8da61d2c1ec7031a59e4492300e401732614961",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/field_info.proto",
+        "google/api/policy.proto",
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa917bf2",
+        "length_instruction_address": "0xa917bfe",
+        "capacity_instruction_address": "0xa917c07",
+        "slice_stack_offset": 16,
+        "length": 3000,
+        "capacity": 3000
+      }
+    },
+    {
+      "name": "third_party/jetski/cascade_plugins_pb/cascade_plugins.proto",
+      "package": "exa.cascade_plugins_pb",
+      "raw_offset": 154189121,
+      "raw_address": "0x930bd41",
+      "raw_bytes": 3102,
+      "raw_sha256": "a7c6e6c32a6be3d0f631adcbf8f7246a1f9165b416f6a35898a69628fbde31dc",
+      "descriptor_sha256": "a7c6e6c32a6be3d0f631adcbf8f7246a1f9165b416f6a35898a69628fbde31dc",
+      "dependencies": [
+        "third_party/jetski/codeium_common_pb/codeium_common.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa989084",
+        "length_instruction_address": "0xa989090",
+        "capacity_instruction_address": "0xa989099",
+        "slice_stack_offset": 16,
+        "length": 3102,
+        "capacity": 3102
+      }
+    },
+    {
+      "name": "third_party/jetski/vcs_pb/vcs.proto",
+      "package": "exa.vcs_pb",
+      "raw_offset": 154465026,
+      "raw_address": "0x934f302",
+      "raw_bytes": 3921,
+      "raw_sha256": "4838b345ec7547dd1ddb9d9e14d91b2e8f9dd28961f652fd1ca82b8e637da323",
+      "descriptor_sha256": "4838b345ec7547dd1ddb9d9e14d91b2e8f9dd28961f652fd1ca82b8e637da323",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa98d7d8",
+        "length_instruction_address": "0xa98d7e4",
+        "capacity_instruction_address": "0xa98d7ed",
+        "slice_stack_offset": 16,
+        "length": 3921,
+        "capacity": 3921
+      }
+    },
+    {
+      "name": "third_party/jetski/jetbox_state_pb/jetbox_state.proto",
+      "package": "jetbox_state_pb",
+      "raw_offset": 156760940,
+      "raw_address": "0x957fb6c",
+      "raw_bytes": 15449,
+      "raw_sha256": "739f25032f8c528667107aa1d788dc4437ef1fab849fbd1bbb43d5bf0923edf6",
+      "descriptor_sha256": "739f25032f8c528667107aa1d788dc4437ef1fab849fbd1bbb43d5bf0923edf6",
+      "dependencies": [
+        "third_party/jetski/codeium_common_pb/codeium_common.proto",
+        "third_party/jetski/cortex_pb/cortex.proto",
+        "third_party/jetski/project_pb/project.proto",
+        "third_party/jetski/vcs_pb/vcs.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa993d76",
+        "length_instruction_address": "0xa993d82",
+        "capacity_instruction_address": "0xa993d8b",
+        "slice_stack_offset": 16,
+        "length": 15449,
+        "capacity": 15449
+      }
+    },
+    {
+      "name": "third_party/jetski/config_pb/config.proto",
+      "package": "exa.config_pb",
+      "raw_offset": 154097383,
+      "raw_address": "0x92f56e7",
+      "raw_bytes": 2849,
+      "raw_sha256": "a9fbfd517ee1d787177f82ff90b4eb4fea450730b1959147f07392e889caf3c6",
+      "descriptor_sha256": "a9fbfd517ee1d787177f82ff90b4eb4fea450730b1959147f07392e889caf3c6",
+      "dependencies": [
+        "google/protobuf/timestamp.proto",
+        "third_party/jetski/cortex_pb/cortex.proto",
+        "third_party/jetski/jetbox_state_pb/jetbox_state.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa998658",
+        "length_instruction_address": "0xa998664",
+        "capacity_instruction_address": "0xa99866d",
+        "slice_stack_offset": 16,
+        "length": 2849,
+        "capacity": 2849
+      }
+    },
+    {
+      "name": "third_party/jetski/host_bridge_pb/host_bridge.proto",
+      "package": "exa.host_bridge_pb",
+      "raw_offset": 153494144,
+      "raw_address": "0x9262280",
+      "raw_bytes": 1112,
+      "raw_sha256": "0732ae8edb6527ae40f5a22a108c3a750220a1f3eb45edbbc4cfed207fd5ef1b",
+      "descriptor_sha256": "0732ae8edb6527ae40f5a22a108c3a750220a1f3eb45edbbc4cfed207fd5ef1b",
+      "dependencies": [
+        "google/protobuf/timestamp.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa9999c5",
+        "length_instruction_address": "0xa9999d1",
+        "capacity_instruction_address": "0xa9999da",
+        "slice_stack_offset": 16,
+        "length": 1112,
+        "capacity": 1112
+      }
+    },
+    {
+      "name": "third_party/jetski/plugin_context_pb/plugin_context.proto",
+      "package": "exa.plugin_context_pb",
+      "raw_offset": 153982357,
+      "raw_address": "0x92d9595",
+      "raw_bytes": 2518,
+      "raw_sha256": "0370ceb66aad5db9bf36bbd729db9b42d796666da366693f1b91dcb428774ef8",
+      "descriptor_sha256": "0370ceb66aad5db9bf36bbd729db9b42d796666da366693f1b91dcb428774ef8",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa99d612",
+        "length_instruction_address": "0xa99d61e",
+        "capacity_instruction_address": "0xa99d627",
+        "slice_stack_offset": 16,
+        "length": 2518,
+        "capacity": 2518
+      }
+    },
+    {
+      "name": "third_party/jetski/reactive_component_pb/reactive_component.proto",
+      "package": "exa.reactive_component_pb",
+      "raw_offset": 154223743,
+      "raw_address": "0x931447f",
+      "raw_bytes": 3235,
+      "raw_sha256": "c74225dcfcdc1fe0b93648161a345334a012534e6bededbd5e709b8911d0f9c1",
+      "descriptor_sha256": "c74225dcfcdc1fe0b93648161a345334a012534e6bededbd5e709b8911d0f9c1",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8615da",
+        "length_instruction_address": "0xa8615e6",
+        "capacity_instruction_address": "0xa8615ef",
+        "slice_stack_offset": 16,
+        "length": 3235,
+        "capacity": 3235
+      }
+    },
+    {
+      "name": "google/rpc/code.proto",
+      "package": "google.rpc",
+      "raw_offset": 153208900,
+      "raw_address": "0x921c844",
+      "raw_bytes": 447,
+      "raw_sha256": "0882d86a318a8cd974aa7b1a2911a5541ce058f0ac6f837f2c0b25eadc380dd6",
+      "descriptor_sha256": "0882d86a318a8cd974aa7b1a2911a5541ce058f0ac6f837f2c0b25eadc380dd6",
+      "dependencies": [],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa99fe05",
+        "length_instruction_address": "0xa99fe11",
+        "capacity_instruction_address": "0xa99fe1a",
+        "slice_stack_offset": 16,
+        "length": 447,
+        "capacity": 447
+      }
+    },
+    {
+      "name": "third_party/jetski/remote_agent_proxy_pb/remote_agent_proxy.proto",
+      "package": "exa.remote_agent_proxy_pb",
+      "raw_offset": 156323090,
+      "raw_address": "0x9514d12",
+      "raw_bytes": 12408,
+      "raw_sha256": "f8b3215fb7018c6746f894bd1b1cdcc1a7b6cd481d6b4bc7f4dadf6fd6bd22ea",
+      "descriptor_sha256": "4012c12e2df0da9bbd6e9aa1625da40e3c5e5635b5e1f1ca938cc242643cfbfe",
+      "dependencies": [
+        "google/protobuf/timestamp.proto",
+        "google/rpc/code.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa9a8ea1",
+        "length_instruction_address": "0xa9a8ead",
+        "capacity_instruction_address": "0xa9a8eb6",
+        "slice_stack_offset": 16,
+        "length": 12408,
+        "capacity": 12408
+      }
+    },
+    {
+      "name": "third_party/jetski/language_server_pb/language_server.proto",
+      "package": "exa.language_server_pb",
+      "raw_offset": 161627703,
+      "raw_address": "0x9a23e37",
+      "raw_bytes": 266765,
+      "raw_sha256": "07b49fa15519a79bb847598afadbabcbfc35b4b73c91b69eac41460343471b2e",
+      "descriptor_sha256": "07b49fa15519a79bb847598afadbabcbfc35b4b73c91b69eac41460343471b2e",
+      "dependencies": [
+        "google/internal/cloud/code/v1internal/jetski_service.proto",
+        "google/internal/cloud/code/v1internal/model_configs.proto",
+        "google/internal/cloud/code/v1internal/onboarding.proto",
+        "google/internal/cloud/code/v1internal/quota_summary.proto",
+        "google/protobuf/struct.proto",
+        "google/protobuf/timestamp.proto",
+        "third_party/gemini_coder/proto/trajectory.proto",
+        "third_party/jetski/cascade_plugins_pb/cascade_plugins.proto",
+        "third_party/jetski/chat_client_server_pb/chat_client_server.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto",
+        "third_party/jetski/config_pb/config.proto",
+        "third_party/jetski/cortex_pb/cortex.proto",
+        "third_party/jetski/cortex_pb/custom_extensions.proto",
+        "third_party/jetski/diff_action_pb/diff_action.proto",
+        "third_party/jetski/host_bridge_pb/host_bridge.proto",
+        "third_party/jetski/jetbox_state_pb/jetbox_state.proto",
+        "third_party/jetski/jetski_cortex_pb/jetski_cortex.proto",
+        "third_party/jetski/plugin_context_pb/plugin_context.proto",
+        "third_party/jetski/project_pb/project.proto",
+        "third_party/jetski/reactive_component_pb/reactive_component.proto",
+        "third_party/jetski/remote_agent_proxy_pb/remote_agent_proxy.proto",
+        "third_party/jetski/vcs_pb/vcs.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xaa4e9fa",
+        "length_instruction_address": "0xaa4ea06",
+        "capacity_instruction_address": "0xaa4ea0f",
+        "slice_stack_offset": 16,
+        "length": 266765,
+        "capacity": 266765
+      }
+    },
+    {
+      "name": "third_party/jetski/remote_agent_proxy_pb/voice.proto",
+      "package": "exa.remote_agent_proxy_pb",
+      "raw_offset": 155246354,
+      "raw_address": "0x940df12",
+      "raw_bytes": 6201,
+      "raw_sha256": "adb176982f7cb700a752b76464b91093c100e32d63b9c2d0c3bd701af3c81280",
+      "descriptor_sha256": "adb176982f7cb700a752b76464b91093c100e32d63b9c2d0c3bd701af3c81280",
+      "dependencies": [
+        "google/rpc/status.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto",
+        "third_party/jetski/jetski_cortex_pb/jetski_cortex.proto",
+        "third_party/jetski/language_server_pb/language_server.proto",
+        "third_party/jetski/project_pb/project.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xc46b6c1",
+        "length_instruction_address": "0xc46b6cd",
+        "capacity_instruction_address": "0xc46b6d6",
+        "slice_stack_offset": 16,
+        "length": 6201,
+        "capacity": 6201
+      }
+    },
+    {
+      "name": "third_party/jetski/remote_agent_proxy_pb/voice_trajectory.proto",
+      "package": "exa.remote_agent_proxy_pb",
+      "raw_offset": 155402523,
+      "raw_address": "0x943411b",
+      "raw_bytes": 6752,
+      "raw_sha256": "fa6198e68c08913f30ac205d211ddae30a707bd8520b64461a06299aa442545b",
+      "descriptor_sha256": "99952c5afd6ce849a7ac7b6e6c2e1c57d7a638313842e99155f9b9889b41a014",
+      "dependencies": [
+        "google/protobuf/duration.proto",
+        "google/protobuf/timestamp.proto",
+        "google/rpc/code.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto",
+        "third_party/jetski/project_pb/project.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xc46f396",
+        "length_instruction_address": "0xc46f3a2",
+        "capacity_instruction_address": "0xc46f3ab",
+        "slice_stack_offset": 16,
+        "length": 6752,
+        "capacity": 6752
+      }
+    },
+    {
+      "name": "google/gca/aicode/v1main/remote_agent_proxy.proto",
+      "package": "google.gca.aicode.v1main",
+      "raw_offset": 161390858,
+      "raw_address": "0x99ea10a",
+      "raw_bytes": 236845,
+      "raw_sha256": "66fc1d714e0ff70c8e555dfccc94ee54b0abfb42ee02100833c5f0cfaac057c1",
+      "descriptor_sha256": "83b69cab40776977441baf936c583fee8e468d3c0b773da0b88de4d00bb5444c",
+      "dependencies": [
+        "apiserving/proto/media.proto",
+        "gdata/rosy/proto/data.proto",
+        "google/api/annotations.proto",
+        "google/api/field_behavior.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/longrunning/operations.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/field_mask.proto",
+        "google/protobuf/timestamp.proto",
+        "google/rpc/status.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/jetski/codeium_common_pb/codeium_common.proto",
+        "third_party/jetski/cortex_pb/cortex.proto",
+        "third_party/jetski/diff_action_pb/diff_action.proto",
+        "third_party/jetski/jetski_cortex_pb/jetski_cortex.proto",
+        "third_party/jetski/language_server_pb/language_server.proto",
+        "third_party/jetski/remote_agent_proxy_pb/remote_agent_proxy.proto",
+        "third_party/jetski/remote_agent_proxy_pb/voice.proto",
+        "third_party/jetski/remote_agent_proxy_pb/voice_trajectory.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xc4f7c92",
+        "length_instruction_address": "0xc4f7c9e",
+        "capacity_instruction_address": "0xc4f7ca7",
+        "slice_stack_offset": 16,
+        "length": 236845,
+        "capacity": 236845
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/api_auth.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 153448508,
+      "raw_address": "0x925703c",
+      "raw_bytes": 971,
+      "raw_sha256": "fb61b06fb175a8457a6028deccd83db454233fe38e51c797bfcfe0908211e3fe",
+      "descriptor_sha256": "90e0e1c9c7e15f90d9044731cc69f238fcb234eb087890fc0bdedf9c63768a52",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/resource.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa24d455",
+        "length_instruction_address": "0xa24d461",
+        "capacity_instruction_address": "0xa24d46a",
+        "slice_stack_offset": 16,
+        "length": 971,
+        "capacity": 971
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/auth.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 154618979,
+      "raw_address": "0x9374c63",
+      "raw_bytes": 4166,
+      "raw_sha256": "1dc7eb4a36ae88973c3168929f529191517fa87c9b2b51a1dd3c04c385103eee",
+      "descriptor_sha256": "4f88db02e4f1cb32c3c6adcab5b29e36004ed4bb232c00e4778c5a0db4b38176",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa24f1d3",
+        "length_instruction_address": "0xa24f1df",
+        "capacity_instruction_address": "0xa24f1e8",
+        "slice_stack_offset": 16,
+        "length": 4166,
+        "capacity": 4166
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/media_metadata.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 153827335,
+      "raw_address": "0x92b3807",
+      "raw_bytes": 2061,
+      "raw_sha256": "93442a5a4b8d0cbff632de08c778dd7d043c2bee8540b92ee7aebbaf5bd5c2f1",
+      "descriptor_sha256": "e95b056f0fb5e0c1a878b4a9669ea108e84c4ca3faec9603147d2a2e81d60859",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/versioning.proto",
+        "google/protobuf/duration.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa25103b",
+        "length_instruction_address": "0xa251047",
+        "capacity_instruction_address": "0xa251050",
+        "slice_stack_offset": 16,
+        "length": 2061,
+        "capacity": 2061
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/openapi.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 154034161,
+      "raw_address": "0x92e5ff1",
+      "raw_bytes": 2660,
+      "raw_sha256": "f27644585012d65181eb53d9bf7951edaebb3db46f6880cbe447672e3c9b2e5e",
+      "descriptor_sha256": "7ded3bf384ca5c9bc93875c307ecf0c90af102ee1b56873937ba128729f9f091",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/visibility.proto",
+        "google/protobuf/struct.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa251f62",
+        "length_instruction_address": "0xa251f6e",
+        "capacity_instruction_address": "0xa251f77",
+        "slice_stack_offset": 16,
+        "length": 2660,
+        "capacity": 2660
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/tool.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 157819958,
+      "raw_address": "0x9682436",
+      "raw_bytes": 25726,
+      "raw_sha256": "ea94e35d86a9f8fe3a195ecefdb572bb22361e93d03d01aaddf9090db556d938",
+      "descriptor_sha256": "2517ef69f5e69dc181b45fd48cc7577653fdd22deb236f078e3dbda7c4f02256",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/master/api_auth.proto",
+        "google/cloud/aiplatform/master/auth.proto",
+        "google/cloud/aiplatform/master/media_metadata.proto",
+        "google/cloud/aiplatform/master/openapi.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/struct.proto",
+        "google/type/interval.proto",
+        "google/type/latlng.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "security/credentials/proto/end_user_credentials.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa279b81",
+        "length_instruction_address": "0xa279b8d",
+        "capacity_instruction_address": "0xa279b96",
+        "slice_stack_offset": 16,
+        "length": 25726,
+        "capacity": 25726
+      }
+    },
+    {
+      "name": "google/internal/cloud/code/v1internal/metrics.proto",
+      "package": "google.internal.cloud.code.v1internal",
+      "raw_offset": 155457106,
+      "raw_address": "0x9441652",
+      "raw_bytes": 6909,
+      "raw_sha256": "b6ede1c6335f2ab24b89ed19f9a46dfa1921b1e474f0a70540a73383f79b63ac",
+      "descriptor_sha256": "b6ede1c6335f2ab24b89ed19f9a46dfa1921b1e474f0a70540a73383f79b63ac",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/internal/cloud/code/v1internal/onboarding.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa5a11fa",
+        "length_instruction_address": "0xa5a1206",
+        "capacity_instruction_address": "0xa5a120f",
+        "slice_stack_offset": 16,
+        "length": 6909,
+        "capacity": 6909
+      }
+    },
+    {
+      "name": "logs/proto/learning/smartchoices/feedback_id.proto",
+      "package": "smartchoices",
+      "raw_offset": 153092001,
+      "raw_address": "0x91fffa1",
+      "raw_bytes": 268,
+      "raw_sha256": "9a8bbe50933f2fd059c1804b7088f4f297b7210adf65d8b879468a9a5b3b069f",
+      "descriptor_sha256": "f8934dab97de103980384e5630d9bf5ec169be3f30e89e6e7212b560c43a41d7",
+      "dependencies": [
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa582da5",
+        "length_instruction_address": "0xa582db1",
+        "capacity_instruction_address": "0xa582dba",
+        "slice_stack_offset": 16,
+        "length": 268,
+        "capacity": 268
+      }
+    },
+    {
+      "name": "google/internal/cloud/code/v1internal/cloudcode.proto",
+      "package": "google.internal.cloud.code.v1internal",
+      "raw_offset": 158085332,
+      "raw_address": "0x96c30d4",
+      "raw_bytes": 31437,
+      "raw_sha256": "2228b9ca77206e7b7d0c21e9899fb1823bc97bceabeb8ecbbff7f4708b83eb81",
+      "descriptor_sha256": "c1084a803baf02f4d3100a240ca96939d13fc4f05d5913b9504b129cce5ccd40",
+      "dependencies": [
+        "google/internal/cloud/code/v1internal/metrics.proto",
+        "google/internal/cloud/code/v1internal/onboarding.proto",
+        "apps/framework/data/service_annotations.proto",
+        "google/api/annotations.proto",
+        "google/api/auditing.proto",
+        "google/api/field_behavior.proto",
+        "google/api/field_info.proto",
+        "google/api/policy.proto",
+        "google/cloud/aiplatform/master/tool.proto",
+        "google/longrunning/operations.proto",
+        "google/protobuf/empty.proto",
+        "google/protobuf/struct.proto",
+        "logs/proto/learning/smartchoices/feedback_id.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa596961",
+        "length_instruction_address": "0xa59696d",
+        "capacity_instruction_address": "0xa596976",
+        "slice_stack_offset": 16,
+        "length": 31437,
+        "capacity": 31437
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/encryption_spec.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 153286626,
+      "raw_address": "0x922f7e2",
+      "raw_bytes": 608,
+      "raw_sha256": "ab408894d2e05e2883317b1b076dbbc1088fedff6a82f731efa873cc1d3774ce",
+      "descriptor_sha256": "ab408894d2e05e2883317b1b076dbbc1088fedff6a82f731efa873cc1d3774ce",
+      "dependencies": [
+        "cloud/security/kms/boq/keytracking/proto/key_tracking_annotations.proto",
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/versioning.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8a5545",
+        "length_instruction_address": "0xa8a5551",
+        "capacity_instruction_address": "0xa8a555a",
+        "slice_stack_offset": 16,
+        "length": 608,
+        "capacity": 608
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/io.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 154492591,
+      "raw_address": "0x9355eaf",
+      "raw_bytes": 3974,
+      "raw_sha256": "22f1d5cbc35111165f8ddfbf2c22f53f3b64a90c24c50c29429a10dc70646636",
+      "descriptor_sha256": "22f1d5cbc35111165f8ddfbf2c22f53f3b64a90c24c50c29429a10dc70646636",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/cloud/aiplatform/master/api_auth.proto",
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8a8f92",
+        "length_instruction_address": "0xa8a8f9e",
+        "capacity_instruction_address": "0xa8a8fa7",
+        "slice_stack_offset": 16,
+        "length": 3974,
+        "capacity": 3974
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/vertex_rag_data.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 157271521,
+      "raw_address": "0x95fc5e1",
+      "raw_bytes": 19487,
+      "raw_sha256": "09075dc3a3fea8a6a160aaa4d0adcbe2eab8a60d35ed6f9780d92a8e0a9c1121",
+      "descriptor_sha256": "f93a48d4db046760943c293739a0c6373816b62c9583fb82f8326ad24b6df4bd",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/common/proto_field_options.proto",
+        "google/cloud/aiplatform/master/api_auth.proto",
+        "google/cloud/aiplatform/master/encryption_spec.proto",
+        "google/cloud/aiplatform/master/io.proto",
+        "google/cloud/automl/common/proto_field_options.proto",
+        "google/protobuf/timestamp.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8b4392",
+        "length_instruction_address": "0xa8b439e",
+        "capacity_instruction_address": "0xa8b43a7",
+        "slice_stack_offset": 16,
+        "length": 19487,
+        "capacity": 19487
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/content.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 158592374,
+      "raw_address": "0x973ed76",
+      "raw_bytes": 37558,
+      "raw_sha256": "d55fb57f6994782e84da70ae69e5e5b746e3ac2f4cf8ab63c62969800dea7157",
+      "descriptor_sha256": "d349afbc2c8d92641171575675abb8e37d2dcf2c1ce6192df19000dd6acd2414",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/master/media_metadata.proto",
+        "google/cloud/aiplatform/master/openapi.proto",
+        "google/cloud/aiplatform/master/tool.proto",
+        "google/cloud/aiplatform/master/vertex_rag_data.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/struct.proto",
+        "google/type/date.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8c9e81",
+        "length_instruction_address": "0xa8c9e8d",
+        "capacity_instruction_address": "0xa8c9e96",
+        "slice_stack_offset": 16,
+        "length": 37558,
+        "capacity": 37558
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/cached_content.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 154063818,
+      "raw_address": "0x92ed3ca",
+      "raw_bytes": 2740,
+      "raw_sha256": "ea347827de37f3169328b5b01d60522f39c5654218d9adff41626a982a7428c4",
+      "descriptor_sha256": "ad2d898b690d911ed08837dc223747e0f29887d215c7a71732e41af12eb84cd4",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/common/proto_field_options.proto",
+        "google/cloud/aiplatform/master/content.proto",
+        "google/cloud/aiplatform/master/encryption_spec.proto",
+        "google/cloud/aiplatform/master/tool.proto",
+        "google/cloud/automl/common/proto_field_options.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/timestamp.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8d2e15",
+        "length_instruction_address": "0xa8d2e21",
+        "capacity_instruction_address": "0xa8d2e2a",
+        "slice_stack_offset": 16,
+        "length": 2740,
+        "capacity": 2740
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/explanation_metadata.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 154781501,
+      "raw_address": "0x939c73d",
+      "raw_bytes": 4628,
+      "raw_sha256": "f60b8b8e2d24536e4d3e5bc024e1fc5f42a221f3194dfc782ab7f4aecedf142f",
+      "descriptor_sha256": "f60b8b8e2d24536e4d3e5bc024e1fc5f42a221f3194dfc782ab7f4aecedf142f",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/versioning.proto",
+        "google/protobuf/struct.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8d4b72",
+        "length_instruction_address": "0xa8d4b7e",
+        "capacity_instruction_address": "0xa8d4b87",
+        "slice_stack_offset": 16,
+        "length": 4628,
+        "capacity": 4628
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/explanation.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 155535249,
+      "raw_address": "0x9454791",
+      "raw_bytes": 7377,
+      "raw_sha256": "b54c6ae8d103ac30a5af9cfb6f61aa3287873232b12270e7309f9b64dd290330",
+      "descriptor_sha256": "b54c6ae8d103ac30a5af9cfb6f61aa3287873232b12270e7309f9b64dd290330",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/master/explanation_metadata.proto",
+        "google/cloud/aiplatform/master/io.proto",
+        "google/protobuf/struct.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8daa12",
+        "length_instruction_address": "0xa8daa1e",
+        "capacity_instruction_address": "0xa8daa27",
+        "slice_stack_offset": 16,
+        "length": 7377,
+        "capacity": 7377
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/operation.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 153501950,
+      "raw_address": "0x92640fe",
+      "raw_bytes": 1120,
+      "raw_sha256": "8e519e1a4fd1f13856b66d7e17ef14ab3218b6d672bcbbcd7b6e3731fd58f8ef",
+      "descriptor_sha256": "8e519e1a4fd1f13856b66d7e17ef14ab3218b6d672bcbbcd7b6e3731fd58f8ef",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/versioning.proto",
+        "google/protobuf/timestamp.proto",
+        "google/rpc/status.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8dbe02",
+        "length_instruction_address": "0xa8dbe0e",
+        "capacity_instruction_address": "0xa8dbe17",
+        "slice_stack_offset": 16,
+        "length": 1120,
+        "capacity": 1120
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/service_tier.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 153203614,
+      "raw_address": "0x921b39e",
+      "raw_bytes": 437,
+      "raw_sha256": "46c480c703a13c7e00ebacd21921a9346d1000eeeaec781c6def104963d06e58",
+      "descriptor_sha256": "ec8ace695bd940f304374cfe76c2867f21c7eda5cbcb8e9269992e7deefb37a5",
+      "dependencies": [
+        "google/api/inclusion.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8dc625",
+        "length_instruction_address": "0xa8dc631",
+        "capacity_instruction_address": "0xa8dc63a",
+        "slice_stack_offset": 16,
+        "length": 437,
+        "capacity": 437
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/types.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 153694743,
+      "raw_address": "0x9293217",
+      "raw_bytes": 1702,
+      "raw_sha256": "a64cc4dada786feb19186dcd79b916c7f7c82363a4e87e4f5ccde7085a24a2ca",
+      "descriptor_sha256": "a64cc4dada786feb19186dcd79b916c7f7c82363a4e87e4f5ccde7085a24a2ca",
+      "dependencies": [
+        "google/api/versioning.proto",
+        "google/api/visibility.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8ddde2",
+        "length_instruction_address": "0xa8dddee",
+        "capacity_instruction_address": "0xa8dddf7",
+        "slice_stack_offset": 16,
+        "length": 1702,
+        "capacity": 1702
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/aai_live_messages.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 154120357,
+      "raw_address": "0x92fb0a5",
+      "raw_bytes": 2901,
+      "raw_sha256": "525abe11b7b3f16cabc3973f3f0a2076936fa27b2ff47c5873ef8be9a4ff0b21",
+      "descriptor_sha256": "b1b24793f2ec0620ab4f399c00b59c747dc478ba8c9e6254d5ba25ee5db810bf",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/master/content.proto",
+        "google/protobuf/any.proto",
+        "google/protobuf/duration.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8dfcdd",
+        "length_instruction_address": "0xa8dfce9",
+        "capacity_instruction_address": "0xa8dfcf2",
+        "slice_stack_offset": 16,
+        "length": 2901,
+        "capacity": 2901
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/usage_metadata.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 153953010,
+      "raw_address": "0x92d22f2",
+      "raw_bytes": 2410,
+      "raw_sha256": "2eded12d050669ec3565202bdaa0a30281a63f52e469d4e6311ea36a11df46bb",
+      "descriptor_sha256": "6469c0e052cc3ffe5fc8f9e2a375cbae02f3374246bf5ce8e6627c592469ba39",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "google/api/inclusion.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/master/aai_live_messages.proto",
+        "google/cloud/aiplatform/master/content.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8e0be2",
+        "length_instruction_address": "0xa8e0bee",
+        "capacity_instruction_address": "0xa8e0bf7",
+        "slice_stack_offset": 16,
+        "length": 2410,
+        "capacity": 2410
+      }
+    },
+    {
+      "name": "google/cloud/aiplatform/master/prediction_service.proto",
+      "package": "google.cloud.aiplatform.master",
+      "raw_offset": 159138491,
+      "raw_address": "0x97c42bb",
+      "raw_bytes": 48420,
+      "raw_sha256": "3e15a032172846378d1f79a05871f253b2f92ce3f17125d384e751191c60f8e3",
+      "descriptor_sha256": "e2d99aed457f5dd547783ceda5bcba9e778bac3e18ec8c066517b39f43725b11",
+      "dependencies": [
+        "cloud/ai/platform/dataplane/cardolan/proto/compliance_annotation.proto",
+        "google/api/annotations.proto",
+        "google/api/client.proto",
+        "google/api/field_behavior.proto",
+        "google/api/httpbody.proto",
+        "google/api/inclusion.proto",
+        "google/api/policy.proto",
+        "google/api/resource.proto",
+        "google/api/versioning.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/common/proto_field_options.proto",
+        "google/cloud/aiplatform/master/cached_content.proto",
+        "google/cloud/aiplatform/master/content.proto",
+        "google/cloud/aiplatform/master/explanation.proto",
+        "google/cloud/aiplatform/master/operation.proto",
+        "google/cloud/aiplatform/master/service_tier.proto",
+        "google/cloud/aiplatform/master/tool.proto",
+        "google/cloud/aiplatform/master/types.proto",
+        "google/cloud/aiplatform/master/usage_metadata.proto",
+        "google/cloud/automl/common/proto_field_options.proto",
+        "google/cloud/speech/v1p1beta1/cloud_speech.proto",
+        "google/longrunning/operations.proto",
+        "google/protobuf/any.proto",
+        "google/protobuf/struct.proto",
+        "google/protobuf/timestamp.proto",
+        "net/proto2/contrib/validator/annotations.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa8f8e21",
+        "length_instruction_address": "0xa8f8e2d",
+        "capacity_instruction_address": "0xa8f8e36",
+        "slice_stack_offset": 16,
+        "length": 48420,
+        "capacity": 48420
+      }
+    },
+    {
+      "name": "google/internal/cloud/code/v1internal/remote_context.proto",
+      "package": "google.internal.cloud.code.v1internal",
+      "raw_offset": 153417341,
+      "raw_address": "0x924f67d",
+      "raw_bytes": 914,
+      "raw_sha256": "cab8fda6c18949063eb888793ba42dc9ebbb90bcb6289aa0e4c04f3e19e99f37",
+      "descriptor_sha256": "cab8fda6c18949063eb888793ba42dc9ebbb90bcb6289aa0e4c04f3e19e99f37",
+      "dependencies": [
+        "google/api/field_behavior.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa90b5a2",
+        "length_instruction_address": "0xa90b5ae",
+        "capacity_instruction_address": "0xa90b5b7",
+        "slice_stack_offset": 16,
+        "length": 914,
+        "capacity": 914
+      }
+    },
+    {
+      "name": "google/internal/cloud/code/v1internal/prediction_service.proto",
+      "package": "google.internal.cloud.code.v1internal",
+      "raw_offset": 155771973,
+      "raw_address": "0x948e445",
+      "raw_bytes": 8551,
+      "raw_sha256": "50ce512c47dda2a8dfcda3cb52e712d2456d2647564bae98b29ae78b05530db4",
+      "descriptor_sha256": "50ce512c47dda2a8dfcda3cb52e712d2456d2647564bae98b29ae78b05530db4",
+      "dependencies": [
+        "google/internal/cloud/code/v1internal/model_configs.proto",
+        "apiserving/proto/media.proto",
+        "apps/framework/data/service_annotations.proto",
+        "gdata/rosy/proto/data.proto",
+        "google/api/annotations.proto",
+        "google/api/field_behavior.proto",
+        "google/api/policy.proto",
+        "google/api/visibility.proto",
+        "google/cloud/aiplatform/master/prediction_service.proto",
+        "google/internal/cloud/code/v1internal/credits.proto",
+        "google/internal/cloud/code/v1internal/quota_summary.proto",
+        "google/internal/cloud/code/v1internal/remote_context.proto",
+        "google/protobuf/timestamp.proto",
+        "storage/datapol/annotations/proto/semantic_annotations.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa913216",
+        "length_instruction_address": "0xa913222",
+        "capacity_instruction_address": "0xa91322b",
+        "slice_stack_offset": 16,
+        "length": 8551,
+        "capacity": 8551
+      }
+    },
+    {
+      "name": "third_party/gemini_coder/framework/executor/agentexecutor/proto/inputs.proto",
+      "package": "gemini_coder.agentexecutor",
+      "raw_offset": 153906786,
+      "raw_address": "0x92c6e62",
+      "raw_bytes": 2253,
+      "raw_sha256": "30bfdf7588054efdbe2143666e44601bf17fc9f4398a89fe9283e5d0d096a7e7",
+      "descriptor_sha256": "30bfdf7588054efdbe2143666e44601bf17fc9f4398a89fe9283e5d0d096a7e7",
+      "dependencies": [
+        "third_party/gemini_coder/proto/trajectory.proto",
+        "third_party/jetski/context_module_pb/context_module.proto",
+        "third_party/jetski/cortex_pb/cortex.proto",
+        "third_party/jetski/language_server_pb/language_server.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xc65e09a",
+        "length_instruction_address": "0xc65e0a6",
+        "capacity_instruction_address": "0xc65e0af",
+        "slice_stack_offset": 16,
+        "length": 2253,
+        "capacity": 2253
+      }
+    },
+    {
+      "name": "third_party/gemini_coder/proto/service.proto",
+      "package": "gemini_coder",
+      "raw_offset": 154055654,
+      "raw_address": "0x92eb3e6",
+      "raw_bytes": 2702,
+      "raw_sha256": "2e4b8b6f13259f5fc5ddee6d193d61b420b6a3335dcb5f135d6c93f10db92181",
+      "descriptor_sha256": "4f69fbe9fce820550ac60ec146a70af59421a52fa1a2ac9e9469fc21bb546f16",
+      "dependencies": [
+        "storage/datapol/annotations/proto/semantic_annotations.proto",
+        "third_party/gemini_coder/proto/trajectory.proto",
+        "third_party/jetski/cortex_pb/cortex.proto",
+        "third_party/jetski/reactive_component_pb/reactive_component.proto"
+      ],
+      "type_builder_slice": {
+        "pointer_instruction_address": "0xa86c275",
+        "length_instruction_address": "0xa86c281",
+        "capacity_instruction_address": "0xa86c28a",
+        "slice_stack_offset": 16,
+        "length": 2702,
+        "capacity": 2702
+      }
+    }
+  ]
+}

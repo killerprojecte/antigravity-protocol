@@ -1,0 +1,36 @@
+{
+  "audit_date": "2026-12-19",
+  "release": {
+    "tag_name": "1.6.1",
+    "published_at": "2026-12-18T21:59:11Z",
+    "prerelease": false,
+    "draft": false,
+    "html_url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.1"
+  },
+  "official_update_manifest": {
+    "version": "1.6.1",
+    "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.1-5833254750781440/linux-x64/cli_linux_x64.tar.gz",
+    "sha512": "30b9f46b8d3574f6b264ea4599d98ef026e32b46e0bcb1605221d8e2796968adf7ab5e5fafefde73719bca5fc3cc481fdc2716061d0463c76961533e3ebcf2c0"
+  },
+  "release_asset": {
+    "name": "agy_cli_linux_x64.tar.gz",
+    "size": 130971707,
+    "digest": "sha256:773d7e6bdcd48d5d522e09ffa100b56d3247a95d570f41ad72fe4ce4dd2f963b",
+    "browser_download_url": "https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.1/agy_cli_linux_x64.tar.gz"
+  },
+  "binary": {
+    "binary_size": 369959912,
+    "binary_sha256": "93a2c733b736b700109b4efe9455e553fd97727d69f3dd3974cda0229b899a57",
+    "go_version": "go1.28-20261211-RC00 cl/1042562424 +8b66a5f510 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+    "go_buildinfo_offset": 307482256,
+    "go_buildinfo_pointer_size": 8,
+    "go_buildinfo_flags": 2
+  },
+  "public_go_source": {
+    "revision": "8b66a5f5102d116d51deb9fcf0619e908ec192ac",
+    "url": "https://codeload.github.com/golang/go/tar.gz/8b66a5f5102d116d51deb9fcf0619e908ec192ac",
+    "sha256": "a45d6b4196f5a7c7be8da526c709ed2b8cdc4ba1a949473b8e9b7eab33a4e30b"
+  },
+  "verification": "Official Linux x64 archive matched both update-manifest SHA-512 and GitHub release-asset SHA-256. The extracted executable was independently hashed and its inline Go build information was parsed without executing it. The public Go source pin is unchanged from 1.5.32 because the embedded Go revision is unchanged.",
+  "manifest_url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json"
+}
