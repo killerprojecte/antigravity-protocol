@@ -110,7 +110,10 @@ def capture(target, directory, flags, arguments):
 
 
 def capture_official(official, work, route, flags, arguments, expected_ua):
-    for attempt in (1, 2):
+    # CLI 1.6.2 produced two consecutive empty startups in CI. Give only
+    # that signature a third isolated launch, never a failed inference.
+    max_attempts = 3
+    for attempt in range(1, max_attempts + 1):
         directory = work / f"{route}-official-{attempt}"
         meta = capture(official, directory, flags, arguments)
         # Inspect unfiltered paths: a different route or User-Agent must never
@@ -128,20 +131,19 @@ def capture_official(official, work, route, flags, arguments, expected_ua):
             observation.update(target_args=meta["target_args"], capture_attempts=attempt)
             return directory, observation
 
-        # CLI 1.5.32 can exit 0 after user_input with no model turn. Restart
-        # once with a fresh home and network namespace only for that signature.
         empty_start = (not generated and success and result.get("response") == ""
                        and result.get("usage", {}).get("total_tokens") == 0
                        and b"warning: run ended with no output and no recorded error"
                        in (directory / "stderr.txt").read_bytes())
+        retrying = empty_start and attempt < max_attempts
         print("AGP_PARITY_DIAGNOSTIC=" + json.dumps({
             "case": directory.name, "inference_count": len(generated),
             "result_success": success, "fixture_ok": fixture_ok,
-            "empty_start": empty_start, "retrying": empty_start and attempt == 1,
+            "empty_start": empty_start, "retrying": retrying,
             "requests": [{"path": path, "response_status": r.get("response_status")}
                          for path, r in zip(paths, raw)],
         }, separators=(",", ":")), flush=True)
-        if not empty_start or attempt == 2:
+        if not retrying:
             raise RuntimeError(f"{route} expected one inference and final FIXTURE_OK; "
                                f"got {len(generated)} inference(s), fixture_ok={fixture_ok}")
 
