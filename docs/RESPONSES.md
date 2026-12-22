@@ -81,8 +81,10 @@ search summary back as a `functionResponse`. Client functions still require a
 client-supplied `function_call_output`. Search alone keeps the direct
 `googleSearch` path.
 
-[Six isolated CLI 1.6.1 requests](../internal/wire/testdata/native-web-search-1.6.1.json)
-show that both routes omit `toolConfig` throughout an automatic search. CCPA
+[Six isolated CLI 1.6.2 requests](../internal/wire/testdata/native-web-search-1.6.2.json)
+show that both routes omit `toolConfig` throughout an automatic search. When
+`domain` is set, the search query includes `site:<domain>` but the summary
+returned to the agent quotes the original query without that suffix. CCPA
 has `includeServerSideToolInvocations` (field 4), but AICode does not. Neither
 route needs that flag when built-ins and functions are sent separately.
 

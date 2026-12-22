@@ -99,7 +99,7 @@ A supported response can contain:
 }
 ```
 
-Responses are decoded with the [pinned 1.6.1 descriptors](../internal/wire/schema/README.md) and ProtoJSON rules.
+Responses are decoded with the [pinned 1.6.2 descriptors](../internal/wire/schema/README.md) and ProtoJSON rules.
 The snapshot preserves known typed flags and experiment IDs; it discards
 unknown protobuf fields. An `intValue` may be a JSON integer or its decimal
 string representation, and is canonicalized before use. `stringValue: "1"`

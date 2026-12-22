@@ -16,10 +16,11 @@ import (
 
 	"github.com/killerprojecte/antigravity-protocol/internal/config"
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
+	"github.com/killerprojecte/antigravity-protocol/internal/wire"
 )
 
 func TestMixedWebSearchNativeRoundTrip(t *testing.T) {
-	raw, err := os.ReadFile("../wire/testdata/native-web-search-1.6.1.json")
+	raw, err := os.ReadFile("../wire/testdata/native-web-search-" + wire.Version + ".json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,7 +112,7 @@ func TestMixedWebSearchNativeRoundTrip(t *testing.T) {
 				}
 				part := protocol.Object{"text": "answer"}
 				if i == 0 {
-					part = protocol.Object{"functionCall": protocol.Object{"name": "search_web", "id": "fixture-search", "args": protocol.Object{"query": "fixture query"}}}
+					part = protocol.Object{"functionCall": protocol.Object{"name": "search_web", "id": "fixture-search", "args": protocol.Object{"query": "fixture query", "domain": "example.org"}}}
 				}
 				if i == 1 {
 					part = protocol.Object{"text": "SYNTHETIC_SEARCH_RESULT"}

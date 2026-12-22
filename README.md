@@ -1,8 +1,8 @@
 # Antigravity Protocol
 
 A Go gateway that translates the **OpenAI Responses API** into the native
-Antigravity CCPA or AICode wire protocol. The protocol baseline is **CLI 1.6.1**,
-including its complete 178-file protobuf dependency closure and native
+Antigravity CCPA or AICode wire protocol. The protocol baseline is **CLI 1.6.2**,
+including its complete 179-file protobuf dependency closure and native
 User-Agent construction. Clients such as Codex, OpenCode, Pi, and other SDKs use
 the supported Responses subset for their agent loops and client-executed tools.
 Standard response chains and optional gateway metadata preserve conversation
@@ -14,21 +14,21 @@ trips, opaque native-turn replay, response chains, background responses, and an
 account-management dashboard. It builds as one executable with no external
 database or JavaScript runtime requirement.
 
-**Protocol scope:** isolated [CLI 1.6.1 captures](internal/wire/testdata/native-user-agent-1.6.1.json)
-confirmed the application User-Agent on both routes (BuildCL `1048171266`) and
+**Protocol scope:** [CLI 1.6.2 captures](internal/wire/testdata/native-user-agent-1.6.2.json)
+confirmed the application User-Agent on both routes (BuildCL `1050352594`) and
 the separate OAuth User-Agent. The [descriptor comparison](internal/wire/schema/README.md)
-shows no change to the CCPA or AICode inference service definitions since 1.5.32.
+shows no change to the CCPA or AICode inference service definitions since 1.6.1.
 See the [protocol specification](docs/PROTOCOL.md) for the scope of these checks.
 
-The [1.5.32 transport audit](docs/AUDIT_1.5.32.md) matched ordered HTTP headers
-and wire bodies for all 30 requests (CCPA 15/15, AICode 15/15), including gzip,
-and the stable TLS ClientHello fields. Those measurements apply to 1.5.32 only.
+The [1.6.2 Linux x64 transport audit](internal/wire/testdata/transport-parity-1.6.2.json)
+matched ordered HTTP headers and wire bodies for all 31 replayed requests
+(CCPA 16/16, AICode 15/15), including gzip, and the stable TLS ClientHello fields.
 The CI gate runs the pinned CLI against loopback-only synthetic services, then
 replays the inputs through the gateway transport. It does not reproduce an
 external agent's prompts, tools, history or scheduling, or contact Google
 production inference services.
 
-The historical [1.5.31 audit](docs/AUDIT_1.5.31.md), [1.5.30 audit](docs/AUDIT_1.5.30.md),
+The historical [1.5.32 audit](docs/AUDIT_1.5.32.md), [1.5.31 audit](docs/AUDIT_1.5.31.md), [1.5.30 audit](docs/AUDIT_1.5.30.md),
 [1.5.28 audit](docs/AUDIT_1.5.28.md) and [1.5.28 transport measurements](docs/TRANSPORT_PARITY.md)
 remain available as versioned evidence. They are not substituted for newer
 measurements.
@@ -183,7 +183,7 @@ The existing `GenerateContent` path maps image data URLs and inline file data to
 inline audio data. A model's actual media acceptance and remote-URL policy are
 still enforced upstream. OpenAI `file_id` values are not Antigravity references.
 
-The 1.6.1 schema includes `UploadMedia`, `LookupMedia`, bidirectional generation
+The 1.6.2 schema includes `UploadMedia`, `LookupMedia`, bidirectional generation
 and dictation definitions, but this gateway does not expose an upload/cache
 service or a realtime voice session. These RPCs are not needed by the existing
 text/function or direct media-input paths. Unsupported input content types, hosted tools, file IDs and upstream output

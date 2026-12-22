@@ -1,0 +1,278 @@
+{
+  "version": "1.6.2",
+  "binary_sha256": "d44ab3fb5911bb0d5cf11ec64b53c6bb5f53d2958b01431c99ab3c3750052fab",
+  "fixture": "native-inference-wire-1.5.28.json",
+  "scope": "Official Linux amd64 CLI with synthetic loopback responses. Compare the first generation config, inference count, terminal status, text and existing usage counters to the historical observations. Tool replay compares model parts only.",
+  "cases": [
+    {
+      "id": "cont-basic",
+      "route": "ccpa",
+      "inference_calls": 2,
+      "generation_config": {
+        "maxOutputTokens": 8192,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingBudget": 1024
+        }
+      },
+      "status": "SUCCESS",
+      "response": "AB\n",
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 9,
+        "thinking_tokens": 3,
+        "cache_read_tokens": 2,
+        "total_tokens": 17
+      },
+      "differences": []
+    },
+    {
+      "id": "cont-max-token",
+      "route": "ccpa",
+      "inference_calls": 2,
+      "generation_config": {
+        "maxOutputTokens": 8192,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingBudget": 1024
+        }
+      },
+      "status": "SUCCESS",
+      "response": "AB\n",
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 9,
+        "thinking_tokens": 3,
+        "cache_read_tokens": 2,
+        "total_tokens": 17
+      },
+      "differences": []
+    },
+    {
+      "id": "cont-truncated-checkpoint",
+      "route": "ccpa",
+      "inference_calls": 2,
+      "generation_config": {
+        "maxOutputTokens": 8192,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingBudget": 1024
+        }
+      },
+      "status": "SUCCESS",
+      "response": "XB\n",
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 9,
+        "thinking_tokens": 3,
+        "cache_read_tokens": 2,
+        "total_tokens": 17
+      },
+      "differences": []
+    },
+    {
+      "id": "usage-two-snapshots",
+      "route": "ccpa",
+      "inference_calls": 1,
+      "generation_config": {
+        "maxOutputTokens": 8192,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingBudget": 1024
+        }
+      },
+      "status": "SUCCESS",
+      "response": "AB\n",
+      "usage": {
+        "input_tokens": 10,
+        "output_tokens": 5,
+        "thinking_tokens": 2,
+        "cache_read_tokens": 2,
+        "total_tokens": 15
+      },
+      "differences": []
+    },
+    {
+      "id": "usage-cache-exceeds-prompt",
+      "route": "ccpa",
+      "inference_calls": 1,
+      "generation_config": {
+        "maxOutputTokens": 8192,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingBudget": 1024
+        }
+      },
+      "status": "SUCCESS",
+      "response": "FIXTURE_OK\n",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 10,
+        "thinking_tokens": 3,
+        "cache_read_tokens": 5,
+        "total_tokens": 10
+      },
+      "differences": []
+    },
+    {
+      "id": "framing-multiline-valid",
+      "route": "ccpa",
+      "inference_calls": 1,
+      "generation_config": {
+        "maxOutputTokens": 8192,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingBudget": 1024
+        }
+      },
+      "status": "SUCCESS",
+      "response": "FIXTURE_OK\n",
+      "usage": {
+        "input_tokens": 10,
+        "output_tokens": 3,
+        "thinking_tokens": 1,
+        "cache_read_tokens": 0,
+        "total_tokens": 13
+      },
+      "differences": []
+    },
+    {
+      "id": "framing-crlf",
+      "route": "ccpa",
+      "inference_calls": 1,
+      "generation_config": {
+        "maxOutputTokens": 8192,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingBudget": 1024
+        }
+      },
+      "status": "SUCCESS",
+      "response": "FIXTURE_OK\n",
+      "usage": {
+        "input_tokens": 10,
+        "output_tokens": 3,
+        "thinking_tokens": 1,
+        "cache_read_tokens": 0,
+        "total_tokens": 13
+      },
+      "differences": []
+    },
+    {
+      "id": "aicode-framing-two-data-lines",
+      "route": "aicode",
+      "inference_calls": 1,
+      "generation_config": {
+        "maxOutputTokens": 8192,
+        "responseMimeType": "",
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingBudget": 1024
+        }
+      },
+      "status": "SUCCESS",
+      "response": "SECOND\n",
+      "usage": {
+        "input_tokens": 10,
+        "output_tokens": 3,
+        "thinking_tokens": 1,
+        "cache_read_tokens": 0,
+        "total_tokens": 13
+      },
+      "differences": []
+    },
+    {
+      "id": "aicode-usage",
+      "route": "aicode",
+      "inference_calls": 1,
+      "generation_config": {
+        "maxOutputTokens": 8192,
+        "responseMimeType": "",
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingBudget": 1024
+        }
+      },
+      "status": "SUCCESS",
+      "response": "FIXTURE_OK\n",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 10,
+        "thinking_tokens": 3,
+        "cache_read_tokens": 5,
+        "total_tokens": 10
+      },
+      "differences": []
+    },
+    {
+      "id": "tool-full",
+      "route": "ccpa",
+      "inference_calls": 2,
+      "generation_config": {
+        "maxOutputTokens": 8192,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingBudget": 1024
+        }
+      },
+      "status": "SUCCESS",
+      "response": "FIXTURE_OK\n",
+      "usage": {
+        "input_tokens": 20,
+        "output_tokens": 6,
+        "thinking_tokens": 2,
+        "cache_read_tokens": 0,
+        "total_tokens": 26
+      },
+      "replay_model_contents_match": true,
+      "differences": []
+    },
+    {
+      "id": "aicode-tool-full",
+      "route": "aicode",
+      "inference_calls": 2,
+      "generation_config": {
+        "maxOutputTokens": 8192,
+        "responseMimeType": "",
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingBudget": 1024
+        }
+      },
+      "status": "SUCCESS",
+      "response": "FIXTURE_OK\n",
+      "usage": {
+        "input_tokens": 20,
+        "output_tokens": 6,
+        "thinking_tokens": 2,
+        "cache_read_tokens": 0,
+        "total_tokens": 26
+      },
+      "replay_model_contents_match": true,
+      "differences": []
+    },
+    {
+      "id": "tool-signatures-text-call",
+      "route": "ccpa",
+      "inference_calls": 2,
+      "generation_config": {
+        "maxOutputTokens": 8192,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingBudget": 1024
+        }
+      },
+      "status": "SUCCESS",
+      "response": "VISIBLE\nFIXTURE_OK\n",
+      "usage": {
+        "input_tokens": 20,
+        "output_tokens": 6,
+        "thinking_tokens": 2,
+        "cache_read_tokens": 0,
+        "total_tokens": 26
+      },
+      "replay_model_contents_match": true,
+      "differences": []
+    }
+  ]
+}

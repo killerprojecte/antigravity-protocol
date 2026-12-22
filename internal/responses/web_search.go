@@ -141,14 +141,15 @@ func (s *Stream) runSearch(ctx context.Context, backend protocol.Backend, call O
 	if query == "" {
 		return nil, nil, &protocol.Error{Status: 502, Code: "invalid_tool_arguments", Message: "search_web requires a nonempty query"}
 	}
+	searchQuery := query
 	if domain := strings.TrimSpace(str(args["domain"])); domain != "" {
-		query += " site:" + domain
+		searchQuery += " site:" + domain
 	}
 	searcher, ok := backend.(webSearcher)
 	if !ok {
 		return nil, nil, fmt.Errorf("backend does not support web search")
 	}
-	chunk, err := searcher.SearchWeb(ctx, query)
+	chunk, err := searcher.SearchWeb(ctx, searchQuery)
 	if s.opts.OnUsage != nil {
 		model := chunk.RoutedModel
 		if model == "" {
@@ -174,7 +175,7 @@ func (s *Stream) runSearch(ctx context.Context, backend protocol.Backend, call O
 	}
 	// Offsets from the search summary do not refer to the agent's answer.
 	chunks, _ := objects(candidate.GroundingMetadata["groundingChunks"])
-	if err := s.mergeGrounding(Object{"webSearchQueries": []string{query}, "groundingChunks": append(s.groundingChunks(), chunks...)}); err != nil {
+	if err := s.mergeGrounding(Object{"webSearchQueries": []string{searchQuery}, "groundingChunks": append(s.groundingChunks(), chunks...)}); err != nil {
 		return nil, chunk.Usage, err
 	}
 	for _, source := range chunks {

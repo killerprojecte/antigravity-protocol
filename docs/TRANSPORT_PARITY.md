@@ -1,7 +1,7 @@
 # Historical CLI 1.5.28 transport evidence
 
-The [current protocol baseline](PROTOCOL.md) is CLI 1.6.1. Its schema and
-User-Agent were checked separately from the [1.5.32 transport audit](AUDIT_1.5.32.md).
+The [current protocol baseline](PROTOCOL.md) is CLI 1.6.2. See the
+[1.6.2 transport measurements](../internal/wire/testdata/transport-parity-1.6.2.json) for both routes.
 The results below remain the original 1.5.28 measurements.
 
 The optional native build matches the **captured stable TLS ClientHello fields**

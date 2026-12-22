@@ -1,7 +1,7 @@
 # Implementation boundaries
 
 This repository implements a local OpenAI Responses gateway pinned to the
-observed Antigravity CLI 1.5.28 protocol. OpenCode/Pi own tool execution and agent
+observed Antigravity CLI 1.6.2 protocol. OpenCode/Pi own client tools and agent
 orchestration. No embedded original agent system prompt is copied.
 
 Shared Go contract: `internal/protocol/types.go`. Use `Object` (map[string]any)
@@ -26,5 +26,5 @@ Inference runs through `Credentials -> wire.Backend -> responses.Stream`.
 Requests are admitted before JSON decoding, with separate limits for queued and
 active inference. Native history and signed turns are retained separately from
 the public Responses view. Terminal SSE events are held until durable state is
-committed; continuation starts from the exact native history. Tool execution
-never occurs inside the gateway.
+committed; continuation starts from the exact native history. Client tools run outside the gateway. The gateway handles hosted web search
+and returns its summary to the agent.

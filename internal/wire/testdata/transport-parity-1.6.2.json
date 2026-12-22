@@ -1,0 +1,1537 @@
+{
+  "format": 2,
+  "audit_date": "2026-12-23",
+  "native_version": "1.6.2",
+  "native_build_cl": "1050352594",
+  "native_binary_sha256": "d44ab3fb5911bb0d5cf11ec64b53c6bb5f53d2958b01431c99ab3c3750052fab",
+  "native_archive_sha256": "5d27b2b25f8a142815bf412d9a0bbde5e0cba4839f04616e6032f142b190736a",
+  "scope": "Fresh official CLI captures and same-input replay through production wire.Client.do and wire.NewTransport, confined to loopback-only namespaces with synthetic credentials.",
+  "request_count": 31,
+  "equal_raw_header_count": 31,
+  "equal_raw_body_count": 31,
+  "client_hello_stable_fields_equal": true,
+  "routes": {
+    "ccpa": {
+      "format": 1,
+      "scope": "isolated synthetic request replay through production wire.Client.do and wire.NewTransport",
+      "native_go_version": "go1.28-20261211-RC00 cl/1042562424 +8b66a5f510 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+      "gateway_go_version": "devel go1.28-8b66a5f5102d116d51deb9fcf0619e908ec192ac X:boringcrypto",
+      "native_binary_sha256": "d44ab3fb5911bb0d5cf11ec64b53c6bb5f53d2958b01431c99ab3c3750052fab",
+      "gateway_helper_sha256": "31a9879d0440cd59bc5bb401c8f2b50712411d99a44ae34bc9df1d1698590c86",
+      "request_count": 16,
+      "equal_raw_header_count": 16,
+      "equal_raw_body_count": 16,
+      "client_hello_stable_fields_equal": true,
+      "requests": [
+        {
+          "method": "POST",
+          "host": "oauth2.googleapis.com",
+          "path": "/token",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Content-Type",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "1f07c12a21c25ccad51eacbbc3de15a2ee66875f1e6894114cd0301e866f6a32",
+          "gateway_header_sha256": "1f07c12a21c25ccad51eacbbc3de15a2ee66875f1e6894114cd0301e866f6a32",
+          "native_body_sha256": "f035bb221e0c10c8893ee6862e138a1fb27e04cf1739428e964e0deecb6b1d79",
+          "gateway_body_sha256": "f035bb221e0c10c8893ee6862e138a1fb27e04cf1739428e964e0deecb6b1d79",
+          "native_body_bytes": 200,
+          "gateway_body_bytes": 200,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "6b0570a796e4289fc7b0f3cbcfbbfbed5f9baf51ab91c4ea34b14ba3bfbf5c1f",
+          "gateway_header_sha256": "6b0570a796e4289fc7b0f3cbcfbbfbed5f9baf51ab91c4ea34b14ba3bfbf5c1f",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:loadCodeAssist",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "0e0a901da9a78de27010d0ef35f63d6a3804e9fe3e534f07620b445bd79ea387",
+          "gateway_header_sha256": "0e0a901da9a78de27010d0ef35f63d6a3804e9fe3e534f07620b445bd79ea387",
+          "native_body_sha256": "af7e41c2e978ede4e3125c377ee396957031438911c4f5747f6057486d1ef154",
+          "gateway_body_sha256": "af7e41c2e978ede4e3125c377ee396957031438911c4f5747f6057486d1ef154",
+          "native_body_bytes": 82,
+          "gateway_body_bytes": 82,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchUserInfo",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "4cc247654c7f9f8c13483af41c43ed83ba220e0224ea966778f2b63a57898f7c",
+          "gateway_header_sha256": "4cc247654c7f9f8c13483af41c43ed83ba220e0224ea966778f2b63a57898f7c",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchAvailableModels",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "4d3aa851efdac4df87ea9a76f24672308707fa93cc30d5b8d6174b82655275a5",
+          "gateway_header_sha256": "4d3aa851efdac4df87ea9a76f24672308707fa93cc30d5b8d6174b82655275a5",
+          "native_body_sha256": "0d57a59a9f85790c6c3ca953563e9cfc02dba5fe30e492d108e7bd73b9a0a307",
+          "gateway_body_sha256": "0d57a59a9f85790c6c3ca953563e9cfc02dba5fe30e492d108e7bd73b9a0a307",
+          "native_body_bytes": 72,
+          "gateway_body_bytes": 72,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "GET",
+          "host": "www.googleapis.com",
+          "path": "/oauth2/v2/userinfo",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Authorization",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "84f91e23b5abe5b37769829ad782e8448d562c46ace908bf82f23d7a55a44884",
+          "gateway_header_sha256": "84f91e23b5abe5b37769829ad782e8448d562c46ace908bf82f23d7a55a44884",
+          "native_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "gateway_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "native_body_bytes": 0,
+          "gateway_body_bytes": 0,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchAdminControls",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "b4139a12483d25f9bed333cca993940df0992fe00865f3cb077920eabf2b3864",
+          "gateway_header_sha256": "b4139a12483d25f9bed333cca993940df0992fe00865f3cb077920eabf2b3864",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:listExperiments",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "cf5da9a9308299f4188ea4e0c30634a7a8e91fcadfc089272443ffcb60d85258",
+          "gateway_header_sha256": "cf5da9a9308299f4188ea4e0c30634a7a8e91fcadfc089272443ffcb60d85258",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:loadCodeAssist",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "0e0a901da9a78de27010d0ef35f63d6a3804e9fe3e534f07620b445bd79ea387",
+          "gateway_header_sha256": "0e0a901da9a78de27010d0ef35f63d6a3804e9fe3e534f07620b445bd79ea387",
+          "native_body_sha256": "af7e41c2e978ede4e3125c377ee396957031438911c4f5747f6057486d1ef154",
+          "gateway_body_sha256": "af7e41c2e978ede4e3125c377ee396957031438911c4f5747f6057486d1ef154",
+          "native_body_bytes": 82,
+          "gateway_body_bytes": 82,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "GET",
+          "host": "www.googleapis.com",
+          "path": "/oauth2/v2/userinfo",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Authorization",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "84f91e23b5abe5b37769829ad782e8448d562c46ace908bf82f23d7a55a44884",
+          "gateway_header_sha256": "84f91e23b5abe5b37769829ad782e8448d562c46ace908bf82f23d7a55a44884",
+          "native_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "gateway_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "native_body_bytes": 0,
+          "gateway_body_bytes": 0,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchUserInfo",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "4cc247654c7f9f8c13483af41c43ed83ba220e0224ea966778f2b63a57898f7c",
+          "gateway_header_sha256": "4cc247654c7f9f8c13483af41c43ed83ba220e0224ea966778f2b63a57898f7c",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:loadCodeAssist",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "0e0a901da9a78de27010d0ef35f63d6a3804e9fe3e534f07620b445bd79ea387",
+          "gateway_header_sha256": "0e0a901da9a78de27010d0ef35f63d6a3804e9fe3e534f07620b445bd79ea387",
+          "native_body_sha256": "af7e41c2e978ede4e3125c377ee396957031438911c4f5747f6057486d1ef154",
+          "gateway_body_sha256": "af7e41c2e978ede4e3125c377ee396957031438911c4f5747f6057486d1ef154",
+          "native_body_bytes": 82,
+          "gateway_body_bytes": 82,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:listExperiments",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "cf5da9a9308299f4188ea4e0c30634a7a8e91fcadfc089272443ffcb60d85258",
+          "gateway_header_sha256": "cf5da9a9308299f4188ea4e0c30634a7a8e91fcadfc089272443ffcb60d85258",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:listExperiments",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "cf5da9a9308299f4188ea4e0c30634a7a8e91fcadfc089272443ffcb60d85258",
+          "gateway_header_sha256": "cf5da9a9308299f4188ea4e0c30634a7a8e91fcadfc089272443ffcb60d85258",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:writeTrajectoryAcls",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "2417c7379273bfd26bb38d519eaa15b980bd3bbb18594aae7e01d310d262e4fd",
+          "gateway_header_sha256": "2417c7379273bfd26bb38d519eaa15b980bd3bbb18594aae7e01d310d262e4fd",
+          "native_body_sha256": "b068cbcfcbbce70292a60b77a3d697e6df602292ddc521a1e96db6cf6dd3164d",
+          "gateway_body_sha256": "b068cbcfcbbce70292a60b77a3d697e6df602292ddc521a1e96db6cf6dd3164d",
+          "native_body_bytes": 55,
+          "gateway_body_bytes": 55,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:streamGenerateContent?alt=sse",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Encoding",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "921269fa31027cf0d4944789382e6e48820089edb676fb6a3c8bee459316befd",
+          "gateway_header_sha256": "921269fa31027cf0d4944789382e6e48820089edb676fb6a3c8bee459316befd",
+          "native_body_sha256": "f68e461849342335400e861f272cb20203f6f3f736c8f794ed6dacbcfd1dc4f2",
+          "gateway_body_sha256": "f68e461849342335400e861f272cb20203f6f3f736c8f794ed6dacbcfd1dc4f2",
+          "native_body_bytes": 8408,
+          "gateway_body_bytes": 8408,
+          "content_encoding": "gzip"
+        }
+      ],
+      "native_tls_profiles": [
+        {
+          "profile_sha256": "b69834c0646e6693cc6cabe9ef9b6a7c66c980121ba86f0d7cbd908f0afb2c5b",
+          "connections": 1,
+          "observed_ech_aead_counts": {
+            "1": 1
+          }
+        },
+        {
+          "profile_sha256": "7ffe027a8676d95dc61510782b8566332716a478553185d6e9ef7532698d18e2",
+          "connections": 13,
+          "observed_ech_aead_counts": {
+            "3": 4,
+            "2": 4,
+            "1": 5
+          }
+        },
+        {
+          "profile_sha256": "52ccae0e17462674a477fa9bfe0d5a06d5cb0690a7826f24767e3c6f6f208d61",
+          "connections": 2,
+          "observed_ech_aead_counts": {
+            "2": 1,
+            "1": 1
+          }
+        }
+      ],
+      "gateway_tls_profiles": [
+        {
+          "profile_sha256": "b69834c0646e6693cc6cabe9ef9b6a7c66c980121ba86f0d7cbd908f0afb2c5b",
+          "connections": 1,
+          "observed_ech_aead_counts": {
+            "3": 1
+          }
+        },
+        {
+          "profile_sha256": "7ffe027a8676d95dc61510782b8566332716a478553185d6e9ef7532698d18e2",
+          "connections": 13,
+          "observed_ech_aead_counts": {
+            "2": 4,
+            "1": 7,
+            "3": 2
+          }
+        },
+        {
+          "profile_sha256": "52ccae0e17462674a477fa9bfe0d5a06d5cb0690a7826f24767e3c6f6f208d61",
+          "connections": 2,
+          "observed_ech_aead_counts": {
+            "3": 2
+          }
+        }
+      ],
+      "excluded": [
+        "Gateway request body builders: replay uses native decoded request bodies as input.",
+        "Gateway scheduling/orchestration: replay uses native recorded path order.",
+        "Telemetry HTTP requests are not replayed.",
+        "Random ClientHello bytes, session IDs, key material, GREASE config IDs and payloads.",
+        "GREASE AEAD random choice: observed values are reported, not required to match per connection.",
+        "Connection reuse and resumption: fixture server sends Connection: close.",
+        "Real Google server responses, risk evaluation, timing, TCP behavior and unseen branches."
+      ]
+    },
+    "aicode": {
+      "format": 1,
+      "scope": "isolated synthetic request replay through production wire.Client.do and wire.NewTransport",
+      "native_go_version": "go1.28-20261211-RC00 cl/1042562424 +8b66a5f510 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+      "gateway_go_version": "devel go1.28-8b66a5f5102d116d51deb9fcf0619e908ec192ac X:boringcrypto",
+      "native_binary_sha256": "d44ab3fb5911bb0d5cf11ec64b53c6bb5f53d2958b01431c99ab3c3750052fab",
+      "gateway_helper_sha256": "31a9879d0440cd59bc5bb401c8f2b50712411d99a44ae34bc9df1d1698590c86",
+      "request_count": 15,
+      "equal_raw_header_count": 15,
+      "equal_raw_body_count": 15,
+      "client_hello_stable_fields_equal": true,
+      "requests": [
+        {
+          "method": "POST",
+          "host": "oauth2.googleapis.com",
+          "path": "/token",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Content-Type",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "1f07c12a21c25ccad51eacbbc3de15a2ee66875f1e6894114cd0301e866f6a32",
+          "gateway_header_sha256": "1f07c12a21c25ccad51eacbbc3de15a2ee66875f1e6894114cd0301e866f6a32",
+          "native_body_sha256": "f035bb221e0c10c8893ee6862e138a1fb27e04cf1739428e964e0deecb6b1d79",
+          "gateway_body_sha256": "f035bb221e0c10c8893ee6862e138a1fb27e04cf1739428e964e0deecb6b1d79",
+          "native_body_bytes": 200,
+          "gateway_body_bytes": 200,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "GET",
+          "host": "www.googleapis.com",
+          "path": "/oauth2/v2/userinfo",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Authorization",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "84f91e23b5abe5b37769829ad782e8448d562c46ace908bf82f23d7a55a44884",
+          "gateway_header_sha256": "84f91e23b5abe5b37769829ad782e8448d562c46ace908bf82f23d7a55a44884",
+          "native_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "gateway_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "native_body_bytes": 0,
+          "gateway_body_bytes": 0,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "GET",
+          "host": "aicode.googleapis.com",
+          "path": "/v1alpha:fetchLicenses",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Authorization",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "28c205c2406261f5fb7c534be205eb57758c818ab4f57abe58ef0d592fd86d6d",
+          "gateway_header_sha256": "28c205c2406261f5fb7c534be205eb57758c818ab4f57abe58ef0d592fd86d6d",
+          "native_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "gateway_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "native_body_bytes": 0,
+          "gateway_body_bytes": 0,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "6b0570a796e4289fc7b0f3cbcfbbfbed5f9baf51ab91c4ea34b14ba3bfbf5c1f",
+          "gateway_header_sha256": "6b0570a796e4289fc7b0f3cbcfbbfbed5f9baf51ab91c4ea34b14ba3bfbf5c1f",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchAvailableModels",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "4d3aa851efdac4df87ea9a76f24672308707fa93cc30d5b8d6174b82655275a5",
+          "gateway_header_sha256": "4d3aa851efdac4df87ea9a76f24672308707fa93cc30d5b8d6174b82655275a5",
+          "native_body_sha256": "0d57a59a9f85790c6c3ca953563e9cfc02dba5fe30e492d108e7bd73b9a0a307",
+          "gateway_body_sha256": "0d57a59a9f85790c6c3ca953563e9cfc02dba5fe30e492d108e7bd73b9a0a307",
+          "native_body_bytes": 72,
+          "gateway_body_bytes": 72,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchUserInfo",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "4cc247654c7f9f8c13483af41c43ed83ba220e0224ea966778f2b63a57898f7c",
+          "gateway_header_sha256": "4cc247654c7f9f8c13483af41c43ed83ba220e0224ea966778f2b63a57898f7c",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchAdminControls",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "b4139a12483d25f9bed333cca993940df0992fe00865f3cb077920eabf2b3864",
+          "gateway_header_sha256": "b4139a12483d25f9bed333cca993940df0992fe00865f3cb077920eabf2b3864",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:listExperiments",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "cf5da9a9308299f4188ea4e0c30634a7a8e91fcadfc089272443ffcb60d85258",
+          "gateway_header_sha256": "cf5da9a9308299f4188ea4e0c30634a7a8e91fcadfc089272443ffcb60d85258",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "GET",
+          "host": "aicode.googleapis.com",
+          "path": "/v1alpha:fetchLicenses",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Authorization",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "28c205c2406261f5fb7c534be205eb57758c818ab4f57abe58ef0d592fd86d6d",
+          "gateway_header_sha256": "28c205c2406261f5fb7c534be205eb57758c818ab4f57abe58ef0d592fd86d6d",
+          "native_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "gateway_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "native_body_bytes": 0,
+          "gateway_body_bytes": 0,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "GET",
+          "host": "www.googleapis.com",
+          "path": "/oauth2/v2/userinfo",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Authorization",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "84f91e23b5abe5b37769829ad782e8448d562c46ace908bf82f23d7a55a44884",
+          "gateway_header_sha256": "84f91e23b5abe5b37769829ad782e8448d562c46ace908bf82f23d7a55a44884",
+          "native_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "gateway_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "native_body_bytes": 0,
+          "gateway_body_bytes": 0,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:fetchUserInfo",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "4cc247654c7f9f8c13483af41c43ed83ba220e0224ea966778f2b63a57898f7c",
+          "gateway_header_sha256": "4cc247654c7f9f8c13483af41c43ed83ba220e0224ea966778f2b63a57898f7c",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "GET",
+          "host": "aicode.googleapis.com",
+          "path": "/v1alpha:fetchLicenses",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Authorization",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "28c205c2406261f5fb7c534be205eb57758c818ab4f57abe58ef0d592fd86d6d",
+          "gateway_header_sha256": "28c205c2406261f5fb7c534be205eb57758c818ab4f57abe58ef0d592fd86d6d",
+          "native_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "gateway_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "native_body_bytes": 0,
+          "gateway_body_bytes": 0,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:listExperiments",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "cf5da9a9308299f4188ea4e0c30634a7a8e91fcadfc089272443ffcb60d85258",
+          "gateway_header_sha256": "cf5da9a9308299f4188ea4e0c30634a7a8e91fcadfc089272443ffcb60d85258",
+          "native_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "gateway_body_sha256": "1c76c0910e6fefde4e33e5ff7ed7c7059f06df3c2ffc53242e50e5426a57eecc",
+          "native_body_bytes": 29,
+          "gateway_body_bytes": 29,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "daily-cloudcode-pa.googleapis.com",
+          "path": "/v1internal:writeTrajectoryAcls",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Type",
+            "X-Goog-User-Project",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "2417c7379273bfd26bb38d519eaa15b980bd3bbb18594aae7e01d310d262e4fd",
+          "gateway_header_sha256": "2417c7379273bfd26bb38d519eaa15b980bd3bbb18594aae7e01d310d262e4fd",
+          "native_body_sha256": "9cc35346ba25bb8af0021e5419df96292dbc994922578ba1f0a4a1dbd2eb4692",
+          "gateway_body_sha256": "9cc35346ba25bb8af0021e5419df96292dbc994922578ba1f0a4a1dbd2eb4692",
+          "native_body_bytes": 55,
+          "gateway_body_bytes": 55,
+          "content_encoding": "identity"
+        },
+        {
+          "method": "POST",
+          "host": "aicode.googleapis.com",
+          "path": "/v1alpha:streamGenerateContent?alt=sse",
+          "header_names_in_order": [
+            "Host",
+            "User-Agent",
+            "Content-Length",
+            "Authorization",
+            "Content-Encoding",
+            "Content-Type",
+            "Accept-Encoding"
+          ],
+          "raw_headers_equal": true,
+          "raw_body_equal": true,
+          "native_header_sha256": "3231c924734b6f53784b456443507a09152ac66cbea7253683566a84a289d6fd",
+          "gateway_header_sha256": "3231c924734b6f53784b456443507a09152ac66cbea7253683566a84a289d6fd",
+          "native_body_sha256": "0a0323ad96003a733b39f1b628481e7b9fa69c54fb0f056b7cbdea591d037afc",
+          "gateway_body_sha256": "0a0323ad96003a733b39f1b628481e7b9fa69c54fb0f056b7cbdea591d037afc",
+          "native_body_bytes": 8521,
+          "gateway_body_bytes": 8521,
+          "content_encoding": "gzip"
+        }
+      ],
+      "native_tls_profiles": [
+        {
+          "profile_sha256": "b69834c0646e6693cc6cabe9ef9b6a7c66c980121ba86f0d7cbd908f0afb2c5b",
+          "connections": 1,
+          "observed_ech_aead_counts": {
+            "3": 1
+          }
+        },
+        {
+          "profile_sha256": "52ccae0e17462674a477fa9bfe0d5a06d5cb0690a7826f24767e3c6f6f208d61",
+          "connections": 2,
+          "observed_ech_aead_counts": {
+            "2": 2
+          }
+        },
+        {
+          "profile_sha256": "584c99b732c4cc11519f322526877c3308c7021588690606ed52ce5c67563ae9",
+          "connections": 4,
+          "observed_ech_aead_counts": {
+            "2": 2,
+            "1": 2
+          }
+        },
+        {
+          "profile_sha256": "7ffe027a8676d95dc61510782b8566332716a478553185d6e9ef7532698d18e2",
+          "connections": 8,
+          "observed_ech_aead_counts": {
+            "1": 2,
+            "2": 4,
+            "3": 2
+          }
+        }
+      ],
+      "gateway_tls_profiles": [
+        {
+          "profile_sha256": "b69834c0646e6693cc6cabe9ef9b6a7c66c980121ba86f0d7cbd908f0afb2c5b",
+          "connections": 1,
+          "observed_ech_aead_counts": {
+            "3": 1
+          }
+        },
+        {
+          "profile_sha256": "52ccae0e17462674a477fa9bfe0d5a06d5cb0690a7826f24767e3c6f6f208d61",
+          "connections": 2,
+          "observed_ech_aead_counts": {
+            "3": 2
+          }
+        },
+        {
+          "profile_sha256": "584c99b732c4cc11519f322526877c3308c7021588690606ed52ce5c67563ae9",
+          "connections": 4,
+          "observed_ech_aead_counts": {
+            "3": 2,
+            "1": 1,
+            "2": 1
+          }
+        },
+        {
+          "profile_sha256": "7ffe027a8676d95dc61510782b8566332716a478553185d6e9ef7532698d18e2",
+          "connections": 8,
+          "observed_ech_aead_counts": {
+            "3": 3,
+            "2": 4,
+            "1": 1
+          }
+        }
+      ],
+      "excluded": [
+        "Gateway request body builders: replay uses native decoded request bodies as input.",
+        "Gateway scheduling/orchestration: replay uses native recorded path order.",
+        "Telemetry HTTP requests are not replayed.",
+        "Random ClientHello bytes, session IDs, key material, GREASE config IDs and payloads.",
+        "GREASE AEAD random choice: observed values are reported, not required to match per connection.",
+        "Connection reuse and resumption: fixture server sends Connection: close.",
+        "Real Google server responses, risk evaluation, timing, TCP behavior and unseen branches."
+      ]
+    }
+  },
+  "native_observations": {
+    "ccpa": {
+      "capture_sha256": "e2fc12db7659d66213d6a4b827f3a8c941896d11889999310c02ee9eb149a9a8",
+      "request_count": 16,
+      "inference_count": 1,
+      "completed_fixture_output": true,
+      "inference_user_agent": "antigravity/cli/1.6.2 (aidev_client; os_type=linux; arch=amd64; cl=1050352594; auth_method=consumer)",
+      "oauth_user_agents": {
+        "/token": "Go-http-client/1.1",
+        "/oauth2/v2/userinfo": "Go-http-client/1.1"
+      },
+      "http_version": "HTTP/1.1",
+      "tls_version": "TLSv1.3",
+      "tls_alpn": "http/1.1",
+      "inference_decoded_bytes": 22792,
+      "inference_wire_bytes": 8408,
+      "inference_content_encoding": "gzip",
+      "request_keys": [
+        "contents",
+        "generationConfig",
+        "labels",
+        "sessionId",
+        "systemInstruction",
+        "tools"
+      ],
+      "tool_config_present": false,
+      "control_paths": [
+        "/oauth2/v2/userinfo",
+        "/token",
+        "/v1internal:fetchAdminControls",
+        "/v1internal:fetchAvailableModels",
+        "/v1internal:fetchUserInfo",
+        "/v1internal:listExperiments",
+        "/v1internal:loadCodeAssist",
+        "/v1internal:retrieveUserQuotaSummary",
+        "/v1internal:writeTrajectoryAcls"
+      ],
+      "target_args": [
+        "--print",
+        "Return FIXTURE_OK.",
+        "--model",
+        "gemini-3-pro-high",
+        "--output-format",
+        "stream-json"
+      ],
+      "capture_attempts": 1,
+      "fixture_configuration": {
+        "AGY_GZIP_REQUEST_MIN_BYTES": "1",
+        "USE_AICODE": "false",
+        "expired_synthetic_credentials": true,
+        "response_fixture": "capture.py defaults",
+        "note": "Only synthetic response inputs are reused; all observations are fresh executions of the pinned release."
+      }
+    },
+    "aicode": {
+      "capture_sha256": "724a79d6996b940782d27f0216a9cbd3460bd81470929dbee0519ef3befbba5e",
+      "request_count": 15,
+      "inference_count": 1,
+      "completed_fixture_output": true,
+      "inference_user_agent": "antigravity/cli/1.6.2 (aidev_client; os_type=linux; arch=amd64; cl=1050352594; auth_method=consumer)",
+      "oauth_user_agents": {
+        "/token": "Go-http-client/1.1",
+        "/oauth2/v2/userinfo": "Go-http-client/1.1"
+      },
+      "http_version": "HTTP/1.1",
+      "tls_version": "TLSv1.3",
+      "tls_alpn": "http/1.1",
+      "inference_decoded_bytes": 26966,
+      "inference_wire_bytes": 8521,
+      "inference_content_encoding": "gzip",
+      "request_keys": [
+        "aicode",
+        "contents",
+        "entitlement",
+        "generationConfig",
+        "labels",
+        "sessionId",
+        "systemInstruction",
+        "tools"
+      ],
+      "tool_config_present": false,
+      "control_paths": [
+        "/oauth2/v2/userinfo",
+        "/token",
+        "/v1alpha:fetchLicenses",
+        "/v1internal:fetchAdminControls",
+        "/v1internal:fetchAvailableModels",
+        "/v1internal:fetchUserInfo",
+        "/v1internal:listExperiments",
+        "/v1internal:retrieveUserQuotaSummary",
+        "/v1internal:writeTrajectoryAcls"
+      ],
+      "target_args": [
+        "--print",
+        "Return FIXTURE_OK.",
+        "--model",
+        "gemini-3-pro-high",
+        "--output-format",
+        "stream-json"
+      ],
+      "capture_attempts": 1,
+      "fixture_configuration": {
+        "AGY_GZIP_REQUEST_MIN_BYTES": "1",
+        "USE_AICODE": "true",
+        "expired_synthetic_credentials": true,
+        "response_fixture": "native-inference-wire-1.5.28.json#cases:aicode-baseline",
+        "note": "Only synthetic response inputs are reused; all observations are fresh executions of the pinned release."
+      }
+    }
+  },
+  "tls_profiles_by_sha256": {
+    "b69834c0646e6693cc6cabe9ef9b6a7c66c980121ba86f0d7cbd908f0afb2c5b": {
+      "record_version": 769,
+      "legacy_version": 771,
+      "session_id_length": 32,
+      "cipher_suites": [
+        49195,
+        49199,
+        49196,
+        49200,
+        52393,
+        52392,
+        49161,
+        49171,
+        49162,
+        49172,
+        4865,
+        4866,
+        4867
+      ],
+      "compression_methods": [
+        0
+      ],
+      "extensions": [
+        {
+          "type": 0,
+          "length": 26
+        },
+        {
+          "type": 11,
+          "length": 2
+        },
+        {
+          "type": 65281,
+          "length": 1
+        },
+        {
+          "type": 23,
+          "length": 0
+        },
+        {
+          "type": 18,
+          "length": 0
+        },
+        {
+          "type": 65037,
+          "length": 314
+        },
+        {
+          "type": 5,
+          "length": 5
+        },
+        {
+          "type": 10,
+          "length": 16
+        },
+        {
+          "type": 13,
+          "length": 28
+        },
+        {
+          "type": 16,
+          "length": 11
+        },
+        {
+          "type": 43,
+          "length": 5
+        },
+        {
+          "type": 51,
+          "length": 1323
+        }
+      ],
+      "server_names": [
+        "oauth2.googleapis.com"
+      ],
+      "point_formats": [
+        0
+      ],
+      "extension_65281": "00",
+      "extension_23": "",
+      "extension_18": "",
+      "ech_outer": {
+        "kdf": 1,
+        "encapsulated_key_length": 32,
+        "payload_length": 272
+      },
+      "extension_5": "0100000000",
+      "groups": [
+        4588,
+        4587,
+        4589,
+        24,
+        25,
+        29,
+        23
+      ],
+      "signature_algorithms": [
+        2308,
+        2309,
+        2310,
+        2052,
+        1027,
+        2055,
+        2053,
+        2054,
+        1025,
+        1281,
+        1537,
+        1283,
+        1539
+      ],
+      "alpn": [
+        "http/1.1"
+      ],
+      "supported_versions": [
+        772,
+        771
+      ],
+      "key_shares": [
+        {
+          "group": 4588,
+          "length": 1216
+        },
+        {
+          "group": 24,
+          "length": 97
+        }
+      ]
+    },
+    "7ffe027a8676d95dc61510782b8566332716a478553185d6e9ef7532698d18e2": {
+      "record_version": 769,
+      "legacy_version": 771,
+      "session_id_length": 32,
+      "cipher_suites": [
+        49195,
+        49199,
+        49196,
+        49200,
+        52393,
+        52392,
+        49161,
+        49171,
+        49162,
+        49172,
+        4865,
+        4866,
+        4867
+      ],
+      "compression_methods": [
+        0
+      ],
+      "extensions": [
+        {
+          "type": 0,
+          "length": 38
+        },
+        {
+          "type": 11,
+          "length": 2
+        },
+        {
+          "type": 65281,
+          "length": 1
+        },
+        {
+          "type": 23,
+          "length": 0
+        },
+        {
+          "type": 18,
+          "length": 0
+        },
+        {
+          "type": 65037,
+          "length": 314
+        },
+        {
+          "type": 5,
+          "length": 5
+        },
+        {
+          "type": 10,
+          "length": 16
+        },
+        {
+          "type": 13,
+          "length": 28
+        },
+        {
+          "type": 16,
+          "length": 11
+        },
+        {
+          "type": 43,
+          "length": 5
+        },
+        {
+          "type": 51,
+          "length": 1323
+        }
+      ],
+      "server_names": [
+        "daily-cloudcode-pa.googleapis.com"
+      ],
+      "point_formats": [
+        0
+      ],
+      "extension_65281": "00",
+      "extension_23": "",
+      "extension_18": "",
+      "ech_outer": {
+        "kdf": 1,
+        "encapsulated_key_length": 32,
+        "payload_length": 272
+      },
+      "extension_5": "0100000000",
+      "groups": [
+        4588,
+        4587,
+        4589,
+        24,
+        25,
+        29,
+        23
+      ],
+      "signature_algorithms": [
+        2308,
+        2309,
+        2310,
+        2052,
+        1027,
+        2055,
+        2053,
+        2054,
+        1025,
+        1281,
+        1537,
+        1283,
+        1539
+      ],
+      "alpn": [
+        "http/1.1"
+      ],
+      "supported_versions": [
+        772,
+        771
+      ],
+      "key_shares": [
+        {
+          "group": 4588,
+          "length": 1216
+        },
+        {
+          "group": 24,
+          "length": 97
+        }
+      ]
+    },
+    "52ccae0e17462674a477fa9bfe0d5a06d5cb0690a7826f24767e3c6f6f208d61": {
+      "record_version": 769,
+      "legacy_version": 771,
+      "session_id_length": 32,
+      "cipher_suites": [
+        49195,
+        49199,
+        49196,
+        49200,
+        52393,
+        52392,
+        49161,
+        49171,
+        49162,
+        49172,
+        4865,
+        4866,
+        4867
+      ],
+      "compression_methods": [
+        0
+      ],
+      "extensions": [
+        {
+          "type": 0,
+          "length": 23
+        },
+        {
+          "type": 11,
+          "length": 2
+        },
+        {
+          "type": 65281,
+          "length": 1
+        },
+        {
+          "type": 23,
+          "length": 0
+        },
+        {
+          "type": 18,
+          "length": 0
+        },
+        {
+          "type": 65037,
+          "length": 314
+        },
+        {
+          "type": 5,
+          "length": 5
+        },
+        {
+          "type": 10,
+          "length": 16
+        },
+        {
+          "type": 13,
+          "length": 28
+        },
+        {
+          "type": 16,
+          "length": 11
+        },
+        {
+          "type": 43,
+          "length": 5
+        },
+        {
+          "type": 51,
+          "length": 1323
+        }
+      ],
+      "server_names": [
+        "www.googleapis.com"
+      ],
+      "point_formats": [
+        0
+      ],
+      "extension_65281": "00",
+      "extension_23": "",
+      "extension_18": "",
+      "ech_outer": {
+        "kdf": 1,
+        "encapsulated_key_length": 32,
+        "payload_length": 272
+      },
+      "extension_5": "0100000000",
+      "groups": [
+        4588,
+        4587,
+        4589,
+        24,
+        25,
+        29,
+        23
+      ],
+      "signature_algorithms": [
+        2308,
+        2309,
+        2310,
+        2052,
+        1027,
+        2055,
+        2053,
+        2054,
+        1025,
+        1281,
+        1537,
+        1283,
+        1539
+      ],
+      "alpn": [
+        "http/1.1"
+      ],
+      "supported_versions": [
+        772,
+        771
+      ],
+      "key_shares": [
+        {
+          "group": 4588,
+          "length": 1216
+        },
+        {
+          "group": 24,
+          "length": 97
+        }
+      ]
+    },
+    "584c99b732c4cc11519f322526877c3308c7021588690606ed52ce5c67563ae9": {
+      "record_version": 769,
+      "legacy_version": 771,
+      "session_id_length": 32,
+      "cipher_suites": [
+        49195,
+        49199,
+        49196,
+        49200,
+        52393,
+        52392,
+        49161,
+        49171,
+        49162,
+        49172,
+        4865,
+        4866,
+        4867
+      ],
+      "compression_methods": [
+        0
+      ],
+      "extensions": [
+        {
+          "type": 0,
+          "length": 26
+        },
+        {
+          "type": 11,
+          "length": 2
+        },
+        {
+          "type": 65281,
+          "length": 1
+        },
+        {
+          "type": 23,
+          "length": 0
+        },
+        {
+          "type": 18,
+          "length": 0
+        },
+        {
+          "type": 65037,
+          "length": 314
+        },
+        {
+          "type": 5,
+          "length": 5
+        },
+        {
+          "type": 10,
+          "length": 16
+        },
+        {
+          "type": 13,
+          "length": 28
+        },
+        {
+          "type": 16,
+          "length": 11
+        },
+        {
+          "type": 43,
+          "length": 5
+        },
+        {
+          "type": 51,
+          "length": 1323
+        }
+      ],
+      "server_names": [
+        "aicode.googleapis.com"
+      ],
+      "point_formats": [
+        0
+      ],
+      "extension_65281": "00",
+      "extension_23": "",
+      "extension_18": "",
+      "ech_outer": {
+        "kdf": 1,
+        "encapsulated_key_length": 32,
+        "payload_length": 272
+      },
+      "extension_5": "0100000000",
+      "groups": [
+        4588,
+        4587,
+        4589,
+        24,
+        25,
+        29,
+        23
+      ],
+      "signature_algorithms": [
+        2308,
+        2309,
+        2310,
+        2052,
+        1027,
+        2055,
+        2053,
+        2054,
+        1025,
+        1281,
+        1537,
+        1283,
+        1539
+      ],
+      "alpn": [
+        "http/1.1"
+      ],
+      "supported_versions": [
+        772,
+        771
+      ],
+      "key_shares": [
+        {
+          "group": 4588,
+          "length": 1216
+        },
+        {
+          "group": 24,
+          "length": 97
+        }
+      ]
+    }
+  },
+  "native_tls_profile_reference": {
+    "path": "internal/wire/testdata/native-tls-clienthello.json",
+    "sha256": "930c638c7a54b3783561934307626b01331b13c601e4b2483e78e90f9bfaf54f",
+    "fresh_observations_match": true
+  },
+  "gateway_helper_build_info": [
+    "devel go1.28-8b66a5f5102d116d51deb9fcf0619e908ec192ac X:boringcrypto",
+    "build\t-buildmode=exe",
+    "build\t-compiler=gc",
+    "build\tDefaultGODEBUG=netmarshal=0",
+    "build\tCGO_ENABLED=1",
+    "build\tCGO_CFLAGS=",
+    "build\tCGO_CPPFLAGS=",
+    "build\tCGO_CXXFLAGS=",
+    "build\tCGO_LDFLAGS=",
+    "build\tGOARCH=amd64",
+    "build\tGOEXPERIMENT=boringcrypto",
+    "build\tGOOS=linux",
+    "build\tGOAMD64=v1"
+  ],
+  "gateway_helper_sha256": "31a9879d0440cd59bc5bb401c8f2b50712411d99a44ae34bc9df1d1698590c86",
+  "official_build_info": [
+    "go1.28-20261211-RC00 cl/1042562424 +8b66a5f510 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+    "build\t-buildmode=pie",
+    "build\t-compiler=gc",
+    "build\t-tags=external,include_agyhub_bundle,jlsgo",
+    "build\tDefaultGODEBUG=cryptocustomrand=1,httpservecontentkeepheaders=1,randseednop=0,rsa1024min=0,x509negativeserial=1,x509usepolicies=0",
+    "build\tCGO_ENABLED=1",
+    "build\tGOARCH=amd64",
+    "build\tGOEXPERIMENT=fieldtrack,boringcrypto,greenteagc,mapsplitgroup,nogolistexportnewformat,noruntimecgopurego,randomizedheapbase64",
+    "build\tGOOS=linux",
+    "build\tGOAMD64=v2"
+  ],
+  "production_requests": 0,
+  "harness_sha256": {
+    "audit.py": "45304697829bab12e4ff012207ce97a230f8301a56716f059849cc6c4867d8cb",
+    "capture.py": "9821b4fbe4dcc20f16cb97f955c3883f84c18def820b887bf3fc84c9fd3a4954",
+    "compare.py": "b8092d94b78948eea9242eec7f7185d207f7a6aebc2d04de31e9940348288252",
+    "tls_summary.py": "354d6d8f2835f77a7c9bed951cd3d1b9c520fe5d3991f9ab9e643fbbd2fff9c9"
+  },
+  "security": "Standard Go certificate verification and TLS stack are unchanged. The fixture CA is trusted only inside the isolated test process. No custom ClientHello serializer is used."
+}

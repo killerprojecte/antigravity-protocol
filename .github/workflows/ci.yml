@@ -207,7 +207,7 @@ jobs:
         run: |
           AGP_NATIVE_OUTPUT="$RUNNER_TEMP/native-transport-probe.test" ./scripts/build-native.sh probe
           python3 scripts/parity/audit.py \
-            --profile scripts/schema/cli-1.6.1.json \
+            --profile scripts/schema/cli-1.6.2.json \
             --probe "$RUNNER_TEMP/native-transport-probe.test" \
             --out dist/parity-evidence
       - uses: actions/upload-artifact@v4
