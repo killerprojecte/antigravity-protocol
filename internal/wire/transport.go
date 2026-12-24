@@ -325,6 +325,11 @@ func retryDelay(err error, attempt int) (time.Duration, bool) {
 			}
 		}
 	} else {
+		// A certificate rejection is permanent even when wrapped in a net.Error.
+		var certErr *tls.CertificateVerificationError
+		if errors.As(err, &certErr) {
+			return 0, false
+		}
 		var n net.Error
 		if !errors.As(err, &n) && !errors.Is(err, io.ErrUnexpectedEOF) {
 			return 0, false

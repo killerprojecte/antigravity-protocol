@@ -10,6 +10,7 @@ func TestDecodeMessageCanonicalizesAliasesAndOmitsKnownDefaults(t *testing.T) {
 	got, present, err := decodeMessage(controlPrefix+"ModelDetails", []byte(`{
 		"display_name":"Fixture",
 		"supports_thinking":false,
+		"supportsKvBlocks":false,
 		"supportsImages":false,
 		"unknownFeature":"ignored"
 	}`))
@@ -39,6 +40,7 @@ func TestDecodeMessageDiscardsUnknownModelCatalogFields(t *testing.T) {
 			"fixture-model": {
 				"displayName": "Fixture",
 				"supportsThinking": true,
+				"supports_kv_blocks": true,
 				"newMusicCapability": {
 					"kind": "tts",
 					"supportedVoices": ["voice-a", "voice-b"]
@@ -58,6 +60,9 @@ func TestDecodeMessageDiscardsUnknownModelCatalogFields(t *testing.T) {
 	detail := object(models["fixture-model"])
 	if detail["displayName"] != "Fixture" || detail["supportsThinking"] != true {
 		t.Fatalf("known native model fields were lost: %#v", detail)
+	}
+	if modelFromNativeDetails("fixture-model", detail).Raw["supportsKvBlocks"] != true {
+		t.Fatal("1.6.4 KV block capability lost during model discovery")
 	}
 	if _, retained := detail["newMusicCapability"]; retained {
 		t.Fatalf("unknown nested model field was merged back into native JSON: %#v", detail)

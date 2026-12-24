@@ -675,7 +675,7 @@ func convertTools(tools []Object, offerSearch bool) ([]Object, string, error) {
 		}
 		return nil, "", nil
 	}
-	// CLI 1.6.2 declares search_web alongside local functions. Only the
+	// CLI 1.6.4 declares search_web alongside local functions. Only the
 	// separate search request carries googleSearch, never the agent request.
 	searchName := ""
 	// Never compete with a harness's own search implementation. An explicit

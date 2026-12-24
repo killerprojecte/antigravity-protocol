@@ -1,7 +1,7 @@
 # Implementation boundaries
 
 This repository implements a local OpenAI Responses gateway pinned to the
-observed Antigravity CLI 1.6.2 protocol. OpenCode/Pi own client tools and agent
+observed Antigravity CLI 1.6.4 protocol. OpenCode/Pi own client tools and agent
 orchestration. No embedded original agent system prompt is copied.
 
 Shared Go contract: `internal/protocol/types.go`. Use `Object` (map[string]any)

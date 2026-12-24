@@ -1,7 +1,7 @@
 # Historical CLI 1.5.28 transport evidence
 
-The [current protocol baseline](PROTOCOL.md) is CLI 1.6.2. See the
-[1.6.2 transport measurements](../internal/wire/testdata/transport-parity-1.6.2.json) for both routes.
+The [current protocol baseline](PROTOCOL.md) is CLI 1.6.4. See the
+[1.6.4 transport measurements](../internal/wire/testdata/transport-parity-1.6.4.json) for both routes.
 The results below remain the original 1.5.28 measurements.
 
 The optional native build matches the **captured stable TLS ClientHello fields**

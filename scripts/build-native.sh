@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Linux/amd64 build pinned to the Go revision in the CLI 1.6.2 executable.
+# Linux/amd64 build pinned to the Go revision in the CLI 1.6.4 executable.
 # This builds a pinned, unreleased Go source revision without replacing Go.
 set -euo pipefail
 
@@ -14,8 +14,8 @@ if [[ "$(uname -s)" != Linux || "$(uname -m)" != x86_64 ]]; then
 fi
 
 AGP_NATIVE_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-AGP_NATIVE_COMMIT=8b66a5f5102d116d51deb9fcf0619e908ec192ac
-AGP_NATIVE_SHA256=a45d6b4196f5a7c7be8da526c709ed2b8cdc4ba1a949473b8e9b7eab33a4e30b
+AGP_NATIVE_COMMIT=0066243b4935ff7770fb5f9d519495a2cebe15ef
+AGP_NATIVE_SHA256=0d2602227fb6d7382acf5e15254c4bb6aca3acab38c26391b7cd2e5a4f158092
 AGP_NATIVE_CACHE_DIR="${AGP_NATIVE_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/antigravity-protocol/native-go}"
 AGP_NATIVE_JOBS="${AGP_NATIVE_JOBS:-4}"
 mkdir -p "$AGP_NATIVE_CACHE_DIR"

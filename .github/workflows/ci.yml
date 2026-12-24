@@ -191,7 +191,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/.native-go-cache
-          key: native-go-8b66a5f5102d116d51deb9fcf0619e908ec192ac-ubuntu22-amd64-v1
+          key: native-go-0066243b4935ff7770fb5f9d519495a2cebe15ef-ubuntu22-amd64-v1
       - name: Test with the pinned compiler and emitted native ClientHello gate
         run: ./scripts/build-native.sh test
       - name: Build audited native Linux x64 profile
@@ -207,7 +207,7 @@ jobs:
         run: |
           AGP_NATIVE_OUTPUT="$RUNNER_TEMP/native-transport-probe.test" ./scripts/build-native.sh probe
           python3 scripts/parity/audit.py \
-            --profile scripts/schema/cli-1.6.2.json \
+            --profile scripts/schema/cli-1.6.4.json \
             --probe "$RUNNER_TEMP/native-transport-probe.test" \
             --out dist/parity-evidence
       - uses: actions/upload-artifact@v4

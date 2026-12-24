@@ -1,0 +1,428 @@
+{
+  "version": "1.6.4",
+  "scope": "Official Linux amd64 CLI, isolated tool round trips with synthetic catalog supportsKvBlocks off/on. Request keys, role/part shapes, label names and generation config only.",
+  "cases": [
+    {
+      "fixture": "tool-full",
+      "route": "ccpa",
+      "supportsKvBlocks": false,
+      "requests": [
+        {
+          "keys": [
+            "contents",
+            "generationConfig",
+            "labels",
+            "sessionId",
+            "systemInstruction",
+            "tools"
+          ],
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                [
+                  "text"
+                ]
+              ]
+            }
+          ],
+          "generationConfig": {
+            "maxOutputTokens": 8192,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "labels": [
+            "cascade_id",
+            "last_step_index",
+            "model_enum",
+            "request_id",
+            "root_cascade_id",
+            "trajectory_id",
+            "trajectory_source",
+            "used_claude",
+            "used_claude_conservative",
+            "used_non_gemini_model"
+          ]
+        },
+        {
+          "keys": [
+            "contents",
+            "generationConfig",
+            "labels",
+            "sessionId",
+            "systemInstruction",
+            "tools"
+          ],
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                [
+                  "text"
+                ]
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                [
+                  "functionCall",
+                  "thoughtSignature"
+                ]
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                [
+                  "functionResponse"
+                ]
+              ]
+            }
+          ],
+          "generationConfig": {
+            "maxOutputTokens": 8192,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "labels": [
+            "cascade_id",
+            "last_step_index",
+            "model_enum",
+            "request_id",
+            "root_cascade_id",
+            "trajectory_id",
+            "trajectory_source",
+            "used_claude",
+            "used_claude_conservative",
+            "used_non_gemini_model"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "tool-full",
+      "route": "ccpa",
+      "supportsKvBlocks": true,
+      "requests": [
+        {
+          "keys": [
+            "contents",
+            "generationConfig",
+            "labels",
+            "sessionId",
+            "systemInstruction",
+            "tools"
+          ],
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                [
+                  "text"
+                ]
+              ]
+            }
+          ],
+          "generationConfig": {
+            "maxOutputTokens": 8192,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "labels": [
+            "cascade_id",
+            "last_step_index",
+            "model_enum",
+            "request_id",
+            "root_cascade_id",
+            "trajectory_id",
+            "trajectory_source",
+            "used_claude",
+            "used_claude_conservative",
+            "used_non_gemini_model"
+          ]
+        },
+        {
+          "keys": [
+            "contents",
+            "generationConfig",
+            "labels",
+            "sessionId",
+            "systemInstruction",
+            "tools"
+          ],
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                [
+                  "text"
+                ]
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                [
+                  "functionCall",
+                  "thoughtSignature"
+                ]
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                [
+                  "functionResponse"
+                ]
+              ]
+            }
+          ],
+          "generationConfig": {
+            "maxOutputTokens": 8192,
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "labels": [
+            "cascade_id",
+            "last_step_index",
+            "model_enum",
+            "request_id",
+            "root_cascade_id",
+            "trajectory_id",
+            "trajectory_source",
+            "used_claude",
+            "used_claude_conservative",
+            "used_non_gemini_model"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "aicode-tool-full",
+      "route": "aicode",
+      "supportsKvBlocks": false,
+      "requests": [
+        {
+          "keys": [
+            "aicode",
+            "contents",
+            "entitlement",
+            "generationConfig",
+            "labels",
+            "sessionId",
+            "systemInstruction",
+            "tools"
+          ],
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                [
+                  "text"
+                ]
+              ]
+            }
+          ],
+          "generationConfig": {
+            "maxOutputTokens": 8192,
+            "responseMimeType": "",
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "labels": [
+            "cascade_id",
+            "last_step_index",
+            "model_enum",
+            "request_id",
+            "root_cascade_id",
+            "trajectory_id",
+            "trajectory_source",
+            "used_claude",
+            "used_claude_conservative",
+            "used_non_gemini_model"
+          ]
+        },
+        {
+          "keys": [
+            "aicode",
+            "contents",
+            "entitlement",
+            "generationConfig",
+            "labels",
+            "sessionId",
+            "systemInstruction",
+            "tools"
+          ],
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                [
+                  "text"
+                ]
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                [
+                  "functionCall",
+                  "thoughtSignature"
+                ]
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                [
+                  "functionResponse"
+                ]
+              ]
+            }
+          ],
+          "generationConfig": {
+            "maxOutputTokens": 8192,
+            "responseMimeType": "",
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "labels": [
+            "cascade_id",
+            "last_step_index",
+            "model_enum",
+            "request_id",
+            "root_cascade_id",
+            "trajectory_id",
+            "trajectory_source",
+            "used_claude",
+            "used_claude_conservative",
+            "used_non_gemini_model"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "aicode-tool-full",
+      "route": "aicode",
+      "supportsKvBlocks": true,
+      "requests": [
+        {
+          "keys": [
+            "aicode",
+            "contents",
+            "entitlement",
+            "generationConfig",
+            "labels",
+            "sessionId",
+            "systemInstruction",
+            "tools"
+          ],
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                [
+                  "text"
+                ]
+              ]
+            }
+          ],
+          "generationConfig": {
+            "maxOutputTokens": 8192,
+            "responseMimeType": "",
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "labels": [
+            "cascade_id",
+            "last_step_index",
+            "model_enum",
+            "request_id",
+            "root_cascade_id",
+            "trajectory_id",
+            "trajectory_source",
+            "used_claude",
+            "used_claude_conservative",
+            "used_non_gemini_model"
+          ]
+        },
+        {
+          "keys": [
+            "aicode",
+            "contents",
+            "entitlement",
+            "generationConfig",
+            "labels",
+            "sessionId",
+            "systemInstruction",
+            "tools"
+          ],
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                [
+                  "text"
+                ]
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                [
+                  "functionCall",
+                  "thoughtSignature"
+                ]
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                [
+                  "functionResponse"
+                ]
+              ]
+            }
+          ],
+          "generationConfig": {
+            "maxOutputTokens": 8192,
+            "responseMimeType": "",
+            "thinkingConfig": {
+              "includeThoughts": true,
+              "thinkingBudget": 1024
+            }
+          },
+          "labels": [
+            "cascade_id",
+            "last_step_index",
+            "model_enum",
+            "request_id",
+            "root_cascade_id",
+            "trajectory_id",
+            "trajectory_source",
+            "used_claude",
+            "used_claude_conservative",
+            "used_non_gemini_model"
+          ]
+        }
+      ]
+    }
+  ],
+  "binary_sha256": "043f28fec0cb2dcf11e48e3789bef1c3588ed820a852bb0f02ddcd666132c9b9",
+  "fixture": "native-inference-wire-1.5.28.json"
+}

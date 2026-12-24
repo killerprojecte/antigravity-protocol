@@ -1,6 +1,6 @@
 # 协议基线与兼容边界
 
-本项目把 OpenAI Responses 转换为 Antigravity CLI **1.6.2** 的原生请求。
+本项目把 OpenAI Responses 转换为 Antigravity CLI **1.6.4** 的原生请求。
 OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关负责 OAuth、原生传输、
 请求/响应转换以及跨轮次状态。代码中的兼容声明按这个边界理解。
 
@@ -13,26 +13,26 @@ OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关�
 
 | 项目 | 固定值 |
 |---|---|
-| 原版发行包 | 官方更新源 `cli_linux_x64.tar.gz`，[1.6.2 发行及构建信息](evidence/official-release-1.6.2.json) |
-| 原始来源与逐文件定位 | [1.6.2 extraction provenance](../internal/wire/schema/antigravity-1.6.2-provenance.json) |
-| 可执行文件 SHA-256 | `d44ab3fb5911bb0d5cf11ec64b53c6bb5f53d2958b01431c99ab3c3750052fab` |
-| 完整 FileDescriptorSet | 14 个显式根，179 个文件，2,049,796 字节，依赖闭包完整 |
-| Descriptor SHA-256 | `edcf898de419fc2c5ae48d2032f9d45266f5b203b9b0d8ffb13ad92a8f643b1e` |
+| 原版发行包 | 官方更新源 `cli_linux_x64.tar.gz`，[1.6.4 发行及构建信息](evidence/official-release-1.6.4.json) |
+| 原始来源与逐文件定位 | [1.6.4 extraction provenance](../internal/wire/schema/antigravity-1.6.4-provenance.json) |
+| 可执行文件 SHA-256 | `043f28fec0cb2dcf11e48e3789bef1c3588ed820a852bb0f02ddcd666132c9b9` |
+| 完整 FileDescriptorSet | 14 个显式根，179 个文件，2,063,976 字节，依赖闭包完整 |
+| Descriptor SHA-256 | `5d04254964e046d093de0df08a21d6f2c5dda7b2f1838ee3b80d04eba692a411` |
 
-[原版发行包](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.2-5702762789470208/linux-x64/cli_linux_x64.tar.gz)
-通过更新清单 SHA-512 和 GitHub 发行附件 SHA-256 校验。1.6.2 沿用 1.6.1 的 Go 修订，
-应用 BuildCL 为 `1050352594`。[隔离实测](../internal/wire/testdata/native-user-agent-1.6.2.json)确认两条路由的应用 UA 和独立的 OAuth UA。
+[原版发行包](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/linux-x64/cli_linux_x64.tar.gz)
+通过更新清单 SHA-512 和 GitHub 发行附件 SHA-256 校验。原版 Go 修订从 `8b66a5f510` 更新到 `0066243b49`，
+应用 BuildCL 为 `1051926885`。[隔离实测](../internal/wire/testdata/native-user-agent-1.6.4.json)确认两条路由的应用 UA 和独立的 OAuth UA。
 
-[Linux amd64 原生传输回放](../internal/wire/testdata/transport-parity-1.6.2.json)使用合成凭据和仅回环网络。
+[Linux amd64 原生传输回放](../internal/wire/testdata/transport-parity-1.6.4.json)使用合成凭据和仅回环网络。
 将原版输入交给网关传输层后，CCPA 16/16、AICode 15/15 的请求行、有序请求头、请求体（含 gzip）逐字节一致，
 TLS ClientHello 稳定字段一致。两条路由各包含一次流式推理，其余为认证和控制面请求。该计数不代表网关会主动发出全部原版后台请求。
 
-与 1.6.1 的[结构差异](../internal/wire/schema/antigravity-1.6.2-diff.json)显示，158 个文件逐字节相同，20 个变化，新增 1 个依赖。
-CCPA 和 AICode 的推理定义未变。9 个新增 RPC 属于远程代理或语言服务；AI Platform `CancelTask` 的返回类型变化与 Responses 取消接口无关。
-详见 [descriptor 说明](../internal/wire/schema/README.md)。
+与 1.6.2 的[结构差异](../internal/wire/schema/antigravity-1.6.4-diff.json)显示，170 个文件逐字节相同，9 个变化。CCPA 推理定义未变，AICode 推理仅调整描述符选项。11 个新增 RPC 属于远程代理或语言服务，见 [descriptor 说明](../internal/wire/schema/README.md)。
 
-[1.6.2 推理实测](evidence/native-inference-1.6.2.json)复用了 [1.5.28 合成响应](../internal/wire/testdata/native-inference-wire-1.5.28.json)中的 12 个场景，覆盖续传、SSE 分帧、用量和工具回传。首请求生成配置、推理次数、最终状态、文本和原有用量计数均与历史观测一致；3 个工具场景的模型回传内容也一致。
-[混合搜索实测](../internal/wire/testdata/native-web-search-1.6.2.json)另含两条路由各 3 个请求。指定 `domain` 时，只有搜索请求追加 `site:`，回传摘要保留原始查询。
+模型目录新增 `ModelDetails.supports_kv_blocks`（布尔字段 49），网关以 `supportsKvBlocks` 保留在模型原生元数据中。[开关对照](evidence/native-kv-blocks-1.6.4.json)覆盖 CCPA、AICode 各两轮工具交互；在这些样本中，请求字段、角色和 part 结构、标签名及生成配置均未随开关变化。
+
+[1.6.4 推理实测](evidence/native-inference-1.6.4.json)复用了 [1.5.28 合成响应](../internal/wire/testdata/native-inference-wire-1.5.28.json)中的 12 个场景，覆盖续传、SSE 分帧、用量和工具回传。首请求生成配置、推理次数、最终状态、文本和原有用量计数均与历史观测一致；3 个工具场景的模型回传内容也一致。
+[混合搜索实测](../internal/wire/testdata/native-web-search-1.6.4.json)另含两条路由各 3 个请求。指定 `domain` 时，只有搜索请求追加 `site:`，回传摘要保留原始查询。
 
 仓库的 `internal/wire/testdata/original-wire-goldens.json` 保留五份历史 1.5.28 脱敏实测请求，
 覆盖 CCPA 普通/数字枚举/工具第二轮，以及 AICode level 7/工具第二轮。
@@ -144,7 +144,7 @@ AICode 默认 host 为 `aicode.googleapis.com`。端点可以通过配置覆盖�
 Linux amd64 的应用 UA 基线：
 
 ```text
-antigravity/cli/1.6.2 (aidev_client; os_type=linux; arch=amd64; cl=1050352594; auth_method=consumer)
+antigravity/cli/1.6.4 (aidev_client; os_type=linux; arch=amd64; cl=1051926885; auth_method=consumer)
 ```
 
 应用 UA 按原版构造顺序生成：固定原版版本和构建 CL、编译目标的 `GOOS/GOARCH`，
@@ -187,7 +187,7 @@ OAuth/STS/userinfo 等 host 不参与。415 会对同一请求未压缩重放一
 
 普通 Go 1.27.5 构建在 TLS 上缺少原版的 ECH GREASE 扩展，并多出 certificate
 signature algorithms 扩展。推荐的 Linux x64 native 构建固定 Go 公共提交
-`8b66a5f5102d116d51deb9fcf0619e908ec192ac`、`boringcrypto` 和 Go 1.28 默认值，
+`0066243b4935ff7770fb5f9d519495a2cebe15ef`、`boringcrypto` 和 Go 1.28 默认值，
 已匹配本次捕获提取的 ClientHello 稳定字段。这个结论排除随机材料，不覆盖连接复用、
 session resumption、时序和 Google 服务端检测逻辑。
 
@@ -416,6 +416,7 @@ Usage 是每个流阶段的累计快照。OpenAI `input_tokens` 含缓存子集�
 CCPA 保留 continuation token、原有 contents/system/tools/config，重新生成 requestId。
 只有已提交 checkpoint 的中断可恢复，避免重复输出或重复执行工具；没有 checkpoint 的
 已输出内容不会被当成可安全重试。AICode 没有套用这套 CCPA continuation orchestration。
+即使 HTTP 客户端将 TLS 证书校验失败包装为网络错误，也不重试。调用上下文仍有效时，临时传输超时可按原有条件从 checkpoint 恢复。
 首包 429/503 直接交给调用方 harness，不在 Generate 内快速重发；401/415 属于
 传输层重放，checkpoint 后恢复属于另一分支。终止原因按各路由 descriptor 解析后
 转成 completed/incomplete/failed，未知终止不再错误地作为成功。详见

@@ -16,9 +16,9 @@ import (
 
 // This digest was produced from every exact RawDescriptor slice in the pinned
 // official executable, not from the previous bundle plus handwritten fields.
-const nativeCLIDescriptorSHA256 = "edcf898de419fc2c5ae48d2032f9d45266f5b203b9b0d8ffb13ad92a8f643b1e"
+const nativeCLIDescriptorSHA256 = "5d04254964e046d093de0df08a21d6f2c5dda7b2f1838ee3b80d04eba692a411"
 
-func TestCLI162DescriptorProvenanceAndCompleteImports(t *testing.T) {
+func TestCLI164DescriptorProvenanceAndCompleteImports(t *testing.T) {
 	digest := sha256.Sum256(descriptorBytes)
 	if hex.EncodeToString(digest[:]) != nativeCLIDescriptorSHA256 {
 		t.Fatalf("embedded descriptor set differs from the verified %s extraction", Version)
@@ -49,7 +49,7 @@ func TestCLI162DescriptorProvenanceAndCompleteImports(t *testing.T) {
 	if err := json.Unmarshal(raw, &manifest); err != nil {
 		t.Fatal(err)
 	}
-	if manifest.Profile.Version != Version || manifest.Profile.SHA256 != "d44ab3fb5911bb0d5cf11ec64b53c6bb5f53d2958b01431c99ab3c3750052fab" || manifest.SHA256 != nativeCLIDescriptorSHA256 {
+	if manifest.Profile.Version != Version || manifest.Profile.SHA256 != "043f28fec0cb2dcf11e48e3789bef1c3588ed820a852bb0f02ddcd666132c9b9" || manifest.SHA256 != nativeCLIDescriptorSHA256 {
 		t.Fatal("descriptor provenance does not identify the pinned official executable and bundle")
 	}
 	files := make(map[string]*descriptorpb.FileDescriptorProto)

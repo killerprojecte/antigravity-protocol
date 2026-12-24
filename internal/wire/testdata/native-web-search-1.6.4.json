@@ -1,0 +1,259 @@
+{
+  "version": "1.6.4",
+  "date": "2026-12-24",
+  "source": "Official Linux/amd64 CLI in loopback-only WSL Ubuntu namespace with bubblewrap and synthetic responses. Catalog webSearchModelIds: [gemini-2.5-flash]. Tool call triggered by simulated model, not a production search.",
+  "cases": [
+    {
+      "route": "ccpa",
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "request_type": "agent",
+      "model": "gemini-3-pro-high",
+      "keys": [
+        "contents",
+        "systemInstruction",
+        "tools",
+        "labels",
+        "generationConfig",
+        "sessionId"
+      ],
+      "tool_config_present": false,
+      "tool_keys": [
+        [
+          "functionDeclarations"
+        ]
+      ],
+      "user_agent": "antigravity/cli/1.6.4 (aidev_client; os_type=linux; arch=amd64; cl=1051926885; auth_method=consumer)",
+      "function": {
+        "name": "search_web",
+        "description": "Performs a web search for a given query. Returns a summary of relevant information along with URL citations.",
+        "parameters": {
+          "type": "OBJECT",
+          "properties": {
+            "domain": {
+              "type": "STRING",
+              "description": "Optional domain to recommend the search prioritize"
+            },
+            "query": {
+              "type": "STRING"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      }
+    },
+    {
+      "route": "ccpa",
+      "path": "/v1internal:generateContent",
+      "request_type": "web_search",
+      "model": "gemini-2.5-flash",
+      "keys": [
+        "contents",
+        "systemInstruction",
+        "tools",
+        "generationConfig"
+      ],
+      "tool_config_present": false,
+      "tool_keys": [
+        [
+          "googleSearch"
+        ]
+      ],
+      "user_agent": "antigravity/cli/1.6.4 (aidev_client; os_type=linux; arch=amd64; cl=1051926885; auth_method=consumer)",
+      "tools": [
+        {
+          "googleSearch": {
+            "enhancedContent": {
+              "imageSearch": {
+                "maxResultCount": 5
+              }
+            }
+          }
+        }
+      ],
+      "generation_config": {
+        "candidateCount": 1
+      },
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "fixture query site:example.org"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "route": "ccpa",
+      "path": "/v1internal:streamGenerateContent?alt=sse",
+      "request_type": "agent",
+      "model": "gemini-3-pro-high",
+      "keys": [
+        "contents",
+        "systemInstruction",
+        "tools",
+        "labels",
+        "generationConfig",
+        "sessionId"
+      ],
+      "tool_config_present": false,
+      "tool_keys": [
+        [
+          "functionDeclarations"
+        ]
+      ],
+      "user_agent": "antigravity/cli/1.6.4 (aidev_client; os_type=linux; arch=amd64; cl=1051926885; auth_method=consumer)",
+      "result": {
+        "role": "model",
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "fixture-search",
+              "name": "search_web",
+              "response": {
+                "output": "The search for \"fixture query\" returned the following summary:\nSYNTHETIC_SEARCH_RESULT\n\nNote: Source URLs are HTTP redirects; check where they resolve if you need the direct link."
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "route": "aicode",
+      "path": "/v1alpha:streamGenerateContent?alt=sse",
+      "request_type": null,
+      "model": null,
+      "keys": [
+        "aicode",
+        "contents",
+        "systemInstruction",
+        "tools",
+        "labels",
+        "generationConfig",
+        "sessionId",
+        "entitlement"
+      ],
+      "tool_config_present": false,
+      "tool_keys": [
+        [
+          "functionDeclarations"
+        ]
+      ],
+      "user_agent": "antigravity/cli/1.6.4 (aidev_client; os_type=linux; arch=amd64; cl=1051926885; auth_method=consumer)",
+      "function": {
+        "name": "search_web",
+        "description": "Performs a web search for a given query. Returns a summary of relevant information along with URL citations.",
+        "parameters": {
+          "type": "OBJECT",
+          "properties": {
+            "domain": {
+              "type": "STRING",
+              "description": "Optional domain to recommend the search prioritize",
+              "minimum": 0,
+              "maximum": 0,
+              "minLength": "0",
+              "maxLength": "0",
+              "pattern": ""
+            },
+            "query": {
+              "type": "STRING",
+              "minimum": 0,
+              "maximum": 0,
+              "minLength": "0",
+              "maxLength": "0",
+              "pattern": ""
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "minimum": 0,
+          "maximum": 0,
+          "minLength": "0",
+          "maxLength": "0",
+          "pattern": ""
+        }
+      }
+    },
+    {
+      "route": "aicode",
+      "path": "/v1alpha:generateContent",
+      "request_type": null,
+      "model": null,
+      "keys": [
+        "aicode",
+        "contents",
+        "systemInstruction",
+        "tools",
+        "generationConfig",
+        "entitlement"
+      ],
+      "tool_config_present": false,
+      "tool_keys": [
+        [
+          "googleSearch"
+        ]
+      ],
+      "user_agent": "antigravity/cli/1.6.4 (aidev_client; os_type=linux; arch=amd64; cl=1051926885; auth_method=consumer)",
+      "tools": [
+        {
+          "googleSearch": {}
+        }
+      ],
+      "generation_config": {
+        "candidateCount": 1,
+        "responseMimeType": ""
+      },
+      "contents": [
+        {
+          "parts": [
+            {
+              "text": "fixture query site:example.org"
+            }
+          ],
+          "role": "user"
+        }
+      ]
+    },
+    {
+      "route": "aicode",
+      "path": "/v1alpha:streamGenerateContent?alt=sse",
+      "request_type": null,
+      "model": null,
+      "keys": [
+        "aicode",
+        "contents",
+        "systemInstruction",
+        "tools",
+        "labels",
+        "generationConfig",
+        "sessionId",
+        "entitlement"
+      ],
+      "tool_config_present": false,
+      "tool_keys": [
+        [
+          "functionDeclarations"
+        ]
+      ],
+      "user_agent": "antigravity/cli/1.6.4 (aidev_client; os_type=linux; arch=amd64; cl=1051926885; auth_method=consumer)",
+      "result": {
+        "parts": [
+          {
+            "functionResponse": {
+              "name": "search_web",
+              "response": {
+                "output": "The search for \"fixture query\" returned the following summary:\nSYNTHETIC_SEARCH_RESULT\n\nNote: Source URLs are HTTP redirects; check where they resolve if you need the direct link."
+              },
+              "id": "fixture-search"
+            }
+          }
+        ],
+        "role": "model"
+      }
+    }
+  ]
+}

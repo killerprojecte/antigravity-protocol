@@ -2,11 +2,14 @@ package wire
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -36,6 +39,17 @@ func TestSSEReadErrorKeepsCompletedFrames(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestCLI164CheckpointTransportRetries(t *testing.T) {
+	// net/http wraps both errors in *url.Error, which implements net.Error.
+	certErr := &tls.CertificateVerificationError{Err: x509.UnknownAuthorityError{}}
+	if _, retry := retryDelay(&url.Error{Op: "Post", Err: certErr}, 1); retry {
+		t.Fatal("certificate verification failure must not retry a checkpoint")
+	}
+	if _, retry := retryDelay(&url.Error{Op: "Post", Err: context.DeadlineExceeded}, 1); !retry {
+		t.Fatal("a transport timeout should allow recovery while the caller is active")
 	}
 }
 

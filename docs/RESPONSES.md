@@ -81,7 +81,7 @@ search summary back as a `functionResponse`. Client functions still require a
 client-supplied `function_call_output`. Search alone keeps the direct
 `googleSearch` path.
 
-[Six isolated CLI 1.6.2 requests](../internal/wire/testdata/native-web-search-1.6.2.json)
+[Six isolated CLI 1.6.4 requests](../internal/wire/testdata/native-web-search-1.6.4.json)
 show that both routes omit `toolConfig` throughout an automatic search. When
 `domain` is set, the search query includes `site:<domain>` but the summary
 returned to the agent quotes the original query without that suffix. CCPA
