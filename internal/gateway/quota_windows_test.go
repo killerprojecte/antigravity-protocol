@@ -3,6 +3,7 @@ package gateway
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/killerprojecte/antigravity-protocol/internal/config"
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
+	"github.com/killerprojecte/antigravity-protocol/internal/state"
 )
 
 func TestQuotaWindowsPreserveBalancesAndBucketIdentity(t *testing.T) {
@@ -52,6 +54,45 @@ func TestQuotaWindowsPreserveBalancesAndBucketIdentity(t *testing.T) {
 	}
 }
 
+func TestAdminQuotaWeeklyUsageKeepsGrowingAfterRefill(t *testing.T) {
+	start := time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC)
+	reset := start.AddDate(0, 0, 7).Format(time.RFC3339)
+	var at time.Time
+	var percent float64
+	backend := &accountQuotaBackend{quota: func(string, bool) (protocol.Object, error) {
+		bucket := protocol.Object{"id": "weekly", "window": "7d", "reset_time": reset, "remaining_percent": 100 - percent}
+		group := protocol.Object{"display_name": "Gemini", "buckets": []any{bucket}}
+		return protocol.Object{"fetched_at": at.Format(time.RFC3339), "groups": []any{group}}, nil
+	}}
+	g := newTestServer(t, backend, config.Defaults(), nil)
+	if _, err := g.store.InstallPrices([]byte(`{"google":{"models":{"gemini-test":{"cost":{"input":1,"output":2}}}},"anthropic":{"models":{"claude-test":{"cost":{"input":1,"output":2}}}}}`)); err != nil {
+		t.Fatal(err)
+	}
+	for day, sample := range []struct {
+		percent float64
+		cost    int64
+		want    float64
+	}{{60, 10, 10}, {0, 0, 10}, {5, 20, 30}, {15, 40, 70}, {35, 80, 150}} {
+		at = start.AddDate(0, 0, day).Add(12 * time.Hour)
+		percent = sample.percent
+		if sample.cost > 0 {
+			err := g.store.RecordUsage(state.UsageEvent{ID: fmt.Sprint(day), Account: g.account, Model: "gemini-test",
+				At: at.Add(-time.Hour), Input: sample.cost * 1_000_000})
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		quota := objectResponse(t, g.request(t, "POST", "/admin/quotas/refresh", nil))
+		account := quota["accounts"].([]any)[0].(protocol.Object)
+		window := account["windows"].([]any)[0].(protocol.Object)
+		path := fmt.Sprintf("/admin/usage?account=%s&pool=Gemini&step=day&from=%d&to=%d", g.account, start.Unix(), at.Unix())
+		usage := objectResponse(t, g.request(t, "GET", path, nil))
+		cost := usage["total"].(protocol.Object)["cost"]
+		if window["used_percent"] != percent || window["used_usd"] != sample.want || window["used_usd"] != cost {
+			t.Fatalf("day %d: quota %v, model cost %v, want %v USD at %v%%", day, window, cost, sample.want, percent)
+		}
+	}
+}
 func TestAdminQuotaRepeatedFilterAndLastGoodSnapshot(t *testing.T) {
 	g := newTestServer(t, nil, config.Defaults(), nil)
 	second, err := g.manager.Import(t.Context(), strings.NewReader(`{"id_token_email":"second@example.test","token":{"access_token":"fixture-access","refresh_token":"fixture-refresh","expiry":"2099-01-01T00:00:00Z"}}`), false)

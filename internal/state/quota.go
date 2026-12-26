@@ -35,6 +35,7 @@ type QuotaWindow struct {
 	UsedUSD         *float64 `json:"used_usd"`
 	LimitUSD        *float64 `json:"limit_usd"`
 	Tokens          *int64   `json:"tokens"`
+	Missing         int64    `json:"missing,omitempty"`
 	Estimated       bool     `json:"estimated"`
 	RemainingAmount string   `json:"remaining_amount,omitempty"`
 	Disabled        bool     `json:"disabled,omitempty"`
@@ -155,8 +156,8 @@ func (s *Store) SaveQuota(account string, q QuotaSnapshot) error {
 			}
 			prefix := w.historyPrefix(account)
 			point := q.sample(w)
-			// Retain the start of a plateau, including costs incurred before
-			// the upstream percentage next ticks down.
+			// Keep the first sample on a plateau so the next increase
+			// includes all usage since the previous change.
 			c := history.Cursor()
 			k := append(prefix, usageTime(q.FetchedAt)...)
 			c.Seek(k)
@@ -178,15 +179,17 @@ func (s *Store) SaveQuota(account string, q QuotaSnapshot) error {
 	})
 }
 
-// Walk changes newest first. Read pages outside the cost query so a usage
-// scan never nests a bbolt transaction or holds a writer open.
-func (s *Store) quotaLimit(ctx context.Context, account string, w QuotaWindow, at time.Time) (*float64, error) {
+// Weight each fully priced increase by its percentage change. A drop can
+// replenish the bucket without changing Reset: skip that interval, not the
+// earlier increases. Only fall back to a prior cycle if this one has no rate.
+func (s *Store) quotaRate(ctx context.Context, account string, w QuotaWindow, at time.Time) (float64, error) {
 	prefix := w.historyPrefix(account)
 	before := append(prefix, usageTime(at.Add(time.Nanosecond))...)
 	var newer quotaSample
+	var cost, points float64
 	for {
 		if err := ctx.Err(); err != nil {
-			return nil, err
+			return 0, err
 		}
 		page := make([]quotaSample, 0, 32)
 		err := s.db.View(func(tx *bolt.Tx) error {
@@ -206,25 +209,29 @@ func (s *Store) quotaLimit(ctx context.Context, account string, w QuotaWindow, a
 			return nil
 		})
 		if err != nil {
-			return nil, err
+			return 0, err
 		}
 		for _, older := range page {
+			if !older.Reset.Equal(newer.Reset) && points > 0 {
+				return cost / points, nil
+			}
 			if older.Percent != nil && newer.Percent != nil && older.Reset.Equal(newer.Reset) && *newer.Percent > *older.Percent {
-				cost, missing, _, err := s.PoolTotals(account, w.Pool, older.At, newer.At)
+				total, err := s.poolUsage(ctx, account, w.Pool, older.At, newer.At)
 				if err != nil {
-					return nil, err
+					return 0, err
 				}
-				if missing == 0 && cost > 0 {
-					limit := cost * 100 / (*newer.Percent - *older.Percent)
-					if !math.IsInf(limit, 0) {
-						return &limit, nil
-					}
+				if total.Missing == 0 && total.Cost > 0 {
+					cost += total.Cost
+					points += *newer.Percent - *older.Percent
 				}
 			}
 			newer = older
 		}
 		if len(page) < cap(page) {
-			return nil, nil
+			if points == 0 {
+				return 0, nil
+			}
+			return cost / points, nil
 		}
 		before = append(prefix, usageTime(newer.At)...)
 	}
@@ -235,28 +242,40 @@ func (s *Store) EstimateQuota(ctx context.Context, account string, q QuotaSnapsh
 	copy(windows, q.Windows)
 	for i := range windows {
 		w := &windows[i]
-		if w.Disabled || w.Pool == "Unknown" || q.FetchedAt.IsZero() {
+		if q.FetchedAt.IsZero() || !q.unique(*w) {
 			continue
 		}
-		// Missing boundaries and ambiguous pool splits are not measured zeroes.
-		reset, _ := time.Parse(time.RFC3339Nano, w.ResetTime)
-		if d := w.period(); d > 0 && q.unique(*w) && reset.After(q.FetchedAt) && !reset.Add(-d).After(q.FetchedAt) {
-			_, _, tokens, err := s.PoolTotals(account, w.Pool, reset.Add(-d), q.FetchedAt)
+		// Use the same [start, snapshot) and pricing as the model report.
+		// The upstream percentage is instantaneous, not a cumulative meter.
+		point := q.sample(*w)
+		if d := w.period(); d > 0 && point.Reset.After(q.FetchedAt) && !point.Reset.Add(-d).After(q.FetchedAt) {
+			total, err := s.poolUsage(ctx, account, w.Pool, point.Reset.Add(-d), q.FetchedAt)
 			if err != nil {
 				return nil, err
 			}
-			w.Tokens = &tokens
+			tokens := total.Input + total.Output
+			w.Tokens, w.Missing = &tokens, total.Missing
+			if total.Requests > total.Missing {
+				w.UsedUSD = &total.Cost
+			}
 		}
-		if w.BucketID == "" || w.Window == "" || w.UsedPercent == nil {
+		if point.Percent == nil {
 			continue
 		}
-		limit, err := s.quotaLimit(ctx, account, *w, q.FetchedAt)
+		rate, err := s.quotaRate(ctx, account, *w, q.FetchedAt)
 		if err != nil {
 			return nil, err
 		}
-		if limit != nil {
-			used := *limit * (*w.UsedPercent / 100)
-			w.LimitUSD, w.UsedUSD, w.Estimated = limit, &used, true
+		if rate > 0 {
+			limit := rate * 100
+			if w.UsedUSD != nil {
+				// A refill adds capacity to this cycle. Incomplete local history
+				// should not make a full bucket look smaller than its calibration.
+				limit = max(limit, *w.UsedUSD+rate*(100-*point.Percent))
+			}
+			if !math.IsInf(limit, 0) {
+				w.LimitUSD, w.Estimated = &limit, true
+			}
 		}
 	}
 	return windows, nil

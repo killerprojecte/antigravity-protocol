@@ -14,12 +14,18 @@ of response retention. **刷新全部额度** and **刷新所选** bypass the up
 cache. A refresh error is reported on the affected account. A passed reset time
 requires a fresh observation; the dashboard does not assume replenishment.
 
-A dollar limit is an API-equivalent estimate from observed usage and percentage
-changes within a reset period. Claude and Gemini are separate pools. Neither
-percentages nor overlapping short and weekly windows should be added. When a
-price is missing, the estimate can use prior observations of the same account,
-pool, bucket and period type. Without enough evidence the dashboard displays
-usage in tokens and leaves the dollar estimate unavailable.
+The percentage is the upstream bucket's current reading. **周期累计** sums the
+API-equivalent cost of priced calls for that account and pool from the start of
+the window up to the snapshot time. Tokens include unpriced calls. A refill
+within the same window can lower the percentage without erasing earlier calls.
+Do not add overlapping short and weekly windows.
+
+**预估总额** uses the cost per percentage point across fully priced increases
+in the same cycle. A drop does not count as consumption. If no usable increase
+exists, the server looks back to the most recent usable cycle for the same
+account, pool, bucket and window type. The estimate is at least one full bucket
+and includes any additional capacity implied by recorded usage plus the current
+remaining balance. Without a rate the total stays unknown.
 
 ## Usage and pricing
 

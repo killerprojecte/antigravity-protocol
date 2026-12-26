@@ -331,7 +331,7 @@ export default function Accounts({
         <div className="grow">
           <h2 className="text-2xl font-semibold">账号总览</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            按账号查看各池已用额度与重置时间。美元金额为 API 等值估算。
+            百分比为上游当前用量，美元金额为本周期模型调用的 API 等值。
           </p>
         </div>
         <Button
@@ -452,8 +452,8 @@ export default function Accounts({
               </Button>
             </TooltipTrigger>
             <TooltipContent className="max-w-sm">
-              每个账号、模型池、额度桶单独估算。周窗口统一显示 7d。≈ 为估值，—
-              表示缺少可靠样本。不同周期不可相加。
+              累计金额统计周期开始至上次同步的已计价调用，周期内补充额度不会清零。
+              总额按同一账号、模型池和额度桶的用量变化估算，包含补充的额度。不同周期不可相加。
             </TooltipContent>
           </Tooltip>
         </div>
@@ -599,7 +599,7 @@ export default function Accounts({
                             {pool === "Unknown" ? "未归属" : pool + " 池"}
                           </strong>
                           <span className="ml-auto text-muted-foreground">
-                            已用 / 预估额度
+                            周期累计 / 预估总额
                           </span>
                         </div>
                         {windows
@@ -654,16 +654,21 @@ export default function Accounts({
                                         </>
                                       ) : (
                                         <>
-                                          {w.estimated ? "≈ " : ""}
                                           {money(w.used_usd)}
                                           <span className="text-muted-foreground">
                                             {" "}
-                                            / {money(w.limit_usd)}
+                                            / {w.estimated ? "≈ " : ""}
+                                            {money(w.limit_usd)}
                                           </span>
                                         </>
                                       )}
                                     </span>
                                     <span className="col-start-2 col-span-3 text-[11px] text-muted-foreground">
+                                      {!!w.missing && !w.disabled && (
+                                        <span className="mr-2 text-amber-500">
+                                          {w.missing} 次待计价
+                                        </span>
+                                      )}
                                       {w.reset_time &&
                                       Date.parse(w.reset_time) > now
                                         ? reset(w.reset_time, now) + "重置"

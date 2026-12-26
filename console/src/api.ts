@@ -24,6 +24,7 @@ export interface WindowUsage {
   used_usd: number | null;
   limit_usd: number | null;
   tokens?: number | null;
+  missing?: number;
   estimated: boolean;
   remaining_amount?: string;
   disabled?: boolean;
