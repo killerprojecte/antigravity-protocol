@@ -16,9 +16,9 @@ import (
 
 func TestQuotaWindowsPreserveBalancesAndBucketIdentity(t *testing.T) {
 	buckets := []any{
-		protocol.Object{"id": "same", "window": "1W", "remaining_fraction": 0.6},
-		protocol.Object{"id": "same", "window": "7d", "remaining_fraction": 0.6},
-		protocol.Object{"id": "same", "window": "weekly", "remaining_fraction": 0.6},
+		protocol.Object{"id": "same", "window": "1W", "remaining_fraction": 0.6, "reset_time": "2026-12-19T00:00:00Z"},
+		protocol.Object{"id": "same", "window": "7d", "remaining_percent": 60.0, "reset_time": "2026-12-19T01:00:00+01:00"},
+		protocol.Object{"id": "same", "window": "weekly", "remaining_fraction": 0.6, "reset_time": "2026-12-19T00:00:00Z"},
 		protocol.Object{"id": "same", "window": "5 hours", "remaining_fraction": 0.0},
 		protocol.Object{"id": "second", "window": "5h", "remaining_amount": "9007199254740993"},
 		protocol.Object{"id": "disabled", "disabled": true, "window": "monthly", "remaining_percent": 80.0},
@@ -32,7 +32,7 @@ func TestQuotaWindowsPreserveBalancesAndBucketIdentity(t *testing.T) {
 		protocol.Object{"display_name": "Other", "buckets": []any{protocol.Object{"id": "unbound"}}},
 	}}
 	w := quotaWindows(summary, nil)
-	if len(w) != 9 || w[0].Pool != "Claude" || w[0].Window != "7d" || *w[0].UsedPercent != 40 ||
+	if len(w) != 9 || w[0].Pool != "Claude" || w[0].Window != "7d" || w[0].Conflict || w[0].UsedPercent == nil || *w[0].UsedPercent != 40 ||
 		w[1].Window != "5h" || *w[1].UsedPercent != 100 || w[2].BucketID != "second" {
 		t.Fatalf("wrong bucket identity: %+v", w)
 	}
@@ -54,20 +54,48 @@ func TestQuotaWindowsPreserveBalancesAndBucketIdentity(t *testing.T) {
 	}
 }
 
+func TestQuotaDuplicateReadingsAreOrderIndependent(t *testing.T) {
+	const reset = "2026-12-19T00:00:00Z"
+	for _, tc := range []struct {
+		name      string
+		a, b      protocol.Object
+		wantReset string
+	}{
+		{"percent", protocol.Object{"remaining_percent": 70.0}, protocol.Object{"remaining_percent": 80.0}, reset},
+		{"absent", protocol.Object{"remaining_fraction": 0.0}, protocol.Object{}, reset},
+		{"count", protocol.Object{"remaining_amount": "9"}, protocol.Object{"remaining_amount": "8"}, reset},
+		{"state", protocol.Object{"remaining_percent": 70.0}, protocol.Object{"remaining_percent": 70.0, "disabled": true}, reset},
+		{"reset", protocol.Object{"remaining_percent": 70.0}, protocol.Object{"remaining_percent": 70.0, "reset_time": "2026-12-18T00:00:00Z"}, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, b := range []protocol.Object{tc.a, tc.b} {
+				b["id"] = "shared"
+				if b["reset_time"] == nil {
+					b["reset_time"] = reset
+				}
+			}
+			tc.a["window"], tc.b["window"] = "weekly", "7d"
+			for _, buckets := range [][]any{{tc.a, tc.a, tc.b}, {tc.b, tc.a, tc.a}} {
+				group := protocol.Object{"display_name": "Gemini", "buckets": buckets}
+				ws := quotaWindows(protocol.Object{"groups": []any{group}}, nil)
+				if len(ws) != 1 || !ws[0].Conflict || ws[0].UsedPercent != nil || ws[0].RemainingAmount != "" || ws[0].Disabled || ws[0].ResetTime != tc.wantReset {
+					t.Fatalf("conflicting duplicates: %+v", ws)
+				}
+			}
+		})
+	}
+}
+
 func TestAdminQuotaWeeklyUsageKeepsGrowingAfterRefill(t *testing.T) {
 	start := time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC)
-	reset := start.AddDate(0, 0, 7).Format(time.RFC3339)
+	reset := start.AddDate(0, 0, 7)
 	var at time.Time
 	var percent float64
 	backend := &accountQuotaBackend{quota: func(string, bool) (protocol.Object, error) {
-		bucket := protocol.Object{"id": "weekly", "window": "7d", "reset_time": reset, "remaining_percent": 100 - percent}
-		group := protocol.Object{"display_name": "Gemini", "buckets": []any{bucket}}
-		return protocol.Object{"fetched_at": at.Format(time.RFC3339), "groups": []any{group}}, nil
+		return weeklyQuotaSummary(at, reset, percent), nil
 	}}
 	g := newTestServer(t, backend, config.Defaults(), nil)
-	if _, err := g.store.InstallPrices([]byte(`{"google":{"models":{"gemini-test":{"cost":{"input":1,"output":2}}}},"anthropic":{"models":{"claude-test":{"cost":{"input":1,"output":2}}}}}`)); err != nil {
-		t.Fatal(err)
-	}
+	installQuotaPrices(t, g)
 	for day, sample := range []struct {
 		percent float64
 		cost    int64

@@ -30,6 +30,7 @@ import {
   tokens,
   type Account,
   type Quota,
+  type WindowUsage,
 } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -100,6 +101,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 type Login = { login_id: string; authorization_url: string };
 type Model = {
@@ -108,12 +114,36 @@ type Model = {
   max_input_tokens?: number;
   max_output_tokens?: number;
 };
+// Date.parse truncates RFC3339Nano to milliseconds. Parse whole seconds
+// separately so UTC offsets and variable-width fractions compare correctly.
+function fetchedAt(value?: string) {
+  if (!value) return null;
+  const fraction = value.match(/\.(\d+)/);
+  const ms = Date.parse(value.replace(/\.\d+/, ""));
+  if (!Number.isFinite(ms)) return null;
+  return BigInt(ms) * 1_000_000n + BigInt((fraction?.[1] ?? "").padEnd(9, "0"));
+}
+function mergeQuotas(prev: Record<string, Quota>, updates: Quota[]) {
+  const next = { ...prev };
+  for (const q of updates) {
+    const id = q.account_id;
+    const before = fetchedAt(next[id]?.fetched_at);
+    const after = fetchedAt(q.fetched_at);
+    if (before != null && after == null) {
+      if (q.error) next[id] = { ...next[id], stale: true, error: q.error };
+    } else if (before == null || (after != null && after >= before)) {
+      // The same upstream sample can have newly priced local calls.
+      next[id] = q;
+    }
+  }
+  return next;
+}
 function reset(s: string | undefined, now: number) {
   if (!s) return "无重置时间";
   const t = Date.parse(s);
   if (!Number.isFinite(t)) return s;
-  if (t <= now) return "待刷新";
-  return formatDistanceStrict(t, now, { locale: zhCN }) + "后";
+  if (t <= now) return "周期已结束，待刷新";
+  return formatDistanceStrict(t, now, { locale: zhCN }) + "后重置";
 }
 function quotaDetails(q?: Quota) {
   const seen = new Set<string>();
@@ -135,13 +165,138 @@ function quotaDetails(q?: Quota) {
           ].includes(window)
         )
           return [bucket];
-        const key = JSON.stringify([group.display_name, bucket.id]);
+        const key = JSON.stringify([
+          group.display_name,
+          { ...bucket, window: "7d" },
+        ]);
         if (bucket.id && seen.has(key)) return [];
         seen.add(key);
         return [{ ...bucket, window: "7d" }];
       }),
     }))
     .filter((g) => g.buckets?.length || g.description);
+}
+function QuotaRow({ w, now }: { w: WindowUsage; now: number }) {
+  const percent = w.confirmed_percent ?? w.used_percent;
+  const expired = !!w.reset_time && Date.parse(w.reset_time) <= now;
+  const hasAmounts =
+    !w.conflict &&
+    !w.disabled &&
+    (percent != null || w.used_usd != null || w.limit_usd != null);
+  return (
+    <div className="space-y-1.5 text-xs tabular-nums">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <strong className="max-w-24 truncate">{w.window || "—"}</strong>
+        {w.conflict ? (
+          <span className="text-amber-400">官方读数冲突</span>
+        ) : w.disabled ? (
+          <span className="text-muted-foreground">停用</span>
+        ) : percent != null ? (
+          <>
+            <Progress
+              aria-label={`${w.pool} ${w.window} 官方已用`}
+              value={percent}
+              className={
+                "h-1.5 min-w-8 flex-1 bg-slate-700/70 " +
+                (w.pool === "Claude"
+                  ? "[&>div]:bg-orange-300"
+                  : w.pool === "Gemini"
+                    ? "[&>div]:bg-blue-400"
+                    : "[&>div]:bg-slate-400")
+              }
+            />
+            <span>官方已用 {percent.toFixed(1)}%</span>
+          </>
+        ) : w.remaining_amount == null ? (
+          <span className="text-muted-foreground">暂无官方读数</span>
+        ) : null}
+        {!w.conflict && !w.disabled && w.remaining_amount != null && (
+          <span>官方剩余 {w.remaining_amount}</span>
+        )}
+        <span
+          className={
+            "ml-auto " + (expired ? "text-amber-400" : "text-muted-foreground")
+          }
+        >
+          {reset(w.reset_time, now)}
+        </span>
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              aria-label={`${w.pool} ${w.window} 额度明细`}
+              className="-m-1 rounded p-1 text-muted-foreground hover:text-foreground"
+            >
+              <Info className="size-3.5" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent
+            align="end"
+            className="w-64 space-y-2 text-xs tabular-nums"
+          >
+            <strong className="break-all">
+              {w.display_name || w.bucket_id} · {w.window}
+            </strong>
+            {w.conflict ? (
+              <p>同一额度桶的读数不一致，请在「额度详情」核对官方记录。</p>
+            ) : (
+              hasAmounts && (
+                <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 [&>dd]:text-right [&>dt]:text-muted-foreground">
+                  <dt>预估基础额度</dt>
+                  <dd>{money(w.base_usd)}</dd>
+                  <dt>累计回补</dt>
+                  <dd>{money(w.refill_usd)}</dd>
+                  <dt>累计回补幅度</dt>
+                  <dd>{(w.refill_percent ?? 0).toFixed(2)} 个百分点</dd>
+                </dl>
+              )
+            )}
+            {w.tokens != null && <p>本地用量 {tokens(w.tokens)} Token</p>}
+            {w.reset_time && (
+              <p className="text-muted-foreground">
+                重置时间 {new Date(w.reset_time).toLocaleString()}
+              </p>
+            )}
+          </PopoverContent>
+        </Popover>
+      </div>
+      {!w.conflict &&
+        !w.disabled &&
+        w.confirmed_percent != null &&
+        w.used_percent != null && (
+          <p className="text-amber-400">
+            最新读数 {w.used_percent.toFixed(1)}% 待确认，进度沿用上次确认值
+          </p>
+        )}
+      {hasAmounts && (
+        <dl className="grid grid-cols-[1.15fr_1fr_0.9fr] gap-2 [overflow-wrap:anywhere] [&_dt]:text-muted-foreground [&_dd]:font-medium">
+          <div>
+            <dt>本地已计价累计</dt>
+            <dd>{money(w.used_usd)}</dd>
+          </div>
+          <div className="text-center">
+            <dt>预估周期总额</dt>
+            <dd>{w.limit_usd == null ? "待估" : money(w.limit_usd)}</dd>
+          </div>
+          <div className="text-right">
+            <dt>预估剩余</dt>
+            <dd>
+              {expired
+                ? "待刷新"
+                : w.remaining_usd == null
+                  ? "待估"
+                  : money(w.remaining_usd)}
+            </dd>
+          </div>
+        </dl>
+      )}
+      {w.conflict && w.used_usd != null && (
+        <p>本地已计价累计 {money(w.used_usd)}</p>
+      )}
+      {!!w.missing && !w.disabled && (
+        <p className="text-amber-400">{w.missing} 次待计价</p>
+      )}
+    </div>
+  );
 }
 const colors = [
   "bg-indigo-400/15 text-indigo-200",
@@ -178,12 +333,16 @@ export default function Accounts({
     [makeDefault, setDefault] = useState(false),
     [callback, setCallback] = useState("");
   const controller = useRef<AbortController | null>(null);
-  async function load(force = false, ids = accounts.map((a) => a.id)) {
-    if (!ids.length) return;
+  async function load(
+    mode: "initial" | "poll" | "manual",
+    ids = accounts.map((a) => a.id),
+  ) {
+    const force = mode === "manual";
+    if (!ids.length || (!force && controller.current)) return;
     controller.current?.abort();
     const c = new AbortController();
     controller.current = c;
-    setLoading(ids);
+    if (mode !== "poll") setLoading(ids);
     const params = new URLSearchParams();
     if (ids.length !== accounts.length)
       ids.forEach((id) => params.append("account", id));
@@ -193,44 +352,45 @@ export default function Accounts({
           (params.size ? "?" + params : ""),
         { method: force ? "POST" : "GET", signal: c.signal },
       );
-      if (!c.signal.aborted)
-        setQuotas((prev) => ({
-          ...prev,
-          ...Object.fromEntries(
-            (q.accounts ?? []).map((a) => [a.account_id, a]),
-          ),
-        }));
+      if (!c.signal.aborted) {
+        setNow(Date.now());
+        setQuotas((prev) => mergeQuotas(prev, q.accounts ?? []));
+      }
     } catch (e) {
       if (!c.signal.aborted) {
         report(e);
-        setQuotas((prev) => ({
-          ...prev,
-          ...Object.fromEntries(
-            ids.map((id) => [
-              id,
-              {
-                ...prev[id],
-                account_id: id,
-                stale: !!prev[id]?.fetched_at,
-                error: "无法刷新额度",
-              },
-            ]),
+        setQuotas((prev) =>
+          mergeQuotas(
+            prev,
+            ids.map((account_id) => ({ account_id, error: "无法刷新额度" })),
           ),
-        }));
+        );
       }
     } finally {
-      if (!c.signal.aborted) setLoading([]);
+      if (controller.current === c) {
+        controller.current = null;
+        if (mode !== "poll") setLoading([]);
+      }
     }
   }
   useEffect(() => {
     setSelected((x) => x.filter((id) => accounts.some((a) => a.id === id)));
-    load();
-    const timer = setInterval(() => {
-      if (!document.hidden && !controller.current?.signal.aborted) load();
-    }, 300000);
+    setLoading([]);
+    let initial = true;
+    const refresh = () => {
+      if (document.hidden) return;
+      setNow(Date.now());
+      load(initial ? "initial" : "poll");
+      initial = false;
+    };
+    refresh();
+    const timer = setInterval(refresh, 60_000);
+    document.addEventListener("visibilitychange", refresh);
     return () => {
       clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
       controller.current?.abort();
+      controller.current = null;
     };
   }, [accounts]);
   useEffect(() => {
@@ -331,13 +491,14 @@ export default function Accounts({
         <div className="grow">
           <h2 className="text-2xl font-semibold">账号总览</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            百分比为上游当前用量，美元金额为本周期模型调用的 API 等值。
+            进度条显示官方已用比例。本地累计仅统计本周期已计价的调用，按 API
+            价格折算为美元。
           </p>
         </div>
         <Button
           variant="outline"
           disabled={!!loading.length || !accounts.length}
-          onClick={() => load(true)}
+          onClick={() => load("manual")}
         >
           {loading.length ? <Spinner /> : <RefreshCw />}刷新全部额度
         </Button>
@@ -425,7 +586,7 @@ export default function Accounts({
                 size="sm"
                 variant="outline"
                 disabled={!!loading.length}
-                onClick={() => load(true, selected)}
+                onClick={() => load("manual", selected)}
               >
                 刷新所选
               </Button>
@@ -452,8 +613,7 @@ export default function Accounts({
               </Button>
             </TooltipTrigger>
             <TooltipContent className="max-w-sm">
-              累计金额统计周期开始至上次同步的已计价调用，周期内补充额度不会清零。
-              总额按同一账号、模型池和额度桶的用量变化估算，包含补充的额度。不同周期不可相加。
+              本地累计统计到本次查询或周期结束，回补时不清零。预估周期总额为基础额度加已确认的回补；预估剩余按官方已用比例和基础额度计算，不能用周期总额减去本地累计。不同周期不可相加。
             </TooltipContent>
           </Tooltip>
         </div>
@@ -515,7 +675,7 @@ export default function Accounts({
                   variant="ghost"
                   aria-label={"刷新 " + name}
                   disabled={!!loading.length}
-                  onClick={() => load(true, [a.id])}
+                  onClick={() => load("manual", [a.id])}
                 >
                   {loading.includes(a.id) ? <Spinner /> : <RefreshCw />}
                 </Button>
@@ -598,100 +758,22 @@ export default function Accounts({
                           <strong>
                             {pool === "Unknown" ? "未归属" : pool + " 池"}
                           </strong>
-                          <span className="ml-auto text-muted-foreground">
-                            周期累计 / 预估总额
-                          </span>
                         </div>
                         {windows
                           .filter((w) => w.pool === pool)
-                          .map((w, i) => {
-                            const p = w.used_percent;
-                            return (
-                              <Tooltip key={w.bucket_id + ":" + w.window + i}>
-                                <TooltipTrigger asChild>
-                                  <div
-                                    tabIndex={0}
-                                    className="grid grid-cols-[2rem_minmax(2rem,1fr)_3.6rem_auto] text-xs items-center gap-x-2 gap-y-1"
-                                  >
-                                    <span className="truncate font-semibold">
-                                      {w.window || "—"}
-                                    </span>
-                                    {p != null && !w.disabled ? (
-                                      <Progress
-                                        aria-label={`${pool} ${w.window} 已用`}
-                                        value={p}
-                                        className={
-                                          "h-1.5 bg-slate-700/70 " +
-                                          (claude
-                                            ? "[&>div]:bg-orange-300"
-                                            : gemini
-                                              ? "[&>div]:bg-blue-400"
-                                              : "[&>div]:bg-slate-400")
-                                        }
-                                      />
-                                    ) : (
-                                      <span />
-                                    )}
-                                    <span className="text-right">
-                                      {w.disabled
-                                        ? "停用"
-                                        : p == null
-                                          ? "—"
-                                          : p.toFixed(1) + "%"}
-                                    </span>
-                                    <span className="text-right min-w-24">
-                                      {w.disabled ? (
-                                        "—"
-                                      ) : w.remaining_amount != null ? (
-                                        "剩余 " + w.remaining_amount
-                                      ) : w.used_usd == null &&
-                                        w.limit_usd == null ? (
-                                        <>
-                                          {w.tokens != null
-                                            ? tokens(w.tokens) + " Token · "
-                                            : ""}
-                                          待估
-                                        </>
-                                      ) : (
-                                        <>
-                                          {money(w.used_usd)}
-                                          <span className="text-muted-foreground">
-                                            {" "}
-                                            / {w.estimated ? "≈ " : ""}
-                                            {money(w.limit_usd)}
-                                          </span>
-                                        </>
-                                      )}
-                                    </span>
-                                    <span className="col-start-2 col-span-3 text-[11px] text-muted-foreground">
-                                      {!!w.missing && !w.disabled && (
-                                        <span className="mr-2 text-amber-500">
-                                          {w.missing} 次待计价
-                                        </span>
-                                      )}
-                                      {w.reset_time &&
-                                      Date.parse(w.reset_time) > now
-                                        ? reset(w.reset_time, now) + "重置"
-                                        : reset(w.reset_time, now)}
-                                    </span>
-                                  </div>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  {w.display_name || w.bucket_id} ·{" "}
-                                  {tokens(w.tokens)} Token
-                                  <br />
-                                  {w.reset_time &&
-                                    new Date(w.reset_time).toLocaleString()}
-                                </TooltipContent>
-                              </Tooltip>
-                            );
-                          })}
+                          .map((w, i) => (
+                            <QuotaRow
+                              key={w.bucket_id + ":" + w.window + i}
+                              w={w}
+                              now={now}
+                            />
+                          ))}
                       </section>
                     );
                   })
                 )}
               </CardContent>
-              <CardFooter className="mt-auto px-4 border-t !pt-3 gap-2">
+              <CardFooter className="mt-auto flex-wrap px-4 border-t !pt-3 gap-2">
                 <Button
                   className="text-muted-foreground px-0 text-xs"
                   variant="link"
@@ -699,8 +781,15 @@ export default function Accounts({
                   onClick={() => setDetails(a)}
                 >
                   {q?.fetched_at
-                    ? format(new Date(q.fetched_at), "MM/dd HH:mm") + " 同步"
+                    ? "官方同步 " +
+                      format(new Date(q.fetched_at), "MM/dd HH:mm")
                     : "额度详情"}
+                  {q &&
+                    (q.stale ||
+                      (q.fetched_at &&
+                        Date.parse(q.fetched_at) + 300_000 <= now)) && (
+                      <span className="text-amber-400">待刷新</span>
+                    )}
                 </Button>
                 <div className="grow" />
                 <Button
@@ -892,27 +981,46 @@ export default function Accounts({
                   <Card key={i} className="p-4 gap-2">
                     <CardTitle>{g.display_name}</CardTitle>
                     <CardDescription>{g.description}</CardDescription>
-                    {g.buckets?.map((w, j) => (
-                      <div className="space-y-1 border-t pt-3" key={j}>
-                        <p>
-                          {w.display_name || w.id} · {w.window}
-                        </p>
-                        <p>
-                          {w.disabled
-                            ? "停用"
-                            : w.remaining_percent != null
-                              ? "剩余 " + w.remaining_percent.toFixed(2) + "%"
-                              : w.remaining_amount != null
-                                ? "剩余 " + w.remaining_amount
-                                : "暂无额度数据"}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {w.description}{" "}
-                          {w.reset_time &&
-                            new Date(w.reset_time).toLocaleString()}
-                        </p>
-                      </div>
-                    ))}
+                    {g.buckets?.map((w, j) => {
+                      const remaining =
+                        w.remaining_percent ??
+                        (w.remaining_fraction != null
+                          ? w.remaining_fraction * 100
+                          : null);
+                      return (
+                        <div className="space-y-1 border-t pt-3" key={j}>
+                          <p>
+                            {w.display_name || w.id} · {w.window}
+                          </p>
+                          {w.display_name &&
+                            w.id &&
+                            w.display_name !== w.id && (
+                              <p className="text-xs text-muted-foreground break-all">
+                                {w.id}
+                              </p>
+                            )}
+                          <p className="flex flex-wrap gap-x-2">
+                            {w.disabled && <span>停用</span>}
+                            {remaining != null && (
+                              <span>剩余 {remaining.toFixed(2)}%</span>
+                            )}
+                            {w.remaining_amount != null && (
+                              <span>剩余 {w.remaining_amount}</span>
+                            )}
+                            {!w.disabled &&
+                              remaining == null &&
+                              w.remaining_amount == null &&
+                              "暂无额度数据"}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {w.description}{" "}
+                            {w.reset_time &&
+                              "重置时间 " +
+                                new Date(w.reset_time).toLocaleString()}
+                          </p>
+                        </div>
+                      );
+                    })}
                   </Card>
                 ))}
               </>

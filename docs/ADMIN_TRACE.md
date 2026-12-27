@@ -14,18 +14,29 @@ of response retention. **刷新全部额度** and **刷新所选** bypass the up
 cache. A refresh error is reported on the affected account. A passed reset time
 requires a fresh observation; the dashboard does not assume replenishment.
 
-The percentage is the upstream bucket's current reading. **周期累计** sums the
-API-equivalent cost of priced calls for that account and pool from the start of
-the window up to the snapshot time. Tokens include unpriced calls. A refill
-within the same window can lower the percentage without erasing earlier calls.
-Do not add overlapping short and weekly windows.
+**本地已计价累计** sums priced calls for the account and pool from the start
+of the window to the earlier of query time and the reset boundary. Tokens
+include unpriced calls. The visible page refreshes once a minute, including
+when the upstream reading is cached. Compare with **用量分析** over the same
+interval. Do not add overlapping short and weekly windows.
 
-**预估总额** uses the cost per percentage point across fully priced increases
-in the same cycle. A drop does not count as consumption. If no usable increase
-exists, the server looks back to the most recent usable cycle for the same
-account, pool, bucket and window type. The estimate is at least one full bucket
-and includes any additional capacity implied by recorded usage plus the current
-remaining balance. Without a rate the total stays unknown.
+The progress bar uses the upstream percentage, not a ratio of dollar amounts.
+On a drop within the same window the card shows the last confirmed percentage
+alongside the new reading (`used_percent`). A second, separately timestamped
+reading below the old level confirms the drop for estimation. A return to the
+old level or above discards the dip. This infers replenishment from observations;
+it cannot distinguish a sustained correction from a refill. Conflicting readings
+for one bucket are shown in **额度详情** and excluded from calibration.
+
+**预估周期总额** is the estimated base plus the observed refills in this cycle.
+For example, a confirmed drop from 80% to 20% adds 60% of the base. **预估剩余**
+is the base times the confirmed remaining fraction. The base uses the median
+cost per percentage point of fully priced increases, excluding drops and their
+immediate rebounds. An even sample count retains the preceding median. Until
+three samples are available, the latest usable earlier cycle for the same
+account, pool, bucket and duration takes precedence. Without any usable sample
+the estimate stays unknown. API-equivalent costs can exceed the estimate;
+local spend alone never establishes a refill.
 
 ## Usage and pricing
 

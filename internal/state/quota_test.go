@@ -93,7 +93,7 @@ func TestQuotaIntervalsRepriceRestartAndReset(t *testing.T) {
 	usage("unpriced", "a", "claude-other", 6*time.Minute, 1)
 	usage("priced", "a", "claude-test", 7*time.Minute, 4000000)
 	partial := sample("a", "Claude", bucket, "5h", start.Add(10*time.Minute), reset, 60)
-	assertEstimate(partial, 15, 11, 5500001)
+	assertEstimate(partial, 10, 11, 5500001)
 	if partial.Missing != 1 {
 		t.Fatalf("want one unpriced call, got %d", partial.Missing)
 	}
@@ -101,7 +101,7 @@ func TestQuotaIntervalsRepriceRestartAndReset(t *testing.T) {
 	usage("new", "a", "claude-test", 4*time.Hour, 6000000)
 	at = reset.Add(time.Minute)
 	reset = reset.Add(5 * time.Hour)
-	assertEstimate(sample("a", "Claude", bucket, "5h", at, reset, 70), 15, 12, 6000000)
+	assertEstimate(sample("a", "Claude", bucket, "5h", at, reset, 70), 10, 12, 6000000)
 	assertPending(sample("b", "Claude", bucket, "5h", at, reset, 70), 0)
 	assertPending(sample("a", "Gemini", bucket, "5h", at.Add(time.Minute), reset, 70), 0)
 	// A new bucket or duration has no calibration, but its pool's model
@@ -163,18 +163,93 @@ func TestQuotaReplenishmentWithinWindow(t *testing.T) {
 	check(1, 0, 0)
 	call("first", 2, 80)
 	check(5, 80, 100)
-	check(10, 0, 180)
+	// A low reading is provisional until another distinct snapshot
+	// stays below the original high. The rebound is not a rate sample.
+	check(10, 0, 100)
 	call("second", 10, 1)
-	// Both increases contribute: $81 for 90 percentage points, not $1 for 10.
-	check(15, 10, 162)
+	check(15, 10, 180)
 	call("during-reset", 16, 4)
-	// Calls spanning the drop count as usage but cannot calibrate the rate.
-	check(20, 0, 175)
+	check(20, 0, 180)
+	check(21, 0, 190)
 	call("third", 22, 9)
-	check(25, 10, 175)
+	check(25, 10, 190)
 	reset = reset.Add(5 * time.Hour)
 	call("next", 300, 18)
-	check(305, 20, 90)
+	check(305, 20, 100)
+}
+
+func TestQuotaDipAndDelayedUsageDoNotCreateCapacity(t *testing.T) {
+	start := time.Date(2026, 12, 12, 12, 0, 0, 0, time.UTC)
+	reset := start.Add(time.Hour)
+	now := start
+	s := usageStore(t, t.TempDir())
+	s.opts.Now = func() time.Time { return now }
+	if _, err := s.InstallPrices([]byte(usageCatalog)); err != nil {
+		t.Fatal(err)
+	}
+	call := func(minute int, dollars int64) {
+		t.Helper()
+		at := start.Add(time.Duration(minute) * time.Minute)
+		recordCalls(t, s, UsageEvent{ID: at.String(), Account: "a", Model: "gemini-3.5-flash", At: at, Input: dollars * 1_000_000})
+	}
+	read := func(minute int, used float64) QuotaWindow {
+		t.Helper()
+		at := start.Add(time.Duration(minute) * time.Minute)
+		if at.After(now) {
+			now = at
+		}
+		q := QuotaSnapshot{FetchedAt: at, Windows: []QuotaWindow{{Pool: "Gemini", BucketID: "g", Window: "1h",
+			UsedPercent: &used, ResetTime: reset.Format(time.RFC3339)}}}
+		if err := s.SaveQuota("a", q); err != nil {
+			t.Fatal(err)
+		}
+		windows, err := s.EstimateQuota(t.Context(), "a", q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return windows[0]
+	}
+	check := func(w QuotaWindow, cost, remaining float64) {
+		t.Helper()
+		if w.UsedUSD == nil || *w.UsedUSD != cost || w.RemainingUSD == nil || *w.RemainingUSD != remaining ||
+			w.BaseUSD == nil || *w.BaseUSD != 100 || w.LimitUSD == nil || *w.LimitUSD != 100 || w.RefillPercent != 0 {
+			t.Fatalf("want %v used, %v remaining and no refill: %+v", cost, remaining, w)
+		}
+	}
+	read(0, 0)
+	call(1, 30)
+	check(read(5, 30), 30, 70)
+	for range 2 { // a cache hit must not confirm the drop
+		w := read(10, 20)
+		check(w, 30, 70)
+		if *w.UsedPercent != 20 || w.ConfirmedPercent == nil || *w.ConfirmedPercent != 30 {
+			t.Fatalf("lost pending reading: %+v", w)
+		}
+	}
+	call(12, 1)
+	w := read(15, 30)
+	check(w, 31, 70)
+	if w.ConfirmedPercent != nil {
+		t.Fatal("recovered reading still marked pending")
+	}
+	call(18, 50)
+	check(read(20, 30), 81, 70)
+	check(read(25, 40), 81, 60) // an isolated cost outlier
+	call(27, 10)
+	check(read(30, 50), 91, 50)
+	read(32, 10)
+	if err := s.SaveQuota("a", QuotaSnapshot{FetchedAt: start.Add(33 * time.Minute)}); err != nil {
+		t.Fatal(err)
+	}
+	w = read(34, 15)
+	check(w, 91, 85)
+	if w.ConfirmedPercent != nil {
+		t.Fatal("disappeared bucket carried a pending dip across a gap")
+	}
+	call(35, 20)
+	call(60, 100)
+	now = reset.Add(time.Minute)
+	check(read(34, 15), 111, 85) // cached window stops at its exclusive end
 }
 
 func TestQuotaAmbiguousBucketsDoNotSplitPool(t *testing.T) {

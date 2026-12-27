@@ -82,18 +82,21 @@ func (s *Store) scanUsage(ctx context.Context, tx *bolt.Tx, from, to time.Time, 
 
 // PoolTotals includes tokens from unpriced calls; missing counts those calls.
 func (s *Store) PoolTotals(account, pool string, from, to time.Time) (cost float64, missing, tokens int64, err error) {
-	total, err := s.poolUsage(context.Background(), account, pool, from, to)
+	var total UsageMetrics
+	err = s.db.View(func(tx *bolt.Tx) error {
+		var scanErr error
+		total, scanErr = s.poolUsageTx(context.Background(), tx, account, pool, from, to)
+		return scanErr
+	})
 	return total.Cost, total.Missing, total.Input + total.Output, err
 }
 
-func (s *Store) poolUsage(ctx context.Context, account, pool string, from, to time.Time) (UsageMetrics, error) {
+func (s *Store) poolUsageTx(ctx context.Context, tx *bolt.Tx, account, pool string, from, to time.Time) (UsageMetrics, error) {
 	var total UsageMetrics
-	err := s.db.View(func(tx *bolt.Tx) error {
-		return s.scanUsage(ctx, tx, from, to, func(row usageAggregate) {
-			if row.Account == account && row.Pool == pool {
-				total.add(row.UsageMetrics)
-			}
-		})
+	err := s.scanUsage(ctx, tx, from, to, func(row usageAggregate) {
+		if row.Account == account && row.Pool == pool {
+			total.add(row.UsageMetrics)
+		}
 	})
 	return total, err
 }

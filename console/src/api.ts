@@ -20,9 +20,15 @@ export interface WindowUsage {
   bucket_id: string;
   display_name: string;
   used_percent: number | null;
+  confirmed_percent?: number;
+  conflict?: boolean;
   reset_time?: string;
   used_usd: number | null;
   limit_usd: number | null;
+  base_usd?: number;
+  refill_usd?: number;
+  refill_percent?: number;
+  remaining_usd?: number;
   tokens?: number | null;
   missing?: number;
   estimated: boolean;
@@ -46,6 +52,7 @@ export interface Quota {
       display_name: string;
       reset_time?: string;
       remaining_percent?: number;
+      remaining_fraction?: number;
       remaining_amount?: string;
       disabled?: boolean;
     }[];

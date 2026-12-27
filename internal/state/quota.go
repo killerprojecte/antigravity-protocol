@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"math"
+	"slices"
 	"time"
 
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
@@ -26,19 +27,25 @@ type QuotaSnapshot struct {
 }
 
 type QuotaWindow struct {
-	Pool            string   `json:"pool"`
-	Window          string   `json:"window"`
-	BucketID        string   `json:"bucket_id"`
-	DisplayName     string   `json:"display_name"`
-	UsedPercent     *float64 `json:"used_percent"`
-	ResetTime       string   `json:"reset_time"`
-	UsedUSD         *float64 `json:"used_usd"`
-	LimitUSD        *float64 `json:"limit_usd"`
-	Tokens          *int64   `json:"tokens"`
-	Missing         int64    `json:"missing,omitempty"`
-	Estimated       bool     `json:"estimated"`
-	RemainingAmount string   `json:"remaining_amount,omitempty"`
-	Disabled        bool     `json:"disabled,omitempty"`
+	Pool             string   `json:"pool"`
+	Window           string   `json:"window"`
+	BucketID         string   `json:"bucket_id"`
+	DisplayName      string   `json:"display_name"`
+	UsedPercent      *float64 `json:"used_percent"`
+	ConfirmedPercent *float64 `json:"confirmed_percent,omitempty"`
+	Conflict         bool     `json:"conflict,omitempty"`
+	BaseUSD          *float64 `json:"base_usd,omitempty"`
+	RefillPercent    float64  `json:"refill_percent,omitempty"`
+	RefillUSD        *float64 `json:"refill_usd,omitempty"`
+	RemainingUSD     *float64 `json:"remaining_usd,omitempty"`
+	ResetTime        string   `json:"reset_time"`
+	UsedUSD          *float64 `json:"used_usd"`
+	LimitUSD         *float64 `json:"limit_usd"`
+	Tokens           *int64   `json:"tokens"`
+	Missing          int64    `json:"missing,omitempty"`
+	Estimated        bool     `json:"estimated"`
+	RemainingAmount  string   `json:"remaining_amount,omitempty"`
+	Disabled         bool     `json:"disabled,omitempty"`
 }
 
 // A nil percentage breaks a series (e.g. a disabled or ambiguous bucket).
@@ -85,7 +92,7 @@ func (q QuotaSnapshot) unique(w QuotaWindow) bool {
 func (q QuotaSnapshot) sample(w QuotaWindow) quotaSample {
 	reset, _ := time.Parse(time.RFC3339Nano, w.ResetTime)
 	sample := quotaSample{At: q.FetchedAt, Reset: reset}
-	if q.unique(w) && w.BucketID != "" && w.Window != "" && reset.After(q.FetchedAt) &&
+	if !w.Conflict && q.unique(w) && w.BucketID != "" && w.Window != "" && reset.After(q.FetchedAt) &&
 		(w.period() == 0 || !q.FetchedAt.Before(reset.Add(-w.period()))) {
 		sample.Percent = w.UsedPercent
 	}
@@ -156,8 +163,8 @@ func (s *Store) SaveQuota(account string, q QuotaSnapshot) error {
 			}
 			prefix := w.historyPrefix(account)
 			point := q.sample(w)
-			// Keep the first sample on a plateau so the next increase
-			// includes all usage since the previous change.
+			// Keep the start of each plateau for billing. After a drop only,
+			// retain a second independent reading to distinguish it from a dip.
 			c := history.Cursor()
 			k := append(prefix, usageTime(q.FetchedAt)...)
 			c.Seek(k)
@@ -166,9 +173,23 @@ func (s *Store) SaveQuota(account string, q QuotaSnapshot) error {
 				if err := s.openUsage(quotaHistory, oldKey, old, &last); err != nil {
 					return err
 				}
-				if last.Reset.Equal(point.Reset) && (last.Percent == nil && point.Percent == nil ||
-					last.Percent != nil && point.Percent != nil && *last.Percent == *point.Percent) {
-					continue
+				if last.Reset.Equal(point.Reset) {
+					if last.Percent == nil && point.Percent == nil {
+						continue
+					}
+					if last.Percent != nil && point.Percent != nil && *last.Percent == *point.Percent {
+						priorKey, priorValue := c.Prev()
+						if !bytes.HasPrefix(priorKey, prefix) {
+							continue
+						}
+						var prior quotaSample
+						if err := s.openUsage(quotaHistory, priorKey, priorValue, &prior); err != nil {
+							return err
+						}
+						if !prior.Reset.Equal(last.Reset) || prior.Percent == nil || *prior.Percent <= *last.Percent {
+							continue
+						}
+					}
 				}
 			}
 			if err := s.putUsage(tx, quotaHistory, k, point); err != nil {
@@ -179,104 +200,179 @@ func (s *Store) SaveQuota(account string, q QuotaSnapshot) error {
 	})
 }
 
-// Weight each fully priced increase by its percentage change. A drop can
-// replenish the bucket without changing Reset: skip that interval, not the
-// earlier increases. Only fall back to a prior cycle if this one has no rate.
-func (s *Store) quotaRate(ctx context.Context, account string, w QuotaWindow, at time.Time) (float64, error) {
-	prefix := w.historyPrefix(account)
-	before := append(prefix, usageTime(at.Add(time.Nanosecond))...)
-	var newer quotaSample
-	var cost, points float64
-	for {
-		if err := ctx.Err(); err != nil {
-			return 0, err
+// Replay change points in observation order. The upstream percentage is
+// always preserved. A lower reading needs a second independent observation
+// below the previous level before it can add capacity to this cycle.
+type quotaCycle struct {
+	pending *float64
+	refill  float64
+	rates   []float64
+}
+
+func (s *Store) analyzeCycle(ctx context.Context, tx *bolt.Tx, account, pool string, points []quotaSample) (quotaCycle, error) {
+	var cycle quotaCycle
+	var anchor, dip quotaSample
+	for _, point := range points {
+		if point.Percent == nil || anchor.Percent == nil {
+			anchor, dip = point, quotaSample{}
+			continue
 		}
-		page := make([]quotaSample, 0, 32)
-		err := s.db.View(func(tx *bolt.Tx) error {
-			b := tx.Bucket(quotaHistory)
-			if b == nil {
-				return nil
-			}
-			c := b.Cursor()
-			c.Seek(before)
-			for k, v := c.Prev(); len(page) < cap(page) && bytes.HasPrefix(k, prefix); k, v = c.Prev() {
-				var point quotaSample
-				if err := s.openUsage(quotaHistory, k, v, &point); err != nil {
-					return err
+		used, previous := *point.Percent, *anchor.Percent
+		if dip.Percent != nil {
+			// Never price the rebound: its increase can be a correction.
+			if used < previous {
+				cycle.refill += previous - *dip.Percent
+				if used <= *dip.Percent {
+					// On a repeated low, retain the first reading so calls
+					// during the plateau count towards the next increase.
+					anchor, dip = dip, quotaSample{}
+					if used < *anchor.Percent {
+						dip = point
+					}
+					continue
 				}
-				page = append(page, point)
 			}
-			return nil
-		})
+			anchor, dip = point, quotaSample{}
+			continue
+		}
+		if used < previous {
+			dip = point
+			continue
+		}
+		if used == previous {
+			continue
+		}
+		total, err := s.poolUsageTx(ctx, tx, account, pool, anchor.At, point.At)
+		if err != nil {
+			return quotaCycle{}, err
+		}
+		if total.Missing == 0 && total.Cost > 0 {
+			cycle.rates = append(cycle.rates, total.Cost/(used-previous))
+		}
+		anchor = point
+	}
+	if dip.Percent != nil {
+		cycle.pending = anchor.Percent
+	}
+	return cycle, nil
+}
+
+// Keep the previous median when there is an even number of observations:
+// a single expensive or cheap interval must not decide between two rates.
+func (c quotaCycle) rate() float64 {
+	rates := c.rates
+	if len(rates) == 0 {
+		return 0
+	}
+	if len(rates)%2 == 0 {
+		rates = rates[:len(rates)-1]
+	}
+	slices.Sort(rates)
+	return rates[len(rates)/2]
+}
+
+// Read one cycle at a time, newest first. A previous cycle may supply a
+// baseline, never an outstanding drop or a refill. Keep all usage scans in
+// the same read transaction so repricing cannot change half the estimate.
+func (s *Store) quotaBaseline(ctx context.Context, tx *bolt.Tx, account string, w *QuotaWindow, current quotaSample) (float64, error) {
+	history := tx.Bucket(quotaHistory)
+	if history == nil {
+		return 0, nil
+	}
+	prefix := w.historyPrefix(account)
+	cursor := history.Cursor()
+	cursor.Seek(append(prefix, usageTime(current.At.Add(time.Nanosecond))...))
+	k, v := cursor.Prev()
+	var points []quotaSample
+	var provisional float64
+	for latest := true; bytes.HasPrefix(k, prefix); latest = false {
+		points = points[:0]
+		for bytes.HasPrefix(k, prefix) {
+			if err := ctx.Err(); err != nil {
+				return 0, err
+			}
+			var point quotaSample
+			if err := s.openUsage(quotaHistory, k, v, &point); err != nil {
+				return 0, err
+			}
+			if len(points) > 0 && !point.Reset.Equal(points[0].Reset) {
+				break
+			}
+			points = append(points, point)
+			k, v = cursor.Prev()
+		}
+		slices.Reverse(points)
+		cycle, err := s.analyzeCycle(ctx, tx, account, w.Pool, points)
 		if err != nil {
 			return 0, err
 		}
-		for _, older := range page {
-			if !older.Reset.Equal(newer.Reset) && points > 0 {
-				return cost / points, nil
+		// An older segment may have the same reset time after a bucket
+		// disappears and returns. Never carry its pending dip into this one.
+		if latest && points[0].Reset.Equal(current.Reset) {
+			w.ConfirmedPercent, w.RefillPercent = cycle.pending, cycle.refill
+			if len(cycle.rates) < 3 {
+				provisional = cycle.rate()
+				continue
 			}
-			if older.Percent != nil && newer.Percent != nil && older.Reset.Equal(newer.Reset) && *newer.Percent > *older.Percent {
-				total, err := s.poolUsage(ctx, account, w.Pool, older.At, newer.At)
-				if err != nil {
-					return 0, err
-				}
-				if total.Missing == 0 && total.Cost > 0 {
-					cost += total.Cost
-					points += *newer.Percent - *older.Percent
-				}
-			}
-			newer = older
 		}
-		if len(page) < cap(page) {
-			if points == 0 {
-				return 0, nil
-			}
-			return cost / points, nil
+		if len(cycle.rates) > 0 {
+			return cycle.rate(), nil
 		}
-		before = append(prefix, usageTime(newer.At)...)
 	}
+	return provisional, nil
 }
 
 func (s *Store) EstimateQuota(ctx context.Context, account string, q QuotaSnapshot) ([]QuotaWindow, error) {
-	windows := make([]QuotaWindow, len(q.Windows))
-	copy(windows, q.Windows)
-	for i := range windows {
-		w := &windows[i]
-		if q.FetchedAt.IsZero() || !q.unique(*w) {
-			continue
-		}
-		// Use the same [start, snapshot) and pricing as the model report.
-		// The upstream percentage is instantaneous, not a cumulative meter.
-		point := q.sample(*w)
-		if d := w.period(); d > 0 && point.Reset.After(q.FetchedAt) && !point.Reset.Add(-d).After(q.FetchedAt) {
-			total, err := s.poolUsage(ctx, account, w.Pool, point.Reset.Add(-d), q.FetchedAt)
-			if err != nil {
-				return nil, err
-			}
-			tokens := total.Input + total.Output
-			w.Tokens, w.Missing = &tokens, total.Missing
-			if total.Requests > total.Missing {
-				w.UsedUSD = &total.Cost
-			}
-		}
-		if point.Percent == nil {
-			continue
-		}
-		rate, err := s.quotaRate(ctx, account, *w, q.FetchedAt)
-		if err != nil {
-			return nil, err
-		}
-		if rate > 0 {
-			limit := rate * 100
-			if w.UsedUSD != nil {
-				// A refill adds capacity to this cycle. Incomplete local history
-				// should not make a full bucket look smaller than its calibration.
-				limit = max(limit, *w.UsedUSD+rate*(100-*point.Percent))
-			}
-			if !math.IsInf(limit, 0) {
-				w.LimitUSD, w.Estimated = &limit, true
-			}
-		}
+	windows := slices.Clone(q.Windows)
+	now := s.opts.Now()
+	if now.Before(q.FetchedAt) {
+		now = q.FetchedAt
 	}
-	return windows, nil
+	err := s.db.View(func(tx *bolt.Tx) error {
+		for i := range windows {
+			w := &windows[i]
+			if q.FetchedAt.IsZero() || !q.unique(*w) {
+				continue
+			}
+			point := q.sample(*w)
+			// A cached snapshot describes a window, not the ledger cutoff.
+			// Never include calls from the next window in a stale response.
+			if d := w.period(); d > 0 && point.Reset.After(q.FetchedAt) && !point.Reset.Add(-d).After(q.FetchedAt) {
+				end := now
+				if end.After(point.Reset) {
+					end = point.Reset
+				}
+				total, err := s.poolUsageTx(ctx, tx, account, w.Pool, point.Reset.Add(-d), end)
+				if err != nil {
+					return err
+				}
+				tokens := total.Input + total.Output
+				w.Tokens, w.Missing = &tokens, total.Missing
+				if total.Requests > total.Missing {
+					w.UsedUSD = &total.Cost
+				}
+			}
+			if point.Percent == nil {
+				continue
+			}
+			rate, err := s.quotaBaseline(ctx, tx, account, w, point)
+			if err != nil {
+				return err
+			}
+			if rate > 0 {
+				used := *point.Percent
+				if w.ConfirmedPercent != nil {
+					used = *w.ConfirmedPercent
+				}
+				base, refill := 100*rate, w.RefillPercent*rate
+				limit, remaining := base+refill, (100-used)*rate
+				if !math.IsInf(limit, 0) {
+					w.BaseUSD, w.RefillUSD = &base, &refill
+					w.LimitUSD, w.RemainingUSD, w.Estimated = &limit, &remaining, true
+				}
+			}
+		}
+		return nil
+	})
+	return windows, err
 }

@@ -57,28 +57,48 @@ func (s *Server) sampleQuotas(ctx context.Context, accounts []auth.Account, forc
 }
 
 func (s *Server) accountQuota(ctx context.Context, account auth.Account, force bool) protocol.Object {
-	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
-	defer cancel()
 	result := protocol.Object{"account_id": account.ID, "email": account.Email, "windows": []state.QuotaWindow{}}
+	// A timed-out upstream fetch must not cancel local ledger reads.
+	fetchCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	q, fetchErr := s.fetchQuota(fetchCtx, account.ID, force)
+	cancel()
+	if fetchErr != nil && ctx.Err() != nil {
+		result["error"] = fetchErr.Error()
+		return result
+	}
+	// A concurrent refresh can finish while this request is in flight, even
+	// when this fetch fails. Resolve cached observations only after the fetch.
 	last, err := s.store.LatestQuota(account.ID)
 	if err != nil {
 		result["error"] = err.Error()
 		return result
 	}
-	q, err := s.fetchQuota(ctx, account.ID, force, last.Bindings)
-	if err != nil {
-		result["error"] = err.Error()
-		if last.FetchedAt.IsZero() || ctx.Err() == context.Canceled {
+	if fetchErr != nil {
+		result["error"] = fetchErr.Error()
+		if last.FetchedAt.IsZero() {
 			return result
 		}
-		q = last
 		result["stale"] = true
-	} else if q.FetchedAt.After(last.FetchedAt) {
+	}
+	if !last.FetchedAt.IsZero() && !q.FetchedAt.After(last.FetchedAt) {
+		q = last
+	} else if q.Bindings == nil {
+		q.Bindings = last.Bindings
+	}
+	// Older snapshots kept only the first duplicate in Windows. Their native
+	// groups still contain all readings, so apply the same rules on cache hits.
+	if _, ok := q.Summary["groups"]; ok || q.Windows == nil {
+		q.Windows = quotaWindows(q.Summary, q.Bindings)
+	}
+	if q.FetchedAt.After(last.FetchedAt) {
+		// SaveQuota can reject this write if a newer snapshot won the race.
 		if err := s.store.SaveQuota(account.ID, q); err != nil {
 			result["error"] = err.Error()
+		} else if latest, err := s.store.LatestQuota(account.ID); err != nil {
+			result["error"] = err.Error()
+		} else {
+			q = latest
 		}
-	} else if !last.FetchedAt.IsZero() {
-		q = last
 	}
 	maps.Copy(result, q.Summary)
 	windows, err := s.store.EstimateQuota(ctx, account.ID, q)
@@ -92,7 +112,7 @@ func (s *Server) accountQuota(ctx context.Context, account auth.Account, force b
 	return result
 }
 
-func (s *Server) fetchQuota(ctx context.Context, id string, force bool, bindings map[string]string) (state.QuotaSnapshot, error) {
+func (s *Server) fetchQuota(ctx context.Context, id string, force bool) (state.QuotaSnapshot, error) {
 	var q state.QuotaSnapshot
 	credentials, err := s.accounts.Credentials(id)
 	if err != nil {
@@ -118,13 +138,11 @@ func (s *Server) fetchQuota(ctx context.Context, id string, force bool, bindings
 			q.Summary[key] = v
 		}
 	}
-	q.Bindings = bindings
 	if catalog, ok := backend.(interface{ CachedModels() []protocol.Model }); ok {
 		if models := catalog.CachedModels(); len(models) != 0 {
 			q.Bindings = quotaBindings(models)
 		}
 	}
-	q.Windows = quotaWindows(q.Summary, q.Bindings)
 	return q, nil
 }
 
@@ -185,9 +203,35 @@ func quotaPeriod(label string) string {
 	return label
 }
 
+// Duplicates describe one observation, not a series. Keep only a common
+// reset boundary for the local ledger; the raw summary retains every reading.
+func mergeQuotaWindow(w *state.QuotaWindow, other state.QuotaWindow) {
+	if w.DisplayName != other.DisplayName {
+		w.DisplayName = w.BucketID
+	}
+	if w.ResetTime != other.ResetTime {
+		a, errA := time.Parse(time.RFC3339Nano, w.ResetTime)
+		b, errB := time.Parse(time.RFC3339Nano, other.ResetTime)
+		if errA == nil && errB == nil && a.Equal(b) {
+			w.ResetTime = a.UTC().Format(time.RFC3339Nano)
+		} else {
+			w.ResetTime = ""
+			w.Conflict = true
+		}
+	}
+	a, b := w.UsedPercent, other.UsedPercent
+	samePercent := a == nil && b == nil || a != nil && b != nil && *a == *b
+	if w.Conflict || !samePercent || w.RemainingAmount != other.RemainingAmount || w.Disabled != other.Disabled {
+		w.Conflict = true
+		w.UsedPercent = nil
+		w.RemainingAmount = ""
+		w.Disabled = w.Disabled && other.Disabled
+	}
+}
+
 func quotaWindows(summary protocol.Object, bindings map[string]string) []state.QuotaWindow {
 	windows := []state.QuotaWindow{}
-	seen := map[[3]string]bool{}
+	seen := map[[3]string]int{}
 	groups, _ := summary["groups"].([]any)
 	for _, raw := range groups {
 		group, _ := raw.(protocol.Object)
@@ -203,11 +247,6 @@ func quotaWindows(summary protocol.Object, bindings map[string]string) []state.Q
 			if w.DisplayName == "" {
 				w.DisplayName = groupName
 			}
-			key := [3]string{w.Pool, w.Window, w.BucketID}
-			if w.BucketID != "" && seen[key] {
-				continue
-			}
-			seen[key] = true
 			remaining, ok := b["remaining_fraction"].(float64)
 			if ok {
 				remaining *= 100
@@ -217,6 +256,14 @@ func quotaWindows(summary protocol.Object, bindings map[string]string) []state.Q
 			if ok && remaining >= 0 && remaining <= 100 {
 				percent := 100 - remaining
 				w.UsedPercent = &percent
+			}
+			if w.BucketID != "" {
+				key := [3]string{w.Pool, w.Window, w.BucketID}
+				if i, ok := seen[key]; ok {
+					mergeQuotaWindow(&windows[i], w)
+					continue
+				}
+				seen[key] = len(windows)
 			}
 			windows = append(windows, w)
 		}
