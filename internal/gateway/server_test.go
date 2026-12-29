@@ -24,6 +24,7 @@ import (
 	"github.com/killerprojecte/antigravity-protocol/internal/config"
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 	"github.com/killerprojecte/antigravity-protocol/internal/state"
+	"github.com/killerprojecte/antigravity-protocol/internal/testutil"
 )
 
 const testKey = "gateway-fixture-key"
@@ -49,7 +50,7 @@ type testServer struct {
 
 func newTestServer(t *testing.T, b protocol.Backend, cfg config.Config, manager *auth.Manager) *testServer {
 	t.Helper()
-	dir := t.TempDir()
+	dir := testutil.TempDir(t)
 	if manager == nil {
 		var e error
 		manager, e = auth.OpenManager(dir, auth.Options{})

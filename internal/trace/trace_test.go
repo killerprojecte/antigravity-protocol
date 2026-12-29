@@ -10,10 +10,12 @@ import (
 	"io"
 	"sync"
 	"testing"
+
+	"github.com/killerprojecte/antigravity-protocol/internal/testutil"
 )
 
 func TestTraceSessionWritesOrderedConnectionFilesAndZIP(t *testing.T) {
-	manager, err := NewManager(t.TempDir())
+	manager, err := NewManager(testutil.TempDir(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +75,7 @@ func TestTraceSessionWritesOrderedConnectionFilesAndZIP(t *testing.T) {
 }
 
 func TestTraceZIPRejectsActiveSession(t *testing.T) {
-	manager, err := NewManager(t.TempDir())
+	manager, err := NewManager(testutil.TempDir(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -88,7 +90,7 @@ func TestTraceZIPRejectsActiveSession(t *testing.T) {
 }
 
 func TestTraceStopRetainsSessionUntilConnectionsFinish(t *testing.T) {
-	manager, err := NewManager(t.TempDir())
+	manager, err := NewManager(testutil.TempDir(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -141,7 +143,7 @@ func TestTraceStopRetainsSessionUntilConnectionsFinish(t *testing.T) {
 func TestTraceRestoresStoppedAndInterruptedCaptures(t *testing.T) {
 	for _, interrupted := range []bool{false, true} {
 		t.Run(fmt.Sprint(interrupted), func(t *testing.T) {
-			stateDir := t.TempDir()
+			stateDir := testutil.TempDir(t)
 			manager, err := NewManager(stateDir)
 			if err != nil {
 				t.Fatal(err)
@@ -177,7 +179,7 @@ func TestTraceRestoresStoppedAndInterruptedCaptures(t *testing.T) {
 }
 
 func TestTraceFileFailuresAreVisibleAndArchiveMarksIncomplete(t *testing.T) {
-	manager, err := NewManager(t.TempDir())
+	manager, err := NewManager(testutil.TempDir(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -227,7 +229,7 @@ func TestTraceFileFailuresAreVisibleAndArchiveMarksIncomplete(t *testing.T) {
 }
 
 func TestTraceConnectionsOrderNumericallyBeyondPadding(t *testing.T) {
-	manager, err := NewManager(t.TempDir())
+	manager, err := NewManager(testutil.TempDir(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -255,7 +257,7 @@ func TestTraceConnectionsOrderNumericallyBeyondPadding(t *testing.T) {
 }
 
 func TestTraceConcurrentConnectionsAndInvalidDownloads(t *testing.T) {
-	manager, err := NewManager(t.TempDir())
+	manager, err := NewManager(testutil.TempDir(t))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -14,6 +14,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/killerprojecte/antigravity-protocol/internal/testutil"
 )
 
 type auditAuthRoundTripFunc func(*http.Request) (*http.Response, error)
@@ -45,7 +47,7 @@ func TestNativeBaseAndNamedRefreshDeadlines(t *testing.T) {
 				}
 				return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {"application/json"}}, Body: io.NopCloser(strings.NewReader(`{"access_token":"refreshed","refresh_token":"rotated","expires_in":3600}`)), Request: request}, nil
 			})}
-			manager := mustManager(t, t.TempDir(), Options{HTTPClient: client, RefreshTimeout: refreshTimeout})
+			manager := mustManager(t, testutil.TempDir(t), Options{HTTPClient: client, RefreshTimeout: refreshTimeout})
 			account := importFixture(t, manager, "deadline@example.test", "old-access", "refresh", time.Now().Add(-time.Hour), test.unified, "consumer")
 			credentials, err := manager.Credentials(account.ID)
 			if err != nil {
@@ -192,7 +194,7 @@ func TestNativeLoginOIDCEmailPrecedesUserInfo(t *testing.T) {
 				})
 			}))
 			defer server.Close()
-			manager := mustManager(t, t.TempDir(), testOptions(server))
+			manager := mustManager(t, testutil.TempDir(t), testOptions(server))
 			session, err := manager.BeginLogin(context.Background(), LoginOptions{NoBrowser: true, Unified: test.unified})
 			if err != nil {
 				t.Fatal(err)
@@ -228,7 +230,7 @@ func TestNativeImportedEntitlementAcrossRefresh(t *testing.T) {
 				fmt.Fprint(w, `{"access_token":"refreshed","refresh_token":"rotated","token_type":"Bearer","expires_in":3600}`)
 			}))
 			defer tokens.Close()
-			m := mustManager(t, t.TempDir(), Options{Now: func() time.Time { return now }, TokenURL: tokens.URL, HTTPClient: tokens.Client()})
+			m := mustManager(t, testutil.TempDir(t), Options{Now: func() time.Time { return now }, TokenURL: tokens.URL, HTTPClient: tokens.Client()})
 			encoded, err := json.Marshal(map[string]any{
 				"auth_method": test.track, "unified": test.unified, "id_token_email": "native-metadata@example.test",
 				"project_id": "native-project", "region": "native-region", "user_tier": "native-tier",

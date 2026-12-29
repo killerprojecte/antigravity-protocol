@@ -1,20 +1,20 @@
 # Pinned native wire descriptors
 
-The runtime embeds `antigravity-1.6.4-descriptors.pb`: the **complete recursive
+The runtime embeds `antigravity-1.6.5-descriptors.pb`: the **complete recursive
 dependency closure of 14 explicitly listed roots**, containing 179 descriptor
-files extracted from the official Linux/amd64 Antigravity CLI **1.6.4**. All
+files extracted from the official Linux/amd64 Antigravity CLI **1.6.5**. All
 members come from that executable. There are no handwritten message/field
 additions, empty placeholder messages, or fallbacks to the previous bundle.
 
 ## Provenance
 
-- Official archive: <https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/linux-x64/cli_linux_x64.tar.gz>
-- [Release checksums and compiler](../../../docs/evidence/official-release-1.6.4.json)
-- Executable SHA-256: `043f28fec0cb2dcf11e48e3789bef1c3588ed820a852bb0f02ddcd666132c9b9`
-- Descriptor set SHA-256: `5d04254964e046d093de0df08a21d6f2c5dda7b2f1838ee3b80d04eba692a411`
-- Descriptor set size: 2,063,976 bytes.
-- Per-file evidence: [antigravity-1.6.4-provenance.json](antigravity-1.6.4-provenance.json).
-- Comparison with 1.6.2: [antigravity-1.6.4-diff.json](antigravity-1.6.4-diff.json).
+- Official archive: <https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.5-6320729260687360/linux-x64/cli_linux_x64.tar.gz>
+- [Release checksums and compiler](../../../docs/evidence/official-release-1.6.5.json)
+- Executable SHA-256: `effda63696d55f797d5035dcbb36337b02d74ac627c1d01ea2919feef2007056`
+- Descriptor set SHA-256: `173d2c8ef1bab343a9981afab551f813f8d9a9781bcac1cfc565b297dcace81d`
+- Descriptor set size: 2,068,452 bytes.
+- Per-file evidence: [antigravity-1.6.5-provenance.json](antigravity-1.6.5-provenance.json).
+- Comparison with 1.6.4: [antigravity-1.6.5-diff.json](antigravity-1.6.5-diff.json).
 
 The extractor locates the original Go `TypeBuilder.RawDescriptor` slice setup
 in the ELF machine code. It verifies the pointer store and equal length/capacity
@@ -37,7 +37,7 @@ concatenation of ELF byte spans. Unknown Google descriptor options are retained.
 ## Explicit roots and scope
 
 The root list is pinned in
-[`scripts/schema/cli-1.6.4.json`](../../../scripts/schema/cli-1.6.4.json) and
+[`scripts/schema/cli-1.6.5.json`](../../../scripts/schema/cli-1.6.5.json) and
 copied into the provenance manifest. It preserves the existing reflection scope
 while refreshing every root and every import to the same native release.
 
@@ -69,23 +69,25 @@ entry point, not inferred from the presence of a descriptor.
 This is the full closure of the declared roots, not a claim to collect every
 unrelated protobuf in the executable or implement every reflected service.
 
-## Changes from 1.6.2
+## Changes from 1.6.4
 
-The same 14 roots resolve to the same 179 files. Of those, 170 are
-byte-identical. CCPA prediction is unchanged. GCA AICode prediction has
-new descriptor options but no changes to fields, enums or RPC signatures.
+The same 14 roots resolve to 179 files, of which 168 are byte-identical.
+The [structural comparison](antigravity-1.6.5-diff.json) shows no changes to
+ordinary CCPA or AICode inference request shapes or existing RPC signatures.
 
-The CCPA model catalog adds `ModelDetails.supports_kv_blocks` (bool, field
-49, JSON `supportsKvBlocks`). Discovery retains it in the native metadata.
-[Isolated tool round trips](../../../docs/evidence/native-kv-blocks-1.6.4.json)
-with the flag off and on showed the same request keys, generation settings,
-label names and role/part shapes on both routes.
+CCPA adds `FetchAvailableModelsResponse.video_generation_model_ids` (repeated
+string, field 21, JSON `videoGenerationModelIds`). Discovery still uses
+`agentModelSorts` for agent eligibility. A video-only entry is not an agent
+model; an ID in both lists remains eligible. The separate `GenerateVideo`,
+`GetVideoOperation` and `DownloadVideo` RPCs are not gateway endpoints.
 
-The [structural comparison](antigravity-1.6.4-diff.json) lists 11 new RPCs:
-nine remote-agent and two language-service methods. No existing signature
-changed. Other changes include Jetski `KvBlockConfig`, media capability
-metadata, an additional AI Platform channel type and removal of an experimental
-workspace override. These definitions do not add gateway routes.
+The remote agent proxy adds `ListContextProviders`, `ResolveContextUri` and
+`SearchContext`. The language service drops `GetWorkingDirectories` and
+`UpdatePRForWorktree`. Neither change affects Responses tool calls.
+
+[Isolated tool round trips](../../../docs/evidence/native-kv-blocks-1.6.5.json)
+with `supportsKvBlocks` off and on showed the same request keys, generation
+settings, label names and role/part shapes on both routes.
 
 The diff matches fields by number and resolves oneof membership by declaration
 name. The embedded descriptors retain known options and unknown annotation bytes;
@@ -102,13 +104,13 @@ python3 -m venv /tmp/agp-schema-env
 /tmp/agp-schema-env/bin/pip install -r scripts/schema/requirements.txt
 
 /tmp/agp-schema-env/bin/python scripts/schema/extract.py \
-  --binary /absolute/path/to/official-1.6.4/antigravity \
-  --profile scripts/schema/cli-1.6.4.json \
-  --out internal/wire/schema/antigravity-1.6.4-descriptors.pb \
-  --provenance internal/wire/schema/antigravity-1.6.4-provenance.json \
+  --binary /absolute/path/to/official-1.6.5/antigravity \
+  --profile scripts/schema/cli-1.6.5.json \
+  --out internal/wire/schema/antigravity-1.6.5-descriptors.pb \
+  --provenance internal/wire/schema/antigravity-1.6.5-provenance.json \
   --check
 
-go test ./internal/wire -run 'TestCLI164|TestCLI13[012]|TestDecodeMessage|TestSchemaAndNativeIdentity|TestNativeUserAgent'
+go test ./internal/wire -run 'TestCLI16[45]|TestCLI13[012]|TestDecodeMessage|TestSchemaAndNativeIdentity|TestNativeUserAgent'
 ```
 
 `--check` regenerates the closure and manifest in memory and requires both files
@@ -139,7 +141,7 @@ unchanged; native inference, content, tools, usage and control fields are not
 patched.
 
 Responses use the native `DiscardUnknown` and canonical ProtoJSON projection.
-Known additions are recognized by their actual 1.6.4 descriptors. Unknown
+Known additions are recognized by their actual 1.6.5 descriptors. Unknown
 fields are discarded, snake_case aliases are canonicalized, default-valued
 fields are omitted according to protobuf rules, and unknown-only empty model
 events retain the native skip behavior. Raw JSON is not merged back into the
@@ -147,7 +149,7 @@ normalized message. Request encoding remains strict about unknown fields.
 
 ## Historical evidence
 
-The 1.5.28, 1.5.30, 1.5.31, 1.5.32, 1.6.1 and 1.6.2 bundles remain historical references;
+The 1.5.28, 1.5.30, 1.5.31, 1.5.32, 1.6.1, 1.6.2 and 1.6.4 bundles remain historical references;
 the runtime does not embed or load them. The original 1.5.28
 SHA-256 is `f8c8b2964c92558da18fe595005c0fa2ddc7de8cda23cf28a75b65e8612e6d67`.
 The 1.5.30 bundle SHA-256 is
@@ -158,7 +160,7 @@ its original extraction profile and provenance are also unchanged. The
 [1.5.32 bundle](antigravity-1.5.32-provenance.json) SHA-256 is
 `58ad8374ff633e96a72731210b5d3ca00f526a03cfd686e423fbd42c36657db8`.
 Sanitized wire goldens keep their original version labels. They provide
-regression inputs, not independent proof that every 1.6.4 branch behaves
+regression inputs, not independent proof that every 1.6.5 branch behaves
 identically.
 
 No original executable, raw authentication data, or complete native system

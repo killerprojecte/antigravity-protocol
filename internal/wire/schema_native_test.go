@@ -16,9 +16,9 @@ import (
 
 // This digest was produced from every exact RawDescriptor slice in the pinned
 // official executable, not from the previous bundle plus handwritten fields.
-const nativeCLIDescriptorSHA256 = "5d04254964e046d093de0df08a21d6f2c5dda7b2f1838ee3b80d04eba692a411"
+const nativeCLIDescriptorSHA256 = "173d2c8ef1bab343a9981afab551f813f8d9a9781bcac1cfc565b297dcace81d"
 
-func TestCLI164DescriptorProvenanceAndCompleteImports(t *testing.T) {
+func TestCLI165DescriptorProvenanceAndCompleteImports(t *testing.T) {
 	digest := sha256.Sum256(descriptorBytes)
 	if hex.EncodeToString(digest[:]) != nativeCLIDescriptorSHA256 {
 		t.Fatalf("embedded descriptor set differs from the verified %s extraction", Version)
@@ -49,7 +49,7 @@ func TestCLI164DescriptorProvenanceAndCompleteImports(t *testing.T) {
 	if err := json.Unmarshal(raw, &manifest); err != nil {
 		t.Fatal(err)
 	}
-	if manifest.Profile.Version != Version || manifest.Profile.SHA256 != "043f28fec0cb2dcf11e48e3789bef1c3588ed820a852bb0f02ddcd666132c9b9" || manifest.SHA256 != nativeCLIDescriptorSHA256 {
+	if manifest.Profile.Version != Version || manifest.Profile.SHA256 != "effda63696d55f797d5035dcbb36337b02d74ac627c1d01ea2919feef2007056" || manifest.SHA256 != nativeCLIDescriptorSHA256 {
 		t.Fatal("descriptor provenance does not identify the pinned official executable and bundle")
 	}
 	files := make(map[string]*descriptorpb.FileDescriptorProto)
@@ -164,7 +164,26 @@ func TestCLI130QuotaOverrideHasActualNativeFields(t *testing.T) {
 	}
 }
 
-func TestCLI130MediaAndVoiceDescriptorsAreSeparateServices(t *testing.T) {
+func TestCLI165VideoCatalogSeparateFromAgentModels(t *testing.T) {
+	const name = controlPrefix + "FetchAvailableModelsResponse"
+	catalog, present, err := decodeMessage(name, []byte(`{
+		"models":{"chat":{},"video":{}},
+		"agentModelSorts":[{"groups":[{"modelIds":["chat"]}]}],
+		"video_generation_model_ids":["video","chat"]
+	}`))
+	if err != nil || !present {
+		t.Fatalf("video catalog: present=%t err=%v", present, err)
+	}
+	ids := array(catalog["videoGenerationModelIds"])
+	if len(ids) != 2 || ids[0] != "video" || ids[1] != "chat" {
+		t.Fatalf("video model IDs lost or reordered: %v", ids)
+	}
+	if visible := nativeAgentModelIDs(catalog); !visible["chat"] || visible["video"] {
+		t.Fatalf("video catalog changed agent model eligibility: %v", visible)
+	}
+}
+
+func TestCLI165MediaAndVoiceDescriptorsAreSeparateServices(t *testing.T) {
 	if err := loadSchema(); err != nil {
 		t.Fatal(err)
 	}
@@ -177,6 +196,9 @@ func TestCLI130MediaAndVoiceDescriptorsAreSeparateServices(t *testing.T) {
 	}{
 		{controlPrefix + "PredictionService", "UploadMedia", controlPrefix + "UploadMediaRequest", controlPrefix + "UploadMediaResponse", false},
 		{controlPrefix + "PredictionService", "LookupMedia", controlPrefix + "LookupMediaRequest", controlPrefix + "LookupMediaResponse", false},
+		{controlPrefix + "PredictionService", "GenerateVideo", controlPrefix + "GenerateVideoRequest", controlPrefix + "GenerateVideoOperation", false},
+		{controlPrefix + "PredictionService", "GetVideoOperation", controlPrefix + "GetVideoOperationRequest", controlPrefix + "GenerateVideoOperation", false},
+		{controlPrefix + "PredictionService", "DownloadVideo", controlPrefix + "DownloadVideoRequest", controlPrefix + "DownloadVideoResponse", false},
 		{"google.cloud.businessaicode.v1main.PredictionService", "BidiGenerateContent", "google.cloud.businessaicode.v1main.BidiGenerateContentRequest", "google.cloud.businessaicode.v1main.BidiGenerateContentResponse", true},
 		{"google.gca.aicode.v1main.PredictionService", "BidiGenerateContent", "google.gca.aicode.v1main.BidiGenerateContentClientMessage", "google.gca.aicode.v1main.BidiGenerateContentServerMessage", true},
 	} {

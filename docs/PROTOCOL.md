@@ -1,6 +1,6 @@
 # 协议基线与兼容边界
 
-本项目把 OpenAI Responses 转换为 Antigravity CLI **1.6.4** 的原生请求。
+本项目把 OpenAI Responses 转换为 Antigravity CLI **1.6.5** 的原生请求。
 OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关负责 OAuth、原生传输、
 请求/响应转换以及跨轮次状态。代码中的兼容声明按这个边界理解。
 
@@ -13,26 +13,28 @@ OpenCode、Pi 负责 agent 循环、工具执行、规划和子代理；网关�
 
 | 项目 | 固定值 |
 |---|---|
-| 原版发行包 | 官方更新源 `cli_linux_x64.tar.gz`，[1.6.4 发行及构建信息](evidence/official-release-1.6.4.json) |
-| 原始来源与逐文件定位 | [1.6.4 extraction provenance](../internal/wire/schema/antigravity-1.6.4-provenance.json) |
-| 可执行文件 SHA-256 | `043f28fec0cb2dcf11e48e3789bef1c3588ed820a852bb0f02ddcd666132c9b9` |
-| 完整 FileDescriptorSet | 14 个显式根，179 个文件，2,063,976 字节，依赖闭包完整 |
-| Descriptor SHA-256 | `5d04254964e046d093de0df08a21d6f2c5dda7b2f1838ee3b80d04eba692a411` |
+| 原版发行包 | 官方更新源 `cli_linux_x64.tar.gz`，[1.6.5 发行及构建信息](evidence/official-release-1.6.5.json) |
+| 原始来源与逐文件定位 | [1.6.5 extraction provenance](../internal/wire/schema/antigravity-1.6.5-provenance.json) |
+| 可执行文件 SHA-256 | `effda63696d55f797d5035dcbb36337b02d74ac627c1d01ea2919feef2007056` |
+| 完整 FileDescriptorSet | 14 个显式根，179 个文件，2,068,452 字节，依赖闭包完整 |
+| Descriptor SHA-256 | `173d2c8ef1bab343a9981afab551f813f8d9a9781bcac1cfc565b297dcace81d` |
 
-[原版发行包](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/linux-x64/cli_linux_x64.tar.gz)
-通过更新清单 SHA-512 和 GitHub 发行附件 SHA-256 校验。原版 Go 修订从 `8b66a5f510` 更新到 `0066243b49`，
-应用 BuildCL 为 `1051926885`。[隔离实测](../internal/wire/testdata/native-user-agent-1.6.4.json)确认两条路由的应用 UA 和独立的 OAuth UA。
+[原版发行包](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.5-6320729260687360/linux-x64/cli_linux_x64.tar.gz)
+通过更新清单 SHA-512 和 GitHub 发行附件 SHA-256 校验。原版沿用 1.6.4 的 Go 修订 `0066243b49`，
+应用 BuildCL 为 `1054234221`。[隔离实测](../internal/wire/testdata/native-user-agent-1.6.5.json)确认两条路由的应用 UA 和独立的 OAuth UA。
 
-[Linux amd64 原生传输回放](../internal/wire/testdata/transport-parity-1.6.4.json)使用合成凭据和仅回环网络。
-将原版输入交给网关传输层后，CCPA 16/16、AICode 15/15 的请求行、有序请求头、请求体（含 gzip）逐字节一致，
-TLS ClientHello 稳定字段一致。两条路由各包含一次流式推理，其余为认证和控制面请求。该计数不代表网关会主动发出全部原版后台请求。
+[Linux amd64 原生传输回放](../internal/wire/testdata/transport-parity-1.6.5.json)使用合成凭据和仅回环网络。
+将原版输入交给网关传输层后，CCPA 15/15、AICode 15/15 的请求行、有序请求头、请求体（含 gzip）逐字节一致，
+TLS ClientHello 稳定字段一致。两条路由各包含一次流式推理，其余为认证和控制面请求。与 [1.6.4 样本](../internal/wire/testdata/transport-parity-1.6.4.json)相比，本次 CCPA 少采集到一次 `/oauth2/v2/userinfo`，因此总数由 31 变为 30。回放计数不代表网关会主动发出全部原版后台请求。
 
-与 1.6.2 的[结构差异](../internal/wire/schema/antigravity-1.6.4-diff.json)显示，170 个文件逐字节相同，9 个变化。CCPA 推理定义未变，AICode 推理仅调整描述符选项。11 个新增 RPC 属于远程代理或语言服务，见 [descriptor 说明](../internal/wire/schema/README.md)。
+与 1.6.4 的[结构差异](../internal/wire/schema/antigravity-1.6.5-diff.json)显示，168 个文件逐字节相同，11 个变化。CCPA 和 AICode 的普通推理请求结构均未变。
 
-模型目录新增 `ModelDetails.supports_kv_blocks`（布尔字段 49），网关以 `supportsKvBlocks` 保留在模型原生元数据中。[开关对照](evidence/native-kv-blocks-1.6.4.json)覆盖 CCPA、AICode 各两轮工具交互；在这些样本中，请求字段、角色和 part 结构、标签名及生成配置均未随开关变化。
+CCPA 模型目录新增 `videoGenerationModelIds`（重复字符串，字段 21）。网关仍按 `agentModelSorts` 选择代理模型：仅在视频目录中的模型不会进入代理列表，同时在两份列表中的模型仍可用。新增的 `GenerateVideo`、`GetVideoOperation` 和 `DownloadVideo` 是独立 RPC，网关不提供视频生成接口。其余变化见 [descriptor 说明](../internal/wire/schema/README.md)。
 
-[1.6.4 推理实测](evidence/native-inference-1.6.4.json)复用了 [1.5.28 合成响应](../internal/wire/testdata/native-inference-wire-1.5.28.json)中的 12 个场景，覆盖续传、SSE 分帧、用量和工具回传。首请求生成配置、推理次数、最终状态、文本和原有用量计数均与历史观测一致；3 个工具场景的模型回传内容也一致。
-[混合搜索实测](../internal/wire/testdata/native-web-search-1.6.4.json)另含两条路由各 3 个请求。指定 `domain` 时，只有搜索请求追加 `site:`，回传摘要保留原始查询。
+[模型能力开关对照](evidence/native-kv-blocks-1.6.5.json)覆盖 CCPA、AICode 两条路由。切换 `supportsKvBlocks` 后，两轮工具交互的请求字段、角色和 part 结构、标签名及生成配置均未变化。
+
+[1.6.5 推理实测](evidence/native-inference-1.6.5.json)复用了 [1.5.28 合成响应](../internal/wire/testdata/native-inference-wire-1.5.28.json)中的 15 个场景，覆盖续传、SSE 分帧、用量、思考内容和工具签名。首请求生成配置、推理次数、最终状态、文本及原有用量计数均与历史观测一致；6 个工具场景回传的模型内容也一致。
+[混合搜索实测](../internal/wire/testdata/native-web-search-1.6.5.json)另含两条路由各 3 个请求。指定 `domain` 时，只有搜索请求追加 `site:`，回传摘要保留原始查询。
 
 仓库的 `internal/wire/testdata/original-wire-goldens.json` 保留五份历史 1.5.28 脱敏实测请求，
 覆盖 CCPA 普通/数字枚举/工具第二轮，以及 AICode level 7/工具第二轮。
@@ -144,7 +146,7 @@ AICode 默认 host 为 `aicode.googleapis.com`。端点可以通过配置覆盖�
 Linux amd64 的应用 UA 基线：
 
 ```text
-antigravity/cli/1.6.4 (aidev_client; os_type=linux; arch=amd64; cl=1051926885; auth_method=consumer)
+antigravity/cli/1.6.5 (aidev_client; os_type=linux; arch=amd64; cl=1054234221; auth_method=consumer)
 ```
 
 应用 UA 按原版构造顺序生成：固定原版版本和构建 CL、编译目标的 `GOOS/GOARCH`，
