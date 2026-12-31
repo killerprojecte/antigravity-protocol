@@ -79,18 +79,22 @@ func inBandError(raw []byte) error {
 			Code    int    `json:"code"`
 			Status  string `json:"status"`
 			Message string `json:"message"`
+			Details any    `json:"details"`
 		} `json:"error"`
 	}
 	if err := json.Unmarshal(raw, &envelope); err != nil {
 		return fmt.Errorf("decoding in-band SSE JSON error: %w", err)
 	}
 	e := envelope.Error
-	if e.Code == 0 && e.Status == "" && e.Message == "" {
-		return nil
-	}
 	status := e.Code
 	if status < 400 || status > 599 {
 		status = http.StatusBadGateway
+	}
+	if rejection := locationRejection(status, e.Status, array(e.Details)); rejection != nil {
+		return rejection
+	}
+	if e.Code == 0 && e.Status == "" && e.Message == "" {
+		return nil
 	}
 	return &protocol.Error{Status: status, Code: e.Status, Message: e.Message}
 }

@@ -1,7 +1,7 @@
 # Antigravity Protocol
 
 A Go gateway that translates the **OpenAI Responses API** into the native
-Antigravity CCPA or AICode wire protocol. The protocol baseline is **CLI 1.6.5**,
+Antigravity CCPA or AICode wire protocol. The protocol baseline is **CLI 1.6.7**,
 including its complete 179-file protobuf dependency closure and native
 User-Agent construction. Clients such as Codex, OpenCode, Pi, and other SDKs use
 the supported Responses subset for their agent loops and client-executed tools.
@@ -14,16 +14,16 @@ trips, opaque native-turn replay, response chains, background responses, and an
 account-management dashboard. It builds as one executable with no external
 database or JavaScript runtime requirement.
 
-**Protocol scope:** [CLI 1.6.5 captures](internal/wire/testdata/native-user-agent-1.6.5.json)
-confirmed the application User-Agent on both routes (BuildCL `1054234221`) and
-the separate OAuth User-Agent. Compared with 1.6.4, the [new descriptors](internal/wire/schema/README.md)
-add a separate video model list and three video RPCs. Ordinary CCPA and AICode
-inference request shapes are unchanged.
-See the [protocol specification](docs/PROTOCOL.md) for the scope of these checks.
+**Protocol scope:** [CLI 1.6.7 captures](internal/wire/testdata/native-user-agent-1.6.7.json)
+confirmed the application User-Agent on both routes (BuildCL `1055525670`) and
+the separate OAuth User-Agent. The [inference descriptors](internal/wire/schema/README.md)
+are unchanged from 1.6.5. The gateway now stops checkpoint retries for structured
+location rejections and returns the shorter quota fractions seen in `agy usage --json`.
+See the [protocol specification](docs/PROTOCOL.md) for the measured behavior.
 
-The [1.6.5 Linux x64 transport audit](internal/wire/testdata/transport-parity-1.6.5.json)
-matched request lines, ordered HTTP headers and wire bodies for all 30 replayed
-requests (CCPA 15/15, AICode 15/15), including gzip. Stable TLS ClientHello
+The [1.6.7 Linux x64 transport audit](internal/wire/testdata/transport-parity-1.6.7.json)
+matched request lines, ordered HTTP headers and wire bodies for all 31 replayed
+requests (CCPA 16/16, AICode 15/15), including gzip. Stable TLS ClientHello
 fields also matched.
 The CI gate runs the pinned CLI against loopback-only synthetic services, then
 replays the inputs through the gateway transport. It does not reproduce an
@@ -185,7 +185,7 @@ The existing `GenerateContent` path maps image data URLs and inline file data to
 inline audio data. A model's actual media acceptance and remote-URL policy are
 still enforced upstream. OpenAI `file_id` values are not Antigravity references.
 
-The 1.6.5 schema defines media upload and lookup, video generation, bidirectional
+The 1.6.7 schema defines media upload and lookup, video generation, bidirectional
 generation and dictation. The gateway does not expose upload, video generation
 or realtime voice endpoints. Model discovery uses `agentModelSorts`, so listing
 a model only in `videoGenerationModelIds` does not make it available for chat.

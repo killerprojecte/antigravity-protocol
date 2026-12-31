@@ -53,6 +53,51 @@ func TestCLI164CheckpointTransportRetries(t *testing.T) {
 	}
 }
 
+func TestCLI167LocationRejection(t *testing.T) {
+	const detail = `{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"LOCATION_NOT_ELIGIBLE"}`
+	const body = `{"error":{"code":503,"status":"UNAVAILABLE","message":"Fixture rejection","details":[` + detail + `]}}`
+	const want = "This feature is not available in your location."
+	for _, tc := range []struct {
+		route      string
+		checkpoint bool
+	}{{"ccpa", false}, {"aicode", false}, {"ccpa", true}} {
+		t.Run(fmt.Sprintf("%s/checkpoint=%t", tc.route, tc.checkpoint), func(t *testing.T) {
+			var attempts atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				attempts.Add(1)
+				if tc.checkpoint {
+					w.Header().Set("Content-Type", "text/event-stream")
+					writeEvent(w, `{"response":{"candidates":[{"content":{"parts":[{"text":"partial"}]},"continuationToken":"dG9rZW4="}]}}`)
+					fmt.Fprint(w, body+"\n\n")
+					return
+				}
+				w.Header().Set("Retry-After", "1")
+				w.WriteHeader(http.StatusServiceUnavailable)
+				fmt.Fprint(w, body)
+			}))
+			defer server.Close()
+			client := NewClient(credentials(), Options{Route: tc.route, BaseURL: server.URL, AICodeURL: server.URL, SkipDiscovery: true, Models: []protocol.Model{testModel()}, MaxRetries: 1})
+			defer client.Close()
+			_, err := client.Generate(context.Background(), testRequest(), nil)
+			var remote *protocol.Error
+			if !errors.As(err, &remote) || remote.Status != 503 || remote.Code != "UNAVAILABLE" || remote.Message != want || remote.RetryAfter != "" {
+				t.Fatalf("unexpected location rejection: %#v", err)
+			}
+			if _, retry := retryDelay(err, 1); retry || attempts.Load() != 1 {
+				t.Fatalf("location rejection allowed recovery: retry=%t attempts=%d", retry, attempts.Load())
+			}
+		})
+	}
+	for _, raw := range []string{
+		`{"error":{"code":503,"message":"User location is not supported for the API use."}}`,
+		`{"error":{"code":503,"details":[{"reason":"LOCATION_NOT_ELIGIBLE"}]}}`,
+	} {
+		if _, retry := retryDelay(inBandError([]byte(raw)), 1); !retry {
+			t.Fatalf("untyped rejection blocked transient recovery: %s", raw)
+		}
+	}
+}
+
 func TestCLI132HardQuotaStopsCheckpointRecovery(t *testing.T) {
 	for _, tc := range []struct {
 		message  string

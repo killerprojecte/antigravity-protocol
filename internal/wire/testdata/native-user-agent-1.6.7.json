@@ -1,0 +1,18 @@
+{
+  "native_version": "1.6.7",
+  "native_build_cl": "1055525670",
+  "native_binary_sha256": "aecc6f5f38c7b8176a3b8ce4e5bf43f400a07a23d81cd892cb24cfcf73ab2eb6",
+  "platform": {
+    "goos": "linux",
+    "goarch": "amd64"
+  },
+  "inference_user_agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+  "observation": "Fresh unmodified official executable capture against synthetic credentials in a loopback-only namespace and isolated filesystem. No production requests.",
+  "audit_date": "2026-12-31",
+  "native_runtime": "go1.28-20261220-RC00 cl/1049412699 +0066243b49 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+  "capture_sha256": "0528a556eee54d9aba5b10a0d31ab8c9e87ce8a8dca457369a969f1b2aae850d",
+  "oauth_user_agents": {
+    "/token": "Go-http-client/1.1",
+    "/oauth2/v2/userinfo": "Go-http-client/1.1"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "audit_date": "2026-12-31",
+  "release": {
+    "tag_name": "1.6.7",
+    "published_at": "2026-12-31T03:16:12Z",
+    "prerelease": false,
+    "draft": false,
+    "html_url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.7"
+  },
+  "official_update_manifest": {
+    "version": "1.6.7",
+    "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.7-6098544143237120/linux-x64/cli_linux_x64.tar.gz",
+    "sha512": "2de21550d8eebf98b21e7c5bbb430dadece3dc66a1ae021cab3feeab2fe42b76fc5729f446f4d7158f645225034b78465dcbdbcda4b7cab20500744de58fba6b"
+  },
+  "release_asset": {
+    "name": "agy_cli_linux_x64.tar.gz",
+    "size": 134345772,
+    "digest": "sha256:5b977614001ccb9463753b89073c78ad2a38cb1f28f411512f9f1764e8d7f597",
+    "browser_download_url": "https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.7/agy_cli_linux_x64.tar.gz"
+  },
+  "binary": {
+    "binary_size": 378856448,
+    "binary_sha256": "aecc6f5f38c7b8176a3b8ce4e5bf43f400a07a23d81cd892cb24cfcf73ab2eb6",
+    "go_version": "go1.28-20261220-RC00 cl/1049412699 +0066243b49 X:fieldtrack,boringcrypto,nogolistexportnewformat,noruntimecgopurego",
+    "go_buildinfo_offset": 315729168,
+    "go_buildinfo_pointer_size": 8,
+    "go_buildinfo_flags": 2
+  },
+  "manifest_url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json",
+  "verification": "The Linux x64 archive matched both the official update manifest SHA-512 and GitHub release asset SHA-256. The compiler version was read from the executable\u2019s inline Go build information.",
+  "public_go_source": {
+    "revision": "0066243b4935ff7770fb5f9d519495a2cebe15ef",
+    "url": "https://codeload.github.com/golang/go/tar.gz/0066243b4935ff7770fb5f9d519495a2cebe15ef",
+    "sha256": "0d2602227fb6d7382acf5e15254c4bb6aca3acab38c26391b7cd2e5a4f158092"
+  }
+}

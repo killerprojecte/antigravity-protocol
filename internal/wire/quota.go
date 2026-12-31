@@ -108,13 +108,11 @@ func normalizeQuotaSummary(decoded protocol.Object) protocol.Object {
 			if value, ok := bucket["remainingFraction"]; ok {
 				item["remaining_fraction"] = value
 				if number, ok := value.(float64); ok {
-					// ProtoJSON prints the shortest decimal for a float32; restore
-					// its exact value before applying the native TUI's %.2f format.
-					fraction := float64(float32(number))
-					item["remaining_fraction"] = fraction
-					if !math.IsNaN(fraction) && !math.IsInf(fraction, 0) {
-						item["remaining_percent"] = fraction * 100
-						item["remaining_percent_display"] = fmt.Sprintf("%.2f", fraction*100)
+					// Keep ProtoJSON's shortest float32 decimal for usage JSON.
+					// Only the native TUI formats the promoted binary value.
+					if !math.IsNaN(number) && !math.IsInf(number, 0) {
+						item["remaining_percent"] = number * 100
+						item["remaining_percent_display"] = fmt.Sprintf("%.2f", float64(float32(number))*100)
 					}
 				}
 			}

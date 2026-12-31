@@ -32,10 +32,9 @@ type nativeQuotaCase struct {
 	} `json:"quota_requests"`
 }
 
-// Expected data comes from the unmodified 1.5.28 executable's usage --json
-// output, not a second implementation of the quota parser.
+// Compare with usage --json from the same release as the wire descriptors.
 func TestQuotaMatchesOriginalExecutable(t *testing.T) {
-	raw, err := os.ReadFile("testdata/native-quota-summary-1.5.28.json")
+	raw, err := os.ReadFile("testdata/native-quota-summary-" + Version + ".json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,12 +88,6 @@ func TestQuotaMatchesOriginalExecutable(t *testing.T) {
 			}
 			if err != nil {
 				t.Fatal(err)
-			}
-			if tc.Name == "legacy-buckets" {
-				if len(array(quota["groups"])) != 0 {
-					t.Fatal("native CLI does not promote deprecated top-level buckets to groups")
-				}
-				return
 			}
 			assertNativeQuotaData(t, quota, tc.Native)
 			if _, err := time.Parse(time.RFC3339Nano, str(quota["fetched_at"])); err != nil {

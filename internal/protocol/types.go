@@ -104,10 +104,11 @@ type Backend interface {
 
 // Error carries actionable upstream status without exposing OAuth credentials.
 type Error struct {
-	Status     int
-	Code       string
-	Message    string
-	RetryAfter string
+	Status       int
+	Code         string
+	Message      string
+	RetryAfter   string
+	NonRetryable bool // A structured rejection overrides a transient HTTP status.
 }
 
 func (e *Error) Error() string { return e.Message }

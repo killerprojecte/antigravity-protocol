@@ -1,6 +1,10 @@
 # 账号额度：原版 CLI 核验与 panel 映射
 
-本次额度实现以 **Google 官方 Antigravity CLI 1.5.28 的实际执行结果、
+当前基线为 **CLI 1.6.7**。[重新采集的 9 组 `usage --json` 样本](../internal/wire/testdata/native-quota-summary-1.6.7.json)中，`remaining_fraction` 按 protobuf float32 的最短往返小数输出，例如 `0.9798726`，不再扩展为 `0.9798725843429565`。百分比显示仍保留两位小数。只含旧版顶层 `buckets` 的响应现在正常返回空 `groups`；同一桶同时设置余额和比例仍会触发 oneof 错误。
+
+## 1.5.28 历史核验
+
+以下记录以 **Google 官方 Antigravity CLI 1.5.28 的实际执行结果、
 内嵌 protobuf descriptor 和已定位函数**为依据。没有用第三方管理器的配额
 分组表、模型名称推测或本地 token 消耗估算账号剩余额度。
 

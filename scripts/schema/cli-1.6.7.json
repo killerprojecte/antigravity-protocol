@@ -1,0 +1,23 @@
+{
+  "cli_version": "1.6.7",
+  "platform": "linux-amd64",
+  "executable_sha256": "aecc6f5f38c7b8176a3b8ce4e5bf43f400a07a23d81cd892cb24cfcf73ab2eb6",
+  "archive_url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.7-6098544143237120/linux-x64/cli_linux_x64.tar.gz",
+  "archive_sha512": "2de21550d8eebf98b21e7c5bbb430dadece3dc66a1ae021cab3feeab2fe42b76fc5729f446f4d7158f645225034b78465dcbdbcda4b7cab20500744de58fba6b",
+  "roots": [
+    "google/cloud/aiplatform/v1beta1/agent_service.proto",
+    "google/cloud/aiplatform/v1beta1/prediction_service.proto",
+    "google/cloud/aiplatform/v1beta1/task_service.proto",
+    "google/cloud/businessaicode/v1beta/management_service.proto",
+    "google/cloud/businessaicode/v1beta/prediction_service.proto",
+    "google/cloud/businessaicode/v1beta/telemetry_service.proto",
+    "google/cloud/businessaicode/v1main/prediction_service.proto",
+    "google/gca/aicode/v1main/management_service.proto",
+    "google/gca/aicode/v1main/prediction_service.proto",
+    "google/gca/aicode/v1main/remote_agent_proxy.proto",
+    "google/internal/cloud/code/v1internal/cloudcode.proto",
+    "google/internal/cloud/code/v1internal/prediction_service.proto",
+    "third_party/gemini_coder/framework/executor/agentexecutor/proto/inputs.proto",
+    "third_party/gemini_coder/proto/service.proto"
+  ]
+}

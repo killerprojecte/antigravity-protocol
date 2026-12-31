@@ -1,4 +1,4 @@
-// Package wire implements the observed Antigravity CLI 1.6.5 consumer wire
+// Package wire implements the observed Antigravity CLI 1.6.7 consumer wire
 // protocol. It contains no agent loop or tool executor.
 package wire
 

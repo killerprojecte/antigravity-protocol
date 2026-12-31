@@ -279,6 +279,18 @@ func (c *Client) doOAuth(ctx context.Context, method, target string, encoded []b
 	}
 }
 
+// CLI 1.6.7 treats this typed reason as permanent even after a checkpoint.
+// A plain message mentioning the user's location is not sufficient.
+func locationRejection(status int, code string, details []any) *protocol.Error {
+	for _, raw := range details {
+		detail := object(raw)
+		if detail["@type"] == "type.googleapis.com/google.rpc.ErrorInfo" && detail["reason"] == "LOCATION_NOT_ELIGIBLE" {
+			return &protocol.Error{Status: status, Code: code, NonRetryable: true, Message: "This feature is not available in your location."}
+		}
+	}
+	return nil
+}
+
 func responseError(resp *http.Response) error {
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
@@ -296,6 +308,9 @@ func responseError(resp *http.Response) error {
 	// implementation discarded error.details, hiding fieldViolations and
 	// making account/model discovery failures impossible to localize.
 	if details := array(errBody["details"]); len(details) > 0 {
+		if rejection := locationRejection(resp.StatusCode, str(errBody["status"]), details); rejection != nil {
+			return rejection
+		}
 		if encoded, err := json.Marshal(details); err == nil {
 			const maxDetails = 4096
 			if len(encoded) > maxDetails {
@@ -314,6 +329,9 @@ func retryDelay(err error, attempt int) (time.Duration, bool) {
 	var e *protocol.Error
 	server := time.Duration(0)
 	if errors.As(err, &e) {
+		if e.NonRetryable {
+			return 0, false
+		}
 		if e.Status != 408 && e.Status != 429 && e.Status != 500 && e.Status != 502 && e.Status != 503 && e.Status != 504 {
 			return 0, false
 		}

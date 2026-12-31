@@ -1,0 +1,270 @@
+{
+  "format": "antigravity-descriptor-structural-diff-v1",
+  "before": {
+    "cli_version": "1.6.5",
+    "executable_sha256": "effda63696d55f797d5035dcbb36337b02d74ac627c1d01ea2919feef2007056",
+    "descriptor_set_sha256": "173d2c8ef1bab343a9981afab551f813f8d9a9781bcac1cfc565b297dcace81d",
+    "descriptor_set_bytes": 2068452,
+    "file_count": 179
+  },
+  "after": {
+    "cli_version": "1.6.7",
+    "executable_sha256": "aecc6f5f38c7b8176a3b8ce4e5bf43f400a07a23d81cd892cb24cfcf73ab2eb6",
+    "descriptor_set_sha256": "09d9cfc02af779f42f4550a807a475fcfdfa83ae879f58e608549a7805af451b",
+    "descriptor_set_bytes": 2070395,
+    "file_count": 179
+  },
+  "scope": "All files in the two pinned 14-root descriptor closures. Counts include nested messages and enums. New/removed messages are listed by name; their complete definitions remain in the descriptor set. Field changes cover retained messages, resolved oneof names, cardinality, type, JSON name, optional presence and defaults. Fields are matched by field number. RPC comparisons cover input/output types and streaming cardinality. File hashes also cover annotations and other metadata not expanded in this structural summary. No claim of implemented gateway routes or production behavior follows from reflected definitions.",
+  "summary": {
+    "files_added": 0,
+    "files_removed": 0,
+    "files_changed": 4,
+    "files_unchanged": 175,
+    "files_with_only_unknown_annotation_changes": 0,
+    "messages_added": 4,
+    "messages_removed": 1,
+    "fields_added_to_existing_messages": 11,
+    "fields_removed_from_existing_messages": 0,
+    "existing_field_shapes_changed": 0,
+    "enums_added": 3,
+    "enums_removed": 0,
+    "existing_enum_value_changes": 0,
+    "rpcs_added": 0,
+    "rpcs_removed": 0,
+    "existing_rpc_signatures_changed": 0
+  },
+  "files_added": [],
+  "files_removed": [],
+  "changed_files": [
+    {
+      "name": "google/internal/cloud/code/v1internal/jetski_service.proto",
+      "before_descriptor_sha256": "2eb2566cb0ad2a0b3efec1602cd3054721b7fee16fac1f5964e66de9e808ebe5",
+      "after_descriptor_sha256": "0717478841492183074c3e300d51503bca1a8120281bb57af2ed759324e1bc52",
+      "before_bytes": 20632,
+      "after_bytes": 20421,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [],
+      "messages_removed": [
+        "google.internal.cloud.code.v1internal.WebSearchRedirect"
+      ],
+      "fields_added_to_existing_messages": [],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "third_party/jetski/codeium_common_pb/codeium_common.proto",
+      "before_descriptor_sha256": "75143a93e6221b7f46cfb92b255e4a5569bbd24a11b136b4131d937f62d4cf71",
+      "after_descriptor_sha256": "c6cc8cc343e9c56d8dc5d7a83ef549f9b77bc4677dca71e147db4ffbeeddd8b1",
+      "before_bytes": 191545,
+      "after_bytes": 191549,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    },
+    {
+      "name": "third_party/jetski/cortex_pb/cortex.proto",
+      "before_descriptor_sha256": "a1b4557a411934ae272817dd913e1330800fcfff38168b4fd5db4222fe1e9cd1",
+      "after_descriptor_sha256": "55d0c9b7a301647f05d9d739d0fe45174a1cbedfd499187d17eed0aed7bbed18",
+      "before_bytes": 234568,
+      "after_bytes": 236236,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [
+        "exa.cortex_pb.PlanExecuteAccumulatorState",
+        "exa.cortex_pb.PlanExecuteConfig.ReturnTarget",
+        "exa.cortex_pb.TaskOncePermissionEntry",
+        "exa.cortex_pb.TaskOncePermissionsState"
+      ],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [
+        {
+          "message": "exa.cortex_pb.CortexErrorDetails",
+          "name": "canonical_code",
+          "number": 13,
+          "json_name": "canonicalCode",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_ENUM",
+          "type_name": ".google.rpc.Code",
+          "oneof": "_canonical_code",
+          "proto3_optional": true
+        },
+        {
+          "message": "exa.cortex_pb.CortexErrorDetails",
+          "name": "origin",
+          "number": 14,
+          "json_name": "origin",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_ENUM",
+          "type_name": ".exa.cortex_pb.CortexErrorOrigin"
+        },
+        {
+          "message": "exa.cortex_pb.CortexErrorDetails",
+          "name": "reason",
+          "number": 15,
+          "json_name": "reason",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_ENUM",
+          "type_name": ".exa.cortex_pb.CortexErrorReason"
+        },
+        {
+          "message": "exa.cortex_pb.LoadedCustomizations.LoadedCustomization",
+          "name": "depot_path_hash",
+          "number": 14,
+          "json_name": "depotPathHash",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "exa.cortex_pb.PlanExecuteConfig",
+          "name": "return_target",
+          "number": 2,
+          "json_name": "returnTarget",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_MESSAGE",
+          "type_name": ".exa.cortex_pb.PlanExecuteConfig.ReturnTarget"
+        }
+      ],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [
+        "exa.cortex_pb.CortexErrorOrigin",
+        "exa.cortex_pb.CortexErrorReason"
+      ],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": [],
+      "dependency_changes": {
+        "before": [
+          "google/internal/cloud/code/v1internal/credits.proto",
+          "google/protobuf/any.proto",
+          "google/protobuf/duration.proto",
+          "google/protobuf/empty.proto",
+          "google/protobuf/struct.proto",
+          "google/protobuf/timestamp.proto",
+          "storage/datapol/annotations/proto/semantic_annotations.proto",
+          "third_party/jetski/browser_pb/browser.proto",
+          "third_party/jetski/hooks_pb/hooks.proto",
+          "third_party/jetski/chat_client_server_pb/chat_client_server.proto",
+          "third_party/jetski/chat_pb/chat.proto",
+          "third_party/jetski/codeium_common_pb/codeium_common.proto",
+          "third_party/jetski/context_module_pb/context_module.proto",
+          "third_party/jetski/diff_action_pb/diff_action.proto",
+          "third_party/jetski/opensearch_clients_pb/opensearch_clients.proto",
+          "third_party/jetski/project_pb/project.proto",
+          "learning/genai/api/interactions/proto/content.proto",
+          "learning/genai/api/interactions/proto/steps.proto"
+        ],
+        "after": [
+          "google/internal/cloud/code/v1internal/credits.proto",
+          "google/protobuf/any.proto",
+          "google/protobuf/duration.proto",
+          "google/protobuf/empty.proto",
+          "google/protobuf/struct.proto",
+          "google/protobuf/timestamp.proto",
+          "google/rpc/code.proto",
+          "storage/datapol/annotations/proto/semantic_annotations.proto",
+          "third_party/jetski/browser_pb/browser.proto",
+          "third_party/jetski/hooks_pb/hooks.proto",
+          "third_party/jetski/chat_client_server_pb/chat_client_server.proto",
+          "third_party/jetski/chat_pb/chat.proto",
+          "third_party/jetski/codeium_common_pb/codeium_common.proto",
+          "third_party/jetski/context_module_pb/context_module.proto",
+          "third_party/jetski/diff_action_pb/diff_action.proto",
+          "third_party/jetski/opensearch_clients_pb/opensearch_clients.proto",
+          "third_party/jetski/project_pb/project.proto",
+          "learning/genai/api/interactions/proto/content.proto",
+          "learning/genai/api/interactions/proto/steps.proto"
+        ]
+      }
+    },
+    {
+      "name": "third_party/jetski/language_server_pb/language_server.proto",
+      "before_descriptor_sha256": "b3e8551f255fd1b54997a9fef380ff31cdd08000d0a698b1d4ca77d4c70496ba",
+      "after_descriptor_sha256": "68d0f4c0ba35d4df4c5a9c3790e71291fa63165c9397086dffbdd4041d89c09f",
+      "before_bytes": 273925,
+      "after_bytes": 274407,
+      "only_unknown_annotation_changes": false,
+      "messages_added": [],
+      "messages_removed": [],
+      "fields_added_to_existing_messages": [
+        {
+          "message": "exa.language_server_pb.CallMcpAppToolRequest",
+          "name": "route_to_conversation_backend",
+          "number": 6,
+          "json_name": "routeToConversationBackend",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL"
+        },
+        {
+          "message": "exa.language_server_pb.GetMcpAppResourceRequest",
+          "name": "cascade_id",
+          "number": 3,
+          "json_name": "cascadeId",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_STRING"
+        },
+        {
+          "message": "exa.language_server_pb.GetMendelFlagsResponse",
+          "name": "flags_pending",
+          "number": 3,
+          "json_name": "flagsPending",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL",
+          "oneof": "_flags_pending",
+          "proto3_optional": true
+        },
+        {
+          "message": "exa.language_server_pb.LaunchMcpAppRequest",
+          "name": "route_to_conversation_backend",
+          "number": 5,
+          "json_name": "routeToConversationBackend",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL"
+        },
+        {
+          "message": "exa.language_server_pb.RecordAnalyticsEventRequest",
+          "name": "preserve_enabled_labs_features",
+          "number": 8,
+          "json_name": "preserveEnabledLabsFeatures",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_BOOL"
+        },
+        {
+          "message": "exa.language_server_pb.StartAudioTranscriptionRequest",
+          "name": "caller",
+          "number": 13,
+          "json_name": "caller",
+          "label": "LABEL_OPTIONAL",
+          "type": "TYPE_ENUM",
+          "type_name": ".exa.language_server_pb.AudioTranscriptionCaller"
+        }
+      ],
+      "fields_removed_from_existing_messages": [],
+      "existing_field_shapes_changed": [],
+      "enums_added": [
+        "exa.language_server_pb.AudioTranscriptionCaller"
+      ],
+      "enums_removed": [],
+      "existing_enum_value_changes": [],
+      "rpcs_added": [],
+      "rpcs_removed": [],
+      "existing_rpc_signatures_changed": []
+    }
+  ]
+}

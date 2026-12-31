@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Linux/amd64 build pinned to the Go revision in the CLI 1.6.5 executable.
+# Linux/amd64 build pinned to the Go revision in the CLI 1.6.7 executable.
 # This builds a pinned, unreleased Go source revision without replacing Go.
 set -euo pipefail
 

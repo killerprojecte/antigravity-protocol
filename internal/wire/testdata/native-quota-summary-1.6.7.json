@@ -1,0 +1,652 @@
+{
+  "provenance": {
+    "version": "1.6.7",
+    "binary_sha256": "aecc6f5f38c7b8176a3b8ce4e5bf43f400a07a23d81cd892cb24cfcf73ab2eb6",
+    "observed_at": "2026-12-31",
+    "command": [
+      "usage",
+      "--json"
+    ],
+    "source": "Original 1.5.28 synthetic response inputs, replayed with the official 1.6.7 executable in loopback-only isolation. Only quota requests and command data retained; no credentials."
+  },
+  "cases": [
+    {
+      "name": "normal",
+      "upstream_response": {
+        "description": "Overall quota fixture",
+        "groups": [
+          {
+            "displayName": "Synthetic fraction group",
+            "description": "Group description fixture",
+            "buckets": [
+              {
+                "bucketId": "normal",
+                "displayName": "Normal",
+                "description": "Bucket description fixture",
+                "window": "5h",
+                "remainingFraction": 0.9798726,
+                "resetTime": "2027-01-01T00:00:00Z"
+              },
+              {
+                "bucketId": "other",
+                "displayName": "Other",
+                "window": "weekly",
+                "remainingFraction": 0.33,
+                "resetTime": "2027-01-03T00:00:00Z"
+              }
+            ]
+          }
+        ]
+      },
+      "quota_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        }
+      ],
+      "native_command_data": {
+        "description": "Overall quota fixture",
+        "groups": [
+          {
+            "name": "Synthetic fraction group",
+            "description": "Group description fixture",
+            "buckets": [
+              {
+                "id": "normal",
+                "name": "Normal",
+                "description": "Bucket description fixture",
+                "window": "5h",
+                "remaining_fraction": 0.9798726,
+                "reset_time": "2027-01-01T00:00:00Z"
+              },
+              {
+                "id": "other",
+                "name": "Other",
+                "window": "weekly",
+                "remaining_fraction": 0.33,
+                "reset_time": "2027-01-03T00:00:00Z"
+              }
+            ]
+          }
+        ]
+      },
+      "exit_code": 0
+    },
+    {
+      "name": "duplicate",
+      "upstream_response": {
+        "groups": [
+          {
+            "displayName": "Duplicate window group",
+            "buckets": [
+              {
+                "bucketId": "a",
+                "displayName": "A",
+                "window": "5h",
+                "remainingFraction": 0.52
+              },
+              {
+                "bucketId": "b",
+                "displayName": "B",
+                "window": "5h",
+                "remainingFraction": 0.23
+              }
+            ]
+          }
+        ]
+      },
+      "quota_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        }
+      ],
+      "native_command_data": {
+        "groups": [
+          {
+            "name": "Duplicate window group",
+            "buckets": [
+              {
+                "id": "a",
+                "name": "A",
+                "window": "5h",
+                "remaining_fraction": 0.52
+              },
+              {
+                "id": "b",
+                "name": "B",
+                "window": "5h",
+                "remaining_fraction": 0.23
+              }
+            ]
+          }
+        ]
+      },
+      "exit_code": 0
+    },
+    {
+      "name": "missing-count-disabled",
+      "upstream_response": {
+        "groups": [
+          {
+            "displayName": "Mixed quota",
+            "description": "group-info",
+            "buckets": [
+              {
+                "bucketId": "missing",
+                "displayName": "Missing",
+                "window": "monthly"
+              },
+              {
+                "bucketId": "count",
+                "displayName": "Count",
+                "window": "daily",
+                "remainingAmount": "120"
+              },
+              {
+                "bucketId": "zero",
+                "displayName": "Zero",
+                "window": "5h",
+                "remainingFraction": 0
+              },
+              {
+                "bucketId": "disabled",
+                "displayName": "Disabled",
+                "disabled": true,
+                "remainingFraction": 0.61
+              },
+              {
+                "bucketId": "unnamed",
+                "remainingFraction": 0.28
+              },
+              {
+                "bucketId": "precise",
+                "displayName": "Precise",
+                "remainingFraction": 0.9798726
+              }
+            ]
+          }
+        ]
+      },
+      "quota_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        }
+      ],
+      "native_command_data": {
+        "groups": [
+          {
+            "name": "Mixed quota",
+            "description": "group-info",
+            "buckets": [
+              {
+                "id": "missing",
+                "name": "Missing",
+                "window": "monthly"
+              },
+              {
+                "id": "count",
+                "name": "Count",
+                "window": "daily",
+                "remaining_amount": 120
+              },
+              {
+                "id": "zero",
+                "name": "Zero",
+                "window": "5h",
+                "remaining_fraction": 0
+              },
+              {
+                "id": "disabled",
+                "name": "Disabled",
+                "disabled": true,
+                "remaining_fraction": 0.61
+              },
+              {
+                "id": "unnamed",
+                "name": "",
+                "remaining_fraction": 0.28
+              },
+              {
+                "id": "precise",
+                "name": "Precise",
+                "remaining_fraction": 0.9798726
+              }
+            ]
+          }
+        ]
+      },
+      "exit_code": 0
+    },
+    {
+      "name": "groups-info",
+      "upstream_response": {
+        "description": "Overall service information",
+        "groups": [
+          {
+            "displayName": "Shared quota",
+            "description": "Shared pool no numerical quota",
+            "buckets": []
+          },
+          {
+            "description": "Nameless group",
+            "buckets": [
+              {
+                "remainingFraction": 0.42
+              }
+            ]
+          }
+        ]
+      },
+      "quota_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        }
+      ],
+      "native_command_data": {
+        "description": "Overall service information",
+        "groups": [
+          {
+            "name": "Shared quota",
+            "description": "Shared pool no numerical quota",
+            "buckets": []
+          },
+          {
+            "name": "",
+            "description": "Nameless group",
+            "buckets": [
+              {
+                "name": "",
+                "remaining_fraction": 0.42
+              }
+            ]
+          }
+        ]
+      },
+      "exit_code": 0
+    },
+    {
+      "name": "legacy-buckets",
+      "upstream_response": {
+        "description": "Top-level old buckets",
+        "buckets": [
+          {
+            "bucketId": "old",
+            "displayName": "Old",
+            "remainingFraction": 0.42
+          }
+        ]
+      },
+      "quota_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        }
+      ],
+      "native_command_data": {
+        "description": "Top-level old buckets",
+        "groups": []
+      },
+      "exit_code": 0
+    },
+    {
+      "name": "meta",
+      "upstream_response": {
+        "description": "Quota overall",
+        "groups": [
+          {
+            "displayName": "Gemini",
+            "description": "Group description",
+            "buckets": [
+              {
+                "bucketId": "gemini",
+                "displayName": "Hourly",
+                "window": "5h",
+                "remainingFraction": 0.42,
+                "resetTime": "2027-01-01T00:00:00Z"
+              }
+            ]
+          }
+        ],
+        "modelAvailabilities": {
+          "gemini-test": {
+            "state": "MODEL_AVAILABILITY_STATE_OPERATIONAL",
+            "explanation": "Available synthetic"
+          }
+        },
+        "bankedResets": [
+          {
+            "resetId": "bonus",
+            "displayLabel": "Bonus reset",
+            "expireTime": "2027-01-01T00:00:00Z",
+            "claimable": true,
+            "remainingCount": 2,
+            "bucketIds": [
+              "gemini"
+            ]
+          }
+        ]
+      },
+      "quota_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        }
+      ],
+      "native_command_data": {
+        "description": "Quota overall",
+        "groups": [
+          {
+            "name": "Gemini",
+            "description": "Group description",
+            "buckets": [
+              {
+                "id": "gemini",
+                "name": "Hourly",
+                "window": "5h",
+                "remaining_fraction": 0.42,
+                "reset_time": "2027-01-01T00:00:00Z"
+              }
+            ]
+          }
+        ]
+      },
+      "exit_code": 0
+    },
+    {
+      "name": "refresh-window-label",
+      "upstream_response": {
+        "groups": [
+          {
+            "displayName": "Refresh label",
+            "buckets": [
+              {
+                "bucketId": "label",
+                "displayName": "Label",
+                "refreshWindowLabel": "5h",
+                "remainingFraction": 0.51
+              }
+            ]
+          }
+        ]
+      },
+      "quota_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        }
+      ],
+      "native_command_data": {
+        "groups": [
+          {
+            "name": "Refresh label",
+            "buckets": [
+              {
+                "id": "label",
+                "name": "Label",
+                "remaining_fraction": 0.51
+              }
+            ]
+          }
+        ]
+      },
+      "exit_code": 0
+    },
+    {
+      "name": "invalid-fraction",
+      "upstream_response": {
+        "groups": [
+          {
+            "displayName": "Bounds",
+            "buckets": [
+              {
+                "bucketId": "over",
+                "displayName": "Over",
+                "remainingFraction": 1.1
+              },
+              {
+                "bucketId": "negative",
+                "displayName": "Negative",
+                "remainingFraction": -0.2
+              }
+            ]
+          }
+        ]
+      },
+      "quota_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        }
+      ],
+      "native_command_data": {
+        "groups": [
+          {
+            "name": "Bounds",
+            "buckets": [
+              {
+                "id": "over",
+                "name": "Over",
+                "remaining_fraction": 1.1
+              },
+              {
+                "id": "negative",
+                "name": "Negative",
+                "remaining_fraction": -0.2
+              }
+            ]
+          }
+        ]
+      },
+      "exit_code": 0
+    },
+    {
+      "name": "both",
+      "upstream_response": {
+        "groups": [
+          {
+            "displayName": "Both",
+            "buckets": [
+              {
+                "bucketId": "both",
+                "remainingFraction": 0.4,
+                "remainingAmount": "100"
+              }
+            ]
+          }
+        ]
+      },
+      "quota_requests": [
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1internal:retrieveUserQuotaSummary",
+          "body": {
+            "project": "fixture-project"
+          },
+          "headers": {
+            "user-agent": "antigravity/cli/1.6.7 (aidev_client; os_type=linux; arch=amd64; cl=1055525670; auth_method=consumer)",
+            "content-type": "application/json",
+            "x-goog-user-project": "fixture-project"
+          }
+        }
+      ],
+      "native_command_data": null,
+      "exit_code": 1,
+      "stderr": "Error: retrieving quota summary: failed to retrieve user quota summary: proto: (line 1:88): error parsing \"remainingAmount\", oneof google.internal.cloud.code.v1internal.QuotaSummaryBucket.remaining is already set"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "version": "1.6.7",
+  "scope": "Official Linux amd64 CLI, isolated synthetic responses. ErrorInfo.reason=LOCATION_NOT_ELIGIBLE for reason, localized (+google.rpc.LocalizedMessage) and checkpoint (bare JSON after SSE checkpoint). Message-only and unrelated 403 controls have no ErrorInfo. A second request would receive success.",
+  "cases": [
+    {
+      "route": "ccpa",
+      "case": "reason",
+      "status": "PERMISSION_DENIED",
+      "code": 403,
+      "short_error": "PERMISSION_DENIED (code 403): Fixture rejection",
+      "display_error": "This feature is not available in your location.",
+      "retryable": false,
+      "inference_calls": 1
+    },
+    {
+      "route": "ccpa",
+      "case": "localized",
+      "status": "PERMISSION_DENIED",
+      "code": 403,
+      "short_error": "PERMISSION_DENIED (code 403): Fixture rejection",
+      "display_error": "This feature is not available in your location.",
+      "retryable": false,
+      "inference_calls": 1
+    },
+    {
+      "route": "ccpa",
+      "case": "message",
+      "status": "INVALID_ARGUMENT",
+      "code": 400,
+      "short_error": "INVALID_ARGUMENT (code 400): User location is not supported for the API use.",
+      "display_error": "INVALID_ARGUMENT (code 400): User location is not supported for the API use.",
+      "retryable": false,
+      "inference_calls": 1
+    },
+    {
+      "route": "ccpa",
+      "case": "checkpoint",
+      "status": "UNAVAILABLE",
+      "code": 503,
+      "short_error": "UNAVAILABLE (code 503): Fixture rejection",
+      "display_error": "This feature is not available in your location.",
+      "retryable": false,
+      "inference_calls": 1
+    },
+    {
+      "route": "ccpa",
+      "case": "other",
+      "status": "PERMISSION_DENIED",
+      "code": 403,
+      "short_error": "PERMISSION_DENIED (code 403): Fixture rejection",
+      "display_error": "PERMISSION_DENIED (code 403): Fixture rejection",
+      "retryable": false,
+      "inference_calls": 1
+    },
+    {
+      "route": "aicode",
+      "case": "reason",
+      "status": "PERMISSION_DENIED",
+      "code": 403,
+      "short_error": "PERMISSION_DENIED (code 403): Fixture rejection",
+      "display_error": "This feature is not available in your location.",
+      "retryable": false,
+      "inference_calls": 1
+    },
+    {
+      "route": "aicode",
+      "case": "localized",
+      "status": "PERMISSION_DENIED",
+      "code": 403,
+      "short_error": "PERMISSION_DENIED (code 403): Fixture rejection",
+      "display_error": "This feature is not available in your location.",
+      "retryable": false,
+      "inference_calls": 1
+    },
+    {
+      "route": "aicode",
+      "case": "message",
+      "status": "INVALID_ARGUMENT",
+      "code": 400,
+      "short_error": "INVALID_ARGUMENT (code 400): User location is not supported for the API use.",
+      "display_error": "INVALID_ARGUMENT (code 400): User location is not supported for the API use.",
+      "retryable": false,
+      "inference_calls": 1
+    },
+    {
+      "route": "aicode",
+      "case": "other",
+      "status": "PERMISSION_DENIED",
+      "code": 403,
+      "short_error": "PERMISSION_DENIED (code 403): Fixture rejection",
+      "display_error": "PERMISSION_DENIED (code 403): Fixture rejection",
+      "retryable": false,
+      "inference_calls": 1
+    }
+  ]
+}
