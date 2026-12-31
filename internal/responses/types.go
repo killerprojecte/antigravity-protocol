@@ -179,7 +179,7 @@ type ConvertOptions struct {
 	// ResolveItem resolves a Responses item_reference to its original item.
 	ResolveItem func(string) (Object, bool)
 	// ResolveCall resolves a call_id to a native PART including functionCall and
-	// thoughtSignature. It is only reused after its name and arguments match.
+	// thoughtSignature. Always restore the entire part, never just its signature.
 	ResolveCall func(string) (Object, bool)
 	// ResolveTurn finds the complete native assistant turn behind an output item.
 	ResolveTurn func(string) (NativeTurn, bool)

@@ -38,12 +38,95 @@ func visibleAssistantItem(item Object) bool {
 	return itemKind(item) == "function_call" || (itemKind(item) == "message" && str(item["role"]) == "assistant")
 }
 
+// A client rebuilding a completed call by call_id alone may project its
+// arguments into a different shape (e.g. resolve a reference or rename a
+// field). Keep that projection with the result, never on the signed part.
+// An item ID, by contrast, asserts the exact original output item.
+type callReplay struct {
+	call, result int
+	clientArgs   Object
+}
+
+func indexCallReplays(items []Object) map[string]*callReplay {
+	pairs := make(map[string]*callReplay)
+	start := 0
+	for i, item := range items {
+		kind := itemKind(item)
+		if kind == "message" && str(item["role"]) != "assistant" {
+			start = i + 1
+		}
+		id := str(item["call_id"])
+		if id == "" {
+			continue
+		}
+		pair, seen := pairs[id]
+		switch kind {
+		case "function_call":
+			if seen {
+				pairs[id] = nil // Reused identities cannot identify a unique result.
+			} else {
+				pairs[id] = &callReplay{call: i, result: -1}
+			}
+		case "function_call_output":
+			if pair == nil || pair.call < start || pair.result >= 0 {
+				pairs[id] = nil
+			} else {
+				pair.result = i
+			}
+		}
+	}
+	return pairs
+}
+
+func (p *callReplay) matchStoredCall(item, original Object) bool {
+	if itemKind(original) != "function_call" || itemKind(item) != "function_call" || p == nil {
+		return false
+	}
+	args, err := arguments(item["arguments"], "input.arguments")
+	if err != nil {
+		return false
+	}
+	originalArgs, err := arguments(original["arguments"], "input.arguments")
+	if err != nil {
+		return false
+	}
+	fc := Object{"id": original["call_id"], "name": original["name"], "args": originalArgs}
+	return p.matchCall(item, fc, args)
+}
+
+func (p *callReplay) matchCall(item, fc, args Object) bool {
+	if fc["id"] != str(item["call_id"]) || fc["name"] != str(item["name"]) {
+		return false
+	}
+	if schemasEqual(fc["args"], args) {
+		return true
+	}
+	original, ok := asObject(fc["args"])
+	if !ok || p == nil || p.result < 0 || item["id"] != nil {
+		return false
+	}
+	// A new field can represent client-side resolution. A conflicting
+	// value under an existing key or a deletion alone is still an edit.
+	added := false
+	for key, value := range args {
+		if old, shared := original[key]; !shared {
+			added = true
+		} else if !schemasEqual(old, value) {
+			return false
+		}
+	}
+	if added {
+		p.clientArgs = args
+	}
+	return added
+}
+
 // A stored turn may be recovered only when its whole visible projection is
 // present, unchanged and contiguous. Finding one call or message is not consent
 // to reinsert other output that the client deliberately removed from its input.
 // Native history collects text before calls, so SDK regrouping between those
 // two kinds is equivalent as long as the order within each kind is unchanged.
-func prepareNativeTurnReplay(items []Object, resolve func(string) (NativeTurn, bool), capsuleItems, capsuleCalls map[string]bool) (turnReplay, error) {
+func prepareNativeTurnReplay(items []Object, resolve func(string) (NativeTurn, bool), capsuleItems, capsuleCalls map[string]bool, pairs map[string]*callReplay) (turnReplay, error) {
 	plan := turnReplay{at: map[int][]Object{}, skip: map[int]bool{}}
 	if resolve == nil {
 		return plan, nil
@@ -127,7 +210,11 @@ func prepareNativeTurnReplay(items []Object, resolve func(string) (NativeTurn, b
 				return plan, err
 			}
 			if actualHash == "" || actualHash != g.hashes[id] {
-				return plan, invalid(fmt.Sprintf("input[%d]", i), "A stored assistant output item was modified; retain its original visible content")
+				// A sibling message can identify a turn even if the client
+				// rebuilt the call without its own output item ID.
+				if !pairs[str(original["call_id"])].matchStoredCall(item, original) {
+					return plan, invalid(fmt.Sprintf("input[%d]", i), "A stored assistant output item was modified; retain its original visible content")
+				}
 			}
 			kind := itemKind(original)
 			if g.seen[id] || g.next[kind] >= len(g.required[kind]) || g.required[kind][g.next[kind]] != id {

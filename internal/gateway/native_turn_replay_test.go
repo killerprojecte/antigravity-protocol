@@ -8,6 +8,43 @@ import (
 	"github.com/killerprojecte/antigravity-protocol/internal/protocol"
 )
 
+func TestStatelessReplaySeparatesResolvedArgumentsFromSignedCall(t *testing.T) {
+	requests := make(chan protocol.GenerateRequest, 2)
+	original := protocol.Object{"functionCall": protocol.Object{"id": "call_resolved", "name": "submit", "args": protocol.Object{"mode": "file"}}, "thoughtSignature": "BAUG"}
+	backend := &mockBackend{generate: func(_ context.Context, req *protocol.GenerateRequest, emit func(protocol.Chunk) error) (*protocol.Usage, error) {
+		requests <- protocol.Clone(*req)
+		part := protocol.Object{"text": "done"}
+		if len(req.Contents) == 1 {
+			part = protocol.Clone(original)
+		}
+		return nil, emit(protocol.Chunk{Candidates: []protocol.Candidate{{Parts: []protocol.Object{part}, FinishReason: "STOP"}}})
+	}}
+	g := newTestServer(t, backend, config.Defaults(), nil)
+	first := g.request(t, "POST", "/v1/responses", protocol.Object{"model": "fixture-model", "input": "submit", "store": false})
+	if body := objectResponse(t, first); first.StatusCode != 200 {
+		t.Fatalf("initial call: %#v", body)
+	}
+	<-requests
+	input := []protocol.Object{
+		{"role": "user", "content": "submit"},
+		{"type": "function_call", "call_id": "call_resolved", "name": "submit", "arguments": `{"reference":"plan.md"}`},
+		{"type": "function_call_output", "call_id": "call_resolved", "output": "approved"},
+	}
+	second := g.request(t, "POST", "/v1/responses", protocol.Object{"model": "fixture-model", "input": input, "store": false})
+	if body := objectResponse(t, second); second.StatusCode != 200 {
+		t.Fatalf("replay: %#v", body)
+	}
+	replay := <-requests
+	if len(replay.Contents) != 3 || !bridgeJSONEqual(bridgeNativeParts(t, replay.Contents[1])[0], original) {
+		t.Fatalf("signed call changed: %#v", replay.Contents)
+	}
+	result := bridgeNativeParts(t, replay.Contents[2])[0]["functionResponse"]
+	want := protocol.Object{"id": "call_resolved", "name": "submit", "response": protocol.Object{"output": "approved", "client_arguments": protocol.Object{"reference": "plan.md"}}}
+	if !bridgeJSONEqual(result, want) {
+		t.Fatalf("tool result: %#v", result)
+	}
+}
+
 func TestStatelessReplayRestoresNativeTurnWhenReasoningCapsuleIsOmitted(t *testing.T) {
 	requests := make(chan protocol.GenerateRequest, 2)
 	var call int

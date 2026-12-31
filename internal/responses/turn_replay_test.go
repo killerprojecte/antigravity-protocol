@@ -119,6 +119,104 @@ func turnResolver(s *Stream, items []Object) func(string) (NativeTurn, bool) {
 	}
 }
 
+func TestCompletedCallProjectionReplay(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		original  Object
+		projected string
+	}{
+		{"inline", Object{"mode": "inline", "inline_plan": "Example"}, `{"mode":"inline","plan":"Example"}`},
+		{"file", Object{"mode": "file"}, `{"plan":"Reference to approved plan","_planFile":"plan.md"}`},
+		{"defaults", Object{"query": "abc"}, `{"query":"abc","options":{"limit":3}}`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := NewStream(testRequest(), StreamOptions{ID: "resp_demo", Codec: testCodec{}})
+			push(t, s, Object{"functionCall": Object{"id": "call_demo", "name": "arbitrary_tool", "args": tc.original}, "thoughtSignature": "AQID"})
+			out, err := s.Finish(nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			items, _ := objects(out["output"])
+			for _, route := range []string{"call", "capsule"} {
+				t.Run(route, func(t *testing.T) {
+					call := visibleReplay(items)[0]
+					delete(call, "id")
+					call["arguments"] = tc.projected
+					input := []Object{call}
+					opts := ConvertOptions{Model: testModel()}
+					if route == "call" {
+						opts.ResolveCall = func(id string) (Object, bool) { part, ok := s.Calls()[id]; return part, ok }
+					} else {
+						opts.Codec = testCodec{}
+						input = append(input, items[0])
+					}
+					input = append(input, Object{"type": "function_call_output", "call_id": "call_demo", "output": "done"})
+					got, err := Convert(Request{Model: testModel().ID, Input: input}, opts)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if len(got.Native.Contents) != 2 || !schemasEqual(got.Native.Contents[0], s.NativeOutput()[0]) || !schemasEqual(got.Input, input) {
+						t.Fatalf("native signature, arguments or visible history changed: %#v", got)
+					}
+					parts, _ := objects(got.Native.Contents[1]["parts"])
+					args, _ := arguments(tc.projected, "arguments")
+					want := Object{"id": "call_demo", "name": "arbitrary_tool", "response": Object{"output": "done", "client_arguments": args}}
+					if !schemasEqual(parts[0]["functionResponse"], want) {
+						t.Fatalf("wrong result: %#v", parts)
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestProjectedParallelCallWithStoredSibling(t *testing.T) {
+	s, items := replayFixture(t, true)
+	input := visibleReplay(items)
+	delete(input[1], "id")
+	input[1]["arguments"] = `{"resolved":1}`
+	input = append(input, Object{"type": "function_call", "call_id": "other", "name": "f", "arguments": "{}"},
+		Object{"type": "function_call_output", "call_id": "other", "output": "first"},
+		Object{"type": "function_call_output", "call_id": "call_replay", "output": "second"})
+	got, err := Convert(Request{Model: testModel().ID, Input: input}, ConvertOptions{Model: testModel(), ResolveTurn: turnResolver(s, items)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Native.Contents) != 4 || !schemasEqual(got.Native.Contents[0], s.NativeOutput()[0]) {
+		t.Fatalf("lost native turn: %#v", got.Native.Contents)
+	}
+	for i, want := range []Object{{"output": "first"}, {"output": "second", "client_arguments": Object{"resolved": 1}}} {
+		parts, _ := objects(got.Native.Contents[i+2]["parts"])
+		result, _ := asObject(parts[0]["functionResponse"])
+		if !schemasEqual(result["response"], want) {
+			t.Fatalf("wrong result: %#v", result)
+		}
+	}
+}
+
+func TestCompletedCallProjectionRequiresUnambiguousPair(t *testing.T) {
+	part := Object{"functionCall": Object{"id": "a", "name": "lookup", "args": Object{"key": "old"}}, "thoughtSignature": "AQID"}
+	opts := ConvertOptions{Model: testModel(), ResolveCall: func(id string) (Object, bool) { return part, id == "a" }}
+	call := Object{"type": "function_call", "call_id": "a", "name": "lookup", "arguments": `{"resolved":"value"}`}
+	result := Object{"type": "function_call_output", "call_id": "a", "output": "ok"}
+	for name, input := range map[string][]Object{
+		"no result":          {call},
+		"duplicate call":     {call, call, result},
+		"duplicate result":   {call, result, result},
+		"cross user":         {call, {"role": "user", "content": "other"}, result},
+		"wrong name":         {{"type": "function_call", "call_id": "a", "name": "other", "arguments": call["arguments"]}, result},
+		"changed shared key": {{"type": "function_call", "call_id": "a", "name": "lookup", "arguments": `{"key":"new","extra":1}`}, result},
+		"item identity":      {{"type": "function_call", "id": "fc_1", "call_id": "a", "name": "lookup", "arguments": call["arguments"]}, result},
+		"dropped key":        {{"type": "function_call", "call_id": "a", "name": "lookup", "arguments": "{}"}, result},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := Convert(Request{Model: testModel().ID, Input: input}, opts); err == nil {
+				t.Fatal("accepted conflicting replay")
+			}
+		})
+	}
+}
+
 func TestStoredReplayValidatesCompleteTurnBeforeRestoring(t *testing.T) {
 	for _, signed := range []bool{false, true} {
 		s, items := replayFixture(t, signed)

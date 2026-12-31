@@ -96,7 +96,8 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 	if err := validateCapsuleBoundaries(items, capsules); err != nil {
 		return nil, err
 	}
-	replay, err := prepareNativeTurnReplay(items, opts.ResolveTurn, skipItems, skipCalls)
+	pairs := indexCallReplays(items)
+	replay, err := prepareNativeTurnReplay(items, opts.ResolveTurn, skipItems, skipCalls, pairs)
 	if err != nil {
 		return nil, err
 	}
@@ -142,7 +143,7 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 				if err != nil {
 					return nil, err
 				}
-				if str(fc["name"]) != str(item["name"]) || !schemasEqual(fc["args"], args) {
+				if !pairs[id].matchCall(item, fc, args) {
 					return nil, invalid(param, "A signed function call's name or arguments were modified")
 				}
 			}
@@ -217,7 +218,11 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 			if opts.ResolveCall != nil {
 				if old, ok := opts.ResolveCall(id); ok {
 					fc, _ := asObject(old["functionCall"])
-					if str(fc["name"]) == name && schemasEqual(fc["args"], args) {
+					pair := pairs[id]
+					if str(old["thoughtSignature"]) == "" {
+						pair = nil // Unsigned calls can use client arguments directly.
+					}
+					if pair.matchCall(item, fc, args) {
 						part = protocol.Clone(old)
 					} else if str(old["thoughtSignature"]) != "" {
 						return nil, invalid(param, "Signed function call %q was modified; its original arguments and name must be retained", id)
@@ -243,6 +248,9 @@ func Convert(req Request, opts ConvertOptions) (*Converted, error) {
 			response, media, err := toolOutput(item["output"], param+".output")
 			if err != nil {
 				return nil, err
+			}
+			if pair := pairs[id]; pair != nil && pair.clientArgs != nil {
+				response["client_arguments"] = pair.clientArgs
 			}
 			fr := Object{"id": id, "name": name, "response": response}
 			if len(media) > 0 {

@@ -211,10 +211,17 @@ with `starting_after` receive the same terminal event.
 ## Session boundaries
 
 For full-transcript clients, keep reasoning output items and their
-encrypted_content together with visible text and function items. Editing a visible
-item that belongs to an opaque signed turn is rejected, rather than restoring
-different hidden native contents. Remove the entire old signed turn and establish
-a fresh model context when intentionally changing it.
+encrypted_content together with visible text and function items. Items carrying
+an original output item ID must retain their visible content. Remove the entire
+old signed turn and establish a fresh model context when intentionally editing it.
+
+Some clients rebuild completed tool calls by `call_id` alone, renaming fields or
+adding resolved arguments. When a call has a unique matching result in the same
+turn, its name is unchanged and all shared argument keys retain their values,
+the gateway can replay the original native call intact. If the client supplied
+new keys, its argument object travels separately as `client_arguments` in the
+native tool result. It is client data, not signed model output. Changing a value
+under the same key or only removing keys is still rejected for signed calls.
 
 Stored chains and signed native turns stay on the same resolved native model,
 including the exact effort variant. Google
